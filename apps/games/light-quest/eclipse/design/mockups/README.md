@@ -81,3 +81,13 @@ Bãi bồi nằm phía đông hải đăng. Khi Nguyệt Nhãn soi ra đèn củ
 | [Ghe đèn lồng](ghe-long-den.webp) | [Qua sông bằng ghe](ben-tro-ve-godot.webp) |
 
 [Hạt Vọng nở trong Hầm Bóng](hat-vong-ham-bong-godot.webp) · Kha vừa rung Chuông Vọng và nhảy lên bậc rễ đầu tiên. Hai bậc rễ tiếp tục xuất hiện khi trở lại hầm.
+
+## V21 · Lá thư dưới lớp sáp
+
+[Sổ tay thiết kế bí mật và phần thưởng quái](../../docs/SO-TAY-THIET-KE-BI-MAT.md) gồm cốt truyện, bảng thưởng, quy tắc nạp năng lượng cho ba vũ khí và cách dựng lại trong Godot.
+
+| Cảnh trong bản chơi | Ảnh chụp |
+| --- | --- |
+| An lần theo dấu chân và nhảy lên căn gác trên mái ngói Làng Trăng | [Gác Gửi Thư](gac-gui-thu-godot.webp) |
+| Mở địa đồ, xem quái và thủ lĩnh của Làng Trăng | [Sổ quái trên Web](so-quai-v21-godot.webp) |
+| Chọn Nguyệt Thép và xem số điểm đã nạp vào thanh vũ khí | [Kho năng lượng](nap-nang-luong-v21-godot.webp) |
