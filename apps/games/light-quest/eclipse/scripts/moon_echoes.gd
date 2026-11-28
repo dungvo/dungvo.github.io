@@ -1,0 +1,73 @@
+extends RefCounted
+## Campaign reward ledger. The illustrated map and actual rewards read the same entries.
+const SPECIES := {
+    "wolf": {"name":"Sói Bóng Tối", "art":0, "gift":"Dấu Chân Sói", "effect":"Lướt hồi nhanh hơn 25%. Dấu chân bạc mở một lối ở Làng Trăng.", "color":"#aac9f2"},
+    "golem":{"name":"Golem Đá", "art":2, "gift":"Nhịp Đá", "effect":"Giảm thêm 0,7 giây hồi tuyệt kỹ Q.", "color":"#e8b27f"},
+    "bat":  {"name":"Dơi Pha Lê", "art":5, "gift":"Tai Dơi", "effect":"Nguyệt Nhãn soi đèn xa hơn 90 bước. Có thể đọc chữ ở mặt sau một lá thư.", "color":"#d6a5eb"},
+    "mage": {"name":"Pháp Sư Bóng", "art":4, "gift":"Tụ Quang", "effect":"Hồi chiêu L sớm hơn 1,5 giây cho cả An và Kha.", "color":"#8fdcc8"}
+}
+const FAUNA := [["wolf","golem"], ["wolf","bat"], ["golem","mage"], [], [], [], []]
+const TECHS := ["Trăng Rời", "Tháo Nút", "Dội Tinh"]
+const DESCRIPTIONS := ["Q phóng thêm một lưỡi sáng gây 2 sát thương.", "Q hồi ngay Lướt và chiêu L.", "Q tạo địa chấn gây 2 sát thương trong vòng 190 bước."]
+const CAP := 5
+var kills := {}
+var trophies := []
+var sparks := 0
+var cores := 0
+var charge := [0,0,0]
+var loft_open := false
+var letter := false
+var second_ink := false
+
+func known(kind: String) -> bool:
+    return int(kills.get(kind, 0)) > 0
+
+func collect(kind: String) -> bool:
+    if not SPECIES.has(kind): return false
+    var first := not known(kind)
+    kills[kind] = mini(99999, int(kills.get(kind, 0)) + 1)
+    sparks += 1
+    return first
+
+func claim_boss(region: int) -> void:
+    if trophies.has(region): return
+    trophies.append(region)
+    cores += 1
+
+func rank(index: int) -> int:
+    if charge[index] == CAP: return 2
+    return 1 if charge[index] >= 2 else 0
+
+func feed(index: int, core: bool) -> bool:
+    if index < 0 or index >= charge.size() or charge[index] >= CAP: return false
+    if (cores if core else sparks) < 1: return false
+    var energy := 3 if core else 1
+    if core: cores -= 1
+    else: sparks -= 1
+    var used := mini(energy, CAP - int(charge[index]))
+    charge[index] += used
+    sparks += energy - used
+    return true
+
+func save_state() -> Dictionary:
+    return {"kills":kills.duplicate(), "trophies":trophies.duplicate(), "sparks":sparks, "cores":cores,
+        "charge":charge.duplicate(), "loft":loft_open, "letter":letter, "ink":second_ink}
+
+func restore(data: Dictionary) -> void:
+    kills.clear()
+    var seen = data.get("kills", {})
+    if seen is Dictionary:
+        for key in SPECIES: kills[key] = clampi(int(seen.get(key, 0)), 0, 99999)
+    trophies.clear()
+    var marks = data.get("trophies", [])
+    if marks is Array:
+        for n in marks:
+            var i := int(n)
+            if i >= 0 and i < 7 and not trophies.has(i): trophies.append(i)
+    sparks = maxi(0, int(data.get("sparks", 0)))
+    cores = maxi(0, int(data.get("cores", 0)))
+    var levels = data.get("charge", [])
+    for i in charge.size(): charge[i] = clampi(int(levels[i]), 0, CAP) if levels is Array and i < levels.size() else 0
+    loft_open = data.get("loft", false) == true
+    letter = loft_open and data.get("letter", false) == true
+    second_ink = letter and data.get("ink", false) == true

@@ -136,6 +136,7 @@ func take_hit(amount: int, game: Node2D, contact_at := Vector2.INF) -> void:
         _set_state("dead", 0.36)
         collision_layer = 0
         get_node("Hurtbox").set_deferred("collision_layer", 0)
+        game.collect_echo(kind, position)
         if kind == "guardian": game.guardian_defeated()
 
 func _set_state(next: String, length: float) -> void:

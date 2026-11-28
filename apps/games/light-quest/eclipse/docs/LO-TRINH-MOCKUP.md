@@ -104,3 +104,9 @@ Hành trình chính có 31 khu trên địa đồ. Bờ Đá với máy thời g
 | Hoạt họa chiến đấu | Phân biệt được chuẩn bị, va chạm và hồi thế của từng vũ khí khi tắt chữ. So ảnh chụp Godot cạnh tranh mẫu ở đúng tầm camera và đo nhịp khung hình trên máy thật. |
 | Giáp và truyền lõi | Mở kho, so sánh chỉ số, gắn món và thấy tác dụng trong trận. Đổi lại món cũ và mở lại game giữ đúng trang bị. |
 | Linh và tuyến thời gian | Gặp Linh qua nhiệm vụ và dùng năng lực kết hợp để mở đường quay lại. Hành động trong quá khứ đổi cả hình ảnh lẫn địa hình đi được ở tương lai. |
+
+## V21 · Gác Gửi Thư
+
+Làng Trăng có cửa chớp với dấu chân sói, nhánh mái nhà đi ngược về phía tây và Gác Gửi Thư. Lớp sáp mặt sau dẫn trở lại gác sau khi khám phá Rừng Vọng. Sổ quái mở từ bản đồ cho biết bốn loài, bảy thủ lĩnh và các năng lực nhận được. Kho của hành trình cho phép nạp năng lượng riêng cho ba vũ khí. Địa đồ có 32 khu trong bảy chương.
+
+[Sổ tay thiết kế bí mật](SO-TAY-THIET-KE-BI-MAT.md) ghi cốt truyện, bảng thưởng, công thức nạp, các file Godot và bài chơi thử để tái sử dụng cho game sau.

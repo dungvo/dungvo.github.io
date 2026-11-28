@@ -6,7 +6,7 @@ const NAMES := ["Làng Trăng", "Rừng Vọng", "Hầm Bóng", "Tháp Gió",
 const COLORS := ["#bd96df", "#9bc99e", "#ceb49b", "#8bbfdd",
     "#92cec3", "#b3a6e5", "#96b6df", "#9dbee8"]
 const LOW_NAMES := [
-    ["Ngõ Làng", "Mái Tháp Chuông", "Trụ Ký Ức", "Sân Chuông Tàn"],
+    ["Ngõ Làng", "Mái Tháp Chuông", "Trụ Ký Ức", "Sân Chuông Tàn", "Gác Gửi Thư"],
     ["Bìa Rừng", "Lối Tán Rừng", "Trụ Tiếng Vọng", "Hang Lang Vương"],
     ["Cửa Hầm", "Hành Lang Tinh Tú", "Trụ Ký Ức", "Điện Dệt Bóng"]
 ]
@@ -47,11 +47,13 @@ static func names(region: int) -> Array:
     return COAST_NAMES if region == 6 else TIME_NAMES
 
 static func bounds(region: int) -> Array:
+    if region == 0: return LOW_WORLD + [Rect2(246,-110,322,278)]
     if region < 3: return LOW_WORLD
     if region < 6: return HIGH_WORLD
     return COAST_WORLD if region == 6 else TIME_WORLD
 
 static func boxes(region: int) -> Array:
+    if region == 0: return LOW_DRAW + [Rect2(45,58,129,65)]
     if region < 3: return LOW_DRAW
     if region < 6: return HIGH_DRAW
     return COAST_DRAW if region == 6 else TIME_DRAW
@@ -93,7 +95,10 @@ static func project(region: int, room: int, local: Vector2, inline_label := fals
 
 # Each leg joins gameplay that already exists. A named key resolves using live progression.
 static func links(region: int, era: int, repaired: bool) -> Array:
-    if region < 3: return [[0, 2, ""], [0, 1, "wind"], [1, 2, "seal"], [2, 3, "sigils"]]
+    if region < 3:
+        var paths := [[0, 2, ""], [0, 1, "wind"], [1, 2, "seal"], [2, 3, "sigils"]]
+        if region == 0: paths.append([0, 4, "paw"])
+        return paths
     if region < 6: return [[0, 1, "crystal"], [1, 2, "bell"], [2, 3, "relic"]]
     if region == 6: return [[0, 1, "coast1"], [1, 2, "coast2"], [2, 3, "warden"], [0, 4, ""], [3, 5, "lamp"], [5, 6, "ferry"]]
     var legs := [[0, 1, ""], [2, 3, ""], [0, 4, ""]]
@@ -105,7 +110,7 @@ static func links(region: int, era: int, repaired: bool) -> Array:
 
 # Cartographer's overview. IDs match the playable-area bounds above in every chapter.
 const WORLD_ROOMS := [
-    [Rect2(17,132,49,23), Rect2(76,100,58,20), Rect2(80,146,45,23), Rect2(141,136,46,26)],
+    [Rect2(17,132,49,23), Rect2(76,100,58,20), Rect2(80,146,45,23), Rect2(141,136,46,26), Rect2(17,96,43,20)],
     [Rect2(209,123,43,22), Rect2(250,69,58,21), Rect2(258,110,42,21), Rect2(322,102,44,27)],
     [Rect2(174,218,50,19), Rect2(239,190,51,20), Rect2(243,238,45,22), Rect2(318,237,48,30)],
     [Rect2(410,183,53,22), Rect2(428,137,38,23), Rect2(400,91,45,23), Rect2(429,48,40,23)],

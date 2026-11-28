@@ -47,6 +47,9 @@ jobs:
           grep -q 'ECLIPSE ABILITIES PASS' abilities.log
           timeout 120s godot --headless --fixed-fps 60 --script res://tests/routes_playthrough.gd 2>&1 | tee routes.log
           grep -q 'ECLIPSE ROUTES PASS' routes.log
+          timeout 45s godot --headless --fixed-fps 60 --script res://tests/echoes_playthrough.gd 2>&1 | tee echoes.log
+          grep -q 'ECLIPSE ECHOES PASS' echoes.log
+          ! grep -Eq 'SCRIPT ERROR|ERROR:' echoes.log
           timeout 45s godot --headless --fixed-fps 60 --script res://tests/sky_arts_test.gd 2>&1 | tee sky-arts.log
           grep -q 'ECLIPSE SKY ARTS PASS' sky-arts.log
           timeout 160s godot --headless --fixed-fps 60 --script res://tests/sky_playthrough.gd 2>&1 | tee sky-campaign.log

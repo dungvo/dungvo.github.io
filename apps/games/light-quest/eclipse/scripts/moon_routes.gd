@@ -6,6 +6,9 @@ var director: Node2D
 var game: Node2D
 var root: Node2D
 var air_step_unlocked := false
+const SHUTTER := Vector2(628,291)
+const LETTER := Vector2(327,51)
+var loft_art: Node2D
 var roots_awake := false
 const ROOT_BED := Vector2(1010, 432)
 var claimed := [false, false, false]
@@ -92,6 +95,12 @@ func build(index: int) -> void:
             seal_body.collision_layer = game.Combat.WORLD
             seal_body.add_child(game.Combat.rectangle(Vector2(12, 150)))
             root.add_child(seal_body)
+    loft_art = null
+    if index == 0 and game.echo_active():
+        loft_art = preload("res://scripts/letter_loft.gd").new()
+        loft_art.ledger = game.echoes
+        root.add_child(loft_art)
+        if game.echoes.loft_open: _build_loft()
     _sync_bridge()
     if game.story_mode and chapter == 2 and roots_awake: _grow_root_steps()
     hint.text = ""
@@ -152,9 +161,24 @@ func tick(delta: float) -> void:
             hint.text = "Q cạnh ấn tím để làm hiện cầu tinh tú"
     if game.story_mode and chapter == 2 and claimed[1] and not roots_awake and game.hero.position.distance_to(Vector2(base_x, 0) + ROOT_BED) < 110:
         hint.text = "5 · Gọi Hạt Vọng thức dậy"
+    if chapter == 0 and game.echo_active():
+        if not game.echoes.loft_open and game.hero.position.distance_to(SHUTTER) < 72:
+            hint.text = "Trên gỗ có vết móng vừa cào." if not game.echoes.known("wolf") else "Vết chân sói dừng ở đây · Lướt K"
+        elif game.echoes.loft_open and game.hero.position.distance_to(LETTER) < 68:
+            hint.text = "E · Thư chưa gửi" if not game.echoes.letter else ("4 · Nghe mặt giấy" if game.echoes.known("bat") and not game.echoes.second_ink else "Mực dưới lớp sáp")
     if pulse > 0: queue_redraw()
 
 func interact() -> bool:
+    if chapter == 0 and game.echo_active() and game.echoes.loft_open and game.hero.position.distance_to(LETTER) < 62:
+        if not game.echoes.letter:
+            game.echoes.letter = true
+            game.echoes.cores += 1
+            game._persist()
+            game.sound.play_cue("light")
+        var back := "Mặt sau · Cha đã buộc đèn ở bãi bồi. Khi nước rút, cứ tìm dưới cầu." if game.echoes.second_ink else "Mặt sau bị phủ sáp. Một cánh dơi pha lê in trên mép giấy."
+        game.dialogue_label.text = "Tín viết · Mẹ giữ một ngọn đèn cho cha. Con giữ ngọn còn lại, lỡ cha về nhầm bến.\n" + back + "\nE · Gấp thư"
+        game._show_dialogue(true)
+        return true
     if is_instance_valid(shrine) and not air_step_unlocked and game.hero.position.distance_to(shrine.position) < 50:
         air_step_unlocked = true
         shrine.used = true
@@ -204,6 +228,30 @@ func resonate(origin: Vector2) -> bool:
     game._persist()
     print("ECLIPSE ROUTE: chapter %d seal opened" % chapter)
     return true
+
+func try_open_loft(at: Vector2) -> void:
+    if not director.active or chapter != 0 or not game.echo_active() or game.echoes.loft_open: return
+    if not game.echoes.known("wolf") or at.distance_to(SHUTTER) > 68: return
+    game.echoes.loft_open = true
+    _build_loft()
+    game.emit_impact(SHUTTER, Color("#bedce8"))
+    game.sound.play_cue("light")
+    game._persist()
+
+func _build_loft() -> void:
+    for ledge in [Rect2(490,315,102,19), Rect2(552,235,87,17), Rect2(463,155,99,18), Rect2(387,95,84,16), Rect2(253,75,140,19)]:
+        _platform(ledge.position, ledge.size)
+    loft_art.queue_redraw()
+
+func read_hidden_ink(at: Vector2) -> void:
+    if not director.active or chapter != 0 or not game.echo_active() or not game.echoes.letter: return
+    if game.echoes.second_ink or not game.echoes.known("bat") or at.distance_to(LETTER) > 85: return
+    game.echoes.second_ink = true
+    game.echoes.cores += 1
+    loft_art.queue_redraw()
+    game.emit_impact(LETTER, Color("#9ee6e0"))
+    game._say("Lớp sáp rạn ra · E để đọc lời của cha   +1 Tinh hạch", 4)
+    game._persist()
 
 func awaken_roots(at: Vector2) -> void:
     if not game.story_mode or chapter != 2 or not claimed[1] or roots_awake: return

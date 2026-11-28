@@ -152,7 +152,7 @@ func begin(index: int) -> void:
     game.victory_panel.hide()
     menu_button.text = "MENU" if game.story_mode else "MÀN CHƠI"
     menu_button.show()
-    var roster: Array = [["wolf", "golem"], ["wolf", "bat"], ["golem", "mage"]][index]
+    var roster: Array = game.echoes.FAUNA[index]
     if not (game.story_mode and index == 0 and game.sky.progress[3].homecoming):
         game._spawn_enemy(roster[0], start + 440)
         game._spawn_enemy(roster[1], start + 830)
@@ -241,6 +241,8 @@ func interact() -> bool:
                     lamps += 1
                     break
         game.dialogue_label.text = ("Tín · Mẹ nhận ra ghe mình nhờ tiếng Chuông Triều." if tide.tide_awake else "Tín · Khi thấy đèn của làng, em biết ghe đã về đúng bến.") + "\nThợ Lưu Giữ treo đèn lên mái nhà. %d/7 miền đã thắp trụ dẫn đường.\nHẾT · E để tiếp tục khám phá." % lamps
+        if game.echoes.second_ink:
+            game.dialogue_label.text = "Tín · Mẹ nhận ra nét chữ của cha. Tấm bản đồ trong gác là đường cha tìm về." + "\n" + game.dialogue_label.text
         if routes.roots_awake:
             game.dialogue_label.text = game.dialogue_label.text.replace("Thợ Lưu Giữ treo đèn lên mái nhà.", "Thợ Lưu Giữ đặt một nhành hoa Hầm Bóng bên đèn.")
         game._show_dialogue(true)
@@ -249,7 +251,7 @@ func interact() -> bool:
     if selected == 0 and not game.met_npc and game.hero.position.distance_to(Vector2(290, 432)) < 90:
         game.met_npc = true
         if game.story_mode:
-            game.dialogue_label.text = "Thợ Lưu Giữ · Ghe của Tín chưa về. Nhảy theo đom đóm lấy hai mảnh chuông.\n" + ("Khi Vệ Binh giơ kiếm, đợi nó lóe vàng rồi phản đòn bằng L." if game.character == "An" else "Khi Vệ Binh cúi vai, nhảy qua đường lao rồi bắn lúc nó dừng.") + "\nE · Lên đường"
+            game.dialogue_label.text = "Thợ Lưu Giữ · Ghe của Tín chưa về. Theo đom đóm tìm hai mảnh chuông. Bầy sói tha thư lên mái ngói.\n" + ("Khi Vệ Binh giơ kiếm, đợi nó lóe vàng rồi phản đòn bằng L." if game.character == "An" else "Khi Vệ Binh cúi vai, nhảy qua đường lao rồi bắn lúc nó dừng.") + "\nE · Lên đường"
         else:
             game.dialogue_label.text = "Thợ Lưu Giữ: Hai mảnh chuông nằm trên các bệ đá. Mang chúng đến Vệ Binh. Khi lưỡi kiếm lóe vàng, lướt qua đòn hoặc dùng L để phản đòn.\n\nE để đóng."
         game._show_dialogue(true)
@@ -302,6 +304,7 @@ func respawn() -> void:
     update_hud()
 
 func boss_defeated() -> void:
+    if game.echo_active(): game.echoes.claim_boss(selected)
     wins[selected] = true
     arena_locked = false
     game.moon_dash = true

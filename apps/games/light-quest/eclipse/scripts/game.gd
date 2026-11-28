@@ -19,6 +19,7 @@ const MOBILE_WEB_FPS := 30
 const MOBILE_PARTICLE_BUDGET := 44
 const ROOM_W := 960.0
 const FLOOR_Y := 456.0
+var echoes := preload("res://scripts/moon_echoes.gd").new()
 const SAVE_FILE := "user://eclipse_chapters_v2.json"
 var save_file := SAVE_FILE
 const SixArts := preload("res://scripts/six_arts.gd")
@@ -948,7 +949,7 @@ func _attack() -> void:
 func _resolve_attack() -> void:
     sound.play_cue("cast" if character == "Kha" else "slash", 1 + (combo_step - 1) * 0.08)
     if character == "Kha":
-        spawn_bolt(hero.position, Vector2(loadout.BOLT_SPEED[loadout.weapon] * attack_facing, 0), true, 1 + loadout.HIT_BONUS[loadout.weapon])
+        spawn_bolt(hero.position, Vector2(loadout.BOLT_SPEED[loadout.weapon] * attack_facing, 0), true, 1 + loadout.damage_bonus(loadout.weapon))
         return
     blade_flash = 0.16
     flourish.play(Flourish.SWEEP, hero.position + Vector2(attack_facing * 43, -9), attack_facing, 94 + loadout.EXTRA_MELEE[loadout.weapon])
@@ -964,12 +965,12 @@ func _resolve_attack() -> void:
     for hit in Combat.overlapping(space, reach, Combat.HOSTILE_HURT):
         var foe: CharacterBody2D = hit.collider.get_parent()
         if Combat.ray(space, hero.position, foe.position, Combat.WORLD).is_empty():
-            foe.take_hit((2 if combo_step == 3 else 1) + loadout.HIT_BONUS[loadout.weapon], self)
+            foe.take_hit((2 if combo_step == 3 else 1) + loadout.damage_bonus(loadout.weapon), self)
             sound.play_cue("contact")
 
 func _skill() -> void:
     if not started or dialogue.visible or shield_cooldown > 0 or death_time > 0: return
-    shield_cooldown = 6.0
+    shield_cooldown = 4.5 if echo_active() and echoes.known("mage") else 6.0
     skill_time = 0.46
     attack_facing = facing
     anim_label = ""
@@ -997,6 +998,8 @@ func _skill_damage(radius: float, amount: int) -> void:
 func _signature() -> void:
     if not started or dialogue.visible or victory_panel.visible or death_time > 0 or burst_cooldown > 0: return
     burst_cooldown = maxf(3.0, 5.0 - trials.routes.claimed.count(true) * 0.6)
+    if echo_active():
+        burst_cooldown = maxf(1.6, burst_cooldown - 0.12 * echoes.trophies.size() - (0.7 if echoes.known("golem") else 0.0))
     burst_time = 0.38
     burst_facing = facing
     burst_origin = hero.position
@@ -1026,6 +1029,7 @@ func _signature() -> void:
         _burst(burst_origin, Color("#d4bbff"), 16, 190)
         _burst(hero.position, Color("#c3f3f0"), 16, 190)
         _say("Kha · TINH BỘ — dịch chuyển / ba tia sáng", 1.4)
+    _weapon_echo()
     _update_hud()
     _refresh_effects()
     print("ECLIPSE SIGNATURE: " + character)
@@ -1074,6 +1078,9 @@ func guardian_enraged() -> void:
 func _dash() -> void:
     if not started or dash_cooldown > 0 or dialogue.visible or death_time > 0: return
     dash_cooldown=1.4 if moon_dash else 2.8
+    if echo_active() and echoes.known("wolf"):
+        dash_cooldown *= 0.75
+        trials.routes.try_open_loft(hero.position)
     dash_time=0.18 if moon_dash else 0.13
     if attack_windup > 0:
         attack_windup = 0
@@ -1194,7 +1201,7 @@ func _persist() -> void:
         f.store_string(JSON.stringify(_progress_data()))
 
 func _progress_data() -> Dictionary:
-    return {"version":2, "journey_next":journey_next, "story_room":story_room, "story_hero":story_hero, "journey_complete":journey_complete, "atlas":atlas.discovered.keys(), "atlas_floors":atlas.floor_history, "timeline":sky.timeline.save_state(), "weapon":loadout.weapon, "favorite":loadout.favorite, "met_npc":met_npc, "moon_dash":moon_dash, "secrets":trials.secrets, "wins":trials.wins, "saved":trials.saved, "collected":trials.collected, "air_step":trials.routes.air_step_unlocked, "route_claimed":trials.routes.claimed, "route_roots":trials.routes.roots_awake, "route_opened":trials.routes.opened, "sky":sky.progress if is_instance_valid(sky) else []}
+    return {"version":2, "echoes":echoes.save_state(), "journey_next":journey_next, "story_room":story_room, "story_hero":story_hero, "journey_complete":journey_complete, "atlas":atlas.discovered.keys(), "atlas_floors":atlas.floor_history, "timeline":sky.timeline.save_state(), "weapon":loadout.weapon, "favorite":loadout.favorite, "met_npc":met_npc, "moon_dash":moon_dash, "secrets":trials.secrets, "wins":trials.wins, "saved":trials.saved, "collected":trials.collected, "air_step":trials.routes.air_step_unlocked, "route_claimed":trials.routes.claimed, "route_roots":trials.routes.roots_awake, "route_opened":trials.routes.opened, "sky":sky.progress if is_instance_valid(sky) else []}
 
 func _restore() -> void:
     if not save_enabled or not FileAccess.file_exists(save_file): return
@@ -1237,8 +1244,39 @@ func _apply_progress(data: Dictionary) -> void:
     if is_instance_valid(sky):
         sky.restore(data.get("sky", []))
         if data.get("timeline") is Dictionary: sky.timeline.restore(data.timeline)
+    echoes.restore(data.echoes if data.get("echoes") is Dictionary else {})
+    if not data.has("echoes"):
+        for region in range(7):
+            if (trials.wins[region] if region < 3 else (sky.progress[region-3].won or sky.progress[region-3].guardian_down)):
+                echoes.claim_boss(region)
     max_health = 5 + trials.secrets.count(true)
     health = max_health
+
+func echo_active() -> bool:
+    return story_mode and not harbor_preview and not time_mode
+
+func collect_echo(kind: String, at: Vector2) -> void:
+    if not echo_active() or not echoes.SPECIES.has(kind): return
+    var first := echoes.collect(kind)
+    var entry: Dictionary = echoes.SPECIES[kind]
+    _burst(at, Color(entry.color), 12, 95)
+    _say(("+ " + str(entry.gift) + "   ·   " if first else "") + "+1 Tàn quang", 3 if first else 1.2)
+    _persist()
+
+func _weapon_echo() -> void:
+    if not echo_active() or echoes.rank(loadout.weapon) != 2: return
+    match loadout.weapon:
+        0:
+            spawn_bolt(hero.position, Vector2(facing * 710, 0), true, 2)
+            flourish.play(Flourish.SWEEP, hero.position + Vector2(facing * 92,-8), facing, 130)
+        1:
+            dash_cooldown = 0
+            shield_cooldown = 0
+            _burst(hero.position, Color("#99eadc"), 24, 155)
+        2:
+            _skill_damage(190, 2)
+            arts.vfx.begin(4, hero.position, facing, Vector2.ZERO)
+    _say(echoes.TECHS[loadout.weapon], 1.4)
 
 func _draw() -> void:
     if not is_instance_valid(hero): return

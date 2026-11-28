@@ -39,6 +39,7 @@ var tabs: Array[Button] = []
 var page := 0
 var selected_weapon := 0
 var selected_art := 0
+var book_region := 0
 
 func _ready() -> void:
     game = get_parent()
@@ -129,6 +130,7 @@ func show_page(index: int) -> void:
         0: _gear()
         1: _skills()
         2: _journal()
+        3: _bestiary()
 
 func _gear() -> void:
     var timeline: Node2D = game.sky.timeline
@@ -168,7 +170,7 @@ func _gear() -> void:
     else:
         _compare(201, "Tầm kiếm" if game.character == "An" else "Tốc độ đạn",
             MELEE_REACH if game.character == "An" else BOLT_SPEED)
-        _compare(242, "Sát thương thêm", HIT_BONUS)
+        _compare(242, "Sát thương thêm", [damage_bonus(0), damage_bonus(1), damage_bonus(2)])
         _compare(283, "Thời gian hồi (%)", [100, 122, 148], true)
         var action := _button(content, Rect2(620, 369, 294, 40),
             "Đang mang" if equipped == selected_weapon else "Trang bị", _equip, true)
@@ -193,9 +195,67 @@ func _gear() -> void:
             slot.add_child(edge)
         _label(content, Rect2(182, 451, 727, 23), "LÕI NGUYỆT   %d / 4     ·     Mảnh đồng   %d" % [timeline.lunar_cores, timeline.metal], 16, AQUA)
         _label(content, Rect2(182, 476, 727, 22), infusion, 15, TEXT)
+    elif game.echo_active():
+        _energy_bar()
     else:
         _label(content, Rect2(40, 451, 875, 23), "ẤN ƯU TIÊN · " + (game.arts.NAMES[favorite] if favorite >= 0 else "Theo ấn vừa dùng"), 16, AQUA)
         _label(content, Rect2(40, 476, 875, 22), "Nhấn F hoặc nút ẤN để dùng nhanh. Chọn ấn trong tab Kỹ năng.", 15, TEXT)
+
+func damage_bonus(index: int) -> int:
+    return HIT_BONUS[index] + (1 if game.echo_active() and game.echoes.rank(index) >= 1 else 0)
+
+func _energy_bar() -> void:
+    var echoes = game.echoes
+    var level: int = echoes.rank(selected_weapon)
+    var charge: int = echoes.charge[selected_weapon]
+    _label(content, Rect2(40,448,367,23), "NĂNG LƯỢNG   %d/5     ·     Bậc %d" % [charge,level], 16, GOLD)
+    for i in range(5):
+        _surface(content, Rect2(41+i*29,483,24,8), AQUA if i < charge else Color("#1c3044"), Color("#668388"))
+    _label(content, Rect2(204,474,335,30), "2 điểm  +1 sát thương    ·    5 điểm  mở Q", 14, TEXT)
+    _wrap(content,Rect2(38,309,287,67), "Q  ·  " + str(echoes.TECHS[selected_weapon]) + "\n" + str(echoes.DESCRIPTIONS[selected_weapon]),15,AQUA)
+    var spark := _button(content,Rect2(532,455,178,42),"Nạp tàn +1  ·  %d" % echoes.sparks,_feed.bind(false))
+    var core := _button(content,Rect2(720,455,197,42),"Nạp hạch +3  ·  %d" % echoes.cores,_feed.bind(true))
+    spark.disabled = charge == echoes.CAP or echoes.sparks == 0
+    core.disabled = charge == echoes.CAP or echoes.cores == 0
+    core.tooltip_text = "Năng lượng dư trở về túi dưới dạng Tàn quang."
+
+func _feed(core: bool) -> void:
+    if not game.echo_active() or not game.echoes.feed(selected_weapon, core): return
+    game.sound.play_cue("light")
+    game._persist()
+    show_page(0)
+
+func _select_book_region(index: int) -> void:
+    book_region = index
+    show_page(3)
+
+func _bestiary() -> void:
+    _surface(content, Rect2(25,81,194,430))
+    _label(content, Rect2(38,91,170,42), "SỔ QUÁI", 23, GOLD)
+    for i in range(7):
+        _button(content, Rect2(37,146+48*i,170,39), MapData.NAMES[i], _select_book_region.bind(i), i == book_region)
+    _label(content, Rect2(241,84,660,38), MapData.NAMES[book_region], 26, GOLD)
+    var roster: Array = game.echoes.FAUNA[book_region]
+    var boss: String = game.trials.BOSS_NAMES[book_region] if book_region < 3 else game.sky.BOSS_NAMES[book_region-3]
+    var entries := roster.size()+1
+    var width := 216 if entries > 1 else 334
+    for i in range(entries):
+        var is_boss := i == roster.size()
+        var entry: Dictionary = {} if is_boss else game.echoes.SPECIES[roster[i]]
+        var known: bool = game.echoes.trophies.has(book_region) if is_boss else game.echoes.known(roster[i])
+        var x := 241+i*231
+        _surface(content,Rect2(x,132,width,300),Color("#101c2ce8"),GOLD.darkened(0.28) if is_boss else Color("#617485"))
+        var sprite: int = [7,0,4,7,0,7,7][book_region] if is_boss else entry.art
+        var portrait := _picture(content, Art.cell(Art.CREATURES,sprite,Art.ENEMY_CELL),Rect2(x+6,138,width-12,112))
+        portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+        portrait.modulate = Color.WHITE if known else Color("#a8bacb")
+        _label(content,Rect2(x+12,248,width-23,29),boss if is_boss else entry.name,17,GOLD)
+        var count: int = int(known) if is_boss else int(game.echoes.kills.get(roster[i],0))
+        _label(content,Rect2(x+12,278,width-22,22), "Đã hạ  ·  %d" % count if count else "Chưa thu dấu",13,TEXT)
+        _label(content,Rect2(x+12,311,width-22,29),"Ấn thủ lĩnh" if is_boss else entry.gift,18,AQUA)
+        var effect: String = "Lần đầu nhận Tinh hạch (+3) và giảm 0,12 giây hồi Q vĩnh viễn." if is_boss else entry.effect
+        _wrap(content,Rect2(x+12,345,width-24,76),effect,14,TEXT)
+    _wrap(content,Rect2(241,448,674,55),"Mỗi quái thường cho 1 Tàn quang. Lần hạ đầu mở năng lực của loài. Chọn vũ khí trong Trang bị để nạp.",15,TEXT)
 
 func _hero(rect: Rect2) -> void:
     _surface(content, rect)
@@ -291,6 +351,9 @@ func _journal() -> void:
             [game.trials.saved[region], "Nghỉ tại trụ trước đấu trường"],
             [game.trials.wins[region], "Hạ " + game.trials.BOSS_NAMES[region]],
             [game.trials.routes.claimed[region], "Khám phá di vật trên đường cao"]]
+        if game.echo_active() and region == 0:
+            tasks[3] = [game.echoes.letter, "Theo dấu móng bạc trên mái ngói để tìm thư"]
+            if game.echoes.letter: tasks.append([game.echoes.second_ink, "Dấu cánh dơi trên lớp sáp có nghĩa gì?"])
         if game.story_mode and region == 1:
             tasks[3] = [game.trials.routes.claimed[1], "Lối Tán Rừng · tìm Hạt Vọng"]
         if game.story_mode and region == 2:

@@ -695,6 +695,7 @@ func boss_defeated() -> void:
         timeline.guardian_down()
         return
     if game.story_mode:
+        if game.echo_active(): game.echoes.claim_boss(stage + 3)
         progress[stage].guardian_down = true
         game._persist()
     game.i_frames = 1.2

@@ -94,12 +94,14 @@ func _ready() -> void:
     atlas_button = _button(overlay, Rect2(26, 426, 137, 36), "Toàn cảnh", select_region.bind(-1))
     _button(overlay, Rect2(26, 468, 137, 36), "Vị trí của tôi", _locate_player)
     menu_tabs = HBoxContainer.new()
-    menu_tabs.position = Vector2(432, 27)
+    menu_tabs.position = Vector2(329, 27)
     menu_tabs.add_theme_constant_override("separation", 7)
     overlay.add_child(menu_tabs)
     _button(menu_tabs, Rect2(0, 0, 91, 30), "Trang bị", _open_menu.bind(0))
     _button(menu_tabs, Rect2(0, 0, 91, 30), "Kỹ năng", _open_menu.bind(1))
     _button(menu_tabs, Rect2(0, 0, 91, 30), "Nhật ký", _open_menu.bind(2))
+    var fauna := _button(menu_tabs, Rect2(0, 0, 91, 30), "Sổ quái", _open_bestiary)
+    fauna.name = "Bestiary"
     _button(overlay, Rect2(852, 27, 79, 30), "Đóng · Esc", close)
     _button(overlay, Rect2(730, 27, 35, 30), "−", _zoom.bind(-0.25))
     _button(overlay, Rect2(769, 27, 35, 30), "+", _zoom.bind(0.25))
@@ -234,6 +236,10 @@ func _locate_player() -> void:
     plot.era = current_era()
     select_region(current_region())
 
+func _open_bestiary() -> void:
+    game.loadout.book_region = clampi(plot.region if plot.region >= 0 else current_region(), 0, 6)
+    _open_menu(3)
+
 func _open_menu(page: int) -> void:
     close()
     game.loadout.open(page)
@@ -296,6 +302,7 @@ func select_room(room: int) -> void:
 
 func _refresh_text() -> void:
     var region: int = plot.region
+    menu_tabs.get_node("Bestiary").visible = game.echo_active()
     var atlas_era: int = plot.era
     eras.visible = region == 7
     var timeline: Node2D = game.sky.timeline
@@ -382,7 +389,9 @@ func local_position() -> Vector2:
     return at
 
 func current_room() -> int:
-    return Atlas.locate(current_region(), local_position(), current_era(), repaired())
+    var room := Atlas.locate(current_region(), local_position(), current_era(), repaired())
+    if current_region() == 0 and room == 4 and not (game.echo_active() and game.echoes.loft_open): return 0
+    return room
 
 func survey() -> void:
     var region := current_region()
@@ -425,6 +434,7 @@ func gate(region: int, kind: String, era: int) -> String:
             return "Dùng Bướm Đèn để bắc lối dưới cầu"
         return ""
     if region < 3:
+        if kind == "paw" and not game.echoes.loft_open: return "Vết chân dừng ở mái ngói"
         if kind == "wind" and not game.trials.routes.air_step_unlocked: return "Học Bước Gió tại đền xanh"
         if kind == "seal" and not game.trials.routes.opened[region]: return "Dùng Q phá ấn trên đường cao"
         if kind == "exit" and not game.trials.wins[region]: return "Hạ người giữ cổng"

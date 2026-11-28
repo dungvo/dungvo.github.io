@@ -59,7 +59,8 @@ func _refresh_lamp() -> void:
     lamp.modulate = Color("#b79afa90")
 
 func reveal(at: Vector2) -> void:
-    if to_local(at).distance_to(LANTERN) > 170 or state().wick_seen: return
+    var reach := 260 if sky.game.echo_active() and sky.game.echoes.known("bat") else 170
+    if to_local(at).distance_to(LANTERN) > reach or state().wick_seen: return
     state().wick_seen = true
     _refresh_lamp()
     sky.game.emit_impact(to_global(LANTERN), Color("#cfacf8"))

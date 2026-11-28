@@ -31,7 +31,7 @@ func _run() -> void:
 
 func _complete_ground(chapter: int, who: String) -> bool:
     var start := chapter * 1920.0
-    if chapter == 0:
+    if chapter == 0 and not game.met_npc:
         if not await _walk_to(start + 290): return false
         game._interact()
         if not check(game.met_npc and game.dialogue.visible, "keeper quest"): return false
