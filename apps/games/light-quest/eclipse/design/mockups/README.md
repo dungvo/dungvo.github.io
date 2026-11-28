@@ -79,3 +79,5 @@ Bãi bồi nằm phía đông hải đăng. Khi Nguyệt Nhãn soi ra đèn củ
 | --- | --- |
 | [Bến sông lúc bình minh](ben-tro-ve-tranh.webp) | [Soi đèn dưới cầu](bai-den-troi-godot.webp) |
 | [Ghe đèn lồng](ghe-long-den.webp) | [Qua sông bằng ghe](ben-tro-ve-godot.webp) |
+
+[Hạt Vọng nở trong Hầm Bóng](hat-vong-ham-bong-godot.webp) · Kha vừa rung Chuông Vọng và nhảy lên bậc rễ đầu tiên. Hai bậc rễ tiếp tục xuất hiện khi trở lại hầm.
