@@ -7,6 +7,15 @@ const SPECIES := {
     "mage": {"name":"Pháp Sư Bóng", "art":4, "gift":"Tụ Quang", "effect":"Hồi chiêu L sớm hơn 1,5 giây cho cả An và Kha.", "color":"#8fdcc8"}
 }
 const FAUNA := [["wolf","golem"], ["wolf","bat"], ["golem","mage"], [], [], [], []]
+const BOSS_GIFTS := [
+    ["Khiên Chuông", "Dùng Chuông Vọng tạo 0,5 giây bảo hộ."],
+    ["Nanh Vọng", "Bắt đầu lướt K gây 1 sát thương tới địch ở gần, trong tầm nhìn."],
+    ["Hút Bóng", "Hạ một quái thường hồi 1 máu."],
+    ["Tơ Gió", "Móc Tơ Nguyệt thành công hồi ngay lướt K."],
+    ["Phấn Mây", "Dùng Nguyệt Nhãn hồi 1 máu."],
+    ["Mạch Đỉnh", "Thiên Giáng gây thêm 1 sát thương khi chạm đất."],
+    ["Dư Đăng", "Dùng tuyệt kỹ Q hồi 1 máu."]
+]
 const TECHS := ["Trăng Rời", "Tháo Nút", "Dội Tinh"]
 const DESCRIPTIONS := ["Q phóng thêm một lưỡi sáng gây 2 sát thương.", "Q hồi ngay Lướt và chiêu L.", "Q tạo địa chấn gây 2 sát thương trong vòng 190 bước."]
 const CAP := 5

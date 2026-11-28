@@ -1029,6 +1029,7 @@ func _signature() -> void:
         _burst(burst_origin, Color("#d4bbff"), 16, 190)
         _burst(hero.position, Color("#c3f3f0"), 16, 190)
         _say("Kha · TINH BỘ — dịch chuyển / ba tia sáng", 1.4)
+    if has_boss_gift(6): echo_heal()
     _weapon_echo()
     _update_hud()
     _refresh_effects()
@@ -1081,6 +1082,7 @@ func _dash() -> void:
     if echo_active() and echoes.known("wolf"):
         dash_cooldown *= 0.75
         trials.routes.try_open_loft(hero.position)
+    if has_boss_gift(1): _skill_damage(100, 1)
     dash_time=0.18 if moon_dash else 0.13
     if attack_windup > 0:
         attack_windup = 0
@@ -1255,9 +1257,19 @@ func _apply_progress(data: Dictionary) -> void:
 func echo_active() -> bool:
     return story_mode and not harbor_preview and not time_mode
 
+func has_boss_gift(region: int) -> bool:
+    return echo_active() and echoes.trophies.has(region)
+
+func echo_heal() -> void:
+    if health >= max_health or death_time > 0: return
+    health += 1
+    _burst(hero.position, Color("#9be9cb"), 9, 82)
+    _update_hud()
+
 func collect_echo(kind: String, at: Vector2) -> void:
     if not echo_active() or not echoes.SPECIES.has(kind): return
     var first := echoes.collect(kind)
+    if has_boss_gift(2): echo_heal()
     var entry: Dictionary = echoes.SPECIES[kind]
     _burst(at, Color(entry.color), 12, 95)
     _say(("+ " + str(entry.gift) + "   ·   " if first else "") + "+1 Tàn quang", 3 if first else 1.2)

@@ -702,7 +702,8 @@ func boss_defeated() -> void:
     for bolt in game.bolts:
         if is_instance_valid(bolt) and not bolt.friendly: bolt.life = 0
     game.sound.play_cue("victory")
-    game._say("Thủ Hộ đã gục ngã · tìm cổng tầng trời phía trên (E)",5)
+    var gift: String = str(game.echoes.BOSS_GIFTS[stage+3][0]) + "  ·  " if game.echo_active() else ""
+    game._say(gift + "Thủ Hộ đã gục ngã · tìm cổng phía trước (E)",5)
     update_hud()
 
 func _finish() -> void:

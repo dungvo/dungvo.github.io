@@ -252,10 +252,10 @@ func _bestiary() -> void:
         _label(content,Rect2(x+12,248,width-23,29),boss if is_boss else entry.name,17,GOLD)
         var count: int = int(known) if is_boss else int(game.echoes.kills.get(roster[i],0))
         _label(content,Rect2(x+12,278,width-22,22), "Đã hạ  ·  %d" % count if count else "Chưa thu dấu",13,TEXT)
-        _label(content,Rect2(x+12,311,width-22,29),"Ấn thủ lĩnh" if is_boss else entry.gift,18,AQUA)
-        var effect: String = "Lần đầu nhận Tinh hạch (+3) và giảm 0,12 giây hồi Q vĩnh viễn." if is_boss else entry.effect
+        _label(content,Rect2(x+12,311,width-22,29),game.echoes.BOSS_GIFTS[book_region][0] if is_boss else entry.gift,18,AQUA)
+        var effect: String = game.echoes.BOSS_GIFTS[book_region][1] if is_boss else entry.effect
         _wrap(content,Rect2(x+12,345,width-24,76),effect,14,TEXT)
-    _wrap(content,Rect2(241,448,674,55),"Mỗi quái thường cho 1 Tàn quang. Lần hạ đầu mở năng lực của loài. Chọn vũ khí trong Trang bị để nạp.",15,TEXT)
+    _wrap(content,Rect2(241,448,674,55),"Quái thường cho 1 Tàn quang. Mỗi thủ lĩnh tặng 1 Tinh hạch (+3) và giảm 0,12 giây hồi Q. Hạ lần đầu nhận năng lực trên thẻ.",15,TEXT)
 
 func _hero(rect: Rect2) -> void:
     _surface(content, rect)

@@ -148,10 +148,15 @@ func cast(index: int, previous_anchor := Vector2.INF) -> bool:
             game.hero.velocity.y = -790
             game.air_jumps = 1
             game.sound.play_cue("cast", 1.2)
-        2: game.sound.play_cue("dash", 1.3)
-        3: game.sound.play_cue("light", 0.75)
+        2:
+            game.sound.play_cue("dash", 1.3)
+            if game.has_boss_gift(3): game.dash_cooldown = 0
+        3:
+            game.sound.play_cue("light", 0.75)
+            if game.has_boss_gift(4): game.echo_heal()
         4:
             game.sound.play_cue("phase", 1.25)
+            if game.has_boss_gift(0): game.i_frames = maxf(game.i_frames, 0.5)
             _damage(215, 1, true)
         5:
             dive_time = 1.0
@@ -198,7 +203,7 @@ func after_move() -> void:
         dive_time = 0
         var at: Vector2 = game.hero.position + Vector2(0, 24)
         if game.sky.active: game.sky.use_art(5, at)
-        _damage(190, 3, false)
+        _damage(190, 4 if game.has_boss_gift(5) else 3, false)
         vfx.impact(at, game.facing)
         game.emit_impact(at, COLORS[5])
         game.sound.play_cue("contact", 0.65)

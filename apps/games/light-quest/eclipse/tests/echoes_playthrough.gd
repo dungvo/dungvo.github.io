@@ -3,6 +3,7 @@ extends "res://tests/routes_playthrough.gd"
 func _run() -> void:
     for who in ["An","Kha"]:
         if not await _letters(who): return
+    if not await _boss_gifts(): return
     print("ECLIPSE ECHOES PASS")
     quit(0)
 
@@ -133,4 +134,44 @@ func _letters(who: String) -> bool:
     await process_frame
     DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))
     print("LETTER ROUTE PASS ", who)
+    return true
+
+func _boss_gifts() -> bool:
+    game = load("res://scenes/main.tscn").instantiate()
+    game.save_enabled = false
+    root.add_child(game)
+    game.enter_journey("An")
+    for region in range(7): game.echoes.claim_boss(region)
+    await _frames(5)
+    game.set_physics_process(false)
+    game.i_frames = 0
+    game.arts.cast(4)
+    if not check(game.i_frames >= 0.5, "bell protection"): return false
+    var golem = game._spawn_enemy("golem",game.hero.position.x + 55)
+    await _frames(2)
+    game._dash()
+    if not check(golem.hp == 4, "dash fang deals one damage"): return false
+    game.health = 1
+    golem.take_hit(4, game)
+    if not check(game.health == 2 and game.echoes.known("golem"), "shadow healing on a real kill"): return false
+    game.arts.cast(3)
+    if not check(game.health == 3, "pollen heal"): return false
+    game._signature()
+    if not check(game.health == 4, "lighthouse heal"): return false
+    var victim = game._spawn_enemy("golem",game.hero.position.x + 60)
+    await _frames(2)
+    game.arts.hit_actors.clear()
+    game.arts.dive_time = 0.8
+    game.arts.after_move()
+    if not check(victim.hp == 1, "summit impact deals four"): return false
+    game.demo_room_select.select(3)
+    game._start("An")
+    game.hero.position = game.sky.point(Vector2(560,76))
+    game.facing = 1
+    game.dash_cooldown = 2
+    await _frames(3)
+    if not check(game.arts.cast(2) and game.dash_cooldown == 0, "visible wind tether refreshes dash"): return false
+    game.queue_free()
+    await process_frame
+    print("ALL SEVEN BOSS GIFTS PASS")
     return true
