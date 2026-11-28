@@ -291,6 +291,10 @@ func _journal() -> void:
             [game.trials.saved[region], "Nghỉ tại trụ trước đấu trường"],
             [game.trials.wins[region], "Hạ " + game.trials.BOSS_NAMES[region]],
             [game.trials.routes.claimed[region], "Khám phá di vật trên đường cao"]]
+        if game.story_mode and region == 1:
+            tasks[3] = [game.trials.routes.claimed[1], "Lối Tán Rừng · tìm Hạt Vọng"]
+        if game.story_mode and region == 2:
+            tasks.append([game.trials.routes.roots_awake, "Trụ Hầm Bóng · đem Hạt Vọng tới, dùng ấn 5"])
     else:
         var state: Dictionary = game.sky.progress[region - 3]
         tasks = [[state.checkpoint > 0, "Ghé trạm nghỉ"], [state.bell, "Rung chuông mở đường"],
@@ -301,6 +305,12 @@ func _journal() -> void:
             [coast.tide_awake, "Gọi ghe về · rung Chuông Triều bằng ấn 5"],
             [coast.relic and coast.bell, "Thu lõi đèn và đánh thức đài canh"],
             [coast.won, "Thắp sáng hải đăng"]]
+    if not time and region == 6 and is_instance_valid(game.sky.harbor):
+        var coast: Dictionary = game.sky.progress[3]
+        tasks = [[coast.wick_seen, "Soi đốm tím dưới cầu gỗ bằng Nguyệt Nhãn"],
+            [coast.harbor_lamp, "Nhặt lại lồng đèn của Tín"],
+            [coast.ferry_arrived, "Chèo ghe tới bến đông"],
+            [coast.homecoming, "Đưa Tín về Làng Trăng"]]
     for i in tasks.size():
         _label(content, Rect2(48, 326 + i * 39, 535, 34), ("+   " if tasks[i][0] else "·   ") + tasks[i][1],
             16, AQUA if tasks[i][0] else TEXT)

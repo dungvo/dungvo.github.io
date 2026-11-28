@@ -56,8 +56,42 @@ func _run() -> void:
             print("NEW ROUTE PASS: %s / %s / double jump / seal / relic / return" % [who, game.trials.routes.TITLES[chapter]])
             game.queue_free()
             await process_frame
+    if not await _seed_shortcut(): return
     print("ECLIPSE ROUTES PASS: all 3 new routes x An/Kha, shrine, double jump, moving / spectral platforms, Q seals, relics and safe return")
     quit(0)
+
+func _seed_shortcut() -> bool:
+    game = load("res://scenes/main.tscn").instantiate()
+    var slot := "user://eclipse-seed-test-%d.json" % OS.get_process_id()
+    game.save_file = slot
+    var old_save := {"version":2, "story_room":2, "story_hero":"Kha", "saved":[false,false,true],
+        "route_claimed":[false,true,false]}
+    var file := FileAccess.open(slot, FileAccess.WRITE)
+    file.store_string(JSON.stringify(old_save))
+    file.close()
+    root.add_child(game)
+    game.enter_journey("An")
+    await _frames(6)
+    var routes = game.trials.routes
+    var original: int = routes.root.get_child_count()
+    routes.awaken_roots(game.hero.position + Vector2(300,0))
+    if not check(not routes.roots_awake, "seed needs the crypt root bed"): return false
+    if not check(game.arts.cast(4) and routes.roots_awake, "old forest relic sprouts via the real bell"): return false
+    var grown: int = routes.root.get_child_count()
+    routes.awaken_roots(game.hero.position)
+    if not check(grown > original and routes.root.get_child_count() == grown, "root steps grow once"): return false
+    if not await _leap(3840 + 977, 363, false): return false
+    if not await _leap(3840 + 1050, 270, false): return false
+    game.queue_free()
+    await process_frame
+    game = load("res://scenes/main.tscn").instantiate()
+    game.save_file = slot
+    root.add_child(game)
+    game.enter_journey("Kha")
+    if not check(game.trials.routes.roots_awake and game.trials.routes.root.get_child_count() == grown, "bloom and both landings survive reopening"): return false
+    DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))
+    print("ECLIPSE SEED PASS")
+    return true
 
 func _leap(target_x: float, top: float, double: bool, moving := false) -> bool:
     game._control_released("jump")

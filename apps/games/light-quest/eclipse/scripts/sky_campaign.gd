@@ -8,6 +8,8 @@ const BOSS_NAMES := ["Người Gác Thiên Chung", "Lang Vương Tán Mây", "Th
 const VAULT := preload("res://assets/eclipse/tide-bell-vault.webp")
 const BELL_AT := Vector2(1080, 762)
 const CLAPPER_AT := Vector2(765, 786)
+const Harbor := preload("res://scripts/harbor_crossing.gd")
+var harbor: Node2D
 const WIDTH := 1440.0
 var game: Node2D
 var active := false
@@ -96,7 +98,7 @@ func _ready() -> void:
     hud_layer.hide()
 
 func _blank() -> Dictionary:
-    return {"checkpoint":0,"crystal":false,"sight":false,"bell":false,"relic":false,"secret":false,"won":false,"guardian_down":false,"clapper":false,"tide_awake":false}
+    return {"checkpoint":0,"crystal":false,"sight":false,"bell":false,"relic":false,"secret":false,"won":false,"guardian_down":false,"clapper":false,"tide_awake":false,"wick_seen":false,"harbor_lamp":false,"ferry_arrived":false,"homecoming":false}
 
 func point(local: Vector2) -> Vector2:
     return Vector2(origin + (WIDTH - local.x if mirrored else local.x), local.y)
@@ -111,7 +113,8 @@ func begin(index: int) -> void:
     stage = index
     origin = 7200.0 + stage * 1800.0
     mirrored = stage == 1
-    if not game.time_mode and progress[stage].won and not game.story_mode:
+    harbor = null
+    if not game.time_mode and progress[stage].won and not game.story_mode and not game.harbor_preview:
         var secret: bool = progress[stage].secret
         progress[stage] = _blank()
         progress[stage].secret = secret
@@ -162,6 +165,8 @@ func begin(index: int) -> void:
     if game.time_mode: timeline.build()
     elif stage == 3: _coast()
     else: _terrain()
+    if stage == 3 and not game.time_mode and game.journey_complete and (game.story_mode or game.harbor_preview):
+        open_harbor()
     if game.story_mode:
         _marker("story_back",Vector2(102,456),"E · Về miền trước",2)
         _detail(7,Vector2(102,456),Vector2(85,124))
@@ -175,6 +180,9 @@ func begin(index: int) -> void:
     game.checkpoint = point(Vector2(150,432) if game.time_mode else stations[cp])
     if game.story_mode and stage == 3 and game.journey_complete:
         game.checkpoint = point(story_exit() - Vector2(0,24))
+    if is_instance_valid(harbor):
+        if progress[3].ferry_arrived: game.checkpoint = point(Harbor.TIN)
+        elif game.harbor_preview: game.checkpoint = point(story_exit() - Vector2(0,24))
     game.hero.position = game.checkpoint
     game._snap_view()
     _background()
@@ -200,7 +208,15 @@ func story_exit() -> Vector2:
 
 func _width() -> float:
     if game.time_mode: return timeline.MAP_WIDTH
-    return 4420.0 if stage == 3 else WIDTH
+    if stage == 3: return Harbor.SHORE if is_instance_valid(harbor) else 4420.0
+    return WIDTH
+
+func open_harbor() -> void:
+    if is_instance_valid(harbor): return
+    harbor = Harbor.new()
+    root.add_child(harbor)
+    harbor.build(self)
+    game.cam.limit_right = int(origin + Harbor.SHORE)
 
 func _coast() -> void:
     # Doorways divide the coast into three named rooms and double as checkpoints.
@@ -432,7 +448,8 @@ func _scroll_background(immediate := false) -> void:
     if stage == 3:
         var local_x := camera.x - origin
         var art: Texture2D = timeline.SHORE
-        if in_tide_vault(game.hero.position): art = VAULT
+        if is_instance_valid(harbor) and game.hero.position.x >= origin + 4410: art = Harbor.DAWN
+        elif in_tide_vault(game.hero.position): art = VAULT
         elif local_x > 1326 and local_x < 2470: art = timeline.CISTERN
         _backdrop_texture(art, immediate)
         backdrop.position = Vector2(-clampf(75 + local_x * 0.061, 0, 390), 0)
@@ -458,6 +475,7 @@ func _backdrop_texture(art: Texture2D, immediate: bool) -> void:
 func tick(delta: float) -> void:
     if not active: return
     elapsed += delta
+    if is_instance_valid(harbor) and game.hero.position.x > origin + 4230: harbor.tick(delta)
     if game.time_mode and timeline.indoors:
         game.hero.position.x = clampf(game.hero.position.x,origin+2828,origin+3732)
     else:
@@ -504,6 +522,7 @@ func use_art(id: int, at: Vector2) -> void:
                 game._persist()
             return
         if id == 3:
+            if is_instance_valid(harbor): harbor.reveal(at)
             progress[stage].sight = true
             _reveal_bridge()
             game._persist()
@@ -586,6 +605,7 @@ func interact() -> void:
     if game.time_mode:
         timeline.interact()
         return
+    if is_instance_valid(harbor) and harbor.interact(game.hero.position): return
     for marker in markers:
         if game.hero.position.distance_to(marker.position) > 60: continue
         match marker.kind:
@@ -616,7 +636,7 @@ func interact() -> void:
                 game.checkpoint = game.hero.position
                 game.health = game.max_health
                 game._persist()
-                game._say("Đã lưu trạm tầng trời · sinh lực đầy",2)
+                game._say("Trụ đã thắp · Mở địa đồ để đi giữa các trụ",2)
                 print("ECLIPSE SKY CHECKPOINT: %d %d" % [stage,checkpoint_index])
                 return
             "relic":
@@ -656,6 +676,7 @@ func interact() -> void:
                     return
                 if game.story_mode and stage == 3:
                     game.journey_complete = true
+                    open_harbor()
                     game.checkpoint = point(story_exit() - Vector2(0,24))
                     game.sound.play_cue("victory")
                     game.emit_impact(point(story_exit() - Vector2(0,140)), Color("#ffdea0"))
@@ -692,11 +713,15 @@ func _finish() -> void:
     if stage == 3:
         game.trials.victory_title.text = "HẢI ĐĂNG ĐÃ SÁNG"
         game.trials.victory_text.text = "Ngoài khơi, những ghe lạc nối đuôi về làng theo tiếng Chuông Triều." if progress[stage].tide_awake else "Ánh đèn trở lại. Dưới vách biển vẫn còn một quả chuông im tiếng."
-        game.trials.next_button.text = "Về menu"
+        game.trials.next_button.text = "Ra bến tìm Tín" if game.story_mode else "Về menu"
     game._show_victory()
     print("ECLIPSE SKY WIN: %d %s height=%d" % [stage,game.character,int(best_height)])
 
 func next_stage() -> void:
+    if stage == 3 and game.story_mode and is_instance_valid(harbor):
+        game._dismiss_victory()
+        game.curtain.show_region("Bãi Đèn Trôi", "Xuống bậc đá phía đông ngọn hải đăng")
+        return
     if stage == 3:
         game.trials.return_menu()
         return
@@ -725,7 +750,7 @@ func restore(data: Variant) -> void:
         if not data[i] is Dictionary: continue
         var clean := _blank()
         clean.checkpoint = clampi(int(data[i].get("checkpoint",0)),0,2)
-        for key in ["crystal","sight","bell","relic","secret","won","guardian_down","clapper","tide_awake"]: clean[key] = data[i].get(key,false) == true
+        for key in ["crystal","sight","bell","relic","secret","won","guardian_down","clapper","tide_awake","wick_seen","harbor_lamp","ferry_arrived","homecoming"]: clean[key] = data[i].get(key,false) == true
         progress[i] = clean
 
 func update_hud() -> void:
@@ -762,6 +787,9 @@ func update_hud() -> void:
     if in_tide_vault(p):
         game.chapter.text = "Hầm Chuông Triều"
         objective.text = "Nhặt lưỡi chuông · E" if not progress[stage].clapper else ("Mang lưỡi đồng tới chuông · 5" if not progress[stage].tide_awake else "Ghe đã nghe chuông · leo bậc đá về bờ")
+    if is_instance_valid(harbor) and p.x > origin + 4410:
+        game.chapter.text = "Bãi Đèn Trôi" if p.x < origin + 5700 else "Bến Trở Về"
+        objective.text = harbor.objective(p)
     boss_label.visible = is_instance_valid(boss) and boss.awake and not boss_dead and (not game.time_mode or not timeline.indoors)
     boss_bar.visible = boss_label.visible
     if boss_label.visible:

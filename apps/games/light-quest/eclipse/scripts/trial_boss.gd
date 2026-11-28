@@ -100,7 +100,7 @@ func step(delta: float, game: Node2D) -> void:
 func _choose_attack(game: Node2D, target: Vector2) -> void:
     action_count += 1
     charge_direction = facing
-    tell_origin = Vector2(clampf(game.hero.position.x, arena.x, arena.y), 430)
+    tell_origin = Vector2(clampf(game.hero.position.x, arena.x, arena.y), game.hero.position.y)
     goal_direction = (game.hero.position - position).normalized()
     match trial:
         0: move_name = "rush" if absf(target.x) > 180 else "cleave"
@@ -166,20 +166,32 @@ func reset_encounter() -> void:
 func _draw() -> void:
     if state == "dead": return
     if state == "tell":
-        var tint := Color("#ffc685")
+        # Gameplay rectangles are in world pixels even when the wolf sprite is enlarged.
+        draw_set_transform(Vector2.ZERO, 0, Vector2.ONE / scale)
+        var tint := Color("#fff1b4") if clock < 0.2 else Color("#f3b476")
         if move_name == "seal":
             var at := tell_origin - position
             draw_rect(Rect2(at + Vector2(-68, -32), Vector2(136, 85)), Color(0.7, 0.35, 1, 0.17))
             draw_line(at + Vector2(-68, 24), at + Vector2(68, 24), tint, 4, true)
             draw_arc(at, 58, 0, TAU, 32, tint, 2, true)
         elif move_name in ["rush", "pounce"]:
-            draw_dashed_line(Vector2(0, 28), Vector2(charge_direction * 190, 28), tint, 3, 10)
+            var reach := 116.0 if trial == 0 else 86.0
+            var run := 285.0 if move_name == "rush" else 370.0
+            var extent := reach + minf(run*0.38, arena.y-position.x if charge_direction > 0 else position.x-arena.x)
+            var y := 29.0
+            draw_line(Vector2(0,y), Vector2(charge_direction*extent,y), Color("#30182d99"), 8, true)
+            for i in range(1,5):
+                var x := charge_direction * extent * i / 4
+                draw_polyline(PackedVector2Array([Vector2(x-charge_direction*9,y-6), Vector2(x,y), Vector2(x-charge_direction*9,y+6)]), tint, 2.5, true)
         elif move_name == "cleave":
             var angle := 0.0 if facing > 0 else PI
             draw_arc(Vector2.ZERO, 116, angle - 0.4, angle + 0.8, 32, tint, 3, true)
         elif move_name == "volley":
             for angle in ([-0.3, 0, 0.3] if phase_two else [-0.18, 0.18]):
                 draw_dashed_line(goal_direction.rotated(angle) * 30, goal_direction.rotated(angle) * 250, tint, 2, 8)
+        draw_set_transform(Vector2.ZERO)
+    if state == "recover" and trial == 0:
+        draw_arc(Vector2(0,-36), 10, 0, PI, 14, Color("#9eeac9"), 2.5, true)
     if state == "strike" and move_name == "cleave":
         var angle := 0.0 if facing > 0 else PI
         draw_arc(Vector2.ZERO, 110, angle - 0.4, angle + 0.8, 32, Color("#ffe2c9"), 8, true)

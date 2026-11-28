@@ -126,6 +126,13 @@ async function run() {
                     await page.waitForTimeout(100);
                     assert.notDeepEqual(await canvas.screenshot(), era, 'close restores gameplay');
                 }
+                const signature = page.waitForEvent('console', {predicate: message => message.text().includes('ECLIPSE SIGNATURE: ' + who), timeout:10000});
+                signature.catch(()=>{});
+                if (mobile) await tap(790,354);
+                else await page.keyboard.press('q');
+                await signature;
+                await page.waitForTimeout(80);
+                await canvas.screenshot({path:path.join(evidence, `web-${mobile ? 'touch' : 'desktop'}-signature-${chapter + 1}.png`)});
                 const before = await canvas.screenshot();
                 if (mobile) {
                     const session = await context.newCDPSession(page);
@@ -134,8 +141,8 @@ async function run() {
                     await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [direction] });
                     await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [direction, jump, sword] });
                     await page.waitForTimeout(220);
-                    await canvas.screenshot({ path: path.join(evidence, `web-touch-chapter-${chapter + 1}.png`) });
                     await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+                    await canvas.screenshot({ path: path.join(evidence, `web-touch-chapter-${chapter + 1}.png`) });
                 } else {
                     await page.keyboard.down('d');
                     await page.keyboard.down('Space');
@@ -146,13 +153,6 @@ async function run() {
                     await canvas.screenshot({ path: path.join(evidence, `web-desktop-chapter-${chapter + 1}.png`) });
                 }
                 assert.notDeepEqual(await canvas.screenshot(), before, 'movement / jump / attack changes rendered gameplay');
-                const signature = page.waitForEvent('console', {predicate: message => message.text().includes('ECLIPSE SIGNATURE: ' + who), timeout:10000});
-                signature.catch(()=>{});
-                if (mobile) await tap(790,354);
-                else await page.keyboard.press('q');
-                await signature;
-                await page.waitForTimeout(80);
-                await canvas.screenshot({path:path.join(evidence, `web-${mobile ? 'touch' : 'desktop'}-signature-${chapter + 1}.png`)});
                 if (chapter >= 3) {
                     for (const id of [0,3,4,1,5]) {
                         const art = page.waitForEvent('console',{predicate:message=>message.text().startsWith(`ECLIPSE ART: ${id+1} `),timeout:10000});
@@ -211,6 +211,15 @@ async function run() {
             else await page.keyboard.press('Escape');
             await page.waitForTimeout(130);
             assert.notDeepEqual(await canvas.screenshot(), runes, 'closing armory restores game rendering');
+            await tap(880, 102);
+            await page.waitForTimeout(200);
+            await tap(127, 444);
+            await page.waitForTimeout(200);
+            const preview = page.waitForEvent('console', {predicate: m => m.text().includes('ECLIPSE SKY: 3'), timeout: 12000});
+            preview.catch(() => {});
+            await tap(482, 424);
+            await preview;
+            await page.waitForTimeout(300);
             assert.deepEqual(errors, [], 'no browser or Godot runtime errors');
             await context.close();
         }

@@ -240,11 +240,39 @@ func _open_menu(page: int) -> void:
 
 func _use_anchor() -> void:
     var timeline: Node2D = game.sky.timeline
+    if game.story_mode:
+        var target := _story_anchor(plot.region)
+        if target == Vector2.INF: return
+        var region: int = plot.region
+        close()
+        game.demo_room_select.select(region)
+        game._start(game.character)
+        game.hero.position = game.sky.point(target) if region >= 3 else target + Vector2(region * 1920, 0)
+        game.hero.velocity = Vector2.ZERO
+        game.checkpoint = game.hero.position
+        game._snap_view()
+        game.sound.play_cue("light")
+        survey()
+        return
     var destination: Vector2 = timeline.atlas_destination()
     if destination == Vector2.INF: return
     close()
     timeline.use_atlas_anchor(destination)
     survey()
+
+func _story_anchor(region: int) -> Vector2:
+    if not game.story_mode or region < 0 or region >= 7 or region == current_region(): return Vector2.INF
+    if not region_visible(region): return Vector2.INF
+    var here := false
+    for pin in pins(current_region(), 0):
+        if pin.kind == "rest" and pin.live and local_position().distance_to(pin.at) < 76:
+            here = true
+            break
+    if not here: return Vector2.INF
+    var target := Vector2.INF
+    for pin in pins(region, 0):
+        if pin.kind == "rest" and pin.live: target = pin.at
+    return target
 
 func _zoom(amount: float) -> void:
     plot.magnify(amount, plot.size * 0.5)
@@ -272,8 +300,11 @@ func _refresh_text() -> void:
     eras.visible = region == 7
     var timeline: Node2D = game.sky.timeline
     var destination: Vector2 = timeline.atlas_destination() if region == 7 and atlas_era == current_era() else Vector2.INF
-    transit_button.visible = destination != Vector2.INF
-    if transit_button.visible:
+    var passage := _story_anchor(region) != Vector2.INF
+    transit_button.visible = passage or destination != Vector2.INF
+    if passage:
+        transit_button.text = "Đến trụ đã thắp"
+    elif transit_button.visible:
         transit_button.text = "Dịch chuyển · " + ("Đài Canh" if destination == timeline.WATCH_STOP else "Bờ Đá")
     description.size.x = 540 if transit_button.visible else 730
     for i in era_buttons.size():
@@ -301,7 +332,7 @@ func _refresh_text() -> void:
         for i in range(7):
             for room in Atlas.names(i).size():
                 if discovered.has(Atlas.key(i, room, 0)): seen += 1
-        description.text = "%d / 29 khu đã ghé   ·   %s" % [seen, "Chạm vùng đã ghé để xem địa hình" if game.story_mode else "Các màn luyện tập"]
+        description.text = "%d / 31 khu đã ghé   ·   %s" % [seen, "Chạm vùng đã ghé để xem địa hình" if game.story_mode else "Các màn luyện tập"]
         return
     var messages := PackedStringArray()
     for link in Atlas.links(region, atlas_era, repaired()):
@@ -405,6 +436,10 @@ func gate(region: int, kind: String, era: int) -> String:
         return ""
     var state: Dictionary = game.sky.progress[region - 3]
     match kind:
+        "lamp":
+            if not game.journey_complete: return "Thắp hải đăng để xuống bãi bồi"
+        "ferry":
+            if not state.ferry_arrived: return "Soi bãi bồi và chèo ghe sang bến"
         "exit":
             if not state.won: return "Hạ Thủ Hộ rồi tương tác với cổng đỉnh"
         "crystal":

@@ -84,3 +84,23 @@ Chọn **Đi cảnh** ở lượt đầu để mở sổ tay sáu ấn. Mỗi th
 Thợ Lưu Giữ kể về ghe của Tín. Đi thẳng qua khe đầu tiên ở Đường Chân Trời sẽ rơi xuống Hầm Chuông Triều. Nhặt lưỡi đồng bằng E, tới chuông và dùng ấn 5. Bậc đá mới dẫn lên mặt biển và kết truyện ở hải đăng thay đổi. Bậc bên trái luôn mở. Có thể thử riêng ở Luyện tập → Đường Chân Trời.
 
 Địa đồ có 29 khu trong bảy chương. Địa hình tĩnh được ghi theo phòng và thời đại khi khảo sát. Với dữ liệu V18, ghé lại phòng cũ để bổ sung nét địa hình vào bản lưu.
+
+## V20 · Ghe về Làng Trăng
+
+Hành trình của An hoặc Kha đi qua bảy chương. Sau khi thắp hải đăng, tiếp tục về phía đông. Rơi xuống Bãi Đèn Trôi, dùng Nguyệt Nhãn soi đèn trôi mắc dưới cầu, nhặt bằng E rồi nhảy lên bến gỗ. E trên ghe cho ghe chạy. Gặp Tín ở Bến Trở Về rồi tìm Thợ Lưu Giữ trong làng. Có thể vào thẳng bãi bồi qua Luyện tập → Thử đoạn kết. Tiến trình luyện tập tách khỏi lượt chơi chính.
+
+| Khoảng trống khi chơi V19 | Thay đổi trong V20 | Cách kiểm tra |
+| --- | --- | --- |
+| Chuyện chiếc ghe dừng khi hải đăng sáng | Hai khu ngoài trời và chuyến ghe có va chạm đưa Tín về nhà. Đối thoại kết thay đổi theo Chuông Triều, Hạt Vọng và số miền đã thắp trụ. | Lái cả hai nhân vật qua bảy boss. Thoát ở hải đăng và bến đông, mở lại và gặp Thợ Lưu Giữ. |
+| Di vật trên tán cây chưa thay đổi nơi khác | Hạt Vọng lấy từ nhánh trên của Rừng Vọng. Đem tới trụ ở Hầm Bóng, dùng Chuông Vọng để mọc hai bậc rễ có thể nhảy lên. Hạt đã lấy ở bản cũ vẫn dùng được. | Nhặt di vật bằng cả hai nhân vật. Nạp bản lưu cũ, đánh thức rễ, nhảy lên cả hai bậc rồi mở lại game. |
+| Quay lại trụ cũ phải đi lại từng cổng, đòn boss đầu chưa dễ đọc | Đứng bên trụ sáng và chọn một trụ đã mở trên địa đồ để đi nhanh. Vệt vàng báo hướng quét của boss. Đòn phong ấn nhắm theo độ cao người chơi. | Thử trụ đã mở, trụ khóa và mở bản đồ khi đứng xa. Qua từng trận boss bằng cả An và Kha. |
+
+Hành trình chính có 31 khu trên địa đồ. Bờ Đá với máy thời gian, bốn thú và tiệm Bà Lam vẫn là tuyến riêng qua mục Cỗ Máy.
+
+### Các mốc sau V20
+
+| Mốc | Tiêu chí để người chơi nghiệm thu |
+| --- | --- |
+| Hoạt họa chiến đấu | Phân biệt được chuẩn bị, va chạm và hồi thế của từng vũ khí khi tắt chữ. So ảnh chụp Godot cạnh tranh mẫu ở đúng tầm camera và đo nhịp khung hình trên máy thật. |
+| Giáp và truyền lõi | Mở kho, so sánh chỉ số, gắn món và thấy tác dụng trong trận. Đổi lại món cũ và mở lại game giữ đúng trang bị. |
+| Linh và tuyến thời gian | Gặp Linh qua nhiệm vụ và dùng năng lực kết hợp để mở đường quay lại. Hành động trong quá khứ đổi cả hình ảnh lẫn địa hình đi được ở tương lai. |

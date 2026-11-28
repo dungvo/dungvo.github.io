@@ -6,6 +6,8 @@ var director: Node2D
 var game: Node2D
 var root: Node2D
 var air_step_unlocked := false
+var roots_awake := false
+const ROOT_BED := Vector2(1010, 432)
 var claimed := [false, false, false]
 var opened := [false, false, false]
 var chapter := 0
@@ -91,6 +93,7 @@ func build(index: int) -> void:
             seal_body.add_child(game.Combat.rectangle(Vector2(12, 150)))
             root.add_child(seal_body)
     _sync_bridge()
+    if game.story_mode and chapter == 2 and roots_awake: _grow_root_steps()
     hint.text = ""
     queue_redraw()
 
@@ -147,6 +150,8 @@ func tick(delta: float) -> void:
             hint.text = TITLES[chapter] + (" · Đã tìm di vật" if claimed[chapter] else " · Nhảy lần hai giữa không trung; Q phá ấn")
         elif chapter == 2 and not opened[chapter]:
             hint.text = "Q cạnh ấn tím để làm hiện cầu tinh tú"
+    if game.story_mode and chapter == 2 and claimed[1] and not roots_awake and game.hero.position.distance_to(Vector2(base_x, 0) + ROOT_BED) < 110:
+        hint.text = "5 · Gọi Hạt Vọng thức dậy"
     if pulse > 0: queue_redraw()
 
 func interact() -> bool:
@@ -173,6 +178,8 @@ func interact() -> bool:
         game.sound.play_cue("victory")
         game.emit_impact(cache.position, Color("#ffd695"))
         game._say("DI VẬT · " + TITLES[chapter] + " — tuyệt kỹ hồi nhanh hơn, đã lưu", 4)
+        if game.story_mode and chapter == 1:
+            game._say("Hạt Vọng · Rung Chuông Vọng bên trụ Hầm Bóng để hạt nảy mầm.", 4)
         game._persist()
         print("ECLIPSE ROUTE: chapter %d relic claimed" % chapter)
         return true
@@ -198,6 +205,35 @@ func resonate(origin: Vector2) -> bool:
     print("ECLIPSE ROUTE: chapter %d seal opened" % chapter)
     return true
 
+func awaken_roots(at: Vector2) -> void:
+    if not game.story_mode or chapter != 2 or not claimed[1] or roots_awake: return
+    if at.distance_to(Vector2(base_x, 0) + ROOT_BED) > 100: return
+    roots_awake = true
+    _grow_root_steps()
+    game.emit_impact(Vector2(base_x, 0) + ROOT_BED, Color("#b4f6ab"))
+    game._say("Hạt Vọng nở hoa · Theo nhánh rễ lên cao", 3)
+    game._persist()
+    queue_redraw()
+
+func _grow_root_steps() -> void:
+    _platform(Vector2(915, 363), Vector2(107, 18))
+    _platform(Vector2(1002, 270), Vector2(103, 18))
+
+func _draw_vine() -> void:
+    var previous := Vector2(base_x + ROOT_BED.x, 451)
+    for i in range(1, 31):
+        var u := float(i) / 30.0
+        var knot := Vector2(base_x + 1010 - 46 * sin(u * TAU) + 42*u, 451 - 181*u)
+        draw_line(previous, knot, Color("#578579"), 4 - 2*u, true)
+        if i % 3 == 0:
+            var tip := knot + Vector2(13 if i % 2 == 0 else -13, -8)
+            draw_colored_polygon(PackedVector2Array([knot, tip + Vector2(0,5), tip, knot - Vector2(0,3)]), Color("#a7d793"))
+        if i % 10 == 0:
+            for petal in range(5):
+                draw_circle(knot + Vector2.from_angle(petal * TAU / 5) * 3, 2.7, Color("#f2b9cb"), true, -1, true)
+            draw_circle(knot, 2.1, Color("#ffdfa1"), true, -1, true)
+        previous = knot
+
 func _sync_bridge() -> void:
     for body in bridge_bodies:
         body.collision_layer = game.Combat.WORLD if opened[chapter] else 0
@@ -208,5 +244,7 @@ func clear_hint() -> void:
     hint.text = ""
 
 func _draw() -> void:
+    if not director.active: return
+    if chapter == 2 and game.story_mode and roots_awake: _draw_vine()
     if pulse <= 0 or not is_instance_valid(seal): return
     draw_arc(seal.position + Vector2(0, -16), 40 + (0.5 - pulse) * 180, 0, TAU, 48, Color("#dfbbffa0"), 3, true)

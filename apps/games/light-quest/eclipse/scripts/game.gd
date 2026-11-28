@@ -19,7 +19,7 @@ const MOBILE_WEB_FPS := 30
 const MOBILE_PARTICLE_BUDGET := 44
 const ROOM_W := 960.0
 const FLOOR_Y := 456.0
-const SAVE_FILE := "user://eclipse_chapters_v2.json"
+var save_file := "user://eclipse_chapters_v2.json"
 const SixArts := preload("res://scripts/six_arts.gd")
 const SkyCampaign := preload("res://scripts/sky_campaign.gd")
 var arts: Node2D
@@ -127,6 +127,7 @@ var time_mode := false
 var story_room := -1
 var story_hero := "An"
 var journey_complete := false
+var harbor_preview := false
 var practice_snapshot: Dictionary = {}
 var curtain: Control
 var atlas: CanvasLayer
@@ -451,6 +452,22 @@ func enter_practice(who: String) -> void:
         sky.progress[index - 3] = sky._blank()
     _start(who)
 
+func preview_harbor() -> void:
+    practice_snapshot = _progress_data().duplicate(true)
+    harbor_preview = true
+    time_mode = false
+    story_mode = true
+    met_npc = true
+    trials.wins[0] = true
+    journey_complete = true
+    sky.progress[3] = sky._blank()
+    sky.progress[3].won = true
+    sky.progress[3].guardian_down = true
+    demo_room_select.select(6)
+    _start(menu.chosen_hero)
+    _show_dialogue(false)
+    curtain.show_region("Bãi Đèn Trôi", "Đi về phía mặt trời mọc để tìm ghe của Tín")
+
 func enter_time_coast() -> void:
     story_mode = false
     time_mode = true
@@ -458,6 +475,7 @@ func enter_time_coast() -> void:
     _start("An")
 
 func show_front_menu() -> void:
+    harbor_preview = false
     if not practice_snapshot.is_empty():
         _apply_progress(practice_snapshot)
         practice_snapshot.clear()
@@ -505,7 +523,7 @@ func _start(who: String) -> void:
         notice_time = 0.0
         story_room = current_trial
         story_hero = character
-        curtain.show_region(atlas.Atlas.NAMES[story_room])
+        curtain.show_region(atlas.Atlas.NAMES[story_room], curtain.VERSES[story_room])
         _persist()
     crouch_touch.visible = time_mode
     control_art.crouch.visible = time_mode
@@ -1170,16 +1188,16 @@ func mark_chapter_complete(chapter_index: int) -> void:
 
 func _persist() -> void:
     if not save_enabled or not is_instance_valid(trials) or not practice_snapshot.is_empty(): return
-    var f := FileAccess.open(SAVE_FILE, FileAccess.WRITE)
+    var f := FileAccess.open(save_file, FileAccess.WRITE)
     if f:
         f.store_string(JSON.stringify(_progress_data()))
 
 func _progress_data() -> Dictionary:
-    return {"version":2, "journey_next":journey_next, "story_room":story_room, "story_hero":story_hero, "journey_complete":journey_complete, "atlas":atlas.discovered.keys(), "atlas_floors":atlas.floor_history, "timeline":sky.timeline.save_state(), "weapon":loadout.weapon, "favorite":loadout.favorite, "met_npc":met_npc, "moon_dash":moon_dash, "secrets":trials.secrets, "wins":trials.wins, "saved":trials.saved, "collected":trials.collected, "air_step":trials.routes.air_step_unlocked, "route_claimed":trials.routes.claimed, "route_opened":trials.routes.opened, "sky":sky.progress if is_instance_valid(sky) else []}
+    return {"version":2, "journey_next":journey_next, "story_room":story_room, "story_hero":story_hero, "journey_complete":journey_complete, "atlas":atlas.discovered.keys(), "atlas_floors":atlas.floor_history, "timeline":sky.timeline.save_state(), "weapon":loadout.weapon, "favorite":loadout.favorite, "met_npc":met_npc, "moon_dash":moon_dash, "secrets":trials.secrets, "wins":trials.wins, "saved":trials.saved, "collected":trials.collected, "air_step":trials.routes.air_step_unlocked, "route_claimed":trials.routes.claimed, "route_roots":trials.routes.roots_awake, "route_opened":trials.routes.opened, "sky":sky.progress if is_instance_valid(sky) else []}
 
 func _restore() -> void:
-    if not save_enabled or not FileAccess.file_exists(SAVE_FILE): return
-    var f := FileAccess.open(SAVE_FILE, FileAccess.READ)
+    if not save_enabled or not FileAccess.file_exists(save_file): return
+    var f := FileAccess.open(save_file, FileAccess.READ)
     if not f: return
     var data = JSON.parse_string(f.get_as_text())
     if not data is Dictionary or data.get("version") != 2: return
@@ -1208,6 +1226,7 @@ func _apply_progress(data: Dictionary) -> void:
             if fragments[i] is Array and fragments[i].size() == 2:
                 trials.collected[i] = [fragments[i][0] == true, fragments[i][1] == true]
     trials.routes.air_step_unlocked = data.get("air_step", false) == true
+    trials.routes.roots_awake = data.get("route_roots", false) == true
     for key in ["route_claimed", "route_opened"]:
         var values = data.get(key, [])
         if values is Array and values.size() == 3:

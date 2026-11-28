@@ -85,6 +85,7 @@ func _ready() -> void:
     _button(practice, Rect2(29, 186, 205, 51), "An", game.enter_practice.bind("An"), true)
     _button(practice, Rect2(244, 186, 205, 51), "Kha", game.enter_practice.bind("Kha"))
     _button(practice, Rect2(29, 268, 420, 43), "Về menu", show_home)
+    _button(practice, Rect2(29, 319, 420, 37), "Thử đoạn kết · Bến Trở Về", game.preview_harbor)
     show_home()
 
 func show_home() -> void:

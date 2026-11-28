@@ -11,7 +11,7 @@ func _run() -> void:
         for room in Atlas.bounds(region).size():
             var bounds: Rect2 = Atlas.bounds(region)[room]
             if not ensure(Atlas.locate(region, bounds.get_center(), 1, false) == room, "mapped area owns its collision coordinates"): return
-    if not ensure(tiles == 29 and map.current_room() == 0, "29 playable-area bounds across seven chapters"): return
+    if not ensure(tiles == 31 and map.current_room() == 0, "31 playable-area bounds across seven chapters"): return
     map.open()
     if not ensure(paused and map.plot.region == -1, "opening story atlas freezes game"): return
     var position_before: Vector2 = game.hero.position
@@ -52,6 +52,21 @@ func _run() -> void:
         if not ensure(game.current_trial == region, "west gate returns to previous mapped region"): return
         if region == 4:
             if not ensure(map.local_position().is_equal_approx(game.sky.story_exit() - Vector2(0, 24)), "mirrored Vườn Treo has correct atlas coordinates"): return
+
+    game.demo_room_select.select(1)
+    game._start("An")
+    game.trials.saved[1] = true
+    game.hero.position = Vector2(1920+1010,432)
+    game.trials.saved[0] = false
+    if not ensure(map._story_anchor(0) == Vector2.INF, "unlit destination holds"): return
+    game.trials.saved[0] = true
+    map.open()
+    map.select_region(0)
+    if not ensure(map.transit_button.visible, "linked lamps offer travel"): return
+    map._use_anchor()
+    if not ensure(game.current_trial == 0 and game.hero.position == Vector2(1010,432) and not paused, "return to village checkpoint"): return
+    game.hero.position.x += 200
+    if not ensure(map._story_anchor(1) == Vector2.INF, "cannot travel from any point in a room"): return
 
     game.story_mode = false
     game.time_mode = true

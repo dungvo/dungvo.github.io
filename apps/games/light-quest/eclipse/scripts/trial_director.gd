@@ -153,8 +153,9 @@ func begin(index: int) -> void:
     menu_button.text = "MENU" if game.story_mode else "MÀN CHƠI"
     menu_button.show()
     var roster: Array = [["wolf", "golem"], ["wolf", "bat"], ["golem", "mage"]][index]
-    game._spawn_enemy(roster[0], start + 440)
-    game._spawn_enemy(roster[1], start + 830)
+    if not (game.story_mode and index == 0 and game.sky.progress[3].homecoming):
+        game._spawn_enemy(roster[0], start + 440)
+        game._spawn_enemy(roster[1], start + 830)
     for i in range(2):
         var relic_x := 335.0 if i == 0 else 1120.0
         _relic("sigil", Vector2(start + relic_x, 375), "E · Mảnh ấn " + ("I" if i == 0 else "II"))
@@ -227,13 +228,30 @@ func tick(delta: float) -> void:
     if hud_clock <= 0:
         hud_clock = 0.1
         update_hud()
+        if game.story_mode: queue_redraw()
 
 func interact() -> bool:
     if not active: return false
+    if game.story_mode and selected == 0 and game.sky.progress[3].homecoming and game.hero.position.distance_to(Vector2(290,432)) < 80:
+        var tide: Dictionary = game.sky.progress[3]
+        var lamps := 0
+        for region in range(7):
+            for pin in game.atlas.pins(region, 0):
+                if pin.kind == "rest" and pin.live:
+                    lamps += 1
+                    break
+        game.dialogue_label.text = ("Tín · Mẹ nhận ra ghe mình nhờ tiếng Chuông Triều." if tide.tide_awake else "Tín · Khi thấy đèn của làng, em biết ghe đã về đúng bến.") + "\nThợ Lưu Giữ treo đèn lên mái nhà. %d/7 miền đã thắp trụ dẫn đường.\nHẾT · E để tiếp tục khám phá." % lamps
+        if routes.roots_awake:
+            game.dialogue_label.text = game.dialogue_label.text.replace("Thợ Lưu Giữ treo đèn lên mái nhà.", "Thợ Lưu Giữ đặt một nhành hoa Hầm Bóng bên đèn.")
+        game._show_dialogue(true)
+        return true
     if routes.interact(): return true
     if selected == 0 and not game.met_npc and game.hero.position.distance_to(Vector2(290, 432)) < 90:
         game.met_npc = true
-        game.dialogue_label.text = "Thợ Lưu Giữ · Ghe của Tín chưa về. Từ ngày chuông dưới vách biển im tiếng, ai còn nghe được bờ?\nHãy gom hai mảnh chuông trên bệ đá để qua cổng làng.\nE · Tiếp tục" if game.story_mode else "Thợ Lưu Giữ: Hai mảnh chuông nằm trên các bệ đá. Mang chúng đến Vệ Binh. Khi lưỡi kiếm lóe vàng, lướt qua đòn hoặc dùng L để phản đòn.\n\nE để đóng."
+        if game.story_mode:
+            game.dialogue_label.text = "Thợ Lưu Giữ · Ghe của Tín chưa về. Nhảy theo đom đóm lấy hai mảnh chuông.\n" + ("Khi Vệ Binh giơ kiếm, đợi nó lóe vàng rồi phản đòn bằng L." if game.character == "An" else "Khi Vệ Binh cúi vai, nhảy qua đường lao rồi bắn lúc nó dừng.") + "\nE · Lên đường"
+        else:
+            game.dialogue_label.text = "Thợ Lưu Giữ: Hai mảnh chuông nằm trên các bệ đá. Mang chúng đến Vệ Binh. Khi lưỡi kiếm lóe vàng, lướt qua đòn hoặc dùng L để phản đòn.\n\nE để đóng."
         game._show_dialogue(true)
         game._persist()
         return true
@@ -263,7 +281,7 @@ func interact() -> bool:
                     game.health = game.max_health
                     checkpoint_heal_ready = false
                 relic.used = true
-                game._say("Đã lưu. Hồi sinh sẽ đặt lại boss; hai mảnh ấn được giữ trong lượt.", 3)
+                game._say("Trụ đã thắp · Mở bản đồ, chọn miền có trụ sáng để quay lại.", 4)
         game._persist()
         update_hud()
         queue_redraw()
@@ -298,7 +316,7 @@ func boss_defeated() -> void:
     victory_text.text = BOSS_NAMES[selected] + " đã gục ngã.\nNguyệt Lướt đã thức tỉnh · Bí mật: %d/3\n%s" % [secrets.count(true), "Chuông lại ngân. Tiếng vọng dẫn vào rừng." if selected == 0 else ("Lang Vương để lộ cửa hầm ký ức." if selected == 1 else "Thời gian chuyển động. Ba miền đã được giải phóng.")]
     next_button.text = "Tiếp: " + (TITLES[selected + 1] if selected < 2 else "Tháp Gió")
     if game.story_mode:
-        game._say("Đã giải phóng miền này · đến cổng bên phải",5)
+        game._say(["Từ cổng phía đông vọng lại tiếng sói.", "Bầy sói nhường lối xuống đền ký ức.", "Gió lùa qua cửa tháp vừa mở."][selected], 4)
         update_hud()
         return
     var ending := create_tween()
@@ -372,6 +390,19 @@ func update_hud() -> void:
 
 func _draw() -> void:
     if not active: return
+    if game.story_mode and selected == 0:
+        var returning: bool = game.sky.progress[3].homecoming
+        if returning:
+            var ferry := preload("res://assets/eclipse/lantern-ferry.webp")
+            draw_texture_rect(ferry, Rect2(55, 380, 181, 74), false)
+        var destination := Vector2(290, 406) if not game.met_npc or returning else Vector2(335 if not collected[0][0] else 1120, 371)
+        if returning or not game.met_npc or sigils < 2:
+            var t: float = game.visual_clock
+            for i in range(9):
+                var u := fposmod(t*0.29 + float(i)/9, 1.0)
+                var p := destination + Vector2(-107*(1-u), -17*sin(PI*u) + 5*sin(t*2+i))
+                draw_circle(p, 6, Color("#ffd48225"), true, -1, true)
+                draw_circle(p, 1.8, Color("#ffe4a4"), true, -1, true)
     if is_instance_valid(barrier):
         var x := selected * 1920 + 1280
         draw_line(Vector2(x, -250), Vector2(x, 456), Color("#a4dbf580"), 4, true)
