@@ -22,6 +22,16 @@ Tín để dành một ngọn đèn cho người cha chưa về. Một lá thư 
 | Pháp Sư Bóng | Hầm Bóng | Tụ Quang, giảm hồi chiêu L từ 6 xuống 4,5 giây | 1 Tàn quang mỗi lần hạ |
 | Bảy thủ lĩnh | Một ở mỗi chương | Mỗi thủ lĩnh cho một Tinh hạch và giảm 0,12 giây hồi Q | Chỉ nhận một lần cho mỗi thủ lĩnh |
 
+| Thủ lĩnh | Năng lực riêng được giữ lại |
+| --- | --- |
+| Vệ Binh Chuông Tàn | Khiên Chuông bảo hộ nửa giây lúc dùng ấn 5 |
+| Lang Vương Vọng Âm | Nanh Vọng đánh trúng mục tiêu gần khi bắt đầu lướt K |
+| Kẻ Dệt Bóng | Hút Bóng hồi một máu khi hạ quái thường |
+| Người Gác Thiên Chung | Tơ Gió hồi lướt K khi móc ấn 3 thành công |
+| Lang Vương Tán Mây | Phấn Mây hồi một máu khi dùng ấn 4 |
+| Thủ Hộ Nhật Thực | Mạch Đỉnh tăng một sát thương ở điểm chạm đất của ấn 6 |
+| Vệ Binh Hải Đăng | Dư Đăng hồi một máu lúc dùng Q |
+
 Hạ quái thường là đủ để mở cả hai bậc vũ khí. Người chơi thích khám phá có thể lấy hạch trong thư để nâng nhanh hơn. Mỗi Tàn quang nạp 1 điểm, mỗi Tinh hạch nạp 3. Khi vũ khí sắp đầy, điểm dư trở về túi thành Tàn quang. Vật phẩm tự vào túi ngay khi hạ quái. Các điểm đã nạp thuộc về từng vũ khí.
 
 | Vũ khí đầy năng lượng | Tác dụng thêm khi dùng Q |
