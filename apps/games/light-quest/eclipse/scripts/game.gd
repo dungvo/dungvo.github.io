@@ -19,7 +19,8 @@ const MOBILE_WEB_FPS := 30
 const MOBILE_PARTICLE_BUDGET := 44
 const ROOM_W := 960.0
 const FLOOR_Y := 456.0
-var save_file := "user://eclipse_chapters_v2.json"
+const SAVE_FILE := "user://eclipse_chapters_v2.json"
+var save_file := SAVE_FILE
 const SixArts := preload("res://scripts/six_arts.gd")
 const SkyCampaign := preload("res://scripts/sky_campaign.gd")
 var arts: Node2D
