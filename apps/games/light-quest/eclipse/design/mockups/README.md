@@ -70,3 +70,12 @@ Góc trên trái có thanh sinh lực dài và thanh năng lượng kỹ năng. 
 [Tranh hướng dẫn sáu ấn](so-tay-sau-an.webp) · [Ảnh động từ sáu lần thi triển trong Godot](sau-an-godot.webp) · [Hình hiệu ứng dùng trong trận](sau-an-do-hoa.webp).
 
 [Tranh nền hầm](ham-chuong-trieu-minh-hoa.webp) · [Ảnh đánh thức Chuông Triều trong game](ham-chuong-trieu-godot.webp). Đi thẳng qua khe đầu của Đường Chân Trời để xuống hầm. Lấy lưỡi chuông bằng E rồi dùng ấn 5 cạnh chuông đồng.
+
+## Bến Trở Về · V20
+
+Bãi bồi nằm phía đông hải đăng. Khi Nguyệt Nhãn soi ra đèn của Tín, người chơi có thể đem đèn lên ghe và trở về Làng Trăng. Hai ảnh Godot bên dưới được chụp trong lúc chơi ở độ phân giải 960 × 540.
+
+| Tranh dùng trong game | Cảnh chơi thực tế |
+| --- | --- |
+| [Bến sông lúc bình minh](ben-tro-ve-tranh.webp) | [Soi đèn dưới cầu](bai-den-troi-godot.webp) |
+| [Ghe đèn lồng](ghe-long-den.webp) | [Qua sông bằng ghe](ben-tro-ve-godot.webp) |
