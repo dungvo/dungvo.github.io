@@ -20,7 +20,8 @@ var goal_direction := Vector2.LEFT
 var phase_two := false
 var phase_flash := 0.0
 var dealt_strike := false
-var recoil_tween: Tween
+var impact_direction := 1
+var rest_scale := Vector2.ONE
 var sprite: AnimatedSprite2D
 
 func _ready() -> void:
@@ -31,6 +32,7 @@ func _ready() -> void:
     add_child(Combat.rectangle(SIZES[kind]))
     Combat.add_hurtbox(self, Vector2(SIZES[kind]) * 0.94, Combat.HOSTILE_HURT)
     sprite = Art.attach_enemy(self)
+    rest_scale = sprite.scale
 
 func step(delta: float, game: Node2D) -> void:
     var had_flash := flash > 0 or phase_flash > 0
@@ -111,10 +113,19 @@ func step(delta: float, game: Node2D) -> void:
         velocity.x *= time_factor
         move_and_slide()
         velocity.x /= time_factor
-    if sprite != null:
-        sprite.flip_h = facing > 0
-        sprite.modulate = Color("#ffbeb9") if flash > 0 else (Color("#ffe19a") if state == "tell" else Color.WHITE)
+    _pose(0.0)
     if had_flash or state == "tell": queue_redraw()
+
+func _pose(sway: float) -> void:
+    var recoil := clampf(flash / 0.13, 0, 1)
+    var anticipation := 0.0
+    if state == "tell" and kind in ["wolf", "guardian"]:
+        anticipation = 1.0 - smoothstep(0.0, 0.32, clock)
+    sprite.flip_h = facing > 0
+    sprite.position.x = impact_direction * 8.0 * recoil - facing * anticipation * 4.0
+    sprite.rotation = sway + impact_direction * 0.105 * recoil
+    sprite.scale = rest_scale * Vector2(1.0 + 0.10 * anticipation, 1.0 - 0.12 * anticipation)
+    sprite.modulate = Color("#ffc6b7") if recoil > 0 else (Color("#ffe19a") if state == "tell" else Color.WHITE)
 
 func take_hit(amount: int, game: Node2D, contact_at := Vector2.INF) -> void:
     if state == "dead": return
@@ -158,6 +169,14 @@ func _draw() -> void:
         for angle in directions:
             var ray_end := goal_direction.rotated(angle) * (218.0 if kind == "guardian" else 160.0)
             draw_dashed_line(goal_direction * maxf(10, dimensions.x * 0.49), ray_end, Color("#df9fffaf"), 2.0, 8.0)
+    if kind == "wolf" and state == "tell":
+        # Reach plus the coming lunge, measured from the leading paw.
+        var end_x := facing * (52.0 + 310.0 * 0.25)
+        var paws_y := dimensions.y * 0.5 - 2
+        var tip := Vector2(end_x, paws_y)
+        draw_line(Vector2(0, paws_y), tip, Color("#281b32ca"), 5, true)
+        draw_line(Vector2(0, paws_y), tip, Color("#ffc58c"), 1.5, true)
+        draw_line(tip, tip - Vector2(facing * 9, 5), Color("#ffe6ac"), 2, true)
     if state == "tell":
         var radius := dimensions.x * 0.55 + 7.0 + sin(clock * 19.0) * 3.0
         draw_arc(Vector2(0, dimensions.y * 0.5 - 4), radius, PI + 0.12, TAU - 0.12, 28, Color("#ffbd65"), 3.0, true)

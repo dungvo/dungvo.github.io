@@ -85,6 +85,7 @@ var combo_window := 0.0
 var attack_buffer := 0.0
 var attack_windup := 0.0
 var attack_facing := 1
+var strike_emphasis := 0.0
 var hurt_time := 0.0
 var death_time := 0.0
 var shield_cooldown := 0.0
@@ -501,6 +502,7 @@ func _panel_style() -> StyleBoxFlat:
 
 func _start(who: String) -> void:
     flourish.reset()
+    strike_emphasis = 0.0
     vfx.clear()
     _set_crouch(false,true)
     character = who
@@ -619,6 +621,7 @@ func _physics_process(delta:float) -> void:
     i_frames = maxf(0, i_frames-delta)
     slash_time = maxf(0, slash_time-delta)
     blade_flash = maxf(0, blade_flash-delta)
+    strike_emphasis = maxf(0, strike_emphasis - delta)
     shake_time = maxf(0, shake_time-delta)
     boss_shield_time = maxf(0, boss_shield_time-delta)
     boss_pedestal_cooldown = maxf(0, boss_pedestal_cooldown-delta)
@@ -628,9 +631,14 @@ func _physics_process(delta:float) -> void:
     hurt_time = maxf(0, hurt_time - delta)
     shield_cooldown = maxf(0, shield_cooldown - delta)
     skill_time = maxf(0, skill_time - delta)
-    attack_buffer = maxf(0, attack_buffer - delta)
+    # Sample a tap before advancing the swing, on the same tick as keyboard J.
+    if touch.attack:
+        touch.attack = false
+        _request_attack()
     if attack_buffer > 0 and attack_cooldown <= 0:
         _attack()
+    else:
+        attack_buffer = maxf(0, attack_buffer - delta)
     if attack_windup > 0:
         attack_windup -= delta
         if attack_windup <= 0: _resolve_attack()
@@ -696,9 +704,6 @@ func _physics_process(delta:float) -> void:
         _burst(hero.position + Vector2(-facing*11,20), Color("#9bb6b6"), 2, 38.0)
     motion_state = _select_motion_state()
     _update_character_animation()
-    if touch["attack"]:
-        touch["attack"] = false
-        _request_attack()
     if touch["dash"]:
         touch["dash"] = false
         _dash()
@@ -768,12 +773,16 @@ func _refresh_effects() -> void:
 
 func _update_character_animation() -> void:
     var candidate := motion_state
-    if motion_state == "attack" and character == "An":
-        candidate = "attack_%d" % combo_step
-        var pose := 0 if attack_windup > 0.0 else (1 if slash_time > 0.075 else 2)
+    var basic_swing: bool = motion_state == "attack" and slash_time > 0 and burst_time <= 0 and skill_time <= 0 and arts.cast_clock <= 0
+    var pose := 0
+    if basic_swing:
+        candidate = "attack_%d" % combo_step if character == "An" else "staff_cast"
+        pose = 0 if attack_windup > 0 else (1 if blade_flash > 0.055 or strike_emphasis > 0 else 2)
+        if character == "Kha" and attack_windup <= 0:
+            pose = 1 if slash_time > 0.17 else 2
         actor_anim.animation = candidate
         actor_anim.pause()
-        actor_anim.set_frame_and_progress(pose, 0.0)
+        if actor_anim.frame != pose: actor_anim.set_frame_and_progress(pose, 0)
         anim_label = candidate
     if anim_label != candidate:
         anim_label = candidate
@@ -783,7 +792,14 @@ func _update_character_animation() -> void:
     actor_anim.speed_scale = clampf(absf(hero.velocity.x) / 210.0, 0.46, 1.28) if motion_state == "run" else 1.0
     var squeeze: float = ground_contact.compression if hero.is_on_floor() and motion_state in ["idle", "run"] else 0.0
     actor_anim.scale = Vector2(0.43 * (1.0 + squeeze * 0.08), (0.28 if crouched else 0.43) * (1.0 - squeeze * 0.12))
-    actor_anim.position.y = Hit.PLAYER_BODY.y * 0.5
+    # Compress around the boot line and transfer weight across it; collision stays on the body.
+    var shift := 0.0
+    if basic_swing:
+        var release := (5.0 + combo_step * 1.5) if character == "An" else 4.5
+        shift = (-3.0 if pose == 0 else (release if pose == 1 else 0.0)) * attack_facing
+        if pose == 0: actor_anim.scale *= Vector2(1.04, 0.95)
+        if pose == 1: actor_anim.scale *= Vector2(1.05, 0.99)
+    actor_anim.position = Vector2(shift, Hit.PLAYER_BODY.y * 0.5)
     actor_anim.rotation = -0.065 * facing if motion_state == "dash" and not hero.is_on_floor() else 0.0
 
 func _select_motion_state() -> String:
@@ -838,13 +854,7 @@ func enemy_feedback(foe: Node2D, slain: bool, point: Vector2, radius: float) -> 
     var at := point if point.is_finite() else foe.position - Vector2(forward * radius * 0.56, 2)
     shake_time = 0.09
     flourish.play(Flourish.CONTACT, at, forward, 82.0)
-    if not slain:
-        # Recoil moves the drawing, leaving combat timing and hurtboxes intact.
-        var body: AnimatedSprite2D = foe.sprite
-        body.rotation = 0.075 * forward
-        if foe.recoil_tween and foe.recoil_tween.is_valid(): foe.recoil_tween.kill()
-        foe.recoil_tween = body.create_tween()
-        foe.recoil_tween.tween_property(body, "rotation", 0.0, 0.14).set_trans(Tween.TRANS_SINE)
+    foe.impact_direction = forward
     if slain:
         flourish.play(Flourish.ASH, foe.position - Vector2(0, 8), forward, clampf(radius * 3.8, 98, 188))
         var ink := ShaderMaterial.new()
@@ -916,6 +926,8 @@ func _respawn() -> void:
     dash_time = 0.0
     coyote_clock = 0.0
     attack_windup = 0.0
+    strike_emphasis = 0.0
+    slash_time = 0.0
     burst_time = 0
     burst_hits.clear()
     attack_buffer = 0.0
@@ -933,11 +945,12 @@ func _respawn() -> void:
     _say("Hồi sinh tại điểm lưu gần nhất.", 2)
 
 func _request_attack() -> void:
-    if not started or dialogue.visible or death_time > 0: return
+    if not started or dialogue.visible or death_time > 0 or get_tree().paused or victory_panel.visible: return
     attack_buffer = 0.17
 
 func _attack() -> void:
     attack_buffer = 0.0
+    strike_emphasis = 0.0
     attack_facing = facing
     combo_step = (combo_step % 3) + 1 if combo_window > 0 and character == "An" else 1
     combo_window = 0.61
@@ -949,10 +962,10 @@ func _attack() -> void:
 func _resolve_attack() -> void:
     sound.play_cue("cast" if character == "Kha" else "slash", 1 + (combo_step - 1) * 0.08)
     if character == "Kha":
+        flourish.play(Flourish.CAST, hero.position, attack_facing, 42.0)
         spawn_bolt(hero.position, Vector2(loadout.BOLT_SPEED[loadout.weapon] * attack_facing, 0), true, 1 + loadout.damage_bonus(loadout.weapon))
         return
-    blade_flash = 0.16
-    flourish.play(Flourish.SWEEP, hero.position + Vector2(attack_facing * 43, -9), attack_facing, 94 + loadout.EXTRA_MELEE[loadout.weapon])
+    blade_flash = 0.11 if combo_step < 3 else 0.16
     var reach := Hit.attack_hitbox(hero.position, attack_facing, false)
     var extra: int = loadout.EXTRA_MELEE[loadout.weapon]
     reach = reach.grow_individual(extra if attack_facing < 0 else 0, 0, extra if attack_facing > 0 else 0, 0)
@@ -961,12 +974,27 @@ func _resolve_attack() -> void:
     elif combo_step == 3:
         var extension := 14.0
         reach = reach.grow_individual(extension if attack_facing < 0 else 0, 1, extension if attack_facing > 0 else 0, 5)
+    var tilt: float = [0.10, -0.34, 0.23][combo_step - 1]
+    flourish.play(Flourish.SWEEP, reach.get_center() + Vector2.UP * 6, attack_facing, reach.size.x, tilt)
     var space := get_world_2d().direct_space_state
+    var landed := false
     for hit in Combat.overlapping(space, reach, Combat.HOSTILE_HURT):
-        var foe: CharacterBody2D = hit.collider.get_parent()
-        if Combat.ray(space, hero.position, foe.position, Combat.WORLD).is_empty():
-            foe.take_hit((2 if combo_step == 3 else 1) + loadout.damage_bonus(loadout.weapon), self)
-            sound.play_cue("contact")
+        var area: Area2D = hit.collider
+        var shape: CollisionShape2D = area.get_child(0)
+        var box: RectangleShape2D = shape.shape
+        var size := box.size * shape.global_scale.abs()
+        var overlap := reach.intersection(Rect2(shape.global_position - size * 0.5, size))
+        if not overlap.has_area(): continue
+        var point := Vector2(overlap.position.x if attack_facing > 0 else overlap.end.x,
+            clampf(hero.position.y, overlap.position.y, overlap.end.y))
+        if not Combat.ray(space, hero.position, point, Combat.WORLD).is_empty(): continue
+        var foe: CharacterBody2D = area.get_parent()
+        var hp_before: int = foe.hp
+        foe.take_hit((2 if combo_step == 3 else 1) + loadout.damage_bonus(loadout.weapon), self, point)
+        landed = landed or foe.hp < hp_before
+    if landed:
+        strike_emphasis = 0.145 if combo_step == 3 else 0.102
+        sound.play_cue("contact", 0.81 if combo_step == 3 else 1.05)
 
 func _skill() -> void:
     if not started or dialogue.visible or shield_cooldown > 0 or death_time > 0: return

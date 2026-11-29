@@ -26,7 +26,9 @@ func tick(delta: float, player: Vector2) -> void:
     time += delta
     label.visible = player.distance_to(global_position) < 150 and not used
     visible = not used or kind == "checkpoint"
-    if visible: queue_redraw()
+    # Godot culls the pixels, but queue_redraw still rebuilds off-camera geometry.
+    if visible and get_viewport_rect().grow(75).has_point(get_global_transform_with_canvas().origin):
+        queue_redraw()
 
 func _draw() -> void:
     var glow := 0.15 + sin(time * 2.2) * 0.06

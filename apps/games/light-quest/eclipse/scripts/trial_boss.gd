@@ -61,8 +61,8 @@ func step(delta: float, game: Node2D) -> void:
             else:
                 velocity.x = 0
             if move_name in ["cleave", "rush", "pounce"]:
-                var reach := 116.0 if trial == 0 else 86.0
-                var area := Rect2(position + Vector2(0 if charge_direction > 0 else -reach, -28), Vector2(reach, 89))
+                var area := _melee_area()
+                area.position += position
                 if not dealt_strike: dealt_strike = game.enemy_strike(area, position)
             elif move_name == "seal" and not dealt_strike:
                 dealt_strike = true
@@ -89,13 +89,8 @@ func step(delta: float, game: Node2D) -> void:
     move_and_slide()
     velocity.x /= time_factor
     position.x = clampf(position.x, arena.x, arena.y)
-    sprite.flip_h = facing > 0
-    sprite.modulate = Color("#ffb9c4") if flash > 0 else (Color("#ffe2a4") if state == "tell" else Color.WHITE)
-    if state in ["patrol", "evade"]:
-        sprite.rotation = sin(game.visual_clock * 11) * 0.035
-    else:
-        sprite.rotation = 0
-    queue_redraw()
+    _pose(sin(game.visual_clock * 11) * 0.035 if state in ["patrol", "evade"] else 0.0)
+    if state in ["tell", "strike", "phase"]: queue_redraw()
 
 func _choose_attack(game: Node2D, target: Vector2) -> void:
     action_count += 1
@@ -118,6 +113,10 @@ func _choose_attack(game: Node2D, target: Vector2) -> void:
     combo_left = 1 if phase_two and move_name in ["cleave", "pounce"] else 0
     _set_state("tell", 0.84 if not phase_two else 0.68)
     game.sound.play_cue("phase", 1.25 if trial == 1 else 0.8)
+
+func _melee_area() -> Rect2:
+    var reach := 116.0 if trial == 0 else 86.0
+    return Rect2(Vector2(0 if charge_direction > 0 else -reach, -28), Vector2(reach, 89))
 
 func _begin_strike(game: Node2D) -> void:
     _set_state("strike", 0.38 if move_name in ["rush", "pounce"] else 0.22)
@@ -184,8 +183,14 @@ func _draw() -> void:
                 var x := charge_direction * extent * i / 4
                 draw_polyline(PackedVector2Array([Vector2(x-charge_direction*9,y-6), Vector2(x,y), Vector2(x-charge_direction*9,y+6)]), tint, 2.5, true)
         elif move_name == "cleave":
-            var angle := 0.0 if facing > 0 else PI
-            draw_arc(Vector2.ZERO, 116, angle - 0.4, angle + 0.8, 32, tint, 3, true)
+            var area := _melee_area()
+            var edge := area.end.x if charge_direction > 0 else area.position.x
+            var foot := Vector2(edge, SIZES[kind].y * 0.5 - 2)
+            draw_line(Vector2(0, foot.y), foot, Color("#331c35dc"), 7, true)
+            draw_line(Vector2(0, foot.y), foot, tint, 2.0, true)
+            draw_line(foot, foot + Vector2(0, -11), tint, 3.0, true)
+            var angle := 0.0 if charge_direction > 0 else PI
+            draw_arc(Vector2.ZERO, area.size.x, angle - 0.4, angle + 0.45, 24, tint, 3, true)
         elif move_name == "volley":
             for angle in ([-0.3, 0, 0.3] if phase_two else [-0.18, 0.18]):
                 draw_dashed_line(goal_direction.rotated(angle) * 30, goal_direction.rotated(angle) * 250, tint, 2, 8)

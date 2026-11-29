@@ -369,28 +369,30 @@ func update_hud() -> void:
     if not active: return
     game.chapter.text = TITLES[selected]
     game.hearts.show_health(game.health, game.max_health)
-    game.light_status.text = "Đã giải phóng" if wins[selected] else "Khám phá / đấu trường"
-    objective.text = ("Gặp Thợ Lưu Giữ · E" if selected == 0 and not game.met_npc else ("Thu mảnh ấn %d/2 · E gần pha lê" % sigils if sigils < 2 else "Đánh bại " + BOSS_NAMES[selected]))
-    if is_instance_valid(boss) and boss.state == "dead": objective.text = "Màn hoàn thành · Có thể tiếp tục tìm bí mật"
+    cooldowns.visible = not game.story_mode
+    mini_map.visible = not game.story_mode
     if game.story_mode:
         game.light_status.text = ""
         objective.text = ("E · Thợ Lưu Giữ" if not game.met_npc and selected == 0 else ("%d / 2 mảnh ấn" % sigils if sigils < 2 else "")) if not wins[selected] else ""
+    else:
+        game.light_status.text = "Đã giải phóng" if wins[selected] else "Khám phá / đấu trường"
+        objective.text = ("Gặp Thợ Lưu Giữ · E" if selected == 0 and not game.met_npc else ("Thu mảnh ấn %d/2 · E gần pha lê" % sigils if sigils < 2 else "Đánh bại " + BOSS_NAMES[selected]))
+        if is_instance_valid(boss) and boss.state == "dead": objective.text = "Màn hoàn thành · Có thể tiếp tục tìm bí mật"
+        var skills := "L · %s  %s\nK · Lướt  %s" % ["Phản đòn" if game.character == "An" else "Hồi quang / xung lực", "SẴN SÀNG" if game.shield_cooldown <= 0 else "%.1fs" % game.shield_cooldown, "SẴN SÀNG" if game.dash_cooldown <= 0 else "%.1fs" % game.dash_cooldown]
+        cooldowns.text = skills + "\nQ · %s  %s\n%s · Di vật %d/3" % ["Nguyệt Trảm" if game.character == "An" else "Tinh Bộ", "SẴN SÀNG" if game.burst_cooldown <= 0 else "%.1fs" % game.burst_cooldown, "Bước Gió" if routes.air_step_unlocked else "Tìm đền Bước Gió", routes.claimed.count(true)]
+        var local_x: float = game.hero.position.x - selected * 1920
+        mini_map.text = "LỐI ĐI  %d%%   ·   ẤN %d/2   ·   BÍ MẬT %s" % [clampi(int(local_x / 19.2), 0, 100), sigils, "ĐÃ TÌM" if secrets[selected] else "?"]
     boss_label.visible = is_instance_valid(boss) and boss.awake and boss.state != "dead"
     if boss_label.visible:
         boss_label.text = "%s · PHA %d\n%d / %d" % [BOSS_NAMES[selected], 2 if boss.phase_two else 1, boss.hp, boss.max_hp]
         boss_bar.max_value = boss.max_hp
         boss_bar.value = boss.hp
     boss_bar.visible = boss_label.visible
-    cooldowns.text = "L · %s  %s\nK · Lướt  %s" % ["Phản đòn" if game.character == "An" else "Hồi quang / xung lực", "SẴN SÀNG" if game.shield_cooldown <= 0 else "%.1fs" % game.shield_cooldown, "SẴN SÀNG" if game.dash_cooldown <= 0 else "%.1fs" % game.dash_cooldown]
-    cooldowns.visible = not game.story_mode
-    cooldowns.text += "\nQ · %s  %s\n%s · Di vật %d/3" % ["Nguyệt Trảm" if game.character == "An" else "Tinh Bộ", "SẴN SÀNG" if game.burst_cooldown <= 0 else "%.1fs" % game.burst_cooldown, "Bước Gió" if routes.air_step_unlocked else "Tìm đền Bước Gió", routes.claimed.count(true)]
     prompt.text = ""
     for relic in relics:
         if (not relic.used or relic.kind == "checkpoint") and relic.position.distance_to(game.hero.position) < 100:
             prompt.text = relic.caption
-    var local_x: float = game.hero.position.x - selected * 1920
-    mini_map.visible = not game.story_mode
-    mini_map.text = "LỐI ĐI  %d%%   ·   ẤN %d/2   ·   BÍ MẬT %s" % [clampi(int(local_x / 19.2), 0, 100), sigils, "ĐÃ TÌM" if secrets[selected] else "?"]
+
 
 func _draw() -> void:
     if not active: return

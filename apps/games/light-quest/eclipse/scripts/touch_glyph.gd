@@ -1,6 +1,6 @@
 extends Control
 ## The visual face sits over an independent TouchScreenButton.
-const INK := Color("#0b1729d9")
+const INK := Color("#0b172970")
 const GOLD := Color("#f1d294")
 const ICE := Color("#c6e7eb")
 var action := ""

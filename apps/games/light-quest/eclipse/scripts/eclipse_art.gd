@@ -68,7 +68,9 @@ static func actor_frames(is_kha: bool) -> SpriteFrames:
     _add(result, "hurt", HERO_STATES, HERO_CELL, [bank + 2], 4)
     _add(result, "death", HERO_STATES, HERO_CELL, [bank + 3], 4)
     _add(result, "attack", HEROES, HERO_CELL, [bank + 3], 6, false)
-    if not is_kha:
+    if is_kha:
+        _add(result, "staff_cast", HEROES, HERO_CELL, [bank, bank + 3, bank], 10, false)
+    else:
         for step in range(3):
             _add(result, "attack_%d" % (step + 1), AN_COMBO, Vector2i(256, 168), [step, step + 3], 12, false)
             result.add_frame("attack_%d" % (step + 1), cell(HEROES, 0, HERO_CELL))

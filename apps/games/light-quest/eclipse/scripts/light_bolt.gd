@@ -38,7 +38,10 @@ func step(delta: float, game: Node2D) -> void:
         return
     if collider is Area2D:
         if friendly:
-            collider.get_parent().take_hit(damage, game, hit.position)
+            var foe = collider.get_parent()
+            var hp_before: int = foe.hp
+            foe.take_hit(damage, game, hit.position)
+            if foe.hp < hp_before: game.sound.play_cue("contact", 1.32)
         else:
             game.damage_player(damage, global_position.x)
     if not friendly or not (collider is Area2D): game.emit_impact(hit.position, Color("#97edff") if friendly else Color("#c692ff"))
