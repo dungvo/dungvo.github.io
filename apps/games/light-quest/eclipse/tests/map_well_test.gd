@@ -34,6 +34,12 @@ func _play_well(who: String) -> bool:
     if not await _leap(BASE + 635,529,false): return false
     if not await _leap(BASE + 534,476,false): return false
     if not await _leap(BASE + 463,456,false): return false
+    if not await _walk_to(BASE + 581): return false
+    await _frames(35)
+    if not await _walk_to(BASE + 632): return false
+    game._interact()
+    if not check(game.hero.position.distance_to(Vector2(BASE+953,432)) < 4 and not game.trials.saved[2],
+        "outlet leads to the existing rest area without auto-claiming checkpoint"): return false
     game.queue_free()
     await process_frame
     game = load("res://scenes/main.tscn").instantiate()

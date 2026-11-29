@@ -22,8 +22,8 @@ Phạm vi mục tiêu gồm 10 chương, 64 khu, 30 loài quái thường, 14 bo
 
 ## Thứ tự xây và nghiệm thu
 
-1. **V24 · Giếng Bản Đồ.** Cho thấy bụi sáng cạnh vết nứt, dùng Thiên Giáng, đáp dưới giếng, đọc dấu nước và leo ra. Bài thử kiểm tra An và Kha, va chạm, bản đồ, thưởng một lần và mở lại bản lưu. Hình khối hiện tại dùng tranh nền sẵn có. Đường tắt nối trực tiếp với trụ nghỉ và phần mỹ thuật riêng còn trong lộ trình.
-2. **Khép vòng ba vùng đầu.** Dựng đường tắt giếng–trụ nghỉ, hai loài quái mới và hai kiểu vũ khí có đánh đổi. Mời người chưa biết lời giải chơi 15 phút, quan sát họ nhớ manh mối nào và có tự quay lại không.
+1. **V24 · Giếng Bản Đồ.** Cho thấy bụi sáng cạnh vết nứt, dùng Thiên Giáng, đáp dưới giếng, đọc dấu nước và leo ra. Bài thử kiểm tra An và Kha, va chạm, bản đồ, thưởng một lần và mở lại bản lưu. Hình khối hiện tại dùng tranh nền sẵn có. Đường cống dưới giếng dẫn tới Trụ Ký Ức sau khi đọc bản đồ. An và Kha đã đi qua cống trong bài thử. Phần mỹ thuật riêng còn trong lộ trình.
+2. **Khép vòng ba vùng đầu.** Bổ sung hai loài quái mới và hai kiểu vũ khí có đánh đổi. Mời người chưa biết lời giải chơi 15 phút, quan sát họ nhớ manh mối nào và có tự quay lại không.
 3. **V25 · Vườn Dây Neo và các vùng cao.** Dựng thử neo ở bệ an toàn trước, sau đó mới đưa vào vùng gió và chỗ có quái. Nghiệm thu bằng cả hai đường, quay lại từ trụ nghỉ và điều khiển cảm ứng.
 4. **V26 · Cầu Gió Đổi Chiều, rồi Bờ Đá Ba Thời.** Hoàn thiện mạch Tín đưa ghe về. Nối Cỗ Máy, Bà Lam và thú vào hành trình sau chương 7. Kiểm tra cùng một bến ở nhiều thời điểm bằng bản lưu cũ lẫn mới.
 5. **Linh, Bến Chìm, Hải Đăng Cuối Triều.** Dựng tuyến đầy đủ bằng hình khối trước. Linh cần cung, dây móc và một đoạn an toàn để học. Kết chính chơi được khi người chơi bỏ qua bí mật. Người đã đọc thư, sổ và bản đồ có thêm kết quả ở bến.

@@ -6,6 +6,8 @@ const WATCH_LAMP := Vector2(503, 403)
 const WATCH_LOG := Vector2(623, 143)
 const WELL_MOUTH := Vector2(581, 456)
 const WELL_CHART := Vector2(560, 580)
+const WELL_EXIT := Vector2(635, 580)
+const WELL_OUTLET := Vector2(953, 432)
 var well_hatch: StaticBody2D
 var well_cover: Node2D
 var well_art: Node2D
@@ -189,6 +191,8 @@ func tick(delta: float) -> void:
         var at: Vector2 = game.hero.position - Vector2(base_x, 0)
         if not game.echoes.well_open and at.distance_to(WELL_MOUTH) < 105:
             hint.text = "Bụi rơi qua vết nứt · 6 Thiên Giáng từ trên không"
+        elif game.echoes.well_chart and at.distance_to(WELL_EXIT) < 34:
+            hint.text = "E · Cống dẫn tới Trụ Ký Ức"
         elif game.echoes.well_open and at.distance_to(WELL_CHART) < 56:
             hint.text = "E · Bản đồ đường nước"
     if is_instance_valid(watch):
@@ -200,13 +204,21 @@ func tick(delta: float) -> void:
     if pulse > 0: queue_redraw()
 
 func interact() -> bool:
+    if chapter == 2 and game.echo_active() and game.echoes.well_chart and game.hero.position.distance_to(Vector2(base_x, 0) + WELL_EXIT) < 34:
+        game.hero.position = Vector2(base_x, 0) + WELL_OUTLET
+        game.hero.velocity = Vector2.ZERO
+        game._snap_view()
+        game.sound.play_cue("light")
+        game._say("Trụ Ký Ức · E để lưu ở trụ", 3)
+        return true
     if chapter == 2 and game.echo_active() and game.echoes.well_open and game.hero.position.distance_to(Vector2(base_x, 0) + WELL_CHART) < 50:
         if not game.echoes.well_chart:
             game.echoes.well_chart = true
+            well_art.queue_redraw()
             game.echoes.cores += 1
             game.sound.play_cue("victory")
             game._persist()
-        game.dialogue_label.text = "Bản đồ đường nước · Dòng chính đã đổi hướng dưới Cầu Đồng. Người gác đánh dấu lối ghe mới bằng ba đèn ở mép bãi, phía tháp gió.\nE · Cất bản đồ"
+        game.dialogue_label.text = "Bản đồ đường nước · Dòng chính đã đổi hướng dưới Cầu Đồng. Người gác đánh dấu lối ghe mới bằng ba đèn ở mép bãi, phía tháp gió. Rãnh nước bên phải thông tới Trụ Ký Ức.\nE · Cất bản đồ"
         game._show_dialogue(true)
         return true
     if is_instance_valid(watch) and game.echoes.watch_open and game.hero.position.distance_to(Vector2(base_x, 0) + WATCH_LOG) < 62:
