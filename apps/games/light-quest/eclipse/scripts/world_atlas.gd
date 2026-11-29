@@ -391,6 +391,7 @@ func local_position() -> Vector2:
 func current_room() -> int:
     var room := Atlas.locate(current_region(), local_position(), current_era(), repaired())
     if current_region() == 0 and room == 4 and not (game.echo_active() and game.echoes.loft_open): return 0
+    if current_region() == 1 and room == 4 and not (game.echo_active() and game.echoes.watch_open): return 0
     return room
 
 func survey() -> void:
@@ -434,6 +435,7 @@ func gate(region: int, kind: String, era: int) -> String:
             return "Dùng Bướm Đèn để bắc lối dưới cầu"
         return ""
     if region < 3:
+        if kind == "watch" and not game.echoes.watch_open: return "Đèn đá chưa đáp lại"
         if kind == "paw" and not game.echoes.loft_open: return "Vết chân dừng ở mái ngói"
         if kind == "wind" and not game.trials.routes.air_step_unlocked: return "Học Bước Gió tại đền xanh"
         if kind == "seal" and not game.trials.routes.opened[region]: return "Dùng Q phá ấn trên đường cao"

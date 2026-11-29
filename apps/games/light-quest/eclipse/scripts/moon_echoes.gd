@@ -4,7 +4,7 @@ const SPECIES := {
     "wolf": {"name":"Sói Bóng Tối", "art":0, "gift":"Dấu Chân Sói", "effect":"Lướt hồi nhanh hơn 25%. Dấu chân bạc mở một lối ở Làng Trăng.", "color":"#aac9f2"},
     "golem":{"name":"Golem Đá", "art":2, "gift":"Nhịp Đá", "effect":"Giảm thêm 0,7 giây hồi tuyệt kỹ Q.", "color":"#e8b27f"},
     "bat":  {"name":"Dơi Pha Lê", "art":5, "gift":"Tai Dơi", "effect":"Nguyệt Nhãn soi đèn xa hơn 90 bước. Có thể đọc chữ ở mặt sau một lá thư.", "color":"#d6a5eb"},
-    "mage": {"name":"Pháp Sư Bóng", "art":4, "gift":"Tụ Quang", "effect":"Hồi chiêu L sớm hơn 1,5 giây cho cả An và Kha.", "color":"#8fdcc8"}
+    "mage": {"name":"Pháp Sư Bóng", "art":4, "gift":"Tụ Quang", "effect":"Hồi chiêu L sớm hơn 1,5 giây. Nhịp Tụ Quang đánh thức đèn gác Rừng Vọng.", "color":"#8fdcc8"}
 }
 const FAUNA := [["wolf","golem"], ["wolf","bat"], ["golem","mage"], [], [], [], []]
 const BOSS_GIFTS := [
@@ -27,6 +27,8 @@ var charge := [0,0,0]
 var loft_open := false
 var letter := false
 var second_ink := false
+var watch_open := false
+var watch_report := false
 
 func known(kind: String) -> bool:
     return int(kills.get(kind, 0)) > 0
@@ -60,7 +62,8 @@ func feed(index: int, core: bool) -> bool:
 
 func save_state() -> Dictionary:
     return {"kills":kills.duplicate(), "trophies":trophies.duplicate(), "sparks":sparks, "cores":cores,
-        "charge":charge.duplicate(), "loft":loft_open, "letter":letter, "ink":second_ink}
+        "charge":charge.duplicate(), "loft":loft_open, "letter":letter, "ink":second_ink,
+        "watch_open":watch_open, "watch_report":watch_report}
 
 func restore(data: Dictionary) -> void:
     kills.clear()
@@ -80,3 +83,5 @@ func restore(data: Dictionary) -> void:
     loft_open = data.get("loft", false) == true
     letter = loft_open and data.get("letter", false) == true
     second_ink = letter and data.get("ink", false) == true
+    watch_open = known("mage") and data.get("watch_open", false) == true
+    watch_report = watch_open and data.get("watch_report", false) == true

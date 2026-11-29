@@ -243,6 +243,8 @@ func interact() -> bool:
         game.dialogue_label.text = ("Tín · Mẹ nhận ra ghe mình nhờ tiếng Chuông Triều." if tide.tide_awake else "Tín · Khi thấy đèn của làng, em biết ghe đã về đúng bến.") + "\nThợ Lưu Giữ treo đèn lên mái nhà. %d/7 miền đã thắp trụ dẫn đường.\nHẾT · E để tiếp tục khám phá." % lamps
         if game.echoes.second_ink:
             game.dialogue_label.text = "Tín · Mẹ nhận ra nét chữ của cha. Tấm bản đồ trong gác là đường cha tìm về." + "\n" + game.dialogue_label.text
+        if game.echoes.watch_report:
+            game.dialogue_label.text = "Tín · Con đọc sổ rồi. Từ mai con sẽ thắp đèn cho cả những ghe con chưa biết tên.\n" + game.dialogue_label.text
         if routes.roots_awake:
             game.dialogue_label.text = game.dialogue_label.text.replace("Thợ Lưu Giữ treo đèn lên mái nhà.", "Thợ Lưu Giữ đặt một nhành hoa Hầm Bóng bên đèn.")
         game._show_dialogue(true)

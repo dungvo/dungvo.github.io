@@ -1300,7 +1300,10 @@ func collect_echo(kind: String, at: Vector2) -> void:
     if has_boss_gift(2): echo_heal()
     var entry: Dictionary = echoes.SPECIES[kind]
     _burst(at, Color(entry.color), 12, 95)
-    _say(("+ " + str(entry.gift) + "   ·   " if first else "") + "+1 Tàn quang", 3 if first else 1.2)
+    var reward := ("+ " + str(entry.gift) + "   ·   " if first else "") + "+1 Tàn quang"
+    if first and kind == "mage":
+        reward += "   ·   Cùng dấu mực trên đèn đá ở Rừng Vọng"
+    _say(reward, 4.0 if first else 1.2)
     _persist()
 
 func _weapon_echo() -> void:

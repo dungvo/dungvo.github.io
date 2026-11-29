@@ -165,7 +165,9 @@ func cast(index: int, previous_anchor := Vector2.INF) -> bool:
     vfx.begin(selected, at, cast_facing, grapple_target)
     game._say(NAMES[selected] + " · " + USES[selected], 1.8)
     if selected == 3 and game.trials.active: game.trials.routes.read_hidden_ink(at)
-    if selected == 4 and game.trials.active: game.trials.routes.awaken_roots(at)
+    if selected == 4 and game.trials.active:
+        game.trials.routes.awaken_roots(at)
+        game.trials.routes.awaken_watch(at)
     update_hud()
     queue_redraw()
     print("ECLIPSE ART: %d %s" % [selected + 1, NAMES[selected]])

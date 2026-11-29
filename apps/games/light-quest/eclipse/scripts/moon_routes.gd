@@ -2,6 +2,9 @@ extends Node2D
 ## Optional routes are built from original art and real Godot collision bodies.
 const Relic := preload("res://scripts/trial_relic.gd")
 const TITLES := ["Mái Tháp Chuông", "Lối Tán Rừng", "Hành Lang Tinh Tú"]
+const WATCH_LAMP := Vector2(503, 403)
+const WATCH_LOG := Vector2(623, 143)
+var watch: Node2D
 var director: Node2D
 var game: Node2D
 var root: Node2D
@@ -101,6 +104,14 @@ func build(index: int) -> void:
         loft_art.ledger = game.echoes
         root.add_child(loft_art)
         if game.echoes.loft_open: _build_loft()
+    watch = null
+    if index == 1 and game.echo_active():
+        watch = preload("res://scripts/forest_watch.gd").new()
+        watch.position.x = base_x
+        watch.routes = self
+        watch.ledger = game.echoes
+        root.add_child(watch)
+        if game.echoes.watch_open: _build_watch()
     _sync_bridge()
     if game.story_mode and chapter == 2 and roots_awake: _grow_root_steps()
     hint.text = ""
@@ -166,9 +177,24 @@ func tick(delta: float) -> void:
             hint.text = "Trên gỗ có vết móng vừa cào." if not game.echoes.known("wolf") else "Vết chân sói dừng ở đây · Lướt K"
         elif game.echoes.loft_open and game.hero.position.distance_to(LETTER) < 68:
             hint.text = "E · Thư chưa gửi" if not game.echoes.letter else ("4 · Nghe mặt giấy" if game.echoes.known("bat") and not game.echoes.second_ink else "Mực dưới lớp sáp")
+    if is_instance_valid(watch):
+        var local: Vector2 = game.hero.position - Vector2(base_x, 0)
+        if local.distance_to(WATCH_LAMP) < 86 and not game.echoes.watch_open:
+            hint.text = "5 · Rung nhịp Tụ Quang vào đèn" if game.echoes.known("mage") else "Chuông đá im lặng · Một dấu tay phủ mực tím"
+        elif local.distance_to(WATCH_LOG) < 66 and game.echoes.watch_open:
+            hint.text = "E · Sổ người gác"
     if pulse > 0: queue_redraw()
 
 func interact() -> bool:
+    if is_instance_valid(watch) and game.echoes.watch_open and game.hero.position.distance_to(Vector2(base_x, 0) + WATCH_LOG) < 62:
+        if not game.echoes.watch_report:
+            game.echoes.watch_report = true
+            game.echoes.cores += 1
+            game.sound.play_cue("victory")
+            game._persist()
+        game.dialogue_label.text = "Sổ người gác · Đêm nước dâng, tôi buộc đèn dưới cầu để thuyền sau có dấu mà về. Tín tưởng đó là đèn của một người lạc. Thật ra, cha con đang dẫn cả đoàn ghe qua bãi cạn.\nE · Khép sổ"
+        game._show_dialogue(true)
+        return true
     if chapter == 0 and game.echo_active() and game.echoes.loft_open and game.hero.position.distance_to(LETTER) < 62:
         if not game.echoes.letter:
             game.echoes.letter = true
@@ -262,6 +288,25 @@ func awaken_roots(at: Vector2) -> void:
     game._say("Hạt Vọng nở hoa · Theo nhánh rễ lên cao", 3)
     game._persist()
     queue_redraw()
+
+func awaken_watch(at: Vector2) -> void:
+    if not is_instance_valid(watch) or game.echoes.watch_open: return
+    if at.distance_to(Vector2(base_x, 0) + WATCH_LAMP) > 105: return
+    if not game.echoes.known("mage"):
+        game._say("Chuông không đáp. Trên đá có dấu mực giống ấn của Pháp Sư Bóng.", 3.5)
+        return
+    game.echoes.watch_open = true
+    _build_watch()
+    watch.queue_redraw()
+    game.emit_impact(Vector2(base_x, 0) + WATCH_LAMP, Color("#ffdc9d"))
+    game._say("Đèn gác sáng. Một lối qua tán cây vừa hiện ra.", 3.0)
+    game._persist()
+
+func _build_watch() -> void:
+    _platform(Vector2(465, 343), Vector2(102, 18))
+    _platform(Vector2(547, 253), Vector2(103, 18))
+    _platform(Vector2(566, 165), Vector2(138, 20))
+    _platform(Vector2(700, 240), Vector2(116, 18))
 
 func _grow_root_steps() -> void:
     _platform(Vector2(915, 363), Vector2(107, 18))
