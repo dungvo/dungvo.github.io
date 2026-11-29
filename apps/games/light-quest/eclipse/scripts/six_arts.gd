@@ -205,6 +205,7 @@ func after_move() -> void:
         dive_time = 0
         var at: Vector2 = game.hero.position + Vector2(0, 24)
         if game.sky.active: game.sky.use_art(5, at)
+        elif game.trials.active: game.trials.routes.break_well(at)
         _damage(190, 4 if game.has_boss_gift(5) else 3, false)
         vfx.impact(at, game.facing)
         game.emit_impact(at, COLORS[5])

@@ -4,6 +4,11 @@ const Relic := preload("res://scripts/trial_relic.gd")
 const TITLES := ["Mái Tháp Chuông", "Lối Tán Rừng", "Hành Lang Tinh Tú"]
 const WATCH_LAMP := Vector2(503, 403)
 const WATCH_LOG := Vector2(623, 143)
+const WELL_MOUTH := Vector2(581, 456)
+const WELL_CHART := Vector2(560, 580)
+var well_hatch: StaticBody2D
+var well_cover: Node2D
+var well_art: Node2D
 var watch: Node2D
 var director: Node2D
 var game: Node2D
@@ -104,6 +109,9 @@ func build(index: int) -> void:
         loft_art.ledger = game.echoes
         root.add_child(loft_art)
         if game.echoes.loft_open: _build_loft()
+    well_hatch = null
+    well_art = null
+    if index == 2: _build_well()
     watch = null
     if index == 1 and game.echo_active():
         watch = preload("res://scripts/forest_watch.gd").new()
@@ -177,6 +185,12 @@ func tick(delta: float) -> void:
             hint.text = "Trên gỗ có vết móng vừa cào." if not game.echoes.known("wolf") else "Vết chân sói dừng ở đây · Lướt K"
         elif game.echoes.loft_open and game.hero.position.distance_to(LETTER) < 68:
             hint.text = "E · Thư chưa gửi" if not game.echoes.letter else ("4 · Nghe mặt giấy" if game.echoes.known("bat") and not game.echoes.second_ink else "Mực dưới lớp sáp")
+    if chapter == 2 and game.echo_active():
+        var at: Vector2 = game.hero.position - Vector2(base_x, 0)
+        if not game.echoes.well_open and at.distance_to(WELL_MOUTH) < 105:
+            hint.text = "Bụi rơi qua vết nứt · 6 Thiên Giáng từ trên không"
+        elif game.echoes.well_open and at.distance_to(WELL_CHART) < 56:
+            hint.text = "E · Bản đồ đường nước"
     if is_instance_valid(watch):
         var local: Vector2 = game.hero.position - Vector2(base_x, 0)
         if local.distance_to(WATCH_LAMP) < 86 and not game.echoes.watch_open:
@@ -186,6 +200,15 @@ func tick(delta: float) -> void:
     if pulse > 0: queue_redraw()
 
 func interact() -> bool:
+    if chapter == 2 and game.echo_active() and game.echoes.well_open and game.hero.position.distance_to(Vector2(base_x, 0) + WELL_CHART) < 50:
+        if not game.echoes.well_chart:
+            game.echoes.well_chart = true
+            game.echoes.cores += 1
+            game.sound.play_cue("victory")
+            game._persist()
+        game.dialogue_label.text = "Bản đồ đường nước · Dòng chính đã đổi hướng dưới Cầu Đồng. Người gác đánh dấu lối ghe mới bằng ba đèn ở mép bãi, phía tháp gió.\nE · Cất bản đồ"
+        game._show_dialogue(true)
+        return true
     if is_instance_valid(watch) and game.echoes.watch_open and game.hero.position.distance_to(Vector2(base_x, 0) + WATCH_LOG) < 62:
         if not game.echoes.watch_report:
             game.echoes.watch_report = true
@@ -288,6 +311,41 @@ func awaken_roots(at: Vector2) -> void:
     game._say("Hạt Vọng nở hoa · Theo nhánh rễ lên cao", 3)
     game._persist()
     queue_redraw()
+
+func _build_well() -> void:
+    var open: bool = game.echo_active() and game.echoes.well_open
+    if not open:
+        var rect := Rect2(base_x + 500, 456, 162, 100)
+        well_hatch = StaticBody2D.new()
+        well_hatch.position = rect.get_center()
+        well_hatch.collision_layer = game.Combat.WORLD
+        well_hatch.add_child(game.Combat.rectangle(rect.size))
+        root.add_child(well_hatch)
+        well_cover = game.scenery.surface(rect, root, true)
+        well_cover.collider = well_hatch
+    if not game.echo_active(): return
+    well_art = preload("res://scripts/map_well.gd").new()
+    well_art.position.x = base_x
+    well_art.z_index = -2
+    well_art.ledger = game.echoes
+    root.add_child(well_art)
+    _platform(Vector2(494, 604), Vector2(174, 21))
+    _platform(Vector2(614, 529), Vector2(46, 17))
+    _platform(Vector2(507, 476), Vector2(58, 18))
+
+func break_well(at: Vector2) -> bool:
+    if chapter != 2 or not game.echo_active() or not is_instance_valid(well_hatch): return false
+    var mouth := Vector2(base_x, 0) + WELL_MOUTH
+    if absf(at.x - mouth.x) > 63 or absf(at.y - mouth.y) > 6: return false
+    game.echoes.well_open = true
+    well_cover.queue_free()
+    well_hatch.collision_layer = 0
+    well_hatch.queue_free()
+    well_hatch = null
+    well_art.queue_redraw()
+    game._persist()
+    game._say("Sàn vỡ · Có ánh đèn dưới giếng.", 3)
+    return true
 
 func awaken_watch(at: Vector2) -> void:
     if not is_instance_valid(watch) or game.echoes.watch_open: return

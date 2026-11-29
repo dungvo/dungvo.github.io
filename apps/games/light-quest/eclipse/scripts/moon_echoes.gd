@@ -27,6 +27,8 @@ var charge := [0,0,0]
 var loft_open := false
 var letter := false
 var second_ink := false
+var well_open := false
+var well_chart := false
 var watch_open := false
 var watch_report := false
 
@@ -63,7 +65,7 @@ func feed(index: int, core: bool) -> bool:
 func save_state() -> Dictionary:
     return {"kills":kills.duplicate(), "trophies":trophies.duplicate(), "sparks":sparks, "cores":cores,
         "charge":charge.duplicate(), "loft":loft_open, "letter":letter, "ink":second_ink,
-        "watch_open":watch_open, "watch_report":watch_report}
+        "well_open":well_open, "well_chart":well_chart, "watch_open":watch_open, "watch_report":watch_report}
 
 func restore(data: Dictionary) -> void:
     kills.clear()
@@ -83,5 +85,7 @@ func restore(data: Dictionary) -> void:
     loft_open = data.get("loft", false) == true
     letter = loft_open and data.get("letter", false) == true
     second_ink = letter and data.get("ink", false) == true
+    well_open = data.get("well_open", false) == true
+    well_chart = well_open and data.get("well_chart", false) == true
     watch_open = known("mage") and data.get("watch_open", false) == true
     watch_report = watch_open and data.get("watch_report", false) == true

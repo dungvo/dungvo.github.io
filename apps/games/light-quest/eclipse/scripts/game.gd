@@ -183,7 +183,11 @@ func _make_stage() -> void:
     ]
     for r in range(7):
         var ox := float(r) * ROOM_W
-        _solid(Rect2(ox, FLOOR_Y, ROOM_W, 100))
+        if r == 4:
+            _solid(Rect2(ox, FLOOR_Y, 500, 100))
+            _solid(Rect2(ox + 662, FLOOR_Y, ROOM_W - 662, 100))
+        else:
+            _solid(Rect2(ox, FLOOR_Y, ROOM_W, 100))
         var platforms: Array = ledges[r] if r % 2 == 0 else [Vector2(143, 159)]
         for ledge in platforms:
             _solid(Rect2(ox + ledge.x, 375, ledge.y, 25), true)

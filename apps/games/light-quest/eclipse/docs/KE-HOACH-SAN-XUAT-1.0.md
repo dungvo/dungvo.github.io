@@ -1,0 +1,40 @@
+# Eclipse · Kế hoạch sản xuất 1.0
+
+Phạm vi mục tiêu gồm 10 chương, 64 khu, 30 loài quái thường, 14 boss (10 chính và 4 tùy chọn), 18 kỹ năng chủ động (6 ấn chung và 4 chiêu mỗi nhân vật), 24 năng lực thừa hưởng, 18 vũ khí, 30 nhiệm vụ (10 chính, 14 phụ, 6 bí mật), 42 loại vật phẩm, 12 NPC và 4 thú. An, Kha và Linh có sáu vũ khí mỗi người. V24 là mốc phát triển. Tên 1.0 dành cho bản chiến dịch hoàn chỉnh.
+
+## Phân bổ nội dung theo chương
+
+| Chương | Khu | Loài mới | Boss chính/phụ | Vũ khí mới | Nhiệm vụ chính/phụ/bí mật |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Làng Trăng | 6 | 3 | 1/0 | 2 | 1/2/1 |
+| Rừng Vọng | 6 | 3 | 1/1 | 2 | 1/2/1 |
+| Hầm Bóng | 7 | 4 | 1/1 | 2 | 1/2/1 |
+| Tháp Gió | 6 | 3 | 1/0 | 2 | 1/1/0 |
+| Vườn Treo | 7 | 3 | 1/1 | 2 | 1/1/1 |
+| Đỉnh Nguyệt | 6 | 3 | 1/0 | 1 | 1/1/0 |
+| Đường Chân Trời | 7 | 3 | 1/0 | 1 | 1/1/1 |
+| Bờ Đá Ba Thời | 7 | 3 | 1/1 | 2 | 1/2/1 |
+| Bến Chìm | 6 | 3 | 1/0 | 2 | 1/1/0 |
+| Hải Đăng Cuối Triều | 6 | 2 | 1/0 | 2 | 1/1/0 |
+| Tổng | 64 | 30 | 10/4 | 18 | 10/14/6 |
+
+“Loài mới” và “vũ khí mới” ở đây là lần đầu gặp trong hành trình, gồm cả những món đã có ở V23. Phân bổ có thể dịch chuyển giữa chương khi chơi thử. Mỗi loài có ít nhất một dấu báo và một cách đối phó riêng. Mỗi vũ khí có khác biệt về tầm, nhịp hoặc cách kiểm soát trận và một biến thể mở khi nạp đầy.
+
+## Thứ tự xây và nghiệm thu
+
+1. **V24 · Giếng Bản Đồ.** Cho thấy bụi sáng cạnh vết nứt, dùng Thiên Giáng, đáp dưới giếng, đọc dấu nước và leo ra. Bài thử kiểm tra An và Kha, va chạm, bản đồ, thưởng một lần và mở lại bản lưu. Hình khối hiện tại dùng tranh nền sẵn có. Đường tắt nối trực tiếp với trụ nghỉ và phần mỹ thuật riêng còn trong lộ trình.
+2. **Khép vòng ba vùng đầu.** Dựng đường tắt giếng–trụ nghỉ, hai loài quái mới và hai kiểu vũ khí có đánh đổi. Mời người chưa biết lời giải chơi 15 phút, quan sát họ nhớ manh mối nào và có tự quay lại không.
+3. **V25 · Vườn Dây Neo và các vùng cao.** Dựng thử neo ở bệ an toàn trước, sau đó mới đưa vào vùng gió và chỗ có quái. Nghiệm thu bằng cả hai đường, quay lại từ trụ nghỉ và điều khiển cảm ứng.
+4. **V26 · Cầu Gió Đổi Chiều, rồi Bờ Đá Ba Thời.** Hoàn thiện mạch Tín đưa ghe về. Nối Cỗ Máy, Bà Lam và thú vào hành trình sau chương 7. Kiểm tra cùng một bến ở nhiều thời điểm bằng bản lưu cũ lẫn mới.
+5. **Linh, Bến Chìm, Hải Đăng Cuối Triều.** Dựng tuyến đầy đủ bằng hình khối trước. Linh cần cung, dây móc và một đoạn an toàn để học. Kết chính chơi được khi người chơi bỏ qua bí mật. Người đã đọc thư, sổ và bản đồ có thêm kết quả ở bến.
+6. **Nghiệm thu 1.0.** Rà danh mục theo bảng, chơi toàn chiến dịch với ba nhân vật, đo thời gian quay lại đoạn khó và thử Safari iPhone 13 mini thật. So khung Godot với mockup cạnh nhau ở cùng tỷ lệ. Kiểm tra lại trên Pages sau khi phát hành.
+
+Câu hỏi xuyên suốt là vì sao cha Tín giấu đèn dưới cầu. Vết nứt trong V24 dẫn xuống bản đồ cho thấy lòng sông đã đổi hướng và mở manh mối về ba đèn ở mép bãi. Chòi Đèn Tắt cho biết ai từng được dẫn về. Cỗ Máy cho người chơi nhìn thấy hệ quả của việc đổi đường nước. Ở hồi cuối, những việc đã làm quyết định bến nào sáng trong cảnh đoàn tụ.
+
+Sau 1.0, nhánh 1.1–1.3 mở thêm nhiệm vụ và đường ẩn trong vùng cũ. Bản 2.0 có thể mở một hành trình qua biển. Cần chọn phạm vi 2.0 từ phản hồi bản 1.0.
+
+## Cách tiếp tục giữa các phiên
+
+Khi Dũng nói “tiếp”, đọc kế hoạch này, đối chiếu HEAD của nhánh `feature/eclipse-godot-room-select-v1`, PR #85 và manifest của Pages. Chọn phần chơi nhỏ nhất còn thiếu trên đường tới 1.0. Tự lên thiết kế, dựng hoặc sửa mockup khi cần, triển khai trong Godot, chơi và review. Nếu chưa đạt, sửa cả phương án lẫn bản chơi rồi kiểm thử lại. Chủ động quyết định các lựa chọn triển khai thường ngày.
+
+Ghi lại mốc, tiêu chí đã kiểm tra, bằng chứng và việc còn thiếu vào kế hoạch hoặc tài liệu của mốc. Đi qua các vòng này tới khi đạt nghiệm thu 1.0. Phát hành bản 1.0 khi chiến dịch đủ nội dung, thử từ đầu tới kết truyện, kiểm tra lưu và tải lại, và xác nhận gói chạy đúng trên Pages. Báo rõ giới hạn kiểm thử thiết bị nếu không có Safari iPhone thật. Chỉ thông báo “vào chơi bản đầy đủ” khi 1.0 thực sự phát hành. Link của bản thử giữa chừng phải ghi đúng mốc.

@@ -435,6 +435,7 @@ func gate(region: int, kind: String, era: int) -> String:
             return "Dùng Bướm Đèn để bắc lối dưới cầu"
         return ""
     if region < 3:
+        if kind == "well" and not game.echoes.well_open: return "Sàn nứt · Thiên Giáng"
         if kind == "watch" and not game.echoes.watch_open: return "Đèn đá chưa đáp lại"
         if kind == "paw" and not game.echoes.loft_open: return "Vết chân dừng ở mái ngói"
         if kind == "wind" and not game.trials.routes.air_step_unlocked: return "Học Bước Gió tại đền xanh"

@@ -8,7 +8,7 @@ const COLORS := ["#bd96df", "#9bc99e", "#ceb49b", "#8bbfdd",
 const LOW_NAMES := [
     ["Ngõ Làng", "Mái Tháp Chuông", "Trụ Ký Ức", "Sân Chuông Tàn", "Gác Gửi Thư"],
     ["Bìa Rừng", "Lối Tán Rừng", "Trụ Tiếng Vọng", "Hang Lang Vương", "Chòi Đèn Tắt"],
-    ["Cửa Hầm", "Hành Lang Tinh Tú", "Trụ Ký Ức", "Điện Dệt Bóng"]
+    ["Cửa Hầm", "Hành Lang Tinh Tú", "Trụ Ký Ức", "Điện Dệt Bóng", "Giếng Bản Đồ"]
 ]
 const HIGH_NAMES := [
     ["Chân Tháp", "Tầng Mây", "Phòng Di Vật", "Thiên Chung"],
@@ -49,6 +49,7 @@ static func names(region: int) -> Array:
 static func bounds(region: int) -> Array:
     if region == 0: return LOW_WORLD + [Rect2(246,-110,322,278)]
     if region == 1: return LOW_WORLD + [Rect2(448, 45, 261, 125)]
+    if region == 2: return LOW_WORLD + [Rect2(490,477,180,145)]
     if region < 3: return LOW_WORLD
     if region < 6: return HIGH_WORLD
     return COAST_WORLD if region == 6 else TIME_WORLD
@@ -56,6 +57,7 @@ static func bounds(region: int) -> Array:
 static func boxes(region: int) -> Array:
     if region == 0: return LOW_DRAW + [Rect2(45,58,129,65)]
     if region == 1: return LOW_DRAW + [Rect2(49, 61, 133, 65)]
+    if region == 2: return LOW_DRAW + [Rect2(63,269,126,61)]
     if region < 3: return LOW_DRAW
     if region < 6: return HIGH_DRAW
     return COAST_DRAW if region == 6 else TIME_DRAW
@@ -101,6 +103,7 @@ static func links(region: int, era: int, repaired: bool) -> Array:
         var paths := [[0, 2, ""], [0, 1, "wind"], [1, 2, "seal"], [2, 3, "sigils"]]
         if region == 0: paths.append([0, 4, "paw"])
         if region == 1: paths.append_array([[0, 4, "watch"], [4, 1, "watch"]])
+        if region == 2: paths.append([0, 4, "well"])
         return paths
     if region < 6: return [[0, 1, "crystal"], [1, 2, "bell"], [2, 3, "relic"]]
     if region == 6: return [[0, 1, "coast1"], [1, 2, "coast2"], [2, 3, "warden"], [0, 4, ""], [3, 5, "lamp"], [5, 6, "ferry"]]
@@ -115,7 +118,7 @@ static func links(region: int, era: int, repaired: bool) -> Array:
 const WORLD_ROOMS := [
     [Rect2(17,132,49,23), Rect2(76,100,58,20), Rect2(80,146,45,23), Rect2(141,136,46,26), Rect2(17,96,43,20)],
     [Rect2(209,123,43,22), Rect2(250,69,58,21), Rect2(258,110,42,21), Rect2(322,102,44,27), Rect2(211,88,38,18)],
-    [Rect2(174,218,50,19), Rect2(239,190,51,20), Rect2(243,238,45,22), Rect2(318,237,48,30)],
+    [Rect2(174,218,50,19), Rect2(239,190,51,20), Rect2(243,238,45,22), Rect2(318,237,48,30), Rect2(179,254,43,21)],
     [Rect2(410,183,53,22), Rect2(428,137,38,23), Rect2(400,91,45,23), Rect2(429,48,40,23)],
     [Rect2(492,152,54,20), Rect2(515,112,43,22), Rect2(493,74,40,19), Rect2(525,36,51,19)],
     [Rect2(600,118,49,20), Rect2(637,85,43,21), Rect2(610,53,37,18), Rect2(648,23,47,21)],
