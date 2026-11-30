@@ -39,6 +39,34 @@ func _route(who: String) -> bool:
     game._interact()
     await _frames(35)
     if not check(game.sea.chain_cut and not is_instance_valid(game.sea.port.gate),"aimed arrow breaks the physical chain"): return false
+    if not await _walk_to(base+5450): return false
+    game._interact()
+    if not check(game.sea.port_rest,"save in the dry pump station"): return false
+    if not await _walk_to(base+5608): return false
+    await _frames(45)
+    game._interact()
+    if not check(game.sea.ticket,"collect passenger ticket under the grating"): return false
+    game._interact()
+    if not await _leap(base+5660,521,false): return false
+    if not await _leap(base+5730,456,false): return false
+    if not await _walk_to(base+5783): return false
+    if not await _defeat_sky_boss(3,who): return false
+    if not check(game.sea.warden_down and game.has_boss_gift(8),"defeat the sluice keeper in both phases"): return false
+    if not await _walk_to(base+6360): return false
+    game._interact()
+    if not check(game.sea.ledger and "Hải Đăng Cuối Triều" in game.dialogue_label.text,"recover father's ledger and key"): return false
+    game._interact()
+    var awarded: int = game.echoes.cores
+    game._interact()
+    if not check(game.echoes.cores == awarded,"ledger reward cannot be farmed"): return false
+    game._interact()
+    for i in range(6):
+        if not check(game.atlas.visited(8,i),"discover port room "+str(i)): return false
+    game.atlas.open()
+    game.atlas.select_region(-1)
+    game.atlas.select_region(8)
+    game.atlas._open_bestiary()
+    game.loadout.close()
     game.trials.return_menu()
     game.queue_free()
     await process_frame
@@ -47,6 +75,8 @@ func _route(who: String) -> bool:
     root.add_child(game)
     game.enter_journey(who)
     if not check(game.sea.in_port and game.sea.chain_cut and game.sea.rescued and game.character==who,"resume in port with rescue preserved"): return false
+    if not check(game.sea.ledger and game.sea.ticket and game.hero.position == game.sky.point(game.sea.Port.REST),"reload at dry station with both documents"): return false
+    if not await _walk_to(base+4080): return false
     game._interact()
     if not check(not game.sea.in_port and game.sea.active,"return to the buoy"): return false
     game.queue_free()

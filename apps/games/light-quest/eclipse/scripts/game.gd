@@ -1125,6 +1125,7 @@ func _dash() -> void:
     if echo_active() and echoes.known("wolf"):
         dash_cooldown *= 0.75
         trials.routes.try_open_loft(hero.position)
+    if has_boss_gift(8): i_frames = maxf(i_frames,0.36)
     if has_boss_gift(1): _skill_damage(100, 1)
     dash_time=0.18 if moon_dash else 0.13
     if attack_windup > 0:

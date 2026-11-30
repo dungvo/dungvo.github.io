@@ -31,5 +31,17 @@ module.exports = async function seaWeb({page,base,mobile,tap,at}) {
     }
     await transition(village,interact);
     await persisted(0);
+    await seedSave(page,base,{version:2,story_room:7,story_hero:who,sky:[{},{},{},{homecoming:true}],
+        timeline:{era:1,metal:7},sea:{signal:true,in_port:true,braked:true,rescued:true,chain_cut:true,coast:{era:2,lit:true,defeated:[false,false,true]}}});
+    await resume(shore);
+    await waitForSave(page,s=>s.sea?.in_port && s.atlas?.includes('8/0/0'),'port on an older voyage');
+    if (mobile) await tap(870,44);
+    else await page.keyboard.press('m');
+    await page.waitForTimeout(250);
+    await tap(888,42);
+    await page.waitForTimeout(250);
+    await interact();
+    await waitForSave(page,s=>s.sea?.in_port===false && s.sea.chain_cut && s.timeline.metal===7,'return rope');
+    console.log('ECLIPSE PORT WEB PASS',mobile?'touch':'keyboard');
     console.log('ECLIPSE SEA WEB PASS', mobile?'touch':'keyboard');
 };

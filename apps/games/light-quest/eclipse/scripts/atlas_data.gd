@@ -2,9 +2,9 @@ extends RefCounted
 ## Bounds use the same local coordinates as the chapter builders. The second
 ## rectangle is the readable diagram, where small ledges get extra space.
 const NAMES := ["Làng Trăng", "Rừng Vọng", "Hầm Bóng", "Tháp Gió",
-    "Vườn Treo", "Đỉnh Nguyệt", "Đường Chân Trời", "Bờ Đá & Hải Đăng"]
+    "Vườn Treo", "Đỉnh Nguyệt", "Đường Chân Trời", "Bờ Đá & Hải Đăng","Bến Chìm"]
 const COLORS := ["#bd96df", "#9bc99e", "#ceb49b", "#8bbfdd",
-    "#92cec3", "#b3a6e5", "#96b6df", "#9dbee8"]
+    "#92cec3", "#b3a6e5", "#96b6df", "#9dbee8","#85caca"]
 const LOW_NAMES := [
     ["Ngõ Làng", "Mái Tháp Chuông", "Trụ Ký Ức", "Sân Chuông Tàn", "Gác Gửi Thư", "Xưởng Chuông Treo"],
     ["Bìa Rừng", "Lối Tán Rừng", "Trụ Tiếng Vọng", "Hang Lang Vương", "Chòi Đèn Tắt", "Giàn Phơi Mực"],
@@ -42,11 +42,13 @@ const ERAS := ["Quá khứ", "Hiện tại", "Tương lai"]
 const SIZE := Vector2(600, 342)
 
 static func names(region: int) -> Array:
+    if region == 8: return preload("res://scripts/port_rescue.gd").NAMES
     if region < 3: return LOW_NAMES[region]
     if region < 6: return HIGH_NAMES[region - 3]
     return COAST_NAMES if region == 6 else TIME_NAMES
 
 static func bounds(region: int) -> Array:
+    if region == 8: return [Rect2(4000,206,370,294),Rect2(4370,373,540,127),Rect2(4440,150,470,223),Rect2(4910,150,345,350),Rect2(5255,140,450,474),Rect2(5705,140,795,365)]
     if region == 0: return LOW_WORLD + [Rect2(246,-110,322,278), Rect2(925,-211,355,286)]
     if region == 1: return LOW_WORLD + [Rect2(448, 45, 261, 125), Rect2(947,-206,333,293)]
     if region == 2: return LOW_WORLD + [Rect2(490,477,180,145)]
@@ -57,6 +59,7 @@ static func bounds(region: int) -> Array:
     return COAST_WORLD if region == 6 else TIME_WORLD
 
 static func boxes(region: int) -> Array:
+    if region == 8: return [Rect2(22,175,85,59),Rect2(130,164,95,65),Rect2(175,60,112,60),Rect2(261,160,90,70),Rect2(376,203,95,78),Rect2(478,115,106,78)]
     if region == 0: return LOW_DRAW + [Rect2(45,58,129,65), Rect2(414,46,147,61)]
     if region == 1: return LOW_DRAW + [Rect2(49, 61, 133, 65), Rect2(414,46,147,61)]
     if region == 2: return LOW_DRAW + [Rect2(63,269,126,61)]
@@ -114,6 +117,7 @@ static func links(region: int, era: int, repaired: bool) -> Array:
     if region == 4: return [[0,1,"crystal"],[1,2,"bell"],[2,3,"relic"],[0,4,""],[4,5,""],[5,6,"loom"],[4,6,"haul"]]
     if region < 6: return [[0, 1, "crystal"], [1, 2, "bell"], [2, 3, "relic"]]
     if region == 6: return [[0, 1, "coast1"], [1, 2, "coast2"], [2, 3, "warden"], [0, 4, ""], [3, 5, "lamp"], [5, 6, "ferry"]]
+    if region == 8: return [[0,1,""],[1,2,""],[1,3,""],[3,4,"sluice"],[4,5,""]]
     var legs := [[0, 1, ""], [2, 3, ""], [0, 4, ""]]
     if era == 0: legs.append([0, 5, ""])
     if era == 2 and not repaired:
@@ -130,7 +134,8 @@ const WORLD_ROOMS := [
     [Rect2(492,152,54,20), Rect2(515,112,43,22), Rect2(493,74,40,19), Rect2(525,36,51,19),Rect2(501,186,43,18),Rect2(462,220,46,20),Rect2(411,252,46,23)],
     [Rect2(600,118,49,20), Rect2(637,85,43,21), Rect2(610,53,37,18), Rect2(648,23,47,21)],
     [Rect2(546,231,54,24), Rect2(607,257,45,24), Rect2(670,224,42,23), Rect2(726,194,55,27), Rect2(535,281,56,22), Rect2(740,246,42,21), Rect2(745,308,42,22)],
-    [Rect2(12,226,34,17),Rect2(55,223,33,16),Rect2(95,224,31,18),Rect2(135,210,34,18),Rect2(12,259,34,17),Rect2(52,285,34,16),Rect2(55,254,33,17)]
+    [Rect2(12,226,34,17),Rect2(55,223,33,16),Rect2(95,224,31,18),Rect2(135,210,34,18),Rect2(12,259,34,17),Rect2(52,285,34,16),Rect2(55,254,33,17)],
+    [Rect2(94,291,27,14),Rect2(123,311,29,13),Rect2(155,300,29,14),Rect2(199,300,30,14),Rect2(239,300,32,14),Rect2(280,300,35,14)]
 ]
 const WORLD_LABELS := [Vector2(28,92), Vector2(223,55), Vector2(199,292),
-    Vector2(375,29), Vector2(493,15), Vector2(624,158), Vector2(637,302), Vector2(12,199)]
+    Vector2(375,29), Vector2(493,15), Vector2(624,158), Vector2(637,302), Vector2(12,199), Vector2(226,335)]

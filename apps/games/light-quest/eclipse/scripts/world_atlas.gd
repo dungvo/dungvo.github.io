@@ -316,8 +316,10 @@ func _refresh_text() -> void:
     description.size.x = 540 if transit_button.visible else 730
     for i in era_buttons.size():
         era_buttons[i].modulate = GOLD if i == atlas_era else Color.WHITE
+    var spacing := 35 if overview_size() >= 9 else 39
     for i in regions.size():
-        regions[i].visible = i < overview_size() or not game.story_mode
+        regions[i].position.y = 99 + i * spacing
+        regions[i].visible = i < overview_size() or (i == 7 and not game.story_mode)
         regions[i].disabled = not region_visible(i)
         var count := 0
         for room in Atlas.names(i).size():
@@ -330,7 +332,7 @@ func _refresh_text() -> void:
     heading.text = "Địa đồ Nguyệt Thực" if region < 0 else Atlas.NAMES[region]
     var here := "%s / %s" % [Atlas.NAMES[current_region()], Atlas.names(current_region())[current_room()]]
     subheading.text = "%s%s" % [here, (" · " + Atlas.ERAS[current_era()]) if game.time_mode else ""]
-    if game.sea.in_port: subheading.text = "Bến Chìm · Về địa đồ Bờ Đá bằng dây ở đầu bến"
+    if game.sea.in_port: subheading.text = here
     if region == 7 and not game.time_mode:
         subheading.text = "Mở Cỗ Máy Thời Gian ở màn vào game để đến Bờ Đá"
     elif region == 7 and atlas_era != current_era():
@@ -366,6 +368,7 @@ func _refresh_text() -> void:
         description.text = "Chạm một khu để xem lối nối   ·   Dùng + và kéo để xem gần"
 
 func overview_size() -> int:
+    if game.sea.port_seen and (game.story_mode or game.sea.active): return 9
     return 8 if game.sea.active or (game.story_mode and game.sea.available(game)) else 7
 
 func chart_key(region: int, room: int, era: int) -> String:
@@ -384,13 +387,14 @@ func room_visible(region: int, room: int, era: int) -> bool:
 
 func region_visible(region: int) -> bool:
     if not game.story_mode and not game.sea.active: return true
+    if region == 8: return game.sea.port_seen
     if region == 7: return game.sea.available(game)
     for room in Atlas.names(region).size():
         if room_visible(region, room, 0): return true
     return false
 
 func current_region() -> int:
-    return 7 if game.time_mode else game.current_trial
+    return 8 if game.sea.in_port else (7 if game.time_mode else game.current_trial)
 
 func current_era() -> int:
     return int(game.sea.coast.get("era",1)) if game.story_mode else game.sky.timeline.era
@@ -413,7 +417,6 @@ func current_room() -> int:
     return room
 
 func survey() -> void:
-    if game.sea.in_port: return
     var region := current_region()
     var room := current_room()
     var exact: Rect2 = Atlas.bounds(region)[room]
@@ -450,6 +453,7 @@ func restore(data: Variant, floors: Variant = {}) -> void:
 func gate(region: int, kind: String, era: int) -> String:
     if kind.is_empty(): return ""
     var timeline: Node2D = game.sky.timeline
+    if region == 8: return "Mượn cung của Linh để cắt xích" if kind == "sluice" and not game.sea.chain_cut else ""
     if region == 7:
         if kind == "moth" and era == 2 and timeline.companion != 1:
             return "Dùng Bướm Đèn để bắc lối dưới cầu"
@@ -531,6 +535,7 @@ func _live_terrain(index: int, room: int, stationary_only: bool) -> Array[Rect2]
 
 func pins(region: int, era: int) -> Array:
     var points := []
+    if region == 8: return [{"at":game.sea.Port.REST,"kind":"rest","live":game.sea.port_rest},{"at":Vector2(4720,242),"kind":"hook","live":true}]
     if region < 3:
         points.append({"at": Vector2(1010, 432), "kind": "rest", "live": game.trials.saved[region]})
     elif region < 7:

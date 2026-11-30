@@ -10,6 +10,11 @@ var in_port := false
 var braked := false
 var rescued := false
 var chain_cut := false
+var port_seen := false
+var port_rest := false
+var ticket := false
+var warden_down := false
+var ledger := false
 var resume_port := false
 var pulls := 0
 var active := false
@@ -62,7 +67,7 @@ func leave_mode(game: Node2D) -> void:
     bridge_memory = false
 
 func save_state(game: Node2D) -> Dictionary:
-    return {"coast":game.sky.timeline.save_state() if active else coast, "signal":signal_found,"in_port":in_port if active else resume_port,"braked":braked,"rescued":rescued,"chain_cut":chain_cut}
+    return {"coast":game.sky.timeline.save_state() if active else coast, "signal":signal_found,"in_port":in_port if active else resume_port,"braked":braked,"rescued":rescued,"chain_cut":chain_cut,"port_seen":port_seen,"port_rest":port_rest,"ticket":ticket,"warden":warden_down,"ledger":ledger}
 
 func restore(data: Variant) -> void:
     coast = data.coast.duplicate(true) if data is Dictionary and data.get("coast") is Dictionary else {}
@@ -72,9 +77,15 @@ func restore(data: Variant) -> void:
     braked = signal_found and data.get("braked",false)==true
     rescued = braked and data.get("rescued",false)==true
     chain_cut = rescued and data.get("chain_cut",false)==true
+    port_seen = resume_port or braked or (signal_found and data.get("port_seen",false)==true)
+    port_rest = chain_cut and data.get("port_rest",false)==true
+    ticket = chain_cut and data.get("ticket",false)==true
+    warden_down = chain_cut and data.get("warden",false)==true
+    ledger = warden_down and data.get("ledger",false)==true
 
 func swap_bank(game: Node2D, entering: bool) -> void:
     if not active or not signal_found: return
+    if entering: port_seen = true
     in_port = entering
     resume_port = entering
     pulls = 0
@@ -84,9 +95,9 @@ func swap_bank(game: Node2D, entering: bool) -> void:
         sky.root.add_child(port)
         port.build(sky)
     game.cam.limit_left = int(sky.origin+(4000 if entering else 0))
-    game.cam.limit_right = int(sky.origin+(5470 if entering else sky.timeline.MAP_WIDTH+FRAME_MARGIN))
+    game.cam.limit_right = int(sky.origin+(Port.END_X+260 if entering else sky.timeline.MAP_WIDTH+FRAME_MARGIN))
     sky.timeline.ui.visible = not entering
-    _arrive(game,sky.point(Port.START if entering else SIGNAL))
+    _arrive(game,sky.point((Port.REST if port_rest else Port.START) if entering else SIGNAL))
     game.curtain.show_region("Bến Chìm" if entering else "Bờ Đá Ba Thời","Đầu dây của Linh" if entering else "Phao thư")
 
 func build(time: Node2D) -> void:

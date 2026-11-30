@@ -4,6 +4,11 @@ const START := Vector2(4080,432)
 const WINCH := Vector2(4770,272)
 const CAGE := Vector2(5010,432)
 const RING := Vector2(5200,418)
+const REST := Vector2(5450,432)
+const LEDGER := Vector2(6360,432)
+const TICKET := Vector2(5585,565)
+const END_X := 6500
+const NAMES := ["Cọc Dây","Sân Tời","Gác Buồm","Lồng Chắn Rác","Trụ Cạn","Cửa Xả"]
 var aiming := false
 var aim_clock := 0.0
 var flight := -1.0
@@ -18,6 +23,16 @@ func build(host: Node2D) -> void:
     game = sky.game
     position.x = sky.origin
     sky._platform(Rect2(4000,456,1270,50),false)
+    sky._platform(Rect2(5260,456,260,50),false)
+    sky._platform(Rect2(5500,589,240,45),false)
+    sky._platform(Rect2(5695,456,805,50),false)
+    sky._platform(Rect2(5510,522,86,15))
+    sky._platform(Rect2(5630,521,90,15))
+    sky._detail(5,REST+Vector2(0,24),Vector2(50,72))
+    sky._detail(9,LEDGER+Vector2(0,24),Vector2(59,45))
+    sky._marker("port_rest",REST+Vector2(0,24),"E · Nghỉ ở Trụ Cạn",4)
+    sky._marker("port_ticket",TICKET+Vector2(0,24),"E · Nhặt vé ghe",3)
+    sky._marker("port_ledger",LEDGER+Vector2(0,24),"E · Sổ trực cửa xả",3)
     for r in [Rect2(4490,397,128,18),Rect2(4595,346,118,18),Rect2(4700,296,160,18)]:
         sky._platform(r)
     sky._anchor(Vector2(4720,242))
@@ -36,6 +51,24 @@ func interact(at: Vector2) -> void:
     var s = game.sea
     if at.distance_to(START)<50:
         s.swap_bank(game,false)
+    elif at.distance_to(REST)<55 and s.chain_cut:
+        s.port_rest = true
+        game.checkpoint = to_global(REST)
+        game.health = game.max_health
+        game._persist()
+        game._say("Đã nghỉ tại Trụ Cạn",2)
+    elif at.distance_to(TICKET)<51 and s.chain_cut:
+        if not s.ticket:
+            s.ticket = true
+            game.echoes.cores += 1
+            game._persist()
+        _read("Vé chuyến cuối có hai cái tên chồng lên nhau. Linh đã nhường chỗ ngồi của mình cho một người mẹ đang bế con.")
+    elif at.distance_to(LEDGER)<58 and s.warden_down:
+        if not s.ledger:
+            s.ledger = true
+            game.echoes.cores += 1
+            game._persist()
+        _read("Cha ghi mực đỏ vào ca trực cuối. “Nếu chỉ kịp thắp một ngọn đèn, hãy hạ nó xuống mặt nước. Mỗi người chèo ghe sẽ mang theo một bóng đèn của riêng mình.” Bìa sau giấu chìa khóa Hải Đăng Cuối Triều.")
     elif at.distance_to(WINCH)<56:
         s.braked = true
         game._persist()
@@ -56,6 +89,24 @@ func interact(at: Vector2) -> void:
         game.dialogue_label.text = ("Linh · Em tôi còn giữ đầu dây sao? Cha hạ đèn xuống dưới cầu để ghe nhìn được bóng đèn trên nước." if s.rescued else "Linh · Đừng kéo dây! Hãm tời trên gác rồi rung chốt đồng cạnh tôi.")+"\nE · Tiếp tục"
         game._show_dialogue(true)
 
+func _read(line: String) -> void:
+    game.dialogue_label.text = line+"\nE · Cất vào túi"
+    game._show_dialogue(true)
+
+func start_encounter() -> void:
+    var keeper = preload("res://scripts/sluice_warden.gd").new()
+    keeper.kind = "guardian"
+    keeper.trial = 0
+    keeper.title = "Người Gác Cửa Xả"
+    keeper.max_hp = 24
+    keeper.position = sky.point(Vector2(6120,456-keeper.SIZES.guardian.y*0.5))
+    keeper.arena = Vector2(sky.origin+5700,sky.origin+6470)
+    sky.root.add_child(keeper)
+    game.enemies.append(keeper)
+    sky.boss = keeper
+    sky.boss_dead = false
+    keeper.awake = true
+
 func ring(at: Vector2) -> void:
     if to_local(at).distance_to(CAGE)>115 or game.sea.rescued: return
     if not game.sea.braked:
@@ -69,6 +120,12 @@ func ring(at: Vector2) -> void:
     queue_redraw()
 
 func tick(dt: float) -> void:
+    var local_x: float = to_local(game.hero.position).x
+    if game.sea.chain_cut and not game.sea.warden_down and local_x>5750:
+        if not is_instance_valid(sky.boss): start_encounter()
+        else: sky.boss.awake = true
+    if is_instance_valid(sky.boss) and sky.boss.awake and not sky.boss_dead:
+        game.hero.position.x = clampf(game.hero.position.x,sky.boss.arena.x+17,sky.boss.arena.y-17)
     if aiming and (game.hero.position.distance_to(to_global(CAGE))>70 or game.death_time>0):
         aiming = false
     if aiming: aim_clock += dt

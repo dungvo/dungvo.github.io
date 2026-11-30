@@ -8,7 +8,7 @@ const SPECIES := {
     "bat":  {"name":"Dơi Pha Lê", "art":5, "gift":"Tai Dơi", "effect":"Nguyệt Nhãn soi đèn xa hơn 90 bước. Có thể đọc chữ ở mặt sau một lá thư.", "color":"#d6a5eb"},
     "mage": {"name":"Pháp Sư Bóng", "art":4, "gift":"Tụ Quang", "effect":"Hồi chiêu L sớm hơn 1,5 giây. Nhịp Tụ Quang đánh thức đèn gác Rừng Vọng.", "color":"#8fdcc8"}
 }
-const FAUNA := [["wolf","golem","bell_crab"], ["wolf","bat","ink_moth"], ["golem","mage"], [], [], [], [], ["golem","bat","mage"]]
+const FAUNA := [["wolf","golem","bell_crab"], ["wolf","bat","ink_moth"], ["golem","mage"], [], [], [], [], ["golem","bat","mage"], []]
 const BOSS_GIFTS := [
     ["Khiên Chuông", "Dùng Chuông Vọng tạo 0,5 giây bảo hộ."],
     ["Nanh Vọng", "Bắt đầu lướt K gây 1 sát thương tới địch ở gần, trong tầm nhìn."],
@@ -17,7 +17,8 @@ const BOSS_GIFTS := [
     ["Phấn Mây", "Dùng Nguyệt Nhãn hồi 1 máu."],
     ["Mạch Đỉnh", "Thiên Giáng gây thêm 1 sát thương khi chạm đất."],
     ["Dư Đăng", "Dùng tuyệt kỹ Q hồi 1 máu."],
-    ["Áo Sương", "Chạm neo Tơ Nguyệt để được bảo hộ 0,45 giây."]
+    ["Áo Sương", "Chạm neo Tơ Nguyệt để được bảo hộ 0,45 giây."],
+    ["Áo Triều","Lướt cho 0,36 giây bảo hộ."]
 ]
 const TECHS := ["Trăng Rời", "Tháo Nút", "Dội Tinh", "Vỏ Ngân", "Mưa Chữ"]
 const DESCRIPTIONS := ["Q phóng thêm một lưỡi sáng gây 2 sát thương.", "Q hồi ngay Lướt và chiêu L.", "Q tạo địa chấn gây 2 sát thương trong vòng 190 bước.", "Sau Q, càng đồng đỡ và phản đòn trong 0,7 giây.", "Sau Q, ba nét mực rơi dọc đường phía trước."]

@@ -93,6 +93,14 @@ Từ phao đã đọc ở Tương lai, đứng sát đầu dây bên trái và n
 
 Godot 4.4.1 đã chạy tuyến này bằng An và Kha trong `tests/port_rescue_test.gd`, gồm leo gác, mở lồng, nhận Tinh hạch, tải lại đúng bến và trở về. Tranh bến và sprite Linh đã tích hợp vào cảnh. Đoạn này mở đầu chương 9. Số khu nghiệm thu vẫn là 48/64 cho đến khi Bến Chìm có địa đồ riêng. Sau khi cứu Linh, nhấn E cạnh cô để ngắm. Khi đầu ngắm ngang vòng đồng, nhấn E lần nữa. Tên trúng sẽ cắt xích và mở cửa thật. Bài thử đã kiểm tra phát trượt, phát trúng và tải lại cửa đã mở với cả hai nhân vật. Linh hiện hướng dẫn bắn tại chỗ. Còn thiếu boss Cửa Xả, nhật ký của cha, Linh điều khiển tự do và lối sang Hải Đăng Cuối Triều.
 
+## V28c · Cuốn sổ trực ở Cửa Xả
+
+Chiến dịch nối **9/10 chương và 54/64 khu**. Sáu khu của chương 9 có biên địa hình và dấu khám phá riêng. Người chơi lên Gác Buồm, cứu Linh, cắt xích, nghỉ tại Trụ Cạn rồi vượt đoạn máng vỡ. Dưới lối qua máng có tấm vé Linh đã nhường cho hai mẹ con. Tấm vé mở một lời giải riêng cho việc cô ở lại.
+
+Người Gác Cửa Xả đánh hai pha. Đường trắng dưới chân đánh dấu chỗ nước sắp phun. Bước khỏi vệt hoặc bật nhảy, rồi phản công lúc người gác thu đòn. Thắng trận nhận Áo Triều, tạo 0,36 giây bảo hộ khi bắt đầu lướt. Đọc sổ trực phía đông để lấy chìa khóa Hải Đăng Cuối Triều. Cả An và Kha đã qua sáu khu, hạ boss, nhận thưởng một lần và tải lại ở Trụ Cạn trong bài thử Godot. Bản lưu cũ mở lại từ Cọc Dây nếu chưa nghỉ tại trụ mới.
+
+Kiểm kê sau mốc này có 9/10 boss chính, 1/4 boss phụ, 6/30 loài thường và 5/18 vũ khí kho hành trình. Cung dùng tại cọc ngắm của Linh vẫn là cơ chế giải đố. Chặng kế là dùng chìa khóa mở lối cuối, cho Linh trực tiếp cầm cung và khép lại câu chuyện của ba đèn.
+
 ## Cách tiếp tục giữa các phiên
 
 Khi Dũng nói “tiếp”, đọc kế hoạch này, đối chiếu HEAD của nhánh `feature/eclipse-godot-room-select-v1`, PR #85 và manifest của Pages. Chọn phần chơi nhỏ nhất còn thiếu trên đường tới 1.0. Tự lên thiết kế, dựng hoặc sửa mockup khi cần, triển khai trong Godot, chơi và review. Nếu chưa đạt, sửa cả phương án lẫn bản chơi rồi kiểm thử lại. Chủ động quyết định các lựa chọn triển khai thường ngày.

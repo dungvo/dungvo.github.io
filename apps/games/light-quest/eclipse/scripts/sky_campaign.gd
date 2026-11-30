@@ -501,7 +501,7 @@ func tick(delta: float) -> void:
     elapsed += delta
     if is_instance_valid(harbor) and game.hero.position.x > origin + 4230: harbor.tick(delta)
     if game.sea.in_port:
-        game.hero.position.x = clampf(game.hero.position.x,origin+4020,origin+5250)
+        game.hero.position.x = clampf(game.hero.position.x,origin+4020,origin+(game.sea.Port.END_X-18 if game.sea.chain_cut else 5220))
         game.sea.port.tick(delta)
         for mark in markers: mark.tick(delta,game.hero.position)
         _scroll_background()
@@ -731,6 +731,12 @@ func respawn() -> void:
 
 func boss_defeated() -> void:
     boss_dead = true
+    if game.sea.in_port:
+        game.sea.warden_down = true
+        game.echoes.claim_boss(8)
+        game._persist()
+        game._say("Áo Triều · Lướt qua đầu sóng. Tìm sổ trực cuối bờ.",4)
+        return
     if game.time_mode:
         timeline.guardian_down()
         return
@@ -846,8 +852,10 @@ func update_hud() -> void:
         objective.text = harbor.objective(p)
     if game.sea.in_port:
         game.chapter.text = "Bến Chìm"
-        game.light_status.text = "Gác Buồm" if p.y < 345 else "Sân Tời"
+        game.light_status.text = game.sea.Port.NAMES[game.atlas.current_room()]
         objective.text = ("Gặp Linh · E" if game.sea.chain_cut else "E · Ngắm và bắn cùng Linh") if game.sea.rescued else ("5 · Rung chốt lồng" if game.sea.braked else "Leo lên gác hãm tời")
+        if game.sea.chain_cut:
+            objective.text = ("E · Sổ trực" if not game.sea.ledger else "Chìa khóa hải đăng") if game.sea.warden_down else "Qua Trụ Cạn · né vệt nước trắng"
     boss_label.visible = is_instance_valid(boss) and boss.awake and not boss_dead and (not game.time_mode or not timeline.indoors)
     boss_bar.visible = boss_label.visible
     if boss_label.visible:
