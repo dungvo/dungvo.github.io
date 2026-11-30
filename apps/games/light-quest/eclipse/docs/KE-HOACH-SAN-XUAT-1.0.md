@@ -46,7 +46,21 @@ Cả hai nhân vật có thể mở lối, hạ từng loài, đọc sổ quái 
 
 Bài thử `tests/bell_walk_test.gd` bắt đầu ở rương di vật, đi bằng điều khiển thật qua bốn tổ hợp nhân vật và khu, kiểm đòn báo, phần thưởng, nạp năng lượng, đường xuống và mở lại bản lưu. Trong lần review hình, dòng gợi ý đường cao che nhân vật khi quái chuẩn bị ra đòn. Đã chuyển tên khu lên HUD và thêm viền tối quanh dấu mực. [Bốn khung Godot sau chỉnh sửa](qa/v24-1-chuong-va-muc.webp).
 
-Mốc sản xuất tiếp theo là Vườn Dây Neo trong Vườn Treo. Cho thấy móc ở vị trí có bệ hứng, sau đó đổi góc móc trên đường sang khu kế. Còn thiếu quan sát người mới tiếp cận hai xưởng và thử máy iPhone thật.
+Còn thiếu quan sát người mới tiếp cận hai xưởng và thử máy iPhone thật.
+
+## V25 · Vườn Dây Neo
+
+Từ Gốc Vườn, đi sang phải qua trụ cổng để đến Sân Tập Dây Neo. Sàn hứng bên dưới cho phép thử lại ngay. Ngắm vòng đầu rồi dùng Tơ Nguyệt. Khi nhân vật thực sự đến vòng, dây chuyển màu và căng về phía cửa nhà ươm. Từ bệ này móc chéo lên Hiên Gió Nghiêng. Lá cờ nghiêng theo luồng gió, làn gió đẩy nhẹ người đang rơi tự do. Vòng thứ hai nhấc cửa cho cả lối cao lẫn đường dưới.
+
+Trong Nhà Ươm Buồm, nhấn E cạnh giỏ để mở lá buồm cha may cho Tín và nhận một Tinh hạch. Hai hàng khuy cho hai tầm tay hiện trên vải. Tời ở mép nhà đưa người chơi về sân tập và đi ngược lại. Tín nhắc đến lá buồm khi đoàn tụ. Chơi tuyến chính có thể bỏ qua cả khu vườn.
+
+Địa đồ chiến dịch hiện có **39/64 khu trong 7/10 chương**. Vườn Treo đủ 7 khu. Sáu loài quái thường và năm vũ khí ở V24.1 vẫn là số đã nối với chiến dịch. Chế độ Bờ Đá chưa tính là chương 8.
+
+- Godot 4.4.1, `tests/anchor_garden_test.gd` đưa An và Kha từ đầu chương qua cổng còn khóa, hai móc, lá buồm, hai chiều dây tời, mở lại bản lưu và đi lại dưới đất. Bài thử kiểm tra phần thưởng một lần.
+- Bản Web dùng khe lưu riêng của trình duyệt để bắt đầu ở Vườn Treo. Bàn phím và cần cảm ứng đều điều khiển được hai lần móc và đến nhà ươm. Kiểm tra trạng thái từ bản lưu do chính game ghi. Máy iPhone thật và người mới chơi vẫn cần thử.
+- Review khung Godot đã dẫn tới việc nới camera ở mép vườn và bỏ bệ che thân buồm, để người chơi đọc được hai hàng khuy giữa các nút cảm ứng. [Ảnh sân tập và nhà ươm trong Godot](qa/v25-vuon-day-neo.webp).
+
+Phần tiếp theo là Cầu Gió Đổi Chiều ở Tháp Gió. Sau đó nối Bờ Đá Ba Thời vào đường về của Tín để tiến tới chương 8.
 
 ## Cách tiếp tục giữa các phiên
 

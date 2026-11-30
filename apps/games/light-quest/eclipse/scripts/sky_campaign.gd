@@ -9,6 +9,8 @@ const VAULT := preload("res://assets/eclipse/tide-bell-vault.webp")
 const BELL_AT := Vector2(1080, 762)
 const CLAPPER_AT := Vector2(765, 786)
 const Harbor := preload("res://scripts/harbor_crossing.gd")
+const Grove := preload("res://scripts/anchor_garden.gd")
+var grove: Node2D
 var harbor: Node2D
 const WIDTH := 1440.0
 var game: Node2D
@@ -98,7 +100,7 @@ func _ready() -> void:
     hud_layer.hide()
 
 func _blank() -> Dictionary:
-    return {"checkpoint":0,"crystal":false,"sight":false,"bell":false,"relic":false,"secret":false,"won":false,"guardian_down":false,"clapper":false,"tide_awake":false,"wick_seen":false,"harbor_lamp":false,"ferry_arrived":false,"homecoming":false}
+    return {"checkpoint":0,"crystal":false,"sight":false,"bell":false,"relic":false,"secret":false,"won":false,"guardian_down":false,"clapper":false,"tide_awake":false,"wick_seen":false,"harbor_lamp":false,"ferry_arrived":false,"homecoming":false,"grove_rings":0,"grove_sail":false}
 
 func point(local: Vector2) -> Vector2:
     return Vector2(origin + (WIDTH - local.x if mirrored else local.x), local.y)
@@ -113,6 +115,7 @@ func begin(index: int) -> void:
     stage = index
     origin = 7200.0 + stage * 1800.0
     mirrored = stage == 1
+    grove = null
     harbor = null
     if not game.time_mode and progress[stage].won and not game.story_mode and not game.harbor_preview:
         var secret: bool = progress[stage].secret
@@ -165,6 +168,12 @@ func begin(index: int) -> void:
     if game.time_mode: timeline.build()
     elif stage == 3: _coast()
     else: _terrain()
+    if stage == 1 and game.echo_active():
+        grove = Grove.new()
+        root.add_child(grove)
+        grove.build(self)
+        # Leave room beyond the nursery so the touch buttons clear its winch.
+        game.cam.limit_right += 230
     if stage == 3 and not game.time_mode and game.journey_complete and (game.story_mode or game.harbor_preview):
         open_harbor()
     if game.story_mode:
@@ -207,6 +216,7 @@ func story_exit() -> Vector2:
     return Vector2(4310,105) if stage == 3 else Vector2(1240,-1730 if stage == 2 else -1430)
 
 func _width() -> float:
+    if stage == 1 and game.echo_active(): return WIDTH + Grove.LENGTH
     if game.time_mode: return timeline.MAP_WIDTH
     if stage == 3: return Harbor.SHORE if is_instance_valid(harbor) else 4420.0
     return WIDTH
@@ -480,6 +490,7 @@ func tick(delta: float) -> void:
         game.hero.position.x = clampf(game.hero.position.x,origin+2828,origin+3732)
     else:
         game.hero.position.x = clampf(game.hero.position.x,origin + 28,origin + _width() - 28)
+    if is_instance_valid(grove): grove.tick(delta)
     best_height = maxf(best_height,456 - game.hero.position.y)
     for mover in movers:
         var offset := Vector2(0,sin(elapsed*1.8)*54) if mover.shuttle else Vector2(sin(elapsed * 1.1) * 28, 0)
@@ -573,6 +584,7 @@ func nearest_anchor(at: Vector2, excluded := Vector2.INF) -> Vector2:
     var distance := 10000.0
     for anchor in anchors:
         if anchor == excluded: continue
+        if is_instance_valid(grove) and at.x < grove.position.x and grove.owns(anchor): continue
         if anchor.y > at.y - 100: continue
         if absf(anchor.x - at.x) < 110 and at.y - anchor.y < 115: continue
         var gap := at.distance_to(anchor)
@@ -605,6 +617,7 @@ func interact() -> void:
     if game.time_mode:
         timeline.interact()
         return
+    if is_instance_valid(grove) and grove.interact(game.hero.position): return
     if is_instance_valid(harbor) and harbor.interact(game.hero.position): return
     for marker in markers:
         if game.hero.position.distance_to(marker.position) > 60: continue
@@ -753,6 +766,8 @@ func restore(data: Variant) -> void:
         var clean := _blank()
         clean.checkpoint = clampi(int(data[i].get("checkpoint",0)),0,2)
         for key in ["crystal","sight","bell","relic","secret","won","guardian_down","clapper","tide_awake","wick_seen","harbor_lamp","ferry_arrived","homecoming"]: clean[key] = data[i].get(key,false) == true
+        clean.grove_rings = clampi(int(data[i].get("grove_rings",0)),0,2)
+        clean.grove_sail = clean.grove_rings == 2 and data[i].get("grove_sail",false) == true
         progress[i] = clean
 
 func update_hud() -> void:
@@ -786,6 +801,9 @@ func update_hud() -> void:
         else:
             objective.text = ("1 · Phá vách" if not progress[stage].crystal else
                 ("4 · Hiện cầu" if not progress[stage].sight else ("5 · Rung chuông" if not progress[stage].bell else ("6 · Phá sàn" if not progress[stage].relic else ""))))
+    if is_instance_valid(grove) and p.x > grove.position.x:
+        game.chapter.text = Grove.NAMES[grove.room(p.x - grove.position.x)]
+        objective.text = grove.caption(p)
     if in_tide_vault(p):
         game.chapter.text = "Hầm Chuông Triều"
         objective.text = "Nhặt lưỡi chuông · E" if not progress[stage].clapper else ("Mang lưỡi đồng tới chuông · 5" if not progress[stage].tide_awake else "Ghe đã nghe chuông · leo bậc đá về bờ")

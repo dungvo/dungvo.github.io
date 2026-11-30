@@ -454,6 +454,10 @@ func gate(region: int, kind: String, era: int) -> String:
         return ""
     var state: Dictionary = game.sky.progress[region - 3]
     match kind:
+        "loom":
+            if state.grove_rings < 2: return "Móc đủ hai vòng dây từ sân tập"
+        "haul":
+            if not state.grove_sail: return "Mở lá buồm để nối dây tời"
         "lamp":
             if not game.journey_complete: return "Thắp hải đăng để xuống bãi bồi"
         "ferry":

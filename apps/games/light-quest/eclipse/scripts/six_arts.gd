@@ -193,6 +193,7 @@ func before_move() -> void:
     if grapple_time > 0:
         var delta: Vector2 = grapple_target - game.hero.position
         if delta.length() < 17:
+            if game.sky.active and is_instance_valid(game.sky.grove): game.sky.grove.arrive(grapple_target - Vector2(0,24))
             grapple_time = 0
             game.hero.velocity = Vector2(0, 40)
         else: game.hero.velocity = delta.normalized() * minf(850, delta.length() * 12)
