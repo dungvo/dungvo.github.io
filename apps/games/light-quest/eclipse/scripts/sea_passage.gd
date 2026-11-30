@@ -4,6 +4,13 @@ const PIER := Vector2(145,432)
 const MOORING := Vector2(46,432)
 const SIGNAL := Vector2(2500,251)
 const FRAME_MARGIN := 315
+const Port := preload("res://scripts/port_rescue.gd")
+var port: Node2D
+var in_port := false
+var braked := false
+var rescued := false
+var resume_port := false
+var pulls := 0
 var active := false
 var signal_found := false
 var coast := {}
@@ -27,6 +34,9 @@ func board(game: Node2D) -> void:
     game.demo_room_select.select(6)
     game._start(game.story_hero)
     game._show_dialogue(false)
+    if resume_port:
+        swap_bank(game,true)
+        return
     game.curtain.show_region("Bờ Đá Ba Thời","Ai đang đáp lại ngọn đèn của cha Tín?")
     var station: Vector2 = time.WATCH_STOP if time.rested[time.era] else time.MACHINE_STOP
     _arrive(game,game.sky.point(station))
@@ -44,19 +54,43 @@ func leave_mode(game: Node2D) -> void:
     coast = game.sky.timeline.save_state()
     game.sky.timeline.restore(standalone)
     standalone = {}
+    resume_port = in_port
+    in_port = false
+    pulls = 0
     active = false
     bridge_memory = false
 
 func save_state(game: Node2D) -> Dictionary:
-    return {"coast":game.sky.timeline.save_state() if active else coast, "signal":signal_found}
+    return {"coast":game.sky.timeline.save_state() if active else coast, "signal":signal_found,"in_port":in_port if active else resume_port,"braked":braked,"rescued":rescued}
 
 func restore(data: Variant) -> void:
     coast = data.coast.duplicate(true) if data is Dictionary and data.get("coast") is Dictionary else {}
     signal_found = data is Dictionary and data.get("signal",false) == true and coast.get("lit",false) == true
 
+    resume_port = signal_found and data.get("in_port",false)==true
+    braked = signal_found and data.get("braked",false)==true
+    rescued = braked and data.get("rescued",false)==true
+
+func swap_bank(game: Node2D, entering: bool) -> void:
+    if not active or not signal_found: return
+    in_port = entering
+    resume_port = entering
+    pulls = 0
+    var sky = game.sky
+    if entering and not is_instance_valid(port):
+        port = Port.new()
+        sky.root.add_child(port)
+        port.build(sky)
+    game.cam.limit_left = int(sky.origin+(4000 if entering else 0))
+    game.cam.limit_right = int(sky.origin+(5470 if entering else sky.timeline.MAP_WIDTH+FRAME_MARGIN))
+    sky.timeline.ui.visible = not entering
+    _arrive(game,sky.point(Port.START if entering else SIGNAL))
+    game.curtain.show_region("Bến Chìm" if entering else "Bờ Đá Ba Thời","Đầu dây của Linh" if entering else "Phao thư")
+
 func build(time: Node2D) -> void:
     if not active: return
     var sky: Node2D = time.sky
+    port = null
     sky.game.cam.limit_right += FRAME_MARGIN
     var boat := Sprite2D.new()
     boat.texture = preload("res://assets/eclipse/lantern-ferry.webp")
@@ -79,11 +113,21 @@ func raise_signal(time: Node2D) -> void:
     buoy.position = sky.point(Vector2(2530,275-buoy.texture.get_height()*buoy.scale.y*0.5))
     buoy.z_index = 2
     sky.root.add_child(buoy)
+    sky._marker("rescue_rope",Vector2(2456,275),"E · Giật dây ba lần",2)
     sky._marker("sea_signal",SIGNAL+Vector2(0,24),"",4)
 
 func interact(game: Node2D) -> bool:
     if not active: return false
     var local: Vector2 = game.hero.position - Vector2(game.sky.origin,0)
+    if in_port:
+        port.interact(local)
+        return true
+    if signal_found and game.sky.timeline.era == 2 and local.distance_to(Vector2(2455,251))<16:
+        pulls += 1
+        game.sound.play_cue("light")
+        if pulls == 3: swap_bank(game,true)
+        else: game._say("Dây giật đáp · %d/3" % pulls,2)
+        return true
     if local.distance_to(MOORING) < 37:
         leave_mode(game)
         game.story_room = 0

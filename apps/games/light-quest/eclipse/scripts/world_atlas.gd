@@ -330,6 +330,7 @@ func _refresh_text() -> void:
     heading.text = "Địa đồ Nguyệt Thực" if region < 0 else Atlas.NAMES[region]
     var here := "%s / %s" % [Atlas.NAMES[current_region()], Atlas.names(current_region())[current_room()]]
     subheading.text = "%s%s" % [here, (" · " + Atlas.ERAS[current_era()]) if game.time_mode else ""]
+    if game.sea.in_port: subheading.text = "Bến Chìm · Về địa đồ Bờ Đá bằng dây ở đầu bến"
     if region == 7 and not game.time_mode:
         subheading.text = "Mở Cỗ Máy Thời Gian ở màn vào game để đến Bờ Đá"
     elif region == 7 and atlas_era != current_era():
@@ -412,6 +413,7 @@ func current_room() -> int:
     return room
 
 func survey() -> void:
+    if game.sea.in_port: return
     var region := current_region()
     var room := current_room()
     var exact: Rect2 = Atlas.bounds(region)[room]

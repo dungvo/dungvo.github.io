@@ -262,7 +262,7 @@ func _npc(at: Vector2) -> void:
     sky.root.add_child(sprite)
 
 func active() -> bool:
-    return game.time_mode and sky.active
+    return game.time_mode and sky.active and not game.sea.in_port
 
 func hide_ui() -> void:
     ui.hide()

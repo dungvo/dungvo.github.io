@@ -1,0 +1,45 @@
+extends "res://tests/sky_playthrough.gd"
+func _run() -> void:
+    for who in ["An","Kha"]:
+        if not await _route(who): return
+    print("ECLIPSE PORT RESCUE PASS")
+    quit()
+
+func _route(who: String) -> bool:
+    var slot := "user://port-"+Crypto.new().generate_random_bytes(7).hex_encode()+".json"
+    game = load("res://scenes/main.tscn").instantiate()
+    game.save_file = slot
+    root.add_child(game)
+    game._apply_progress({"story_room":7,"story_hero":who,"sky":[{},{},{},{"homecoming":true}],"sea":{"signal":true,"coast":{"era":2,"lit":true,"defeated":[false,false,true]}}})
+    game.enter_journey(who)
+    var base: float = game.sky.origin
+    game.hero.position = game.sky.point(game.sea.SIGNAL)
+    await _frames(10)
+    if not await _walk_to(base+2455): return false
+    for i in 3: game._interact()
+    if not check(game.sea.in_port,"three pulls reach the flooded port"): return false
+    if not await _walk_to(base+4460): return false
+    if not await _leap(base+4540,397,false): return false
+    if not await _leap(base+4640,346,false): return false
+    if not await _leap(base+4770,296,false): return false
+    game._interact()
+    if not check(game.sea.braked,"brake the winch"): return false
+    if not await _walk_to(base+5010): return false
+    await _frames(40)
+    var cores: int = game.echoes.cores
+    game.arts.cast(4)
+    if not check(game.sea.rescued and game.echoes.cores==cores+1,"free Linh using the bell"): return false
+    game.trials.return_menu()
+    game.queue_free()
+    await process_frame
+    game = load("res://scenes/main.tscn").instantiate()
+    game.save_file = slot
+    root.add_child(game)
+    game.enter_journey(who)
+    if not check(game.sea.in_port and game.sea.rescued and game.character==who,"resume in port with rescue preserved"): return false
+    game._interact()
+    if not check(not game.sea.in_port and game.sea.active,"return to the buoy"): return false
+    game.queue_free()
+    await process_frame
+    DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))
+    return true

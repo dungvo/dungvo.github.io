@@ -87,6 +87,12 @@ Chiến dịch có **8/10 chương, 48/64 khu, 6/30 loài quái thường, 8/10 
 
 Tiếp theo là cửa nước Bến Chìm, nơi đầu dây kia vẫn đang căng. Nối phao với thao tác cứu Linh, đoạn học cung, đường trở về và trạm nghỉ. Hải Đăng Cuối Triều còn cần kết cục phản ánh những ngọn đèn mà người chơi đã cứu. Ngoài 12 khu của hai chương cuối, còn thiếu hai khu tại Hầm Bóng và hai khu tại Đỉnh Nguyệt. Đối chiếu tiếp từng loài, vũ khí, nhiệm vụ, nhân vật và vật phẩm với bảng 1.0.
 
+## V28a · Đầu dây bên Bến Chìm
+
+Từ phao đã đọc ở Tương lai, đứng sát đầu dây bên trái và nhấn E ba lần. Dây đưa người chơi sang Sân Tời. Leo ba bậc lên Gác Buồm, hãm bánh tời rồi xuống cạnh lồng chắn rác. Chuông Vọng mở chốt khi dây đã chùng. Gặp Linh để biết vì sao cha Tín đặt đèn dưới cầu. Có thể trở về phao bằng dây ở đầu bến.
+
+Godot 4.4.1 đã chạy tuyến này bằng An và Kha trong `tests/port_rescue_test.gd`, gồm leo gác, mở lồng, nhận Tinh hạch, tải lại đúng bến và trở về. Tranh bến và sprite Linh đã tích hợp vào cảnh. Đoạn này mở đầu chương 9. Số khu nghiệm thu vẫn là 48/64 cho đến khi Bến Chìm có địa đồ riêng. Còn thiếu bắn cung cắt xích, boss Cửa Xả, nhật ký của cha và lối sang Hải Đăng Cuối Triều.
+
 ## Cách tiếp tục giữa các phiên
 
 Khi Dũng nói “tiếp”, đọc kế hoạch này, đối chiếu HEAD của nhánh `feature/eclipse-godot-room-select-v1`, PR #85 và manifest của Pages. Chọn phần chơi nhỏ nhất còn thiếu trên đường tới 1.0. Tự lên thiết kế, dựng hoặc sửa mockup khi cần, triển khai trong Godot, chơi và review. Nếu chưa đạt, sửa cả phương án lẫn bản chơi rồi kiểm thử lại. Chủ động quyết định các lựa chọn triển khai thường ngày.

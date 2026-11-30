@@ -454,6 +454,11 @@ func _background() -> void:
 
 func _scroll_background(immediate := false) -> void:
     var camera: Vector2 = game.cam.get_screen_center_position()
+    if game.sea.in_port:
+        _backdrop_texture(game.sea.Port.BACK,immediate)
+        backdrop.position = Vector2(-clampf(80+(camera.x-origin-4000)*0.12,0,340),0)
+        backdrop.modulate = Color("#ccd4de")
+        return
     if game.time_mode:
         var coast: bool = not timeline.indoors and not timeline.underground
         var art: Texture2D = timeline.FORGE if timeline.indoors else (timeline.SHORE if coast else timeline.CISTERN)
@@ -495,6 +500,12 @@ func tick(delta: float) -> void:
     if not active: return
     elapsed += delta
     if is_instance_valid(harbor) and game.hero.position.x > origin + 4230: harbor.tick(delta)
+    if game.sea.in_port:
+        game.hero.position.x = clampf(game.hero.position.x,origin+4020,origin+5250)
+        for mark in markers: mark.tick(delta,game.hero.position)
+        _scroll_background()
+        update_hud()
+        return
     if game.time_mode and timeline.indoors:
         game.hero.position.x = clampf(game.hero.position.x,origin+2828,origin+3732)
     else:
@@ -532,6 +543,9 @@ func tick(delta: float) -> void:
     queue_redraw()
 
 func use_art(id: int, at: Vector2) -> void:
+    if game.sea.in_port:
+        if id == 4: game.sea.port.ring(at)
+        return
     if id == 4 and active and is_instance_valid(wind_bridge): wind_bridge.ring(at)
     if not active or game.time_mode: return
     if stage == 3:
@@ -829,6 +843,10 @@ func update_hud() -> void:
     if is_instance_valid(harbor) and p.x > origin + 4410:
         game.chapter.text = "Bãi Đèn Trôi" if p.x < origin + 5700 else "Bến Trở Về"
         objective.text = harbor.objective(p)
+    if game.sea.in_port:
+        game.chapter.text = "Bến Chìm"
+        game.light_status.text = "Gác Buồm" if p.y < 345 else "Sân Tời"
+        objective.text = "Gặp Linh · E" if game.sea.rescued else ("5 · Rung chốt lồng" if game.sea.braked else "Leo lên gác hãm tời")
     boss_label.visible = is_instance_valid(boss) and boss.awake and not boss_dead and (not game.time_mode or not timeline.indoors)
     boss_bar.visible = boss_label.visible
     if boss_label.visible:
