@@ -33,6 +33,21 @@ Câu hỏi xuyên suốt là vì sao cha Tín giấu đèn dưới cầu. Vết 
 
 Sau 1.0, nhánh 1.1–1.3 mở thêm nhiệm vụ và đường ẩn trong vùng cũ. Bản 2.0 có thể mở một hành trình qua biển. Cần chọn phạm vi 2.0 từ phản hồi bản 1.0.
 
+## V24.1 · Chuông và mực
+
+Chiến dịch có 7 chương, 36 khu có địa hình trên địa đồ, 6 loài quái thường và 5 vũ khí hành trình. Mốc 1.0 vẫn là 10 chương và 64 khu. Bờ Đá chế độ thời gian còn tách khỏi chiến dịch.
+
+| Khu mới | Đi đường nào | Đọc đòn và nhận thưởng |
+| --- | --- | --- |
+| Xưởng Chuông Treo · Làng Trăng | Lấy di vật Mái Tháp Chuông, kéo vòng đồng cạnh rương, leo hai bậc lên dàn đúc | Cua Kẹp Chuông khóa hướng càng. Chờ nó kẹp hụt hoặc đánh từ sau. An nhận Liềm Vỏ Chuông, tầm 65 và hồi cơ bản 73%. Nạp đủ 5 điểm mở Vỏ Ngân, cho một lần phản đòn sau Q. |
+| Giàn Phơi Mực · Rừng Vọng | Từ bệ chuyển động lên di vật tán rừng, hạ giàn cạnh rương rồi trèo qua hai sào phơi | Ngài Chép Mực ghim một vị trí, né ngang trước khi mực rơi. Kha nhận Bút Sao Rơi bắn hai nét xòe. Nạp đầy cho Q thả thêm ba nét từ trên xuống. |
+
+Cả hai nhân vật có thể mở lối, hạ từng loài, đọc sổ quái và trở về đường chính qua mép giàn. Khi đã gặp cả hai loài, Tín giải thích công dụng của chuông và lụa trong đoạn đoàn tụ. Lối leo, dấu quái, trang bị và năng lượng nằm trong bản lưu hiện có. Bản cũ mặc định đóng hai lối và giữ mức nạp ba món cũ.
+
+Bài thử `tests/bell_walk_test.gd` bắt đầu ở rương di vật, đi bằng điều khiển thật qua bốn tổ hợp nhân vật và khu, kiểm đòn báo, phần thưởng, nạp năng lượng, đường xuống và mở lại bản lưu. Trong lần review hình, dòng gợi ý đường cao che nhân vật khi quái chuẩn bị ra đòn. Đã chuyển tên khu lên HUD và thêm viền tối quanh dấu mực. [Bốn khung Godot sau chỉnh sửa](qa/v24-1-chuong-va-muc.webp).
+
+Mốc sản xuất tiếp theo là Vườn Dây Neo trong Vườn Treo. Cho thấy móc ở vị trí có bệ hứng, sau đó đổi góc móc trên đường sang khu kế. Còn thiếu quan sát người mới tiếp cận hai xưởng và thử máy iPhone thật.
+
 ## Cách tiếp tục giữa các phiên
 
 Khi Dũng nói “tiếp”, đọc kế hoạch này, đối chiếu HEAD của nhánh `feature/eclipse-godot-room-select-v1`, PR #85 và manifest của Pages. Chọn phần chơi nhỏ nhất còn thiếu trên đường tới 1.0. Tự lên thiết kế, dựng hoặc sửa mockup khi cần, triển khai trong Godot, chơi và review. Nếu chưa đạt, sửa cả phương án lẫn bản chơi rồi kiểm thử lại. Chủ động quyết định các lựa chọn triển khai thường ngày.

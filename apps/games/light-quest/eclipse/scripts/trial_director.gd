@@ -245,6 +245,8 @@ func interact() -> bool:
             game.dialogue_label.text = "Tín · Mẹ nhận ra nét chữ của cha. Tấm bản đồ trong gác là đường cha tìm về." + "\n" + game.dialogue_label.text
         if game.echoes.watch_report:
             game.dialogue_label.text = "Tín · Con đọc sổ rồi. Từ mai con sẽ thắp đèn cho cả những ghe con chưa biết tên.\n" + game.dialogue_label.text
+        if game.echoes.known("bell_crab") and game.echoes.known("ink_moth"):
+            game.dialogue_label.text = "Tín · Cha dùng chuông dẫn ghe trong sương. Mấy tấm lụa in hình cánh ngài để chỉ lối khi trời lặng gió. Con sẽ treo lại cả hai.\n" + game.dialogue_label.text
         if routes.roots_awake:
             game.dialogue_label.text = game.dialogue_label.text.replace("Thợ Lưu Giữ treo đèn lên mái nhà.", "Thợ Lưu Giữ đặt một nhành hoa Hầm Bóng bên đèn.")
         game._show_dialogue(true)
@@ -370,6 +372,8 @@ func suspend() -> void:
 func update_hud() -> void:
     if not active: return
     game.chapter.text = TITLES[selected]
+    if game.echo_active() and is_instance_valid(routes.bell_walk) and routes.bell_walk.unlocked and game.atlas.current_room() == 5:
+        game.chapter.text = routes.bell_walk.TITLES[selected]
     game.hearts.show_health(game.health, game.max_health)
     cooldowns.visible = not game.story_mode
     mini_map.visible = not game.story_mode

@@ -6,6 +6,7 @@ const HEROES := preload("res://assets/eclipse/heroes.webp")
 const HERO_RUN := preload("res://assets/eclipse/hero-run.webp")
 const HERO_STATES := preload("res://assets/eclipse/hero-states.webp")
 const DETAILS := preload("res://assets/eclipse/ruin-details.webp")
+const BELL_ATLAS := preload("res://assets/eclipse/bell-workshop.webp")
 const CREATURES := preload("res://assets/eclipse/creatures.webp")
 const RUINS := preload("res://assets/eclipse/ruins.webp")
 const SCENERY := preload("res://assets/eclipse/moon-tower.webp")
@@ -76,7 +77,26 @@ static func actor_frames(is_kha: bool) -> SpriteFrames:
             result.add_frame("attack_%d" % (step + 1), cell(HEROES, 0, HERO_CELL))
     return result
 
+static func bell_sprite(index: int) -> AtlasTexture:
+    var tex := AtlasTexture.new()
+    tex.atlas = BELL_ATLAS
+    tex.region = Rect2((index % 2) * 256, (index / 2) * 256, 256, 256)
+    tex.filter_clip = true
+    return tex
+
 static func attach_enemy(enemy: CharacterBody2D) -> AnimatedSprite2D:
+    if enemy.kind in ["bell_crab","ink_moth"]:
+        var performer := AnimatedSprite2D.new()
+        var frames := SpriteFrames.new()
+        frames.add_animation("idle")
+        frames.add_frame("idle", bell_sprite(0 if enemy.kind == "bell_crab" else 1))
+        performer.sprite_frames = frames
+        performer.play("idle")
+        performer.scale = Vector2.ONE * (0.31 if enemy.kind == "bell_crab" else 0.28)
+        performer.position.y = enemy.SIZES[enemy.kind].y * 0.5 - performer.scale.y * 125
+        performer.z_index = 3
+        enemy.add_child(performer)
+        return performer
     var result := SpriteFrames.new()
     result.remove_animation("default")
     var frames: Array = {"wolf":[0,1], "golem":[2,3], "mage":[4,4], "bat":[5,6], "guardian":[7,7]}[enemy.kind]

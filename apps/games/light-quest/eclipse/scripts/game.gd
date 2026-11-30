@@ -960,18 +960,24 @@ func _attack() -> void:
     combo_window = 0.61
     attack_cooldown = ATTACK_CYCLE[combo_step - 1] if character == "An" else 0.46
     attack_windup = ATTACK_WINDUP[combo_step - 1] if character == "An" else 0.115
-    attack_cooldown *= loadout.ATTACK_RECOVERY[loadout.weapon]
+    attack_cooldown *= loadout.ATTACK_RECOVERY[loadout.active_weapon()]
     slash_time = attack_cooldown - 0.03
 
 func _resolve_attack() -> void:
     sound.play_cue("cast" if character == "Kha" else "slash", 1 + (combo_step - 1) * 0.08)
     if character == "Kha":
         flourish.play(Flourish.CAST, hero.position, attack_facing, 42.0)
-        spawn_bolt(hero.position, Vector2(loadout.BOLT_SPEED[loadout.weapon] * attack_facing, 0), true, 1 + loadout.damage_bonus(loadout.weapon))
+        var equipped: int = loadout.active_weapon()
+        var direction := Vector2(loadout.BOLT_SPEED[equipped] * attack_facing, 0)
+        if equipped == 4:
+            for slope in [-0.085, 0.085]:
+                spawn_bolt(hero.position, direction.rotated(slope), true, 1 + loadout.damage_bonus(equipped))
+        else:
+            spawn_bolt(hero.position, direction, true, 1 + loadout.damage_bonus(equipped))
         return
     blade_flash = 0.11 if combo_step < 3 else 0.16
     var reach := Hit.attack_hitbox(hero.position, attack_facing, false)
-    var extra: int = loadout.EXTRA_MELEE[loadout.weapon]
+    var extra: int = loadout.EXTRA_MELEE[loadout.active_weapon()]
     reach = reach.grow_individual(extra if attack_facing < 0 else 0, 0, extra if attack_facing > 0 else 0, 0)
     if combo_step == 2:
         reach = reach.grow_individual(0, 15, 0, 0)
@@ -994,7 +1000,7 @@ func _resolve_attack() -> void:
         if not Combat.ray(space, hero.position, point, Combat.WORLD).is_empty(): continue
         var foe: CharacterBody2D = area.get_parent()
         var hp_before: int = foe.hp
-        foe.take_hit((2 if combo_step == 3 else 1) + loadout.damage_bonus(loadout.weapon), self, point)
+        foe.take_hit((2 if combo_step == 3 else 1) + loadout.damage_bonus(loadout.active_weapon()), self, point)
         landed = landed or foe.hp < hp_before
     if landed:
         strike_emphasis = 0.145 if combo_step == 3 else 0.102
@@ -1252,7 +1258,7 @@ func _apply_progress(data: Dictionary) -> void:
     atlas.discovered.clear()
     atlas.restore(data.get("atlas", []), data.get("atlas_floors", {}))
     journey_next = clampi(int(data.get("journey_next", 0)), 0, 6)
-    loadout.weapon = clampi(int(data.get("weapon", 0)), 0, 2)
+    loadout.weapon = clampi(int(data.get("weapon", 0)), 0, loadout.WEAPONS.size() - 1)
     loadout.favorite = clampi(int(data.get("favorite", -1)), -1, 5)
     met_npc = data.get("met_npc", false) == true
     moon_dash = data.get("moon_dash", false) == true
@@ -1311,8 +1317,8 @@ func collect_echo(kind: String, at: Vector2) -> void:
     _persist()
 
 func _weapon_echo() -> void:
-    if not echo_active() or echoes.rank(loadout.weapon) != 2: return
-    match loadout.weapon:
+    if not echo_active() or echoes.rank(loadout.active_weapon()) != 2: return
+    match loadout.active_weapon():
         0:
             spawn_bolt(hero.position, Vector2(facing * 710, 0), true, 2)
             flourish.play(Flourish.SWEEP, hero.position + Vector2(facing * 92,-8), facing, 130)
@@ -1323,7 +1329,20 @@ func _weapon_echo() -> void:
         2:
             _skill_damage(190, 2)
             arts.vfx.begin(4, hero.position, facing, Vector2.ZERO)
-    _say(echoes.TECHS[loadout.weapon], 1.4)
+        3:
+            skill_time = 0.7
+            parry_used = false
+            _burst(hero.position, Color("#eebb7a"), 14, 110)
+        4:
+            for spacing in [42, 93, 144]:
+                var foot := hero.position + Vector2(facing * spacing, -4)
+                if not Combat.ray(get_world_2d().direct_space_state, hero.position, foot, Combat.WORLD).is_empty(): continue
+                var top := foot + Vector2.UP * 110
+                var roof := Combat.ray(get_world_2d().direct_space_state, foot, top, Combat.WORLD)
+                if not roof.is_empty(): top = roof.position + Vector2.DOWN * 3
+                spawn_bolt(top, Vector2.DOWN * 430, true, 2)
+                _burst(top, Color("#c5b9f0"), 4, 50)
+    _say(echoes.TECHS[loadout.active_weapon()], 1.4)
 
 func _draw() -> void:
     if not is_instance_valid(hero): return
@@ -1362,7 +1381,7 @@ func _draw() -> void:
                 draw_line(burst_origin, burst_trace, tint, 3, true)
                 draw_arc(p, 36 + (1 - opacity) * 35, 0, TAU, 32, tint, 2, true)
         if skill_time > 0:
-            var radius := 38.0 + (1.0 - skill_time / 0.46) * (95 if character == "Kha" else 20)
+            var radius := 38.0 + (1.0 - minf(1, skill_time / 0.46)) * (95 if character == "Kha" else 20)
             draw_arc(p, radius, 0, TAU, 48, Color("#a6edffa0"), 4, true)
             draw_arc(p, radius - 7, 0, TAU, 48, Color("#edfff4"), 1, true)
         if i_frames > 0:
@@ -1376,8 +1395,8 @@ func _draw() -> void:
 func _draw_blade(at: Vector2) -> void:
     var life := blade_flash / 0.16
     var facing_sign := float(attack_facing)
-    var reach := 71.0 + (20 if loadout.weapon == 1 else 0) + (10 if combo_step == 3 else 0)
-    var tint: Color = [Color("#d1a8ff"),Color("#8ff5ed"),Color("#ffc070")][loadout.weapon]
+    var reach: float = 71.0 + loadout.EXTRA_MELEE[loadout.active_weapon()] + (10 if combo_step == 3 else 0)
+    var tint: Color = [Color("#d1a8ff"),Color("#8ff5ed"),Color("#ffc070"),Color("#ffca89"),Color("#bdabef")][loadout.active_weapon()]
     var pitch := (-0.37 if combo_step == 2 else 0.24) + (1-life)*0.65
     var outer := PackedVector2Array()
     var inner := PackedVector2Array()

@@ -336,10 +336,12 @@ func _refresh_text() -> void:
         subheading.text = "Đang xem %s · đổi thời đại tại Cỗ Máy ở Bờ Đá" % Atlas.ERAS[atlas_era]
     if region < 0:
         var seen := 0
+        var total := 0
         for i in range(7):
+            total += Atlas.names(i).size()
             for room in Atlas.names(i).size():
                 if discovered.has(Atlas.key(i, room, 0)): seen += 1
-        description.text = "%d / 31 khu đã ghé   ·   %s" % [seen, "Chạm vùng đã ghé để xem địa hình" if game.story_mode else "Các màn luyện tập"]
+        description.text = "%d / %d khu đã ghé   ·   %s" % [seen, total, "Chạm vùng đã ghé để xem địa hình" if game.story_mode else "Các màn luyện tập"]
         return
     var messages := PackedStringArray()
     for link in Atlas.links(region, atlas_era, repaired()):
@@ -390,6 +392,7 @@ func local_position() -> Vector2:
 
 func current_room() -> int:
     var room := Atlas.locate(current_region(), local_position(), current_era(), repaired())
+    if current_region() < 2 and room == 5 and not (game.echo_active() and game.echoes.walks[current_region()]): return 1
     if current_region() == 0 and room == 4 and not (game.echo_active() and game.echoes.loft_open): return 0
     if current_region() == 1 and room == 4 and not (game.echo_active() and game.echoes.watch_open): return 0
     return room
@@ -435,6 +438,8 @@ func gate(region: int, kind: String, era: int) -> String:
             return "Dùng Bướm Đèn để bắc lối dưới cầu"
         return ""
     if region < 3:
+        if kind == "rigging" and not game.echoes.walks[region]: return "Thu di vật đường cao rồi kéo dây cạnh rương"
+        if kind == "outlet" and not game.echoes.well_chart: return "Đọc bản đồ dưới giếng để thông cống"
         if kind == "well" and not game.echoes.well_open: return "Sàn nứt · Thiên Giáng"
         if kind == "watch" and not game.echoes.watch_open: return "Đèn đá chưa đáp lại"
         if kind == "paw" and not game.echoes.loft_open: return "Vết chân dừng ở mái ngói"

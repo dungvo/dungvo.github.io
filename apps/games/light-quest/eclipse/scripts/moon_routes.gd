@@ -11,6 +11,7 @@ const WELL_OUTLET := Vector2(953, 432)
 var well_hatch: StaticBody2D
 var well_cover: Node2D
 var well_art: Node2D
+var bell_walk: Node2D
 var watch: Node2D
 var director: Node2D
 var game: Node2D
@@ -122,6 +123,11 @@ func build(index: int) -> void:
         watch.ledger = game.echoes
         root.add_child(watch)
         if game.echoes.watch_open: _build_watch()
+    bell_walk = null
+    if index < 2 and game.echo_active():
+        bell_walk = preload("res://scripts/bell_walk.gd").new()
+        root.add_child(bell_walk)
+        bell_walk.setup(self, index)
     _sync_bridge()
     if game.story_mode and chapter == 2 and roots_awake: _grow_root_steps()
     hint.text = ""
@@ -201,9 +207,15 @@ func tick(delta: float) -> void:
             hint.text = "5 · Rung nhịp Tụ Quang vào đèn" if game.echoes.known("mage") else "Chuông đá im lặng · Một dấu tay phủ mực tím"
         elif local.distance_to(WATCH_LOG) < 66 and game.echoes.watch_open:
             hint.text = "E · Sổ người gác"
+    if is_instance_valid(bell_walk):
+        var walk_hint: String = bell_walk.tick()
+        if bell_walk.unlocked and game.atlas.current_room() == 5:
+            hint.text = ""
+        elif not walk_hint.is_empty(): hint.text = walk_hint
     if pulse > 0: queue_redraw()
 
 func interact() -> bool:
+    if is_instance_valid(bell_walk) and bell_walk.interact(game.hero.position): return true
     if chapter == 2 and game.echo_active() and game.echoes.well_chart and game.hero.position.distance_to(Vector2(base_x, 0) + WELL_EXIT) < 34:
         game.hero.position = Vector2(base_x, 0) + WELL_OUTLET
         game.hero.velocity = Vector2.ZERO

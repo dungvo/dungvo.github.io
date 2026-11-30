@@ -13,13 +13,13 @@ const ARMORY := preload("res://assets/eclipse/forge-weapons.webp")
 const GOLD := Color("#ebd5a7")
 const AQUA := Color("#a2e6de")
 const TEXT := Color("#d6e1f4")
-const WEAPONS := ["Nguyệt Thép", "Tơ Bạc", "Tinh Thạch"]
+const WEAPONS := ["Nguyệt Thép", "Tơ Bạc", "Tinh Thạch", "Liềm Vỏ Chuông", "Bút Sao Rơi"]
 const STORY_ICONS := [0, 1, 2]
-const ATTACK_RECOVERY := [1.0, 1.22, 1.48]
-const EXTRA_MELEE := [0, 24, 0]
-const MELEE_REACH := [int(Hit.SWORD_REACH), int(Hit.SWORD_REACH) + EXTRA_MELEE[1], int(Hit.SWORD_REACH)]
-const BOLT_SPEED := [570, 740, 570]
-const HIT_BONUS := [0, 0, 1]
+const ATTACK_RECOVERY := [1.0, 1.22, 1.48, 0.73, 1.35]
+const EXTRA_MELEE := [0, 24, 0, -25, 0]
+const MELEE_REACH := [int(Hit.SWORD_REACH), int(Hit.SWORD_REACH) + EXTRA_MELEE[1], int(Hit.SWORD_REACH), int(Hit.SWORD_REACH) - 25, int(Hit.SWORD_REACH)]
+const BOLT_SPEED := [570, 740, 570, 570, 470]
+const HIT_BONUS := [0, 0, 1, 0, 0]
 const GUIDES := [
     "Đứng trước vách pha lê hồng rồi lướt xuyên. Đòn đánh xuyên qua nhiều mục tiêu trên đường.",
     "Đứng dưới bệ cao và lao lên. Chỉnh hướng trên không để đáp xuống bệ.",
@@ -97,7 +97,7 @@ func open(index: int) -> void:
     if not panel.visible:
         if not can_open(): return
         var timeline: Node2D = game.sky.timeline
-        selected_weapon = timeline.equipped if game.time_mode else weapon
+        selected_weapon = timeline.equipped if game.time_mode else active_weapon()
         selected_art = quick_art()
         game._reset_touch()
         game.jump_buffer_clock = 0
@@ -135,18 +135,20 @@ func show_page(index: int) -> void:
 func _gear() -> void:
     var timeline: Node2D = game.sky.timeline
     var temporal: bool = game.time_mode
-    var equipped: int = timeline.equipped if temporal else weapon
-    var list: Array = timeline.WEAPONS if temporal else WEAPONS
-    var owned := not temporal or bool(timeline.owned[selected_weapon])
+    var equipped: int = timeline.equipped if temporal else active_weapon()
+    var list: Array = timeline.WEAPONS if temporal else (WEAPONS if game.echo_active() else WEAPONS.slice(0,3))
+    var owned := bool(timeline.owned[selected_weapon]) if temporal else can_wield(selected_weapon)
     _surface(content, Rect2(25, 81, 316, 349))
     _label(content, Rect2(38, 91, 287, 28),
         "KHO HẢI ĐĂNG   %d / 8" % timeline.owned.count(true) if temporal else "VŨ KHÍ HÀNH TRÌNH", 17, GOLD)
     for i in list.size():
         var x := 38 + (i % 2) * 146
         var y := 126 + (i / 2) * 72
-        var unlocked := not temporal or bool(timeline.owned[i])
+        var unlocked := bool(timeline.owned[i]) if temporal else can_wield(i)
         var card := _button(content, Rect2(x, y, 139, 64), "", _select_weapon.bind(i), i == selected_weapon)
-        var icon := _picture(card, _weapon_icon(i if temporal else STORY_ICONS[i]), Rect2(5, 4, 129, 42))
+        var texture := Art.bell_sprite(i-1) if not temporal and i >= 3 else _weapon_icon(i if temporal else STORY_ICONS[i])
+        var icon := _picture(card, texture, Rect2(5, 4, 129, 42))
+        if not temporal and i >= 3: icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
         if not unlocked: icon.modulate = Color("#9ba3b2a0")
         var label := _label(card, Rect2(3, 44, 133, 17), list[i] + ("  ·" if i == equipped else ""), 12, GOLD if unlocked else TEXT)
         label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -170,11 +172,11 @@ func _gear() -> void:
     else:
         _compare(201, "Tầm kiếm" if game.character == "An" else "Tốc độ đạn",
             MELEE_REACH if game.character == "An" else BOLT_SPEED)
-        _compare(242, "Sát thương thêm", [damage_bonus(0), damage_bonus(1), damage_bonus(2)])
-        _compare(283, "Thời gian hồi (%)", [100, 122, 148], true)
+        _compare(242, "Sát thương thêm", range(WEAPONS.size()).map(damage_bonus))
+        _compare(283, "Thời gian hồi (%)", [100, 122, 148, 73, 135], true)
         var action := _button(content, Rect2(620, 369, 294, 40),
-            "Đang mang" if equipped == selected_weapon else "Trang bị", _equip, true)
-        action.disabled = equipped == selected_weapon
+            "Đang mang" if equipped == selected_weapon else ("Trang bị" if owned else ("Dành cho An · Cua Kẹp Chuông" if selected_weapon == 3 else "Dành cho Kha · Ngài Chép Mực")), _equip, true)
+        action.disabled = equipped == selected_weapon or not owned
     _surface(content, Rect2(25, 442, 909, 69))
     if temporal:
         var infusion: String = "Tơ Kép đã mở · nối hai móc liên tiếp" if timeline.spear_infused else "Truyền 4 Lõi nguyệt ở tiệm Bà Lam để mở Tơ Kép"
@@ -201,6 +203,14 @@ func _gear() -> void:
         _label(content, Rect2(40, 451, 875, 23), "ẤN ƯU TIÊN · " + (game.arts.NAMES[favorite] if favorite >= 0 else "Theo ấn vừa dùng"), 16, AQUA)
         _label(content, Rect2(40, 476, 875, 22), "Nhấn F hoặc nút ẤN để dùng nhanh. Chọn ấn trong tab Kỹ năng.", 15, TEXT)
 
+func can_wield(index: int) -> bool:
+    if index < 3: return index >= 0
+    if not game.echo_active(): return false
+    return (index == 3 and game.character == "An" and game.echoes.known("bell_crab")) or (index == 4 and game.character == "Kha" and game.echoes.known("ink_moth"))
+
+func active_weapon() -> int:
+    return weapon if can_wield(weapon) else 0
+
 func damage_bonus(index: int) -> int:
     return HIT_BONUS[index] + (1 if game.echo_active() and game.echoes.rank(index) >= 1 else 0)
 
@@ -212,15 +222,15 @@ func _energy_bar() -> void:
     for i in range(5):
         _surface(content, Rect2(41+i*29,483,24,8), AQUA if i < charge else Color("#1c3044"), Color("#668388"))
     _label(content, Rect2(204,474,335,30), "2 điểm  +1 sát thương    ·    5 điểm  mở Q", 14, TEXT)
-    _wrap(content,Rect2(38,309,287,67), "Q  ·  " + str(echoes.TECHS[selected_weapon]) + "\n" + str(echoes.DESCRIPTIONS[selected_weapon]),15,AQUA)
+    _wrap(content,Rect2(38,353,287,68), "Q  ·  " + str(echoes.TECHS[selected_weapon]) + "\n" + str(echoes.DESCRIPTIONS[selected_weapon]),15,AQUA)
     var spark := _button(content,Rect2(532,455,178,42),"Nạp tàn +1  ·  %d" % echoes.sparks,_feed.bind(false))
     var core := _button(content,Rect2(720,455,197,42),"Nạp hạch +3  ·  %d" % echoes.cores,_feed.bind(true))
-    spark.disabled = charge == echoes.CAP or echoes.sparks == 0
-    core.disabled = charge == echoes.CAP or echoes.cores == 0
+    spark.disabled = not can_wield(selected_weapon) or charge == echoes.CAP or echoes.sparks == 0
+    core.disabled = not can_wield(selected_weapon) or charge == echoes.CAP or echoes.cores == 0
     core.tooltip_text = "Năng lượng dư trở về túi dưới dạng Tàn quang."
 
 func _feed(core: bool) -> void:
-    if not game.echo_active() or not game.echoes.feed(selected_weapon, core): return
+    if not can_wield(selected_weapon) or not game.echo_active() or not game.echoes.feed(selected_weapon, core): return
     game.sound.play_cue("light")
     game._persist()
     show_page(0)
@@ -238,15 +248,16 @@ func _bestiary() -> void:
     var roster: Array = game.echoes.FAUNA[book_region]
     var boss: String = game.trials.BOSS_NAMES[book_region] if book_region < 3 else game.sky.BOSS_NAMES[book_region-3]
     var entries := roster.size()+1
-    var width := 216 if entries > 1 else 334
+    var width := 166 if entries == 4 else (216 if entries > 1 else 334)
     for i in range(entries):
         var is_boss := i == roster.size()
         var entry: Dictionary = {} if is_boss else game.echoes.SPECIES[roster[i]]
         var known: bool = game.echoes.trophies.has(book_region) if is_boss else game.echoes.known(roster[i])
-        var x := 241+i*231
+        var x := 241+i*(width + (7 if entries == 4 else 15))
         _surface(content,Rect2(x,132,width,300),Color("#101c2ce8"),GOLD.darkened(0.28) if is_boss else Color("#617485"))
         var sprite: int = [7,0,4,7,0,7,7][book_region] if is_boss else entry.art
-        var portrait := _picture(content, Art.cell(Art.CREATURES,sprite,Art.ENEMY_CELL),Rect2(x+6,138,width-12,112))
+        var portrait_tex := Art.bell_sprite(-sprite-1) if sprite < 0 else Art.cell(Art.CREATURES,sprite,Art.ENEMY_CELL)
+        var portrait := _picture(content, portrait_tex,Rect2(x+6,138,width-12,112))
         portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
         portrait.modulate = Color.WHITE if known else Color("#a8bacb")
         _label(content,Rect2(x+12,248,width-23,29),boss if is_boss else entry.name,17,GOLD)
@@ -267,7 +278,7 @@ func _hero(rect: Rect2) -> void:
     _surface(content, Rect2(rect.position + Vector2(15, 55), Vector2(210 * float(game.health) / game.max_health, 6)), Color("#d36575"), Color.TRANSPARENT)
 
 func _compare(y: float, name_text: String, values: Array, lower_better := false) -> void:
-    var current: int = values[weapon]
+    var current: int = values[active_weapon()]
     var target: int = values[selected_weapon]
     var benefit := target < current if lower_better else target > current
     _label(content, Rect2(619, y, 169, 30), name_text, 14, TEXT)
@@ -395,6 +406,7 @@ func _journal() -> void:
     _button(content, Rect2(637, 439, 274, 43), "Về màn chọn", game.trials.return_menu)
 
 func _choose_weapon(index: int) -> void:
+    if not can_wield(index): return
     weapon = index
     game._persist()
 

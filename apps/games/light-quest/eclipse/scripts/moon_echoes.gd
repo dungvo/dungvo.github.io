@@ -1,12 +1,14 @@
 extends RefCounted
 ## Campaign reward ledger. The illustrated map and actual rewards read the same entries.
 const SPECIES := {
+    "bell_crab":{"name":"Cua Kẹp Chuông", "art":-1, "gift":"Liềm Vỏ Chuông", "effect":"Chờ càng khép hoặc vòng ra sau. An nhận liềm đánh nhanh, tầm ngắn.", "color":"#e5bb78"},
+    "ink_moth":{"name":"Ngài Chép Mực", "art":-2, "gift":"Bút Sao Rơi", "effect":"Bước khỏi vòng mực trước khi nét bút chạm đất. Kha nhận bút bắn hai nét.", "color":"#bcb4f5"},
     "wolf": {"name":"Sói Bóng Tối", "art":0, "gift":"Dấu Chân Sói", "effect":"Lướt hồi nhanh hơn 25%. Dấu chân bạc mở một lối ở Làng Trăng.", "color":"#aac9f2"},
     "golem":{"name":"Golem Đá", "art":2, "gift":"Nhịp Đá", "effect":"Giảm thêm 0,7 giây hồi tuyệt kỹ Q.", "color":"#e8b27f"},
     "bat":  {"name":"Dơi Pha Lê", "art":5, "gift":"Tai Dơi", "effect":"Nguyệt Nhãn soi đèn xa hơn 90 bước. Có thể đọc chữ ở mặt sau một lá thư.", "color":"#d6a5eb"},
     "mage": {"name":"Pháp Sư Bóng", "art":4, "gift":"Tụ Quang", "effect":"Hồi chiêu L sớm hơn 1,5 giây. Nhịp Tụ Quang đánh thức đèn gác Rừng Vọng.", "color":"#8fdcc8"}
 }
-const FAUNA := [["wolf","golem"], ["wolf","bat"], ["golem","mage"], [], [], [], []]
+const FAUNA := [["wolf","golem","bell_crab"], ["wolf","bat","ink_moth"], ["golem","mage"], [], [], [], []]
 const BOSS_GIFTS := [
     ["Khiên Chuông", "Dùng Chuông Vọng tạo 0,5 giây bảo hộ."],
     ["Nanh Vọng", "Bắt đầu lướt K gây 1 sát thương tới địch ở gần, trong tầm nhìn."],
@@ -16,14 +18,15 @@ const BOSS_GIFTS := [
     ["Mạch Đỉnh", "Thiên Giáng gây thêm 1 sát thương khi chạm đất."],
     ["Dư Đăng", "Dùng tuyệt kỹ Q hồi 1 máu."]
 ]
-const TECHS := ["Trăng Rời", "Tháo Nút", "Dội Tinh"]
-const DESCRIPTIONS := ["Q phóng thêm một lưỡi sáng gây 2 sát thương.", "Q hồi ngay Lướt và chiêu L.", "Q tạo địa chấn gây 2 sát thương trong vòng 190 bước."]
+const TECHS := ["Trăng Rời", "Tháo Nút", "Dội Tinh", "Vỏ Ngân", "Mưa Chữ"]
+const DESCRIPTIONS := ["Q phóng thêm một lưỡi sáng gây 2 sát thương.", "Q hồi ngay Lướt và chiêu L.", "Q tạo địa chấn gây 2 sát thương trong vòng 190 bước.", "Sau Q, càng đồng đỡ và phản đòn trong 0,7 giây.", "Sau Q, ba nét mực rơi dọc đường phía trước."]
 const CAP := 5
 var kills := {}
 var trophies := []
 var sparks := 0
 var cores := 0
-var charge := [0,0,0]
+var charge := [0,0,0,0,0]
+var walks := [false,false]
 var loft_open := false
 var letter := false
 var second_ink := false
@@ -64,7 +67,7 @@ func feed(index: int, core: bool) -> bool:
 
 func save_state() -> Dictionary:
     return {"kills":kills.duplicate(), "trophies":trophies.duplicate(), "sparks":sparks, "cores":cores,
-        "charge":charge.duplicate(), "loft":loft_open, "letter":letter, "ink":second_ink,
+        "walks":walks.duplicate(), "charge":charge.duplicate(), "loft":loft_open, "letter":letter, "ink":second_ink,
         "well_open":well_open, "well_chart":well_chart, "watch_open":watch_open, "watch_report":watch_report}
 
 func restore(data: Dictionary) -> void:
@@ -80,6 +83,8 @@ func restore(data: Dictionary) -> void:
             if i >= 0 and i < 7 and not trophies.has(i): trophies.append(i)
     sparks = maxi(0, int(data.get("sparks", 0)))
     cores = maxi(0, int(data.get("cores", 0)))
+    var paths = data.get("walks", [])
+    for i in walks.size(): walks[i] = paths is Array and i < paths.size() and paths[i] == true
     var levels = data.get("charge", [])
     for i in charge.size(): charge[i] = clampi(int(levels[i]), 0, CAP) if levels is Array and i < levels.size() else 0
     loft_open = data.get("loft", false) == true

@@ -2,9 +2,9 @@ extends CharacterBody2D
 
 const Combat := preload("res://scripts/combat.gd")
 const Art := preload("res://scripts/eclipse_art.gd")
-const NAMES := {"wolf":"Sói Bóng Tối", "golem":"Golem Đá", "mage":"Pháp Sư Bóng", "bat":"Dơi Pha Lê", "guardian":"Thủ Hộ Tháp Trăng"}
-const SIZES := {"wolf":Vector2(52, 30), "golem":Vector2(52, 62), "mage":Vector2(30, 48), "bat":Vector2(43, 30), "guardian":Vector2(114, 118)}
-const HEALTH := {"wolf":3, "golem":5, "mage":3, "bat":2, "guardian":12}
+const NAMES := {"wolf":"Sói Bóng Tối", "golem":"Golem Đá", "mage":"Pháp Sư Bóng", "bat":"Dơi Pha Lê", "guardian":"Thủ Hộ Tháp Trăng", "bell_crab":"Cua Kẹp Chuông", "ink_moth":"Ngài Chép Mực"}
+const SIZES := {"wolf":Vector2(52, 30), "golem":Vector2(52, 62), "mage":Vector2(30, 48), "bat":Vector2(43, 30), "guardian":Vector2(114, 118), "bell_crab":Vector2(48,32), "ink_moth":Vector2(38,37)}
+const HEALTH := {"wolf":3, "golem":5, "mage":3, "bat":2, "guardian":12, "bell_crab":4, "ink_moth":3}
 const REACH := {"wolf":82.0, "golem":94.0, "mage":300.0, "bat":130.0, "guardian":156.0}
 
 var kind := "wolf"
