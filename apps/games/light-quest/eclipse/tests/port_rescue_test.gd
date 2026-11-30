@@ -29,6 +29,16 @@ func _route(who: String) -> bool:
     var cores: int = game.echoes.cores
     game.arts.cast(4)
     if not check(game.sea.rescued and game.echoes.cores==cores+1,"free Linh using the bell"): return false
+    game._interact()
+    await _frames(3)
+    game._interact()
+    await _frames(35)
+    if not check(not game.sea.chain_cut,"a premature shot misses"): return false
+    game._interact()
+    await _frames(32)
+    game._interact()
+    await _frames(35)
+    if not check(game.sea.chain_cut and not is_instance_valid(game.sea.port.gate),"aimed arrow breaks the physical chain"): return false
     game.trials.return_menu()
     game.queue_free()
     await process_frame
@@ -36,7 +46,7 @@ func _route(who: String) -> bool:
     game.save_file = slot
     root.add_child(game)
     game.enter_journey(who)
-    if not check(game.sea.in_port and game.sea.rescued and game.character==who,"resume in port with rescue preserved"): return false
+    if not check(game.sea.in_port and game.sea.chain_cut and game.sea.rescued and game.character==who,"resume in port with rescue preserved"): return false
     game._interact()
     if not check(not game.sea.in_port and game.sea.active,"return to the buoy"): return false
     game.queue_free()

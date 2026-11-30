@@ -91,7 +91,7 @@ Tiếp theo là cửa nước Bến Chìm, nơi đầu dây kia vẫn đang căn
 
 Từ phao đã đọc ở Tương lai, đứng sát đầu dây bên trái và nhấn E ba lần. Dây đưa người chơi sang Sân Tời. Leo ba bậc lên Gác Buồm, hãm bánh tời rồi xuống cạnh lồng chắn rác. Chuông Vọng mở chốt khi dây đã chùng. Gặp Linh để biết vì sao cha Tín đặt đèn dưới cầu. Có thể trở về phao bằng dây ở đầu bến.
 
-Godot 4.4.1 đã chạy tuyến này bằng An và Kha trong `tests/port_rescue_test.gd`, gồm leo gác, mở lồng, nhận Tinh hạch, tải lại đúng bến và trở về. Tranh bến và sprite Linh đã tích hợp vào cảnh. Đoạn này mở đầu chương 9. Số khu nghiệm thu vẫn là 48/64 cho đến khi Bến Chìm có địa đồ riêng. Còn thiếu bắn cung cắt xích, boss Cửa Xả, nhật ký của cha và lối sang Hải Đăng Cuối Triều.
+Godot 4.4.1 đã chạy tuyến này bằng An và Kha trong `tests/port_rescue_test.gd`, gồm leo gác, mở lồng, nhận Tinh hạch, tải lại đúng bến và trở về. Tranh bến và sprite Linh đã tích hợp vào cảnh. Đoạn này mở đầu chương 9. Số khu nghiệm thu vẫn là 48/64 cho đến khi Bến Chìm có địa đồ riêng. Sau khi cứu Linh, nhấn E cạnh cô để ngắm. Khi đầu ngắm ngang vòng đồng, nhấn E lần nữa. Tên trúng sẽ cắt xích và mở cửa thật. Bài thử đã kiểm tra phát trượt, phát trúng và tải lại cửa đã mở với cả hai nhân vật. Linh hiện hướng dẫn bắn tại chỗ. Còn thiếu boss Cửa Xả, nhật ký của cha, Linh điều khiển tự do và lối sang Hải Đăng Cuối Triều.
 
 ## Cách tiếp tục giữa các phiên
 

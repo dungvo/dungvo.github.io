@@ -9,6 +9,7 @@ var port: Node2D
 var in_port := false
 var braked := false
 var rescued := false
+var chain_cut := false
 var resume_port := false
 var pulls := 0
 var active := false
@@ -61,7 +62,7 @@ func leave_mode(game: Node2D) -> void:
     bridge_memory = false
 
 func save_state(game: Node2D) -> Dictionary:
-    return {"coast":game.sky.timeline.save_state() if active else coast, "signal":signal_found,"in_port":in_port if active else resume_port,"braked":braked,"rescued":rescued}
+    return {"coast":game.sky.timeline.save_state() if active else coast, "signal":signal_found,"in_port":in_port if active else resume_port,"braked":braked,"rescued":rescued,"chain_cut":chain_cut}
 
 func restore(data: Variant) -> void:
     coast = data.coast.duplicate(true) if data is Dictionary and data.get("coast") is Dictionary else {}
@@ -70,6 +71,7 @@ func restore(data: Variant) -> void:
     resume_port = signal_found and data.get("in_port",false)==true
     braked = signal_found and data.get("braked",false)==true
     rescued = braked and data.get("rescued",false)==true
+    chain_cut = rescued and data.get("chain_cut",false)==true
 
 func swap_bank(game: Node2D, entering: bool) -> void:
     if not active or not signal_found: return

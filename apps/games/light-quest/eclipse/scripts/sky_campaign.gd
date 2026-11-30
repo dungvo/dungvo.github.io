@@ -502,6 +502,7 @@ func tick(delta: float) -> void:
     if is_instance_valid(harbor) and game.hero.position.x > origin + 4230: harbor.tick(delta)
     if game.sea.in_port:
         game.hero.position.x = clampf(game.hero.position.x,origin+4020,origin+5250)
+        game.sea.port.tick(delta)
         for mark in markers: mark.tick(delta,game.hero.position)
         _scroll_background()
         update_hud()
@@ -846,7 +847,7 @@ func update_hud() -> void:
     if game.sea.in_port:
         game.chapter.text = "Bến Chìm"
         game.light_status.text = "Gác Buồm" if p.y < 345 else "Sân Tời"
-        objective.text = "Gặp Linh · E" if game.sea.rescued else ("5 · Rung chốt lồng" if game.sea.braked else "Leo lên gác hãm tời")
+        objective.text = ("Gặp Linh · E" if game.sea.chain_cut else "E · Ngắm và bắn cùng Linh") if game.sea.rescued else ("5 · Rung chốt lồng" if game.sea.braked else "Leo lên gác hãm tời")
     boss_label.visible = is_instance_valid(boss) and boss.awake and not boss_dead and (not game.time_mode or not timeline.indoors)
     boss_bar.visible = boss_label.visible
     if boss_label.visible:
