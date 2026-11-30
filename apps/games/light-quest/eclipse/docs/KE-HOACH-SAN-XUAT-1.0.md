@@ -70,6 +70,23 @@ Chuyến đầu từ trạm đến bờ đông kéo căng dây mở Sổ tiêu l
 
 Mốc kế là nối chuyến ghe sau đoàn tụ với Bờ Đá Ba Thời, giữ hành trình An/Kha, bản lưu cũ, đường trở về và cổng sang chương kế. Chỉ cộng bảy khu Bờ Đá sau khi tuyến chiến dịch đó thực sự chơi được.
 
+## V27 · Chiếc phao của Linh
+
+Sau khi Tín về làng, chiếc ghe dưới đèn làng đưa An hoặc Kha sang Bờ Đá Ba Thời. Đi xuống Hầm Dẫn Nước để gỡ đầu dây của Linh, rồi tìm Bà Lam trong quá khứ. Thủ Vệ Đá giữ lõi dùng để sửa cầu. Người chơi cũng có thể bỏ qua trận này và theo Bướm Đèn qua nhịp gãy ở tương lai. Nếu đã gia cố cầu, dùng cỗ máy để thấy lại nhịp cầu gãy và khám phá lối dưới.
+
+Hạ Vệ Binh Mắt Đèn để nhận Áo Sương. Mỗi khi chạm được neo bằng Tơ Nguyệt, người chơi được bảo hộ 0,45 giây. Thắp đèn làm ba bậc đá nhô lên tới một chiếc phao. Thư Linh gửi em có ba lỗ kim, chỉ hai lỗ còn sợi chỉ. Mang thư về làng sẽ mở lời thoại mới của Tín.
+
+Chiến dịch có **8/10 chương, 48/64 khu, 6/30 loài quái thường, 8/10 boss chính, 1/4 boss phụ và 5/18 vũ khí trong kho hành trình**. Kho rèn và bốn thú của Bờ Đá dùng được trong chương 8. Tiến độ rèn và khám phá của chuyến đi trong chiến dịch có chỗ lưu riêng với chế độ Cỗ Máy ở menu.
+
+| Hạng mục | Cách nghiệm thu |
+| --- | --- |
+| Tuyến chiến dịch | `tests/sea_passage_test.gd` đi bằng An và Kha qua đủ bảy khu, leo đến phao, nhận thưởng một lần và về gặp Tín. An đánh cả hai vệ binh. Kha bỏ qua trận trong quá khứ. |
+| Lưu giữa chuyến | Cả hai nhân vật nghỉ ở Đài Canh, đóng game rồi mở lại đúng trạm và thời đại. Bản lưu Cỗ Máy cũ giữ kết thúc và 8 mảnh đồng. |
+| Web | `tests/sea_web.cjs` dùng bàn phím và cảm ứng để lên ghe, mở lại trang ở Bờ Đá và về làng. Bài thử đọc lại dữ liệu Godot ghi vào IndexedDB. Hiệu năng trên Safari iPhone 13 mini thật còn chờ đo. |
+| Hình ảnh | Khung Godot cho thấy phao từng bị che bởi cụm nút đánh. Đã nới giới hạn camera ở mép đông, tách phao khỏi nhân vật và bỏ nhãn trùng chỉ dẫn. |
+
+Tiếp theo là cửa nước Bến Chìm, nơi đầu dây kia vẫn đang căng. Nối phao với thao tác cứu Linh, đoạn học cung, đường trở về và trạm nghỉ. Hải Đăng Cuối Triều còn cần kết cục phản ánh những ngọn đèn mà người chơi đã cứu. Ngoài 12 khu của hai chương cuối, còn thiếu hai khu tại Hầm Bóng và hai khu tại Đỉnh Nguyệt. Đối chiếu tiếp từng loài, vũ khí, nhiệm vụ, nhân vật và vật phẩm với bảng 1.0.
+
 ## Cách tiếp tục giữa các phiên
 
 Khi Dũng nói “tiếp”, đọc kế hoạch này, đối chiếu HEAD của nhánh `feature/eclipse-godot-room-select-v1`, PR #85 và manifest của Pages. Chọn phần chơi nhỏ nhất còn thiếu trên đường tới 1.0. Tự lên thiết kế, dựng hoặc sửa mockup khi cần, triển khai trong Godot, chơi và review. Nếu chưa đạt, sửa cả phương án lẫn bản chơi rồi kiểm thử lại. Chủ động quyết định các lựa chọn triển khai thường ngày.

@@ -237,7 +237,7 @@ func _locate_player() -> void:
     select_region(current_region())
 
 func _open_bestiary() -> void:
-    game.loadout.book_region = clampi(plot.region if plot.region >= 0 else current_region(), 0, 6)
+    game.loadout.book_region = clampi(plot.region if plot.region >= 0 else current_region(), 0, overview_size()-1)
     _open_menu(3)
 
 func _open_menu(page: int) -> void:
@@ -302,7 +302,7 @@ func select_room(room: int) -> void:
 
 func _refresh_text() -> void:
     var region: int = plot.region
-    menu_tabs.get_node("Bestiary").visible = game.echo_active()
+    menu_tabs.get_node("Bestiary").visible = (game.echo_active() or game.sea.active)
     var atlas_era: int = plot.era
     eras.visible = region == 7
     var timeline: Node2D = game.sky.timeline
@@ -317,11 +317,11 @@ func _refresh_text() -> void:
     for i in era_buttons.size():
         era_buttons[i].modulate = GOLD if i == atlas_era else Color.WHITE
     for i in regions.size():
-        regions[i].visible = i < 7 or not game.story_mode
+        regions[i].visible = i < overview_size() or not game.story_mode
         regions[i].disabled = not region_visible(i)
         var count := 0
         for room in Atlas.names(i).size():
-            if discovered.has(Atlas.key(i, room, atlas_era)): count += 1
+            if discovered.has(chart_key(i, room, atlas_era)): count += 1
         regions[i].text = "%s  %d/%d" % [Atlas.NAMES[i], count, Atlas.names(i).size()] if i < 7 else Atlas.NAMES[i]
         regions[i].modulate = GOLD if i == region else (Color("#b9bbcd") if regions[i].disabled else Color.WHITE)
     atlas_button.modulate = GOLD if region == -1 else Color.WHITE
@@ -337,10 +337,10 @@ func _refresh_text() -> void:
     if region < 0:
         var seen := 0
         var total := 0
-        for i in range(7):
+        for i in range(overview_size()):
             total += Atlas.names(i).size()
             for room in Atlas.names(i).size():
-                if discovered.has(Atlas.key(i, room, 0)): seen += 1
+                if visited(i,room): seen += 1
         description.text = "%d / %d khu đã ghé   ·   %s" % [seen, total, "Chạm vùng đã ghé để xem địa hình" if game.story_mode else "Các màn luyện tập"]
         return
     var messages := PackedStringArray()
@@ -354,7 +354,7 @@ func _refresh_text() -> void:
     elif active_room == 4 and region == 7:
         description.text = "Hầm Dẫn Nước · Luồn khe để xuống, gặp Tín để mở cửa lên"
     elif active_room >= 0:
-        var known := discovered.has(Atlas.key(region, active_room, atlas_era))
+        var known := discovered.has(chart_key(region, active_room, atlas_era))
         var label: String = Atlas.names(region)[active_room]
         description.text = label + " · " + (messages[0] if not messages.is_empty() else ("Đã ghé" if known else "Chưa ghé"))
     elif region == 7 and atlas_era == 2 and not repaired():
@@ -364,12 +364,26 @@ func _refresh_text() -> void:
     else:
         description.text = "Chạm một khu để xem lối nối   ·   Dùng + và kéo để xem gần"
 
+func overview_size() -> int:
+    return 8 if game.sea.active or (game.story_mode and game.sea.available(game)) else 7
+
+func chart_key(region: int, room: int, era: int) -> String:
+    var key := Atlas.key(region,room,era)
+    return "sea/" + key if region == 7 and (game.story_mode or game.sea.active) else key
+
+func visited(region: int, room: int) -> bool:
+    if region == 7:
+        for era in range(3):
+            if discovered.has(chart_key(region,room,era)): return true
+        return false
+    return discovered.has(chart_key(region,room,0))
+
 func room_visible(region: int, room: int, era: int) -> bool:
-    return not game.story_mode or discovered.has(Atlas.key(region, room, era)) or (region == current_region() and room == current_room())
+    return (not game.story_mode and not game.sea.active) or discovered.has(chart_key(region, room, era)) or (region == current_region() and room == current_room())
 
 func region_visible(region: int) -> bool:
-    if not game.story_mode: return true
-    if region == 7: return false
+    if not game.story_mode and not game.sea.active: return true
+    if region == 7: return game.sea.available(game)
     for room in Atlas.names(region).size():
         if room_visible(region, room, 0): return true
     return false
@@ -378,10 +392,10 @@ func current_region() -> int:
     return 7 if game.time_mode else game.current_trial
 
 func current_era() -> int:
-    return game.sky.timeline.era
+    return int(game.sea.coast.get("era",1)) if game.story_mode else game.sky.timeline.era
 
 func repaired() -> bool:
-    return game.sky.timeline.repaired
+    return game.sea.coast.get("repaired",false) == true if game.story_mode else game.sky.timeline.bridge_stands()
 
 func local_position() -> Vector2:
     var at: Vector2 = game.hero.position
@@ -402,7 +416,7 @@ func survey() -> void:
     var room := current_room()
     var exact: Rect2 = Atlas.bounds(region)[room]
     if not exact.has_point(local_position()): return
-    var key := Atlas.key(region, room, current_era())
+    var key := chart_key(region, room, current_era())
     var segments := []
     for lip in _live_terrain(region, room, true):
         segments.append([lip.position.x, lip.position.y, lip.size.x, lip.size.y])
@@ -417,18 +431,19 @@ func restore(data: Variant, floors: Variant = {}) -> void:
     for region in Atlas.NAMES.size():
         for room in Atlas.names(region).size():
             for era in (range(3) if region == 7 else range(1)):
-                var key := Atlas.key(region, room, era)
-                if key not in data: continue
-                discovered[key] = true
-                if not floors is Dictionary or not floors.get(key) is Array: continue
-                var accepted := []
-                for entry in floors[key].slice(0, 128):
-                    if not entry is Array or entry.size() != 4: continue
-                    if not entry.all(func(n): return typeof(n) in [TYPE_FLOAT, TYPE_INT] and is_finite(float(n))): continue
-                    var segment := Rect2(entry[0], entry[1], entry[2], entry[3])
-                    if segment.has_area() and Atlas.bounds(region)[room].grow(0.01).encloses(segment):
-                        accepted.append(entry)
-                floor_history[key] = accepted
+                var normal := Atlas.key(region,room,era)
+                for key in ([normal,"sea/"+normal] if region == 7 else [normal]):
+                    if key not in data: continue
+                    discovered[key] = true
+                    if not floors is Dictionary or not floors.get(key) is Array: continue
+                    var accepted := []
+                    for entry in floors[key].slice(0, 128):
+                        if not entry is Array or entry.size() != 4: continue
+                        if not entry.all(func(n): return typeof(n) in [TYPE_FLOAT, TYPE_INT] and is_finite(float(n))): continue
+                        var segment := Rect2(entry[0], entry[1], entry[2], entry[3])
+                        if segment.has_area() and Atlas.bounds(region)[room].grow(0.01).encloses(segment):
+                            accepted.append(entry)
+                    floor_history[key] = accepted
 
 func gate(region: int, kind: String, era: int) -> String:
     if kind.is_empty(): return ""
@@ -487,7 +502,7 @@ func terrain(index: int, room: int, era: int) -> Array[Rect2]:
     if index == current_region() and (index != 7 or era == current_era()):
         return _live_terrain(index, room, false)
     var result: Array[Rect2] = []
-    for s in floor_history.get(Atlas.key(index, room, era), []):
+    for s in floor_history.get(chart_key(index, room, era), []):
         result.append(Rect2(s[0], s[1], s[2], s[3]))
     return result
 

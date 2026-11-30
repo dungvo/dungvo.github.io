@@ -214,7 +214,7 @@ Qua hai trạm, tìm lõi đèn dưới vòm đá, rung chuông và vượt đà
 E để bắt đầu · I hoặc Trang bị để đổi cách đánh."
     if game.time_mode: game.dialogue_label.text = "NGỌN ĐÈN CHƯA TẮT\nTìm Tín trong hiện tại hoặc dùng E cạnh cỗ máy để đổi thời đại.\nV / nút vũ khí dùng chiêu riêng. E để bắt đầu."
     game._show_dialogue(not game.story_mode)
-    menu_button.text = "MENU" if game.story_mode else "MÀN CHƠI"
+    menu_button.text = "MENU" if game.story_mode or game.sea.active else "MÀN CHƠI"
     game._say("Bờ Đá · ↓ hoặc NGỒI để luồn khe · M mở bản đồ" if game.time_mode else "Leo tháp · Bước Gió đã mở — có thể nhảy hai lần", 3)
     update_hud()
     queue_redraw()
@@ -815,6 +815,8 @@ func update_hud() -> void:
         else:
             objective.text = ("1 · Phá vách" if not progress[stage].crystal else
                 ("4 · Hiện cầu" if not progress[stage].sight else ("5 · Rung chuông" if not progress[stage].bell else ("6 · Phá sàn" if not progress[stage].relic else ""))))
+    if game.sea.active and timeline.lit and timeline.era == 2:
+        objective.text = "Mang lời Linh về cho Tín" if game.sea.signal_found else "E · Phao trên đài"
     if is_instance_valid(wind_bridge) and p.x > wind_bridge.position.x:
         game.chapter.text = "Trạm Đổi Gió" if p.x < wind_bridge.position.x+480 else "Cầu Buồm Lật"
         objective.text = wind_bridge.caption(p)

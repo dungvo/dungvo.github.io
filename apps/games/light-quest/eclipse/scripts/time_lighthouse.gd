@@ -166,10 +166,10 @@ func build() -> void:
     sky._wall(Rect2(770,556,18,204))
     sky._platform(Rect2(309,628,160,20),true,false,true)
     sky._marker("shaft",Vector2(672,456),"↓ · Luồn qua và xuống hầm",2)
-    sky._marker("cistern",Vector2(441,700),"E · Cứu Tín / mở lối lên",2)
+    sky._marker("cistern",Vector2(441,700),"E · Gỡ nút dây" if game.sea.active else "E · Cứu Tín / mở lối lên",2)
     sky._detail(7,Vector2(361,700),Vector2(88,125))
     _npc(Vector2(442,673))
-    if era != 2 or repaired:
+    if era != 2 or bridge_stands():
         sky._platform(Rect2(730,456,400,32),false)
         for x in [749,1112]: sky._detail(0,Vector2(x,540),Vector2(45,84))
     else:
@@ -228,6 +228,18 @@ func build() -> void:
         sky.root.add_child(guardian)
         game.enemies.append(guardian)
         sky.boss = guardian
+
+    game.sea.build(self)
+
+func bridge_stands() -> bool:
+    return repaired and not (game.sea.active and game.sea.bridge_memory)
+
+func view_old_bridge() -> void:
+    if not game.sea.active or era != 2 or not repaired: return
+    close()
+    game.sea.bridge_memory = not game.sea.bridge_memory
+    sky.begin(3)
+    game._show_dialogue(false)
 
 func update_drop(low: bool) -> void:
     if not is_instance_valid(shaft_cover): return
@@ -301,6 +313,8 @@ func machine() -> void:
     for index in range(3):
         var destination := index
         _choice(ERAS[index]+(" · đang ở đây" if index == era else ""),func(): travel(destination))
+    if game.sea.active and era == 2 and repaired:
+        _choice("Hiện cầu đã sửa" if game.sea.bridge_memory else "Nhớ lại cầu gãy",view_old_bridge)
     _choice("Đồng hành", choose_familiar)
     _choice("Đóng",close)
 
@@ -338,6 +352,7 @@ func equip_familiar(index: int) -> void:
 func travel(destination: int) -> void:
     close()
     if era == destination: return
+    game.sea.bridge_memory = false
     era = destination
     game._persist()
     sky.begin(3)
@@ -554,12 +569,13 @@ func set_interior(entering: bool) -> void:
     if entering: game.checkpoint = game.hero.position
     else: game.checkpoint = sky.point(Vector2(150,432))
     game.cam.limit_left = int(sky.origin + (2800 if entering else 0))
-    game.cam.limit_right = int(sky.origin + (3760 if entering else MAP_WIDTH))
+    game.cam.limit_right = int(sky.origin + (3760 if entering else MAP_WIDTH + (game.sea.FRAME_MARGIN if game.sea.active else 0)))
     game._snap_view()
     sky.backdrop.modulate = Color("#c89777") if entering else SHADES[era]
     game._say("E · Nói chuyện với Bà Lam ở quầy" if entering else "Đã ra khỏi tiệm rèn",3)
 
 func interact() -> void:
+    if game.sea.interact(game): return
     var x: float = game.hero.position.x - sky.origin
     if game.hero.position.y > 595 and x < 770:
         if absf(x-441) > 88:
@@ -571,7 +587,8 @@ func interact() -> void:
         game.hero.position = sky.point(Vector2(366,432))
         game.hero.velocity = Vector2.ZERO
         game._snap_view()
-        game._say("Tín đã an toàn · nhận 1 Lõi nguyệt" if received else "Cửa hầm mở về Bờ Đá",4)
+        var discovery := "Bóng Tín ngày nhỏ trèo khỏi hầm. Đầu dây của Linh còn ở đây · 1 Lõi nguyệt" if game.sea.active else "Tín đã an toàn · nhận 1 Lõi nguyệt"
+        game._say(discovery if received else "Cửa hầm mở về Bờ Đá",4)
         return
     if rescued and x > 310 and x < 382 and game.hero.position.y > 375:
         game.hero.position = sky.point(Vector2(400,676))
@@ -615,6 +632,11 @@ func interact() -> void:
             return
         lit = true
         game._persist()
+        if game.sea.active:
+            game.sea.raise_signal(self)
+            game.dialogue_label.text = "Đèn trả lời. Trên cao có một chiếc phao mắc dây đỏ. Ba bậc đá vừa nhô khỏi triều.\nE · Leo lên xem"
+            game._show_dialogue(true)
+            return
         game.trials.victory_title.text = "NGỌN ĐÈN CHƯA TẮT"
         game.trials.victory_text.text = "Hải Đăng đã sáng." + (" Cây cầu Bà Lam gia cố vẫn còn đứng." if repaired else "Anh đã đến bằng đường dưới cầu.")
         game.trials.next_button.text = "Về bản đồ"
@@ -644,6 +666,7 @@ func use_atlas_anchor(destination: Vector2) -> void:
 func guardian_down() -> void:
     if defeated[era]: return
     defeated[era] = true
+    if era == 2 and game.sea.active: game.echoes.claim_boss(7)
     if era == 0:
         core = true
         metal += 2
@@ -763,7 +786,7 @@ func update(delta: float) -> void:
     tech_button.modulate = Color("#9ff2ff") if chain_left > 0 else Color.WHITE
     for marker in sky.markers: marker.tick(delta,game.hero.position)
     var x: float = game.hero.position.x - sky.origin
-    if era == 2 and not repaired and companion == 1 and is_instance_valid(hidden_platform) and x > 675 and x < 1130:
+    if era == 2 and not bridge_stands() and companion == 1 and is_instance_valid(hidden_platform) and x > 675 and x < 1130:
         hidden_platform.collision_layer = game.Combat.WORLD
         hidden_platform.get_meta("art").show()
     if era == 2 and x > 1970 and x < 2025 and fmod(trap_clock,2.6) > 1.6 and game.hero.position.y > 389 and game.hero.position.y < 430:
@@ -826,7 +849,7 @@ func _draw() -> void:
         var radius := 24.0+i*12
         draw_arc(center,radius,clock+i,clock+i+TAU*0.82,36,Color(SHADES[era],0.72),2,true)
     draw_circle(center,5,SHADES[era])
-    if repaired and era != 0:
+    if bridge_stands() and era != 0:
         var brace: Vector2 = sky.point(Vector2(730,459))
         draw_line(brace,brace+Vector2(390,0),Color("#e5a355"),5,true)
         for i in range(5): draw_circle(brace+Vector2(i*95+8,0),4,Color("#fff1b3"))

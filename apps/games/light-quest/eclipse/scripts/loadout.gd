@@ -242,11 +242,11 @@ func _select_book_region(index: int) -> void:
 func _bestiary() -> void:
     _surface(content, Rect2(25,81,194,430))
     _label(content, Rect2(38,91,170,42), "SỔ QUÁI", 23, GOLD)
-    for i in range(7):
-        _button(content, Rect2(37,146+48*i,170,39), MapData.NAMES[i], _select_book_region.bind(i), i == book_region)
+    for i in range(game.atlas.overview_size()):
+        _button(content, Rect2(37,141+44*i,170,38), MapData.NAMES[i], _select_book_region.bind(i), i == book_region)
     _label(content, Rect2(241,84,660,38), MapData.NAMES[book_region], 26, GOLD)
     var roster: Array = game.echoes.FAUNA[book_region]
-    var boss: String = game.trials.BOSS_NAMES[book_region] if book_region < 3 else game.sky.BOSS_NAMES[book_region-3]
+    var boss: String = game.trials.BOSS_NAMES[book_region] if book_region < 3 else ("Vệ Binh Mắt Đèn" if book_region == 7 else game.sky.BOSS_NAMES[book_region-3])
     var entries := roster.size()+1
     var width := 166 if entries == 4 else (216 if entries > 1 else 334)
     for i in range(entries):
@@ -255,7 +255,7 @@ func _bestiary() -> void:
         var known: bool = game.echoes.trophies.has(book_region) if is_boss else game.echoes.known(roster[i])
         var x := 241+i*(width + (7 if entries == 4 else 15))
         _surface(content,Rect2(x,132,width,300),Color("#101c2ce8"),GOLD.darkened(0.28) if is_boss else Color("#617485"))
-        var sprite: int = [7,0,4,7,0,7,7][book_region] if is_boss else entry.art
+        var sprite: int = [7,0,4,7,0,7,7,7][book_region] if is_boss else entry.art
         var portrait_tex := Art.bell_sprite(-sprite-1) if sprite < 0 else Art.cell(Art.CREATURES,sprite,Art.ENEMY_CELL)
         var portrait := _picture(content, portrait_tex,Rect2(x+6,138,width-12,112))
         portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -354,7 +354,9 @@ func _journal() -> void:
     art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
     _label(content, Rect2(46, 275, 538, 43), title, 25, GOLD)
     var tasks: Array
-    if time:
+    if game.sea.active:
+        tasks = [[timeline.rescued,"Tìm bóng dây trong hầm"], [timeline.repaired or timeline.companion == 1,"Gia cố cầu hoặc theo Bướm Đèn"],[timeline.lit,"Hạ vệ binh và thắp đèn"],[game.sea.signal_found,"Leo tới phao của Linh"]]
+    elif time:
         tasks = [[timeline.rescued, "Cứu Tín trong Hầm Dẫn Nước"], [timeline.core, "Lấy lõi đồng từ Thủ Vệ Đá ở Quá khứ"],
             [timeline.repaired, "Gia cố Cầu Đồng tại tiệm Bà Lam"], [timeline.lit, "Thắp Hải Đăng ở Tương lai"]]
     elif region < 3:

@@ -175,6 +175,8 @@ func begin(index: int) -> void:
     add_child(boss)
     game.enemies.append(boss)
     if game.story_mode:
+        if index == 0 and game.sea.available(game):
+            _relic("sea_pier",game.sea.PIER,"E · Ghe sang Bờ Đá")
         if wins[index]: boss.queue_free()
         if index > 0:
             _relic("story_back", Vector2(start+95,432), "E · Về miền trước")
@@ -232,6 +234,9 @@ func tick(delta: float) -> void:
 
 func interact() -> bool:
     if not active: return false
+    if game.echo_active() and selected == 0 and game.sea.available(game) and game.hero.position.distance_to(game.sea.PIER)<49:
+        game.sea.board(game)
+        return true
     if game.story_mode and selected == 0 and game.sky.progress[3].homecoming and game.hero.position.distance_to(Vector2(290,432)) < 80:
         var tide: Dictionary = game.sky.progress[3]
         var lamps := 0
@@ -240,7 +245,7 @@ func interact() -> bool:
                 if pin.kind == "rest" and pin.live:
                     lamps += 1
                     break
-        game.dialogue_label.text = ("Tín · Mẹ nhận ra ghe mình nhờ tiếng Chuông Triều." if tide.tide_awake else "Tín · Khi thấy đèn của làng, em biết ghe đã về đúng bến.") + "\nThợ Lưu Giữ treo đèn lên mái nhà. %d/7 miền đã thắp trụ dẫn đường.\nHẾT · E để tiếp tục khám phá." % lamps
+        game.dialogue_label.text = ("Tín · Mẹ nhận ra ghe mình nhờ tiếng Chuông Triều." if tide.tide_awake else "Tín · Khi thấy đèn của làng, em biết ghe đã về đúng bến.") + "\nThợ Lưu Giữ treo đèn lên mái nhà. %d/7 miền đã thắp trụ dẫn đường.\nHết hồi I · Ghe đã sẵn sàng sang Bờ Đá." % lamps
         if game.echoes.second_ink:
             game.dialogue_label.text = "Tín · Mẹ nhận ra nét chữ của cha. Tấm bản đồ trong gác là đường cha tìm về." + "\n" + game.dialogue_label.text
         if game.echoes.watch_report:
@@ -251,6 +256,8 @@ func interact() -> bool:
             game.dialogue_label.text = "Tín · Chữ ghi chuyến thứ tư là của con. Cha quay ghe lại đón nhà bên bãi. Con kéo chuông cho cha nghe.\n" + game.dialogue_label.text
         if game.sky.progress[1].grove_sail:
             game.dialogue_label.text = "Tín · Hàng khuy thấp vừa tay con! Hôm nay con sẽ tự căng buồm cho mẹ xem.\n" + game.dialogue_label.text
+        if game.sea.signal_found:
+            game.dialogue_label.text = "Tín · Chị Linh luôn xâu chỉ vào lỗ giữa trước. Chị đã đợi em bao lâu rồi?\n" + game.dialogue_label.text
         if routes.roots_awake:
             game.dialogue_label.text = game.dialogue_label.text.replace("Thợ Lưu Giữ treo đèn lên mái nhà.", "Thợ Lưu Giữ đặt một nhành hoa Hầm Bóng bên đèn.")
         game._show_dialogue(true)

@@ -73,7 +73,7 @@ func _select_at(at: Vector2) -> void:
     var coordinate := (at - shift) / zoom
     if region == -1:
         coordinate *= Vector2(800, 342) / size
-        for i in range(7):
+        for i in range(atlas.overview_size()):
             if not atlas.region_visible(i): continue
             for area: Rect2 in Atlas.WORLD_ROOMS[i]:
                 if area.grow(5).has_point(coordinate):
@@ -97,7 +97,7 @@ func _draw() -> void:
         if region >= 0:
             # A regional detail on the same engraved sheet.
             var window := Vector2(source.size.x * 0.60, source.size.y * 0.78)
-            var center: Vector2 = Atlas.WORLD_ROOMS[mini(region, 6)][1].get_center() / Vector2(800, 342)
+            var center: Vector2 = Atlas.WORLD_ROOMS[region][1].get_center() / Vector2(800, 342)
             source.position = (source.size * center - window * 0.5).clamp(Vector2.ZERO, source.size - window)
             source.size = window
         draw_texture_rect_region(LANDSCAPE, plate, source, Color("#bac2d3"))
@@ -110,18 +110,19 @@ func _draw() -> void:
 
 func _world() -> void:
     var current: int = atlas.current_region()
-    for chapter in range(7):
+    for chapter in range(atlas.overview_size()):
         var color := Color(Atlas.COLORS[chapter])
         for link in Atlas.links(chapter, era, false):
             _world_link(chapter, link[0], chapter, link[1], color, link[2])
         if chapter < 6:
             _world_link(chapter, 3, chapter + 1, 0, Color("#efd19c"), "exit")
-    for chapter in range(7):
+    if atlas.overview_size() == 8: _world_link(0,0,7,0,GOLD,"")
+    for chapter in range(atlas.overview_size()):
         var color := Color(Atlas.COLORS[chapter])
         var rooms: Array = Atlas.WORLD_ROOMS[chapter]
         for i in rooms.size():
             var rect: Rect2 = rooms[i]
-            var known: bool = atlas.discovered.has(Atlas.key(chapter, i, 0))
+            var known: bool = atlas.visited(chapter,i)
             var here: bool = chapter == current and i == atlas.current_room()
             _room(rect, color, here, known, true, _profile(chapter, i))
         var label_at: Vector2 = Atlas.WORLD_LABELS[chapter]
@@ -135,7 +136,7 @@ func _world() -> void:
             var at := _world_position(chapter, room, pin.at)
             if pin.kind == "hook": _anchor(at, 0.45)
             else: _diamond(at, 4.4, AQUA if pin.live else Color("#a6bbbf"))
-    if current < 7:
+    if current < atlas.overview_size():
         _player_mark(_world_position(current, atlas.current_room(), atlas.local_position()), 4.8)
 
 func _world_position(chapter: int, room: int, at: Vector2) -> Vector2:
@@ -152,7 +153,7 @@ func _world_link(chapter: int, room: int, next_chapter: int, next_room: int, tin
     var right := b.get_center()
     # The village-to-crypt and summit-to-shore descents use independent shafts.
     if chapter != next_chapter:
-        var shaft: float = [196, 378, 385, 480, 586, 712][chapter]
+        var shaft: float = 9 if next_chapter == 7 else [196, 378, 385, 480, 586, 712][chapter]
         var line := PackedVector2Array([left, Vector2(shaft, left.y), Vector2(shaft, right.y), right])
         draw_polyline(line, INK, 3.0, true)
         draw_polyline(line, tint if charted else Color("#a69ca2"), 1.5, true)
@@ -195,7 +196,7 @@ func _region(index: int, origin: Vector2, scale_value: float, labels: bool, mark
         if not Atlas.exists(index, i, era, atlas.repaired()): continue
         var rect: Rect2 = rooms[i]
         rect = Rect2(origin + rect.position * scale_value, rect.size * scale_value)
-        var known: bool = atlas.discovered.has(Atlas.key(index, i, visited_era))
+        var known: bool = atlas.discovered.has(atlas.chart_key(index,i,visited_era))
         _room(rect, color, i == player_room, known, scale_value < 1.0, _profile(index, i))
         if labels and atlas.room_visible(index, i, era):
             for lip in atlas.terrain(index, i, era):

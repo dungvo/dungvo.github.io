@@ -193,6 +193,9 @@ func before_move() -> void:
     if grapple_time > 0:
         var delta: Vector2 = grapple_target - game.hero.position
         if delta.length() < 17:
+            if game.has_boss_gift(7):
+                game.i_frames = maxf(game.i_frames,0.45)
+                game.emit_impact(game.hero.position, Color("#9fd6ef"))
             if game.sky.active and is_instance_valid(game.sky.grove): game.sky.grove.arrive(grapple_target - Vector2(0,24))
             grapple_time = 0
             game.hero.velocity = Vector2(0, 40)

@@ -19,7 +19,7 @@ func _run() -> void:
     await _frames(10)
     if not ensure(game.hero.position == position_before, "hero stays still while inspecting map"): return
     game.joystick.axis = Vector2.ZERO
-    if not ensure(Atlas.WORLD_ROOMS.size() == 7 and map.regions[1].disabled, "overview shows seven territories without opening an unexplored region"): return
+    if not ensure(Atlas.WORLD_ROOMS.size() == 8 and map.overview_size() == 7 and map.regions[1].disabled, "overview shows seven territories without opening an unexplored region"): return
     var first: Rect2 = Atlas.WORLD_ROOMS[0][0]
     map.plot._select_at(first.get_center() * map.plot.size / Vector2(800,342))
     if not ensure(map.plot.region == 0, "tapping a charted chamber enters its regional floor map"): return

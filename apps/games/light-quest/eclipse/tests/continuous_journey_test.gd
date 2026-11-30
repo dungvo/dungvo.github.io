@@ -81,4 +81,4 @@ func _sail_home(slot: String) -> bool:
     if not check(game.current_trial == 0 and game.sky.progress[3].homecoming, "Tín returns to the village"): return false
     if not await _walk_to(290): return false
     game._interact()
-    return check(game.dialogue.visible and "HẾT" in game.dialogue_label.text, "keeper welcomes the returning boat")
+    return check(game.dialogue.visible and "Hết hồi I" in game.dialogue_label.text, "keeper welcomes the returning boat")

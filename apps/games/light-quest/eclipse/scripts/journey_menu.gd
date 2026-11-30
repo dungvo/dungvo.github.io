@@ -80,7 +80,7 @@ func _ready() -> void:
     options.size = Vector2(421, 46)
     options.custom_minimum_size.y = 46
     for i in range(7): options.add_item(Map.NAMES[i], i)
-    options.select(game.journey_next)
+    options.select(clampi(game.journey_next,0,options.item_count-1))
     practice.add_child(options)
     _button(practice, Rect2(29, 186, 205, 51), "An", game.enter_practice.bind("An"), true)
     _button(practice, Rect2(244, 186, 205, 51), "Kha", game.enter_practice.bind("Kha"))
@@ -98,7 +98,7 @@ func refresh() -> void:
     var returning: bool = game.story_room >= 0
     if returning: chosen_hero = game.story_hero
     continue_button.text = "TIẾP TỤC" if returning else "ĐI CẢNH"
-    travel_label.text = Map.NAMES[game.story_room] if returning else "Làng Trăng"
+    travel_label.text = ("Bờ Đá Ba Thời" if game.story_room == 7 else Map.NAMES[game.story_room]) if returning else "Làng Trăng"
     lead.texture = Art.portrait(chosen_hero == "Kha")
     for i in hero_buttons.size():
         hero_buttons[i].modulate = GOLD if chosen_hero == ("An" if i == 0 else "Kha") else Color.WHITE

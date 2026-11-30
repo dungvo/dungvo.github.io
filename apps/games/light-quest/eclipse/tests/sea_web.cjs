@@ -1,0 +1,35 @@
+const {seedSave,waitForSave} = require('./web_save.cjs');
+module.exports = async function seaWeb({page,base,mobile,tap,at}) {
+    const who = mobile ? 'Kha' : 'An';
+    const village = 'ECLIPSE CHAPTER: 0 ' + who;
+    const shore = 'ECLIPSE SKY: 3 ' + who;
+    const interact = () => mobile ? tap(898,299) : page.keyboard.press('e');
+    const transition = (line,act) => Promise.all([page.waitForEvent('console',{predicate:m=>m.text().includes(line),timeout:15000}),act()]);
+    async function resume(line) {
+        await page.goto(base);
+        await page.locator('#status').waitFor({state:'detached',timeout:60000});
+        await transition(line,()=>tap(170,254));
+        await page.waitForTimeout(300);
+    }
+    const persisted = room => waitForSave(page, s => s.story_room === room && s.story_hero === who
+        && s.timeline?.metal === 8 && s.timeline?.lit && s.sea?.coast?.era === 1 && s.sea.coast.lit === false,'chapter '+room);
+    await seedSave(page,base,{version:2,story_room:0,story_hero:who,sky:[{},{},{},{homecoming:true}],timeline:{lit:true,era:2,metal:8}});
+    await resume(village);
+    await transition(shore,interact);
+    await persisted(7);
+    await resume(shore);
+    if (mobile) {
+        const dev = await page.context().newCDPSession(page);
+        await dev.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[at(1,105,451)]});
+        await dev.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[at(1,54,451)]});
+        await page.waitForTimeout(550);
+        await dev.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    } else {
+        await page.keyboard.down('ArrowLeft');
+        await page.waitForTimeout(550);
+        await page.keyboard.up('ArrowLeft');
+    }
+    await transition(village,interact);
+    await persisted(0);
+    console.log('ECLIPSE SEA WEB PASS', mobile?'touch':'keyboard');
+};

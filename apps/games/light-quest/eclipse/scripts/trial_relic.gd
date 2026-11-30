@@ -33,6 +33,7 @@ func tick(delta: float, player: Vector2) -> void:
 func _draw() -> void:
     var glow := 0.15 + sin(time * 2.2) * 0.06
     draw_circle(Vector2(0, -18), 28, Color(tint, glow))
+    if kind == "sea_signal": return
     if kind in ["story_next", "story_back", "goal", "outer_door"]:
         var at := Vector2(0, -30)
         var color := Color("#eea286") if sealed else Color("#ffe1a1")

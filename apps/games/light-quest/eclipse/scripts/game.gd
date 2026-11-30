@@ -125,6 +125,7 @@ var guardian_shield_visible := false
 
 var loadout: CanvasLayer
 var journey_next := 0
+var sea := preload("res://scripts/sea_passage.gd").new()
 var story_mode := false
 var time_mode := false
 var story_room := -1
@@ -440,6 +441,9 @@ func _menu() -> void:
     victory_panel.add_theme_stylebox_override("panel", _panel_style())
 
 func enter_journey(who: String) -> void:
+    if story_room == 7 and sea.available(self):
+        sea.board(self)
+        return
     story_mode = true
     time_mode = false
     demo_room_select.select(maxi(0, story_room))
@@ -482,6 +486,7 @@ func enter_time_coast() -> void:
     _start("An")
 
 func show_front_menu() -> void:
+    sea.leave_mode(self)
     harbor_preview = false
     if not practice_snapshot.is_empty():
         _apply_progress(practice_snapshot)
@@ -1241,7 +1246,7 @@ func _persist() -> void:
         f.store_string(JSON.stringify(_progress_data()))
 
 func _progress_data() -> Dictionary:
-    return {"version":2, "echoes":echoes.save_state(), "journey_next":journey_next, "story_room":story_room, "story_hero":story_hero, "journey_complete":journey_complete, "atlas":atlas.discovered.keys(), "atlas_floors":atlas.floor_history, "timeline":sky.timeline.save_state(), "weapon":loadout.weapon, "favorite":loadout.favorite, "met_npc":met_npc, "moon_dash":moon_dash, "secrets":trials.secrets, "wins":trials.wins, "saved":trials.saved, "collected":trials.collected, "air_step":trials.routes.air_step_unlocked, "route_claimed":trials.routes.claimed, "route_roots":trials.routes.roots_awake, "route_opened":trials.routes.opened, "sky":sky.progress if is_instance_valid(sky) else []}
+    return {"version":2, "echoes":echoes.save_state(), "journey_next":journey_next, "story_room":story_room, "story_hero":story_hero, "journey_complete":journey_complete, "atlas":atlas.discovered.keys(), "atlas_floors":atlas.floor_history, "sea":sea.save_state(self), "timeline":sea.standalone if sea.active else sky.timeline.save_state(), "weapon":loadout.weapon, "favorite":loadout.favorite, "met_npc":met_npc, "moon_dash":moon_dash, "secrets":trials.secrets, "wins":trials.wins, "saved":trials.saved, "collected":trials.collected, "air_step":trials.routes.air_step_unlocked, "route_claimed":trials.routes.claimed, "route_roots":trials.routes.roots_awake, "route_opened":trials.routes.opened, "sky":sky.progress if is_instance_valid(sky) else []}
 
 func _restore() -> void:
     if not save_enabled or not FileAccess.file_exists(save_file): return
@@ -1252,12 +1257,12 @@ func _restore() -> void:
     _apply_progress(data)
 
 func _apply_progress(data: Dictionary) -> void:
-    story_room = clampi(int(data.get("story_room", -1)), -1, 6)
+    story_room = clampi(int(data.get("story_room", -1)), -1, 7)
     journey_complete = data.get("journey_complete", false) == true
     story_hero = "Kha" if data.get("story_hero") == "Kha" else "An"
     atlas.discovered.clear()
     atlas.restore(data.get("atlas", []), data.get("atlas_floors", {}))
-    journey_next = clampi(int(data.get("journey_next", 0)), 0, 6)
+    journey_next = clampi(int(data.get("journey_next", 0)), 0, 7)
     loadout.weapon = clampi(int(data.get("weapon", 0)), 0, loadout.WEAPONS.size() - 1)
     loadout.favorite = clampi(int(data.get("favorite", -1)), -1, 5)
     met_npc = data.get("met_npc", false) == true
@@ -1283,6 +1288,8 @@ func _apply_progress(data: Dictionary) -> void:
             trials.routes.set("claimed" if key == "route_claimed" else "opened", clean)
     if is_instance_valid(sky):
         sky.restore(data.get("sky", []))
+        sea.restore(data.get("sea",{}))
+        if story_room == 7 and not sea.available(self): story_room = 0
         if data.get("timeline") is Dictionary: sky.timeline.restore(data.timeline)
     echoes.restore(data.echoes if data.get("echoes") is Dictionary else {})
     if not data.has("echoes"):
@@ -1296,7 +1303,7 @@ func echo_active() -> bool:
     return story_mode and not harbor_preview and not time_mode
 
 func has_boss_gift(region: int) -> bool:
-    return echo_active() and echoes.trophies.has(region)
+    return (echo_active() or sea.active) and echoes.trophies.has(region)
 
 func echo_heal() -> void:
     if health >= max_health or death_time > 0: return
@@ -1305,7 +1312,7 @@ func echo_heal() -> void:
     _update_hud()
 
 func collect_echo(kind: String, at: Vector2) -> void:
-    if not echo_active() or not echoes.SPECIES.has(kind): return
+    if (not echo_active() and not sea.active) or not echoes.SPECIES.has(kind): return
     var first := echoes.collect(kind)
     if has_boss_gift(2): echo_heal()
     var entry: Dictionary = echoes.SPECIES[kind]

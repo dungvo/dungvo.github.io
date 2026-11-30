@@ -59,7 +59,9 @@ jobs:
           grep -q 'ECLIPSE ANCHOR GARDEN PASS' anchor-garden.log
           timeout 45s godot --headless --fixed-fps 60 --script res://tests/wind_bridge_test.gd 2>&1 | tee wind-bridge.log
           grep -q 'ECLIPSE WIND BRIDGE PASS' wind-bridge.log
-          ! grep -Eq 'SCRIPT ERROR|ERROR:' echoes.log forest-watch.log map-well.log bell-walk.log anchor-garden.log wind-bridge.log
+          timeout 90s godot --headless --fixed-fps 60 --script res://tests/sea_passage_test.gd 2>&1 | tee sea-passage.log
+          grep -q 'ECLIPSE THREE ERA PASSAGE PASS' sea-passage.log
+          ! grep -Eq 'SCRIPT ERROR|ERROR:' sea-passage.log echoes.log forest-watch.log map-well.log bell-walk.log anchor-garden.log wind-bridge.log
           timeout 45s godot --headless --fixed-fps 60 --script res://tests/sky_arts_test.gd 2>&1 | tee sky-arts.log
           grep -q 'ECLIPSE SKY ARTS PASS' sky-arts.log
           timeout 160s godot --headless --fixed-fps 60 --script res://tests/sky_playthrough.gd 2>&1 | tee sky-campaign.log
