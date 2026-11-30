@@ -11,7 +11,7 @@ const LOW_NAMES := [
     ["Cửa Hầm", "Hành Lang Tinh Tú", "Trụ Ký Ức", "Điện Dệt Bóng", "Giếng Bản Đồ"]
 ]
 const HIGH_NAMES := [
-    ["Chân Tháp", "Tầng Mây", "Phòng Di Vật", "Thiên Chung"],
+    ["Chân Tháp", "Tầng Mây", "Phòng Di Vật", "Thiên Chung", "Trạm Đổi Gió", "Cầu Buồm Lật"],
     ["Gốc Vườn", "Tán Mây", "Phòng Di Vật", "Sân Lang Vương", "Sân Tập Dây Neo", "Hiên Gió Nghiêng", "Nhà Ươm Buồm"],
     ["Chân Đỉnh", "Vách Mây", "Phòng Di Vật", "Đỉnh Nhật Thực"]
 ]
@@ -51,6 +51,7 @@ static func bounds(region: int) -> Array:
     if region == 1: return LOW_WORLD + [Rect2(448, 45, 261, 125), Rect2(947,-206,333,293)]
     if region == 2: return LOW_WORLD + [Rect2(490,477,180,145)]
     if region < 3: return LOW_WORLD
+    if region == 3: return HIGH_WORLD + [Rect2(1440,64,480,515),Rect2(1920,64,590,515)]
     if region == 4: return HIGH_WORLD + [Rect2(-380,-180,380,650), Rect2(-750,-180,370,650), Rect2(-1100,-180,350,650)]
     if region < 6: return HIGH_WORLD
     return COAST_WORLD if region == 6 else TIME_WORLD
@@ -60,6 +61,7 @@ static func boxes(region: int) -> Array:
     if region == 1: return LOW_DRAW + [Rect2(49, 61, 133, 65), Rect2(414,46,147,61)]
     if region == 2: return LOW_DRAW + [Rect2(63,269,126,61)]
     if region < 3: return LOW_DRAW
+    if region == 3: return HIGH_DRAW + [Rect2(334,263,112,56),Rect2(470,248,110,57)]
     if region == 4: return HIGH_DRAW + [Rect2(359,258,105,56),Rect2(479,210,109,56),Rect2(474,115,117,58)]
     if region < 6: return HIGH_DRAW
     return COAST_DRAW if region == 6 else TIME_DRAW
@@ -108,6 +110,7 @@ static func links(region: int, era: int, repaired: bool) -> Array:
         if region == 2: paths.append_array([[0, 4, "well"], [4, 2, "outlet"]])
         if region < 2: paths.append([1, 5, "rigging"])
         return paths
+    if region == 3: return [[0,1,"crystal"],[1,2,"bell"],[2,3,"relic"],[0,4,"crystal"],[4,5,""]]
     if region == 4: return [[0,1,"crystal"],[1,2,"bell"],[2,3,"relic"],[0,4,""],[4,5,""],[5,6,"loom"],[4,6,"haul"]]
     if region < 6: return [[0, 1, "crystal"], [1, 2, "bell"], [2, 3, "relic"]]
     if region == 6: return [[0, 1, "coast1"], [1, 2, "coast2"], [2, 3, "warden"], [0, 4, ""], [3, 5, "lamp"], [5, 6, "ferry"]]
@@ -123,7 +126,7 @@ const WORLD_ROOMS := [
     [Rect2(17,132,49,23), Rect2(76,100,58,20), Rect2(80,146,45,23), Rect2(141,136,46,26), Rect2(17,96,43,20), Rect2(140,72,48,19)],
     [Rect2(209,123,43,22), Rect2(250,69,58,21), Rect2(258,110,42,21), Rect2(322,102,44,27), Rect2(211,88,38,18), Rect2(320,42,49,19)],
     [Rect2(174,218,50,19), Rect2(239,190,51,20), Rect2(243,238,45,22), Rect2(318,237,48,30), Rect2(179,254,43,21)],
-    [Rect2(410,183,53,22), Rect2(428,137,38,23), Rect2(400,91,45,23), Rect2(429,48,40,23)],
+    [Rect2(410,183,53,22), Rect2(428,137,38,23), Rect2(400,91,45,23), Rect2(429,48,40,23),Rect2(382,216,46,19),Rect2(368,281,46,19)],
     [Rect2(492,152,54,20), Rect2(515,112,43,22), Rect2(493,74,40,19), Rect2(525,36,51,19),Rect2(501,186,43,18),Rect2(462,220,46,20),Rect2(411,252,46,23)],
     [Rect2(600,118,49,20), Rect2(637,85,43,21), Rect2(610,53,37,18), Rect2(648,23,47,21)],
     [Rect2(546,231,54,24), Rect2(607,257,45,24), Rect2(670,224,42,23), Rect2(726,194,55,27), Rect2(535,281,56,22), Rect2(740,246,42,21), Rect2(745,308,42,22)]

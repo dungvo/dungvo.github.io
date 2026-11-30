@@ -60,7 +60,15 @@ Trong Nhà Ươm Buồm, nhấn E cạnh giỏ để mở lá buồm cha may cho
 - Bản Web dùng khe lưu riêng của trình duyệt để bắt đầu ở Vườn Treo. Bàn phím và cần cảm ứng đều điều khiển được hai lần móc và đến nhà ươm. Kiểm tra trạng thái từ bản lưu do chính game ghi. Máy iPhone thật và người mới chơi vẫn cần thử.
 - Review khung Godot đã dẫn tới việc nới camera ở mép vườn và bỏ bệ che thân buồm, để người chơi đọc được hai hàng khuy giữa các nút cảm ứng. [Ảnh sân tập và nhà ươm trong Godot](qa/v25-vuon-day-neo.webp).
 
-Phần tiếp theo là Cầu Gió Đổi Chiều ở Tháp Gió. Sau đó nối Bờ Đá Ba Thời vào đường về của Tín để tiến tới chương 8.
+## V26 · Cầu Gió Đổi Chiều
+
+Qua vách Phá Tinh ở Tháp Gió, đi hết tầng trệt sang phải để đến Trạm Đổi Gió. Nhảy lên nhịp cầu treo bằng thân ghe rồi dùng Chuông Vọng. Gió đẩy buồm, ròng rọc đưa cả người lẫn ghe sang khu Cầu Buồm Lật. Dùng chuông trên ghe để đảo chiều. Ở bờ nào cũng có thể gọi nhịp cầu về phía mình. Dưới cầu có lưới thật và bậc leo, người hụt chân có lối trở lại ngay.
+
+Chuyến đầu từ trạm đến bờ đông kéo căng dây mở Sổ tiêu luồng. Đọc sổ để nhận một Tinh hạch và tìm lời giải thích cho chuyến ghe thứ tư; khi đoàn tụ, Tín nhận ra nét chữ của mình. Dấu chuyến và việc đã đọc sổ được lưu riêng. Mở lại game đặt cầu ở đầu trạm, giữ lối đi hai chiều và phần thưởng đã nhận.
+
+Địa đồ đủ **41/64 khu, 7/10 chương, 6/30 loài quái thường, 7/14 boss và 5/18 vũ khí chiến dịch**. Tháp Gió đủ sáu khu. `tests/wind_bridge_test.gd` kiểm An và Kha từ đầu chương qua vách, đi theo cầu đứng yên trên boong, đổi chiều ở bờ kia, rơi xuống lưới, leo bậc, gọi cầu trống, đọc sổ lần hai và mở lại bản lưu. [Khung Godot giữa nhịp cầu](qa/v26-cau-gio.webp).
+
+Mốc kế là nối chuyến ghe sau đoàn tụ với Bờ Đá Ba Thời, giữ hành trình An/Kha, bản lưu cũ, đường trở về và cổng sang chương kế. Chỉ cộng bảy khu Bờ Đá sau khi tuyến chiến dịch đó thực sự chơi được.
 
 ## Cách tiếp tục giữa các phiên
 
