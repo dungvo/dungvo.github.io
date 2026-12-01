@@ -1,5 +1,6 @@
 extends CanvasLayer
 ## Shared pause screen. Story weapons affect basic attacks; era weapons carry the V technique.
+const Logbook := preload("res://scripts/campaign_log.gd")
 const GroundSurface := preload("res://scripts/ground_surface.gd")
 const Art := preload("res://scripts/eclipse_art.gd")
 const SixArts := preload("res://scripts/six_arts.gd")
@@ -132,6 +133,7 @@ func show_page(index: int) -> void:
         2: _journal()
         3: _bestiary()
         4: _family_page()
+        5: _log_page(0)
 
 func _gear() -> void:
     var timeline: Node2D = game.sky.timeline
@@ -346,6 +348,11 @@ func _family_page() -> void:
     var who: String=game.character
     _surface(content,Rect2(25,81,465,429))
     _surface(content,Rect2(500,81,434,429))
+    var portrait:=Art.cell(preload("res://assets/eclipse/linh-journey.webp"),2,Art.HERO_CELL) if who=="Linh" else Art.portrait(who=="Kha")
+    var backdrop:=_picture(content,portrait,Rect2(502,83,429,424))
+    backdrop.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+    backdrop.modulate=Color("#a4b7c799")
+    _surface(content,Rect2(502,83,429,424),Color("#091425a9"),Color.TRANSPARENT)
     _label(content,Rect2(40,91,430,36),"Vũ khí của "+who,22,GOLD)
     for i in 6:
         var x:=38+(i%2)*223
@@ -355,11 +362,19 @@ func _family_page() -> void:
             if arms.equip(game,i): show_page(4)
         ,arms.index(game)==i)
         tile.disabled=not unlocked
-        _picture(tile,_weapon_icon((i+["An","Kha","Linh"].find(who)*2)%8),Rect2(52,5,111,46))
-        _label(tile,Rect2(7,49,202,25),arms.NAMES[who][i],15,GOLD)
+        var illustration:=preload("res://scripts/family_weapon_icon.gd").new()
+        illustration.owner_name=who
+        illustration.pattern=i
+        illustration.position=Vector2(52,4)
+        illustration.size=Vector2(111,45)
+        illustration.mouse_filter=Control.MOUSE_FILTER_IGNORE
+        tile.add_child(illustration)
+        _label(tile,Rect2(9,49,202,25),arms.NAMES[who][i],15,GOLD)
         var detail: String="Hồi %d%% · Lực +%d" % [roundi(100*arms.RECOVERY[i]),arms.DAMAGE[i]] if unlocked else "Giúp %d chủ trạm" % arms.NEED[i]
         _label(tile,Rect2(7,77,202,23),detail,14,TEXT)
     var held: int=arms.index(game)
+    if held<0:
+        _label(content,Rect2(42,460,436,41),"Chọn một món để mang hoặc truyền Tàn sáng.",15,AQUA)
     if held>=0:
         var done: bool=who+str(held) in arms.tempered
         var forge:=_button(content,Rect2(39,461,437,44),arms.ECHO_NAMES[held]+" · Q" if done else "Nạp 3 Tàn sáng · "+arms.ECHO_NAMES[held],func():
@@ -440,6 +455,8 @@ func _journal() -> void:
     for i in tasks.size():
         _label(content, Rect2(48, 326 + i * 39, 535, 34), ("+   " if tasks[i][0] else "·   ") + tasks[i][1],
             16, AQUA if tasks[i][0] else TEXT)
+    if game.family.campaign(game):
+        _button(content,Rect2(43,91,210,39),"Nhật trình của Tín",show_page.bind(5))
     if (game.echo_active() or game.sea.active) and not game.posts.jobs.is_empty():
         _button(content,Rect2(409,91,171,39),"Sổ đường sông",_posts.bind(game.posts.jobs.back()))
     _surface(content, Rect2(616, 81, 318, 430))
@@ -463,6 +480,28 @@ func _journal() -> void:
             game.swap_archer()
         )
     _button(content, Rect2(637, 463, 274, 40), "Về màn chọn", game.trials.return_menu)
+
+func _log_page(tab: int,offset:=0) -> void:
+    panel.remove_child(content)
+    content.queue_free()
+    content=Control.new()
+    content.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    panel.add_child(content)
+    _surface(content,Rect2(25,81,909,430))
+    for i in 4:
+        _button(content,Rect2(40+i*218,96,207,49),Logbook.TITLES[i],_log_page.bind(i),i==tab)
+    var rows:=Logbook.entries(game,tab)
+    var count:=0
+    for row in rows:
+        if row[1]: count+=1
+    for i in mini(12,rows.size()-offset):
+        var row: Array=rows[offset+i]
+        var rect:=Rect2(44+(i%2)*438,159+(i/2)*45,419,41)
+        _surface(content,rect,Color("#172538"),Color("#3d545f"))
+        _label(content,rect.grow(-6),("✓   " if row[1] else "·   ")+row[0],16,AQUA if row[1] else TEXT)
+    _label(content,Rect2(44,449,375,39),"%d / %d đã ghi nhận" % [count,rows.size()],18,GOLD)
+    if offset>0: _button(content,Rect2(510,443,175,46),"Trang trước",_log_page.bind(tab,offset-12))
+    if offset+12<rows.size(): _button(content,Rect2(704,443,186,46),"Trang sau",_log_page.bind(tab,offset+12))
 
 func _posts(i: int) -> void:
     panel.remove_child(content)

@@ -98,5 +98,6 @@ func cast(g,i: int) -> bool:
     g.sound.play_cue("cast",1.18 if i==0 else 0.87)
     g._burst(g.hero.position,Color("#b1e3d1") if i==0 else Color("#ecbd88"),11,115)
     g._say(ARTS[g.character][i+2],1.4)
+    print("ECLIPSE FAMILY ART: ",g.character," / ",ARTS[g.character][i+2])
     g._update_hud()
     return true

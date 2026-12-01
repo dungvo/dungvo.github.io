@@ -5,7 +5,11 @@ Godot **4.4.1**, GDScript, renderer Compatibility. Tiếp tục từ PR #85 và 
 **Chơi:** https://dungvo.github.io/apps/games/light-quest/eclipse/godot-play/
 
 
-## V4 — Tiếng Gọi Tầng Trời
+## Chiến dịch 1.0
+
+Chọn Hành trình để bắt đầu cùng An hoặc Kha. Sau khi cứu Linh ở Bến Chìm và bắn đứt xích, nhấn T hoặc đổi người trong Nhật ký. Kho → Nhật ký → Nhật trình của Tín ghi việc đã làm và vật phẩm đã tìm thấy. Gặp các chủ trạm để mở vũ khí gia đình. Q kích hoạt biến thể của vũ khí đã truyền đủ ba Tàn sáng.
+
+## Lịch sử V4 — Tiếng Gọi Tầng Trời
 
 Mặc định menu chọn **04 · Tháp Gió**. Tổng cộng có sáu màn: ba chương gốc và ba chương leo cao mới. Giữ nguyên Godot 4.4.1, nhân vật và bộ animation hiện tại; thêm tranh nền riêng, sáu ấn có biểu tượng, hiệu ứng nhiều lớp và âm thanh.
 

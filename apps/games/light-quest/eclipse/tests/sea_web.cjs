@@ -59,6 +59,17 @@ module.exports = async function seaWeb({page,base,mobile,tap,at}) {
     await page.waitForTimeout(1800);
     await interact();
     await waitForSave(page,s=>s.sea?.quiver,'hook reaches the quiver');
+    await tap(78,106);
+    await page.waitForTimeout(200);
+    await tap(461,399);
+    await page.waitForTimeout(200);
+    await tap(123,188);
+    await waitForSave(page,s=>s.family?.Linh===0,'equip Linh’s family bow');
+    if (mobile) await transition('ECLIPSE FAMILY ART: Linh / Tên Hải Âu',()=>tap(865,342));
+    else {
+        await tap(865,42);
+        await transition('ECLIPSE FAMILY ART: Linh / Tên Hải Âu',()=>page.keyboard.press('z'));
+    }
     await resume('ECLIPSE SKY: 3 Linh');
     await interact();
     await waitForSave(page,s=>s.sea?.in_port===false && s.sea.chain_cut && s.timeline.metal===7,'return rope');

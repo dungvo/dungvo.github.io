@@ -149,6 +149,14 @@ Mốc tiếp là trang bị sáu vũ khí mỗi người và bốn chiêu cá nh
 
 Godot 4.4.1 đã đạt family_arms_test với 18 lần trang bị, đánh thường, truyền năng lượng, kích hoạt biến thể, kiểm tra hồi chiêu, phục hồi từ đĩa và khóa ngoài chiến dịch. Bài này dùng ô lưu đã đủ mẫu để kiểm tra tổ hợp; river_posts_test kiểm tra việc lấy mẫu và dụng cụ thật. Còn đối chiếu nhật ký 30 nhiệm vụ, 42 vật phẩm, bốn thú, hồi quy toàn tuyến ở revision mới và hash HTML/PCK công khai. Chưa thử thiết bị cầm tay thật.
 
+## Bản nghiệm thu 1.0 · Nhật trình của Tín
+
+Kho → Nhật ký → Nhật trình của Tín đọc trạng thái thật của 10 nhiệm vụ chính, 14 việc bên đường, 6 bí mật và 42 loại vật phẩm. Việc bên đường gồm tám trạm, ba di vật đường cao, sổ ghe cầu gió, sửa cầu của Bà Lam và lấy ống tên của cha. Sáu bí mật là lớp sáp thư, sổ gác, bản đồ giếng, tấm vải đo dòng, lá buồm và vé hành khách. Ngoài 24 mẫu và tám dụng cụ, sổ ghi thư dưới mái, bản đồ giếng, bản in dòng cũ, lưỡi chuông, lồng đèn của Tín, lõi đồng, thư phao, vé, ống tên và nhật ký của cha.
+
+Trong lần kiểm tra tích hợp, vị trí anh Lộc che thao tác lấy mảnh ấn đầu Hầm Bóng. Đã dời bàn nạo giếng về phía tây. Sau sửa, port_rescue_test đạt đủ An, Kha, Kha đổi Linh sau mở khóa từ ô mới tới bình minh, quay lại bến, tải lại và hồi sinh. river_posts_test vẫn đạt với tám trạm. campaign_log_test xác minh ô mới, danh mục, bốn thú và ô lưu Cỗ Máy riêng. Cáo tìm kho, bướm soi bệ qua cầu gãy, quạ gây sát thương, hươu hồi máu khi yên. Đối chiếu kho Godot với mẫu trang bị ở cùng tỷ lệ, bổ sung hình vũ khí theo nhân vật và nền chân dung cho trang bốn chiêu.
+
+Điều kiện giao bản là CI của cùng SHA phải đạt, HTML công khai trỏ đúng PCK, cả hai khớp SHA-256 trong manifest, và HEAD nhánh/PR còn trùng source_sha. Phạm vi thiết bị gồm Godot Linux và Chromium máy tính/cảm ứng mô phỏng 812 × 375 ở DPR 3. Safari iPhone 13 mini vật lý chưa thử.
+
 ## Cách tiếp tục giữa các phiên
 
 Khi Dũng nói “tiếp”, đọc kế hoạch này, đối chiếu HEAD của nhánh `feature/eclipse-godot-room-select-v1`, PR #85 và manifest của Pages. Chọn phần chơi nhỏ nhất còn thiếu trên đường tới 1.0. Tự lên thiết kế, dựng hoặc sửa mockup khi cần, triển khai trong Godot, chơi và review. Nếu chưa đạt, sửa cả phương án lẫn bản chơi rồi kiểm thử lại. Chủ động quyết định các lựa chọn triển khai thường ngày.

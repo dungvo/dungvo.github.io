@@ -1,6 +1,6 @@
 extends RefCounted
 const REGIONS := [0,1,2,3,4,5,8,9]
-const X := [675,745,330,215,218,230,4160,7750]
+const X := [675,745,240,215,218,230,4160,7750]
 const PEOPLE := ["Dì Sen","Ông Miên","Anh Lộc","Bác Diêu","Chị Nghi","Bà Sương","Cô Lựu","Chú Du"]
 const JOBS := ["vá lưới","sao sổ","nạo giếng","buộc cờ","se buồm","mài kính","giữ bếp","đúc đế đèn"]
 const LETTERS := ["Lưới rách đúng ba chỗ. Con xem vết răng còn mắc trên chì để dì vá đúng mắt.","Giấy phơi còn trắng mà bóng cành đã viết kín trang. Mang về ba dấu để ông so nét.","Nước không xuống nữa. Có con nhét bụi vào lỗ thở, có con núp sau vạch cũ.","Cờ rách dọc, rách ngang và rách cả ở nút. Mỗi vết cho ta biết cách buộc lần sau.","Linh nhờ giữ sợi nhỏ nhất. Ba con vật cứ lần theo mùi nhựa cây đến giàn ươm.","Trên kính có ba nét xước. Chỉ khi nghiêng nó về phía đèn con mới đọc được nét cuối.","Cô giữ bếp đỏ để ai về muộn còn nhận ra bờ. Giúp cô tìm xem ai đang xô cọc nồi.","Đế đèn nguội quá sớm. Chú cần ba thứ vỏ giữ nhiệt trước ca bình minh mới."]
