@@ -130,6 +130,7 @@ var story_mode := false
 var time_mode := false
 var story_room := -1
 var story_hero := "An"
+var keepers := preload("res://scripts/hidden_keepers.gd").new()
 var travel_partner := "An"
 var journey_complete := false
 var harbor_preview := false
@@ -164,6 +165,7 @@ func _ready() -> void:
     add_child(loadout)
     atlas = preload("res://scripts/world_atlas.gd").new()
     add_child(atlas)
+    add_child(keepers)
     _restore()
     if activated: light_circuit.restore_solved()
     scenery.plaza_chest.hide()
@@ -487,6 +489,7 @@ func enter_time_coast() -> void:
     _start("An")
 
 func show_front_menu() -> void:
+    keepers.clear_encounter()
     sea.leave_mode(self)
     harbor_preview = false
     if not practice_snapshot.is_empty():
@@ -511,6 +514,7 @@ func _panel_style() -> StyleBoxFlat:
     return style
 
 func _start(who: String) -> void:
+    keepers.clear_encounter()
     cam.position.y = -142
     flourish.reset()
     strike_emphasis = 0.0
@@ -642,6 +646,7 @@ func _set_crouch(low: bool, force := false) -> void:
 func _physics_process(delta:float) -> void:
     if time_mode and sky.timeline.panel.visible: return
     if not started or dialogue.visible or victory_panel.visible or loadout.panel.visible: return
+    keepers.tick()
     flourish.tick(delta)
     visual_clock += delta
     burst_cooldown = maxf(0, burst_cooldown - delta)
@@ -960,6 +965,7 @@ func damage_player(amount: int, from_x: float) -> void:
     _update_hud()
 
 func _respawn() -> void:
+    keepers.clear_encounter()
     _set_crouch(false,true)
     health = max_health
     death_time = 0
@@ -1108,6 +1114,7 @@ func _signature() -> void:
     burst_cooldown = maxf(3.0, 5.0 - trials.routes.claimed.count(true) * 0.6)
     if echo_active():
         burst_cooldown = maxf(1.6, burst_cooldown - 0.12 * echoes.trophies.size() - (0.7 if echoes.known("golem") else 0.0))
+    if (echo_active() or sea.active) and 1 in keepers.trophies: burst_cooldown = maxf(1.2,burst_cooldown-0.5)
     burst_time = 0.38
     burst_facing = facing
     burst_origin = hero.position
@@ -1217,6 +1224,7 @@ func _interact() -> void:
     if dialogue.visible:
         _show_dialogue(false)
         return
+    if keepers.interact(): return
     if story_mode and not sky.active and trials.active:
         var local_x := hero.position.x-current_trial*1920
         if current_trial > 0 and absf(local_x-95) < 58 and hero.position.y > 374:
@@ -1317,7 +1325,7 @@ func _persist() -> void:
         f.store_string(JSON.stringify(_progress_data()))
 
 func _progress_data() -> Dictionary:
-    return {"version":2, "echoes":echoes.save_state(), "journey_next":journey_next, "story_room":story_room, "story_hero":story_hero,"travel_partner":travel_partner, "journey_complete":journey_complete, "atlas":atlas.discovered.keys(), "atlas_floors":atlas.floor_history, "sea":sea.save_state(self), "timeline":sea.standalone if sea.active else sky.timeline.save_state(), "weapon":loadout.weapon, "favorite":loadout.favorite, "met_npc":met_npc, "moon_dash":moon_dash, "secrets":trials.secrets, "wins":trials.wins, "saved":trials.saved, "collected":trials.collected, "air_step":trials.routes.air_step_unlocked, "route_claimed":trials.routes.claimed, "route_roots":trials.routes.roots_awake, "route_opened":trials.routes.opened, "sky":sky.progress if is_instance_valid(sky) else []}
+    return {"version":2, "keepers":keepers.trophies.duplicate(), "echoes":echoes.save_state(), "journey_next":journey_next, "story_room":story_room, "story_hero":story_hero,"travel_partner":travel_partner, "journey_complete":journey_complete, "atlas":atlas.discovered.keys(), "atlas_floors":atlas.floor_history, "sea":sea.save_state(self), "timeline":sea.standalone if sea.active else sky.timeline.save_state(), "weapon":loadout.weapon, "favorite":loadout.favorite, "met_npc":met_npc, "moon_dash":moon_dash, "secrets":trials.secrets, "wins":trials.wins, "saved":trials.saved, "collected":trials.collected, "air_step":trials.routes.air_step_unlocked, "route_claimed":trials.routes.claimed, "route_roots":trials.routes.roots_awake, "route_opened":trials.routes.opened, "sky":sky.progress if is_instance_valid(sky) else []}
 
 func _restore() -> void:
     if not save_enabled or not FileAccess.file_exists(save_file): return
@@ -1330,6 +1338,7 @@ func _restore() -> void:
 func _apply_progress(data: Dictionary) -> void:
     story_room = clampi(int(data.get("story_room", -1)), -1, 7)
     journey_complete = data.get("journey_complete", false) == true
+    keepers.restore(data.get("keepers",[]))
     travel_partner = "Kha" if data.get("travel_partner") == "Kha" else "An"
     story_hero = "Kha" if data.get("story_hero") == "Kha" else "An"
     atlas.discovered.clear()

@@ -194,6 +194,7 @@ func before_move() -> void:
     if grapple_time > 0:
         var delta: Vector2 = grapple_target - game.hero.position
         if delta.length() < 17:
+            if (game.echo_active() or game.sea.active) and 4 in game.keepers.trophies: game.shield_cooldown = maxf(0,game.shield_cooldown-1)
             if game.has_boss_gift(7):
                 game.i_frames = maxf(game.i_frames,0.45)
                 game.emit_impact(game.hero.position, Color("#9fd6ef"))
@@ -208,6 +209,7 @@ func before_move() -> void:
 func after_move() -> void:
     if dive_time > 0 and game.hero.is_on_floor():
         dive_time = 0
+        if (game.echo_active() or game.sea.active) and 2 in game.keepers.trophies: cooldowns[5] = maxf(0,cooldowns[5]-0.8)
         var at: Vector2 = game.hero.position + Vector2(0, 24)
         if game.sky.active: game.sky.use_art(5, at)
         elif game.trials.active: game.trials.routes.break_well(at)

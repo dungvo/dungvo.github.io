@@ -1,5 +1,6 @@
 extends "res://scripts/enemy.gd"
 ## Boss decisions lock before a tell: the displayed attack never tracks mid-strike.
+signal side_victory
 var trial := 0
 var title := ""
 var max_hp := 18
@@ -141,7 +142,8 @@ func take_hit(amount: int, game: Node2D, contact_at := Vector2.INF) -> void:
         _set_state("dead", 0.6)
         collision_layer = 0
         get_node("Hurtbox").set_deferred("collision_layer", 0)
-        if is_instance_valid(game.sky) and game.sky.active: game.sky.boss_defeated()
+        if side_victory.has_connections(): side_victory.emit()
+        elif is_instance_valid(game.sky) and game.sky.active: game.sky.boss_defeated()
         else: game.trials.boss_defeated()
     elif hp <= max_hp / 2 and not phase_two:
         phase_two = true

@@ -61,6 +61,9 @@ jobs:
           grep -q 'ECLIPSE WIND BRIDGE PASS' wind-bridge.log
           timeout 90s godot --headless --fixed-fps 60 --script res://tests/sea_passage_test.gd 2>&1 | tee sea-passage.log
           grep -q 'ECLIPSE THREE ERA PASSAGE PASS' sea-passage.log
+          timeout 60s godot --headless --fixed-fps 60 --script res://tests/hidden_keepers_test.gd 2>&1 | tee hidden-keepers.log
+          grep -q 'ECLIPSE OPTIONAL KEEPERS PASS' hidden-keepers.log
+          ! grep -Eq 'SCRIPT ERROR|ERROR:' hidden-keepers.log
           timeout 60s godot --headless --fixed-fps 60 --script res://tests/tide_survey_test.gd 2>&1 | tee tide-survey.log
           grep -q 'ECLIPSE TIDE SURVEY PASS' tide-survey.log
           ! grep -Eq 'SCRIPT ERROR|ERROR:' tide-survey.log

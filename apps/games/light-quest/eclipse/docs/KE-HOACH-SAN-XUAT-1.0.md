@@ -125,6 +125,16 @@ Sau phát bắn cắt xích, nhấn E cạnh Linh, T trên bàn phím hoặc m�
 
 Bài thử `port_rescue_test.gd` có lượt thứ ba từ ô lưu mới bằng Kha, đổi sang Linh sau khi xong bài học, qua hai boss cuối, tải lại Trạm Bấc và về làng. `sea_web.cjs` thử thao tác đổi người, bắn và móc dây bằng bàn phím và chạm trên bản Web. Đối chiếu kết quả CI của commit này trước khi tính nghiệm thu. Phần hiển thị dùng tư thế Linh tại bến; bộ bốn tư thế và đối chiếu trên Safari thật còn chờ. Danh mục ngoài 64 khu vẫn đang hoàn thiện.
 
+## V32 · Ba chiếc vòng trên phao
+
+Mốc 73b1da6 đã qua CI Godot 4.4.1 và Web, gồm chọn Linh bằng bàn phím và chạm, bắn chuông, móc lên sào lấy ống tên. Manifest trên Pages đã khớp nhánh và PR #85.
+
+Ba chiếc vòng đồng mở ba trận phụ. Đọc sổ ở Chòi Đèn Tắt để gọi Bà Chúa Tơ Mực dưới tán rừng. Khi hai rèm mực khép, đứng giữa chúng. Sau khi lấy bản in ở Hầm Bóng, trở lại dưới thước đo để gọi Người Đo Nước; vạch sáng sát đất báo lúc cần nhảy. Trong Vườn Treo, mở lá buồm rồi tìm vòng trước nhà ươm. Chồn Xé Buồm ghim bóng vải vào chỗ người chơi vừa đứng. Thắng từng trận nhận một Tinh hạch cùng Sợi Tầm Tang (giảm hồi Q), Đế Đáy Sông (giảm hồi Thiên Giáng khi đáp), Dải Buồm Non (giảm hồi L khi móc đến neo).
+
+Godot 4.4.1 đã chạy `hidden_keepers_test.gd`: Kha vào từng vùng từ cửa chương bằng ô lưu đã khám phá bí mật, đánh qua dấu báo riêng và pha hai, nhận thưởng, rồi mở lại đúng chiến lợi phẩm. Boss chính còn nguyên. Cùng Thủ Vệ Đá ở Bờ Đá, chiến dịch có 10 boss chính và 4 boss phụ. Khi rà khung Godot, bảng tên chương ở Rừng Vọng còn che rèm mực; đã ẩn bảng khi gọi boss và thêm nét tối quanh vùng báo đòn. Chưa đo Safari iPhone thật.
+
+Phần tiếp nối là các loài quái thường, người giữ trạm, trang bị, nhiệm vụ và vật phẩm. Kiểm tra CI tại HEAD trước khi tiếp tục.
+
 ## Cách tiếp tục giữa các phiên
 
 Khi Dũng nói “tiếp”, đọc kế hoạch này, đối chiếu HEAD của nhánh `feature/eclipse-godot-room-select-v1`, PR #85 và manifest của Pages. Chọn phần chơi nhỏ nhất còn thiếu trên đường tới 1.0. Tự lên thiết kế, dựng hoặc sửa mockup khi cần, triển khai trong Godot, chơi và review. Nếu chưa đạt, sửa cả phương án lẫn bản chơi rồi kiểm thử lại. Chủ động quyết định các lựa chọn triển khai thường ngày.

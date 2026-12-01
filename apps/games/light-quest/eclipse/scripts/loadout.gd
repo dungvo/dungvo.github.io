@@ -266,6 +266,11 @@ func _bestiary() -> void:
         _label(content,Rect2(x+12,311,width-22,29),game.echoes.BOSS_GIFTS[book_region][0] if is_boss else entry.gift,18,AQUA)
         var effect: String = game.echoes.BOSS_GIFTS[book_region][1] if is_boss else entry.effect
         _wrap(content,Rect2(x+12,345,width-24,76),effect,14,TEXT)
+    if book_region in game.keepers.REGIONS:
+        var side: int = game.keepers.REGIONS.find(book_region)
+        var cleared: bool = book_region in game.keepers.trophies
+        _wrap(content,Rect2(241,441,674,65),game.keepers.NAMES[side]+" · "+(game.keepers.GIFTS[side] if cleared else ["Đọc sổ ở Chòi Đèn Tắt rồi tìm vòng dưới tán rừng.","In bản sông rồi tìm vòng đồng dưới thước.","Mở lá buồm rồi tìm vòng trước nhà ươm."][side]),15,AQUA if cleared else TEXT)
+        return
     _wrap(content,Rect2(241,448,674,55),"Quái thường cho 1 Tàn quang. Mỗi thủ lĩnh tặng 1 Tinh hạch (+3) và giảm 0,12 giây hồi Q. Hạ lần đầu nhận năng lực trên thẻ.",15,TEXT)
 
 func _hero(rect: Rect2) -> void:
