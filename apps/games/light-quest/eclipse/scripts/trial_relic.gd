@@ -16,7 +16,7 @@ func _ready() -> void:
     label.add_theme_color_override("font_color", Color("#fff0c5"))
     label.add_theme_color_override("font_outline_color", Color("#08142b"))
     label.add_theme_constant_override("outline_size", 5)
-    label.position = Vector2(-65, -66)
+    label.position = Vector2(-65, -119 if kind == "return_rope" else -66)
     label.size.x = 130
     label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     label.mouse_filter = Control.MOUSE_FILTER_IGNORE

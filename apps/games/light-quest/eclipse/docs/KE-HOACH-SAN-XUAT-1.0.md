@@ -155,6 +155,8 @@ Kho → Nhật ký → Nhật trình của Tín đọc trạng thái thật củ
 
 Trong lần kiểm tra tích hợp, vị trí anh Lộc che thao tác lấy mảnh ấn đầu Hầm Bóng. Đã dời bàn nạo giếng về phía tây. Sau sửa, port_rescue_test đạt đủ An, Kha, Kha đổi Linh sau mở khóa từ ô mới tới bình minh, quay lại bến, tải lại và hồi sinh. river_posts_test vẫn đạt với tám trạm. campaign_log_test xác minh ô mới, danh mục, bốn thú và ô lưu Cỗ Máy riêng. Cáo tìm kho, bướm soi bệ qua cầu gãy, quạ gây sát thương, hươu hồi máu khi yên. Đối chiếu kho Godot với mẫu trang bị ở cùng tỷ lệ, bổ sung hình vũ khí theo nhân vật và nền chân dung cho trang bốn chiêu.
 
+Kiểm tra ảnh thật tại Cọc Dây cho thấy hướng dẫn của Bờ Đá còn xuất hiện khi mở lại Bến Chìm. Đã đổi lời nhắc theo điểm cập bến và nâng chữ “Về phao” khỏi vùng cần điều khiển.
+
 Điều kiện giao bản là CI của cùng SHA phải đạt, HTML công khai trỏ đúng PCK, cả hai khớp SHA-256 trong manifest, và HEAD nhánh/PR còn trùng source_sha. Phạm vi thiết bị gồm Godot Linux và Chromium máy tính/cảm ứng mô phỏng 812 × 375 ở DPR 3. Safari iPhone 13 mini vật lý chưa thử.
 
 ## Cách tiếp tục giữa các phiên

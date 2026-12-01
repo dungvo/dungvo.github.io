@@ -114,7 +114,10 @@ func swap_bank(game: Node2D, entering: bool) -> void:
     game.cam.limit_right = int(sky.origin+(Port.END_X+260 if entering else sky.timeline.MAP_WIDTH+FRAME_MARGIN))
     sky.timeline.ui.visible = not entering
     _arrive(game,sky.point((Port.WICK if wick_rest else (Port.REST if port_rest else Port.START)) if entering else SIGNAL))
-    game.curtain.show_region("Bến Chìm" if entering else "Bờ Đá Ba Thời","Đầu dây của Linh" if entering else "Phao thư")
+    var region_name := "Hải Đăng Cuối Triều" if entering and wick_rest else ("Bến Chìm" if entering else "Bờ Đá Ba Thời")
+    var arrival := "Trạm Bấc · Đèn soi đường về" if wick_rest else ("Linh · J bắn cung, L kéo dây" if chain_cut else "Tìm tời cuốn dây của Linh")
+    game._say(arrival if entering else "Phao thư · Theo dây về bờ",3)
+    game.curtain.show_region(region_name,"Đầu dây của Linh" if entering else "Phao thư")
 
 func build(time: Node2D) -> void:
     if not active: return
