@@ -390,6 +390,8 @@ func suspend() -> void:
 func update_hud() -> void:
     if not active: return
     game.chapter.text = TITLES[selected]
+    if is_instance_valid(routes.survey) and routes.survey.below:
+        game.chapter.text = game.atlas.Atlas.names(2)[game.atlas.current_room()]
     if game.echo_active() and is_instance_valid(routes.bell_walk) and routes.bell_walk.unlocked and game.atlas.current_room() == 5:
         game.chapter.text = routes.bell_walk.TITLES[selected]
     game.hearts.show_health(game.health, game.max_health)

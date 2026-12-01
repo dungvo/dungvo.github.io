@@ -33,6 +33,7 @@ var walks := [false,false]
 var loft_open := false
 var letter := false
 var second_ink := false
+var survey: Array[String] = []
 var well_open := false
 var well_chart := false
 var watch_open := false
@@ -71,7 +72,7 @@ func feed(index: int, core: bool) -> bool:
 func save_state() -> Dictionary:
     return {"kills":kills.duplicate(), "trophies":trophies.duplicate(), "sparks":sparks, "cores":cores,
         "walks":walks.duplicate(), "charge":charge.duplicate(), "loft":loft_open, "letter":letter, "ink":second_ink,
-        "well_open":well_open, "well_chart":well_chart, "watch_open":watch_open, "watch_report":watch_report}
+        "survey":survey.duplicate(), "well_open":well_open, "well_chart":well_chart, "watch_open":watch_open, "watch_report":watch_report}
 
 func restore(data: Dictionary) -> void:
     kills.clear()
@@ -95,5 +96,10 @@ func restore(data: Dictionary) -> void:
     second_ink = letter and data.get("ink", false) == true
     well_open = data.get("well_open", false) == true
     well_chart = well_open and data.get("well_chart", false) == true
+    survey.clear()
+    var records = data.get("survey", [])
+    if records is Array:
+        for key in ["staff","rubbing","vane","lens"]:
+            if key in records: survey.append(key)
     watch_open = known("mage") and data.get("watch_open", false) == true
     watch_report = watch_open and data.get("watch_report", false) == true

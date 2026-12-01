@@ -111,6 +111,14 @@ Qua Thang Đối Trọng là Trạm Bấc, Phòng Kính và Ban Công Ba Đèn. 
 
 Kiểm kê tuyến chính có 10 chương, 60/64 khu và 10 boss chính. Bài thử Godot tại `tests/port_rescue_test.gd` xuất phát từ ô lưu mới với An và Kha, sử dụng các chương trước để mở chuyến đi, rồi đi tới bình minh. Còn hai khu Hầm Bóng, hai khu Đỉnh Nguyệt, Linh điều khiển tự do, danh mục quái, boss phụ, trang bị và các mục nghiệm thu khác. Mốc này chưa phải 1.0.
 
+## V30 · Tấm vải đo dòng
+
+Địa đồ chiến dịch đạt 64 khu trong 10 chương. Từ đáy Giếng Bản Đồ, đọc bản đồ rồi đi về thang dây phía tây. Ở Hang Ngấn Nước, leo bậc đá hạ thước. Qua Kho Bia Dòng Cũ để in bản sông lên vải rồi theo thang về giếng. Ở Đỉnh Nguyệt, phá vách chân núi và đi về phía đông. Xoay chong chóng trên Sườn Cờ Gió, trèo lên Đài Soi Dòng Cũ và đặt bản in trước kính. Người đến đài trước có manh mối để quay lại giếng. Mỗi nửa hành trình cho một Tinh hạch.
+
+Godot 4.4.1 đã chạy `tide_survey_test.gd` với An và Kha qua bốn khu bằng điều khiển vật lý, hai chiều. Bài thử mở lại ô lưu giữa hai vùng, kiểm tra dấu trên địa đồ và đọc lại thưởng. `map_well_test.gd` và `world_atlas_test.gd` cũng đạt. Bố cục Hầm Bóng được chỉnh sau khi xem khung Godot: hạ tâm camera khi xuống hang để thấy chân bia và mặt nước. Thiết bị thật chưa thử.
+
+Mốc nhận việc tiếp theo là cho Linh tự di chuyển, bắn cung, móc dây sau khi cắt xích; tiếp tục rà danh mục quái, boss phụ, chiêu thức, vũ khí, nhiệm vụ, vật phẩm, NPC và thú.
+
 ## Cách tiếp tục giữa các phiên
 
 Khi Dũng nói “tiếp”, đọc kế hoạch này, đối chiếu HEAD của nhánh `feature/eclipse-godot-room-select-v1`, PR #85 và manifest của Pages. Chọn phần chơi nhỏ nhất còn thiếu trên đường tới 1.0. Tự lên thiết kế, dựng hoặc sửa mockup khi cần, triển khai trong Godot, chơi và review. Nếu chưa đạt, sửa cả phương án lẫn bản chơi rồi kiểm thử lại. Chủ động quyết định các lựa chọn triển khai thường ngày.

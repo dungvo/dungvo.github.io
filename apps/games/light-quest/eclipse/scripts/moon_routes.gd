@@ -8,6 +8,7 @@ const WELL_MOUTH := Vector2(581, 456)
 const WELL_CHART := Vector2(560, 580)
 const WELL_EXIT := Vector2(635, 580)
 const WELL_OUTLET := Vector2(953, 432)
+var survey: Node2D
 var well_hatch: StaticBody2D
 var well_cover: Node2D
 var well_art: Node2D
@@ -114,7 +115,13 @@ func build(index: int) -> void:
         if game.echoes.loft_open: _build_loft()
     well_hatch = null
     well_art = null
-    if index == 2: _build_well()
+    survey = null
+    if index == 2:
+        _build_well()
+        if game.echo_active():
+            survey = preload("res://scripts/tide_survey.gd").new()
+            root.add_child(survey)
+            survey.build_cave(self)
     watch = null
     if index == 1 and game.echo_active():
         watch = preload("res://scripts/forest_watch.gd").new()
@@ -212,9 +219,13 @@ func tick(delta: float) -> void:
         if bell_walk.unlocked and game.atlas.current_room() == 5:
             hint.text = ""
         elif not walk_hint.is_empty(): hint.text = walk_hint
+    if is_instance_valid(survey):
+        var words: String = survey.caption(game.hero.position)
+        if not words.is_empty(): hint.text = words
     if pulse > 0: queue_redraw()
 
 func interact() -> bool:
+    if is_instance_valid(survey) and survey.interact(game.hero.position): return true
     if is_instance_valid(bell_walk) and bell_walk.interact(game.hero.position): return true
     if chapter == 2 and game.echo_active() and game.echoes.well_chart and game.hero.position.distance_to(Vector2(base_x, 0) + WELL_EXIT) < 34:
         game.hero.position = Vector2(base_x, 0) + WELL_OUTLET
@@ -230,7 +241,7 @@ func interact() -> bool:
             game.echoes.cores += 1
             game.sound.play_cue("victory")
             game._persist()
-        game.dialogue_label.text = "Bản đồ đường nước · Dòng chính đã đổi hướng dưới Cầu Đồng. Người gác đánh dấu lối ghe mới bằng ba đèn ở mép bãi, phía tháp gió. Rãnh nước bên phải thông tới Trụ Ký Ức.\nE · Cất bản đồ"
+        game.dialogue_label.text = "Bản đồ đường nước · Dòng chính đã đổi hướng dưới Cầu Đồng. Người gác đánh dấu lối ghe mới bằng ba đèn ở mép bãi, phía tháp gió. Rãnh phải thông tới Trụ Ký Ức. Thang dây bên trái dẫn xuống vạch đo cũ.\nE · Cất bản đồ"
         game._show_dialogue(true)
         return true
     if is_instance_valid(watch) and game.echoes.watch_open and game.hero.position.distance_to(Vector2(base_x, 0) + WATCH_LOG) < 62:

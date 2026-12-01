@@ -11,6 +11,7 @@ const CLAPPER_AT := Vector2(765, 786)
 const Harbor := preload("res://scripts/harbor_crossing.gd")
 const Grove := preload("res://scripts/anchor_garden.gd")
 const WindBridge := preload("res://scripts/wind_bridge.gd")
+var survey: Node2D
 var wind_bridge: Node2D
 var grove: Node2D
 var harbor: Node2D
@@ -117,6 +118,7 @@ func begin(index: int) -> void:
     stage = index
     origin = 7200.0 + stage * 1800.0
     mirrored = stage == 1
+    survey = null
     wind_bridge = null
     grove = null
     harbor = null
@@ -171,6 +173,11 @@ func begin(index: int) -> void:
     if game.time_mode: timeline.build()
     elif stage == 3: _coast()
     else: _terrain()
+    if stage == 2 and game.echo_active():
+        survey = preload("res://scripts/tide_survey.gd").new()
+        root.add_child(survey)
+        survey.build_peak(self)
+        game.cam.limit_right += 200
     if stage == 0 and game.echo_active():
         wind_bridge = WindBridge.new()
         root.add_child(wind_bridge)
@@ -224,6 +231,7 @@ func story_exit() -> Vector2:
     return Vector2(4310,105) if stage == 3 else Vector2(1240,-1730 if stage == 2 else -1430)
 
 func _width() -> float:
+    if stage == 2 and game.echo_active(): return 2320.0
     if stage == 0 and game.echo_active(): return WIDTH + WindBridge.LENGTH
     if stage == 1 and game.echo_active(): return WIDTH + Grove.LENGTH
     if game.time_mode: return timeline.MAP_WIDTH
@@ -645,6 +653,7 @@ func interact() -> void:
     if game.time_mode:
         timeline.interact()
         return
+    if is_instance_valid(survey) and survey.interact(game.hero.position): return
     if is_instance_valid(wind_bridge) and wind_bridge.interact(game.hero.position): return
     if is_instance_valid(grove) and grove.interact(game.hero.position): return
     if is_instance_valid(harbor) and harbor.interact(game.hero.position): return
@@ -846,6 +855,9 @@ func update_hud() -> void:
                 ("4 · Hiện cầu" if not progress[stage].sight else ("5 · Rung chuông" if not progress[stage].bell else ("6 · Phá sàn" if not progress[stage].relic else ""))))
     if game.sea.active and timeline.lit and timeline.era == 2:
         objective.text = "Mang lời Linh về cho Tín" if game.sea.signal_found else "E · Phao trên đài"
+    if is_instance_valid(survey) and p.x >= origin + WIDTH:
+        game.chapter.text = "Sườn Cờ Gió" if p.x < origin + 1860 else "Đài Soi Dòng Cũ"
+        objective.text = survey.caption(p)
     if is_instance_valid(wind_bridge) and p.x > wind_bridge.position.x:
         game.chapter.text = "Trạm Đổi Gió" if p.x < wind_bridge.position.x+480 else "Cầu Buồm Lật"
         objective.text = wind_bridge.caption(p)
