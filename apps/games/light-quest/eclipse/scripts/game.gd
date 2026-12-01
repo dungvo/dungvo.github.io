@@ -130,6 +130,7 @@ var story_mode := false
 var time_mode := false
 var story_room := -1
 var story_hero := "An"
+var family := preload("res://scripts/family_arms.gd").new()
 var posts := preload("res://scripts/river_posts.gd").new()
 var keepers := preload("res://scripts/hidden_keepers.gd").new()
 var travel_partner := "An"
@@ -614,6 +615,8 @@ func _input(event:InputEvent) -> void:
             jump_buffer_clock = JUMP_BUFFER_WINDOW
         match event.keycode:
             KEY_E: _interact()
+            KEY_Z: family.cast(self,0)
+            KEY_X: family.cast(self,1)
             KEY_H: posts.use_tool()
             KEY_T: swap_archer()
             KEY_J: _request_attack()
@@ -653,6 +656,7 @@ func _physics_process(delta:float) -> void:
     if not started or dialogue.visible or victory_panel.visible or loadout.panel.visible: return
     keepers.tick()
     posts.tick(delta)
+    family.tick(delta)
     flourish.tick(delta)
     visual_clock += delta
     burst_cooldown = maxf(0, burst_cooldown - delta)
@@ -1017,28 +1021,38 @@ func _attack() -> void:
     combo_window = 0.61
     attack_cooldown = ATTACK_CYCLE[combo_step - 1] if character == "An" else 0.46
     attack_windup = ATTACK_WINDUP[combo_step - 1] if character == "An" else 0.115
-    attack_cooldown *= loadout.ATTACK_RECOVERY[loadout.active_weapon()]
+    var pattern:=family.index(self)
+    if pattern>=0: attack_cooldown *= family.RECOVERY[pattern]
+    else: attack_cooldown *= loadout.ATTACK_RECOVERY[loadout.active_weapon()]
     slash_time = attack_cooldown - 0.03
 
 func _resolve_attack() -> void:
+    var pattern:=family.index(self)
+    var bonus: int=family.DAMAGE[pattern] if pattern>=0 else loadout.damage_bonus(loadout.active_weapon())
+    var wind:=1.15 if posts.inherits_sample(9) else 1.0
+    var airborne:=1 if posts.inherits_sample(13) and not hero.is_on_floor() else 0
     if character == "Linh":
         sound.play_cue("cast",1.32)
-        _arrow(Vector2(830*attack_facing,0),2)
+        var speed: float=830.0*(family.SPEED[pattern] if pattern>=0 else 1.0)
+        _arrow(Vector2(wind*speed*attack_facing,0),2+(bonus if pattern>=0 else 0)+airborne)
+        if pattern==1: _arrow(Vector2(speed*attack_facing,-85),1)
         return
     sound.play_cue("cast" if character == "Kha" else "slash", 1 + (combo_step - 1) * 0.08)
     if character == "Kha":
         flourish.play(Flourish.CAST, hero.position, attack_facing, 42.0)
         var equipped: int = loadout.active_weapon()
         var direction := Vector2(loadout.BOLT_SPEED[equipped] * attack_facing, 0)
-        if equipped == 4:
+        if pattern>=0: direction=Vector2(570*family.SPEED[pattern]*attack_facing,0)
+        direction*=wind
+        if pattern==1 or (pattern<0 and equipped == 4):
             for slope in [-0.085, 0.085]:
-                spawn_bolt(hero.position, direction.rotated(slope), true, 1 + loadout.damage_bonus(equipped))
+                spawn_bolt(hero.position, direction.rotated(slope), true, 1 + bonus + airborne)
         else:
-            spawn_bolt(hero.position, direction, true, 1 + loadout.damage_bonus(equipped))
+            spawn_bolt(hero.position, direction, true, 1 + bonus + airborne)
         return
     blade_flash = 0.11 if combo_step < 3 else 0.16
     var reach := Hit.attack_hitbox(hero.position, attack_facing, false)
-    var extra: int = loadout.EXTRA_MELEE[loadout.active_weapon()]
+    var extra: int = family.REACH[pattern] if pattern>=0 else loadout.EXTRA_MELEE[loadout.active_weapon()]
     reach = reach.grow_individual(extra if attack_facing < 0 else 0, 0, extra if attack_facing > 0 else 0, 0)
     if combo_step == 2:
         reach = reach.grow_individual(0, 15, 0, 0)
@@ -1061,7 +1075,7 @@ func _resolve_attack() -> void:
         if not Combat.ray(space, hero.position, point, Combat.WORLD).is_empty(): continue
         var foe: CharacterBody2D = area.get_parent()
         var hp_before: int = foe.hp
-        foe.take_hit((2 if combo_step == 3 else 1) + loadout.damage_bonus(loadout.active_weapon()), self, point)
+        foe.take_hit((2 if combo_step == 3 else 1) + bonus + airborne, self, point)
         landed = landed or foe.hp < hp_before
     if landed:
         strike_emphasis = 0.145 if combo_step == 3 else 0.102
@@ -1157,7 +1171,8 @@ func _signature() -> void:
         _burst(hero.position, Color("#c3f3f0"), 16, 190)
         _say("Kha · TINH BỘ — dịch chuyển / ba tia sáng", 1.4)
     if has_boss_gift(6): echo_heal()
-    _weapon_echo()
+    if family.index(self)>=0: family.echo(self)
+    else: _weapon_echo()
     _update_hud()
     _refresh_effects()
     print("ECLIPSE SIGNATURE: " + character)
@@ -1332,7 +1347,7 @@ func _persist() -> void:
         f.store_string(JSON.stringify(_progress_data()))
 
 func _progress_data() -> Dictionary:
-    return {"version":2, "keepers":keepers.trophies.duplicate(),"posts":posts.state(), "echoes":echoes.save_state(), "journey_next":journey_next, "story_room":story_room, "story_hero":story_hero,"travel_partner":travel_partner, "journey_complete":journey_complete, "atlas":atlas.discovered.keys(), "atlas_floors":atlas.floor_history, "sea":sea.save_state(self), "timeline":sea.standalone if sea.active else sky.timeline.save_state(), "weapon":loadout.weapon, "favorite":loadout.favorite, "met_npc":met_npc, "moon_dash":moon_dash, "secrets":trials.secrets, "wins":trials.wins, "saved":trials.saved, "collected":trials.collected, "air_step":trials.routes.air_step_unlocked, "route_claimed":trials.routes.claimed, "route_roots":trials.routes.roots_awake, "route_opened":trials.routes.opened, "sky":sky.progress if is_instance_valid(sky) else []}
+    return {"version":2, "keepers":keepers.trophies.duplicate(),"tempered":family.tempered.duplicate(),"family":family.carried.duplicate(),"posts":posts.state(), "echoes":echoes.save_state(), "journey_next":journey_next, "story_room":story_room, "story_hero":story_hero,"travel_partner":travel_partner, "journey_complete":journey_complete, "atlas":atlas.discovered.keys(), "atlas_floors":atlas.floor_history, "sea":sea.save_state(self), "timeline":sea.standalone if sea.active else sky.timeline.save_state(), "weapon":loadout.weapon, "favorite":loadout.favorite, "met_npc":met_npc, "moon_dash":moon_dash, "secrets":trials.secrets, "wins":trials.wins, "saved":trials.saved, "collected":trials.collected, "air_step":trials.routes.air_step_unlocked, "route_claimed":trials.routes.claimed, "route_roots":trials.routes.roots_awake, "route_opened":trials.routes.opened, "sky":sky.progress if is_instance_valid(sky) else []}
 
 func _restore() -> void:
     if not save_enabled or not FileAccess.file_exists(save_file): return
@@ -1346,6 +1361,7 @@ func _apply_progress(data: Dictionary) -> void:
     story_room = clampi(int(data.get("story_room", -1)), -1, 7)
     journey_complete = data.get("journey_complete", false) == true
     keepers.restore(data.get("keepers",[]))
+    family.restore(data.get("family",{}),data.get("tempered",[]))
     posts.restore(data.get("posts",{}))
     travel_partner = "Kha" if data.get("travel_partner") == "Kha" else "An"
     story_hero = "Kha" if data.get("story_hero") == "Kha" else "An"

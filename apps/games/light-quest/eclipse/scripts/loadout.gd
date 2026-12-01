@@ -131,6 +131,7 @@ func show_page(index: int) -> void:
         1: _skills()
         2: _journal()
         3: _bestiary()
+        4: _family_page()
 
 func _gear() -> void:
     var timeline: Node2D = game.sky.timeline
@@ -153,6 +154,8 @@ func _gear() -> void:
         var label := _label(card, Rect2(3, 44, 133, 17), list[i] + ("  ·" if i == equipped else ""), 12, GOLD if unlocked else TEXT)
         label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     _hero(Rect2(352, 81, 240, 349))
+    if game.family.campaign(game):
+        _button(content,Rect2(362,375,220,43),"Vũ khí gia đình",show_page.bind(4),true)
     _surface(content, Rect2(602, 81, 332, 349))
     _label(content, Rect2(619, 96, 297, 40), list[selected_weapon], 24, GOLD)
     _label(content, Rect2(619, 141, 297, 22), "Đang mang · " + list[equipped], 14, TEXT)
@@ -275,7 +278,8 @@ func _bestiary() -> void:
 
 func _hero(rect: Rect2) -> void:
     _surface(content, rect)
-    _picture(content, Art.portrait(game.character == "Kha"), rect.grow(-2))
+    var portrait:=Art.cell(preload("res://assets/eclipse/linh-journey.webp"),0,Art.HERO_CELL) if game.character=="Linh" else Art.portrait(game.character == "Kha")
+    _picture(content, portrait, rect.grow(-2))
     _surface(content, Rect2(rect.position + Vector2(1,1), Vector2(rect.size.x - 2, 64)), Color("#0a101acb"), Color.TRANSPARENT)
     var nameplate := _label(content, Rect2(rect.position + Vector2(12, 13), Vector2(216, 33)), game.character, 24, GOLD)
     nameplate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -336,6 +340,43 @@ func _skills() -> void:
     _surface(content, Rect2(25, 432, 909, 79))
     _label(content, Rect2(40, 443, 875, 25), "F / ẤN   ·   Ưu tiên hồi nhanh hơn 20%", 16, AQUA)
     _label(content, Rect2(40, 475, 875, 22), "Phím 1–6 và sáu biểu tượng dưới màn chơi vẫn dùng trực tiếp.", 15, TEXT)
+
+func _family_page() -> void:
+    var arms=game.family
+    var who: String=game.character
+    _surface(content,Rect2(25,81,465,429))
+    _surface(content,Rect2(500,81,434,429))
+    _label(content,Rect2(40,91,430,36),"Vũ khí của "+who,22,GOLD)
+    for i in 6:
+        var x:=38+(i%2)*223
+        var y:=137+(i/2)*106
+        var unlocked: bool=game.posts.tools.size()>=arms.NEED[i]
+        var tile:=_button(content,Rect2(x,y,215,100),"",func():
+            if arms.equip(game,i): show_page(4)
+        ,arms.index(game)==i)
+        tile.disabled=not unlocked
+        _picture(tile,_weapon_icon((i+["An","Kha","Linh"].find(who)*2)%8),Rect2(52,5,111,46))
+        _label(tile,Rect2(7,49,202,25),arms.NAMES[who][i],15,GOLD)
+        var detail: String="Hồi %d%% · Lực +%d" % [roundi(100*arms.RECOVERY[i]),arms.DAMAGE[i]] if unlocked else "Giúp %d chủ trạm" % arms.NEED[i]
+        _label(tile,Rect2(7,77,202,23),detail,14,TEXT)
+    var held: int=arms.index(game)
+    if held>=0:
+        var done: bool=who+str(held) in arms.tempered
+        var forge:=_button(content,Rect2(39,461,437,44),arms.ECHO_NAMES[held]+" · Q" if done else "Nạp 3 Tàn sáng · "+arms.ECHO_NAMES[held],func():
+            if arms.temper(game): show_page(4)
+        )
+        forge.disabled=done or game.echoes.sparks<3
+    _label(content,Rect2(516,91,405,36),"Bốn chiêu của "+who,21,GOLD)
+    for i in 4:
+        var y:=139+i*90
+        _label(content,Rect2(517,y,290,26),arms.ARTS[who][i],17,AQUA)
+        _wrap(content,Rect2(517,y+28,279,53),arms.GUIDES[who][i],14,TEXT)
+        _button(content,Rect2(807,y+5,109,52),["L","Q","Z","X"][i],func():
+            close()
+            if i==0: game._skill()
+            elif i==1: game._signature()
+            else: arms.cast(game,i-2)
+        )
 
 func _select_art(index: int) -> void:
     selected_art = index
@@ -449,6 +490,10 @@ func _posts(i: int) -> void:
         var illustration:=_picture(content,animal,Rect2(x+47,261,97,57))
         illustration.modulate=Color(posts.Book.TINTS[i]) if id in posts.samples else Color("#596374")
         illustration.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+        if id in posts.samples and posts.Book.INHERITED.has(id):
+            var power: Array=posts.Book.INHERITED[id]
+            _button(content,Rect2(x+5,319,183,44),power[0],func(): game._say(power[0]+" · "+power[1],4); close())
+            continue
         _wrap(content,Rect2(x+8,322,177,40),s[4]+" · Đã thu" if id in posts.samples else ("Dấu báo · "+s[2] if i in posts.jobs else "Chưa khám phá"),15,AQUA if id in posts.samples else TEXT)
     _wrap(content,Rect2(322,380,578,53),posts.Book.TOOLS[i]+" · "+posts.Book.USES[i] if i in posts.tools else "Mang ba mẫu về cho người giữ trạm.",17,TEXT)
     if i in posts.tools:
@@ -465,6 +510,7 @@ func _posts(i: int) -> void:
 
 func _choose_weapon(index: int) -> void:
     if not can_wield(index): return
+    game.family.carried.erase(game.character)
     weapon = index
     game._persist()
 

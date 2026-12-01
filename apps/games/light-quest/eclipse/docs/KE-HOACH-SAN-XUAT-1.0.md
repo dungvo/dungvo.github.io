@@ -143,6 +143,12 @@ Godot 4.4.1 đã chạy `river_posts_test.gd`: mở lần lượt tám vùng t�
 
 Mốc tiếp là trang bị sáu vũ khí mỗi người và bốn chiêu cá nhân, rồi kiểm kê năng lực thừa hưởng, bốn thú, toàn bộ vật phẩm và nhiệm vụ. Chưa thử Safari iPhone thật.
 
+## V34 · Vũ khí gia đình
+
+Ở Kho → Trang bị → Vũ khí gia đình, mỗi người có sáu mẫu riêng. Mẫu đầu mở sẵn; các mẫu sau theo số chủ trạm đã giúp (1, 2, 3, 5, 8). Đòn J thay tầm, nhịp hoặc đường đạn. Ba Tàn sáng truyền vào một món sẽ thêm biến thể khi đánh Q. Mỗi người giữ lựa chọn riêng. Cùng trang này có bốn nút chiêu cá nhân, tương ứng L/Q/Z/X. Sáu ấn chung vẫn ở thanh ấn. Bảy mẫu thú mang thêm năng lực thừa hưởng; chạm tên năng lực trong Sổ đường sông để đọc tác dụng. Tổng năng lực gồm 4 từ quái cũ, 7 từ quái đường sông, 10 từ boss chính và 3 từ vòng đồng.
+
+Godot 4.4.1 đã đạt family_arms_test với 18 lần trang bị, đánh thường, truyền năng lượng, kích hoạt biến thể, kiểm tra hồi chiêu, phục hồi từ đĩa và khóa ngoài chiến dịch. Bài này dùng ô lưu đã đủ mẫu để kiểm tra tổ hợp; river_posts_test kiểm tra việc lấy mẫu và dụng cụ thật. Còn đối chiếu nhật ký 30 nhiệm vụ, 42 vật phẩm, bốn thú, hồi quy toàn tuyến ở revision mới và hash HTML/PCK công khai. Chưa thử thiết bị cầm tay thật.
+
 ## Cách tiếp tục giữa các phiên
 
 Khi Dũng nói “tiếp”, đọc kế hoạch này, đối chiếu HEAD của nhánh `feature/eclipse-godot-room-select-v1`, PR #85 và manifest của Pages. Chọn phần chơi nhỏ nhất còn thiếu trên đường tới 1.0. Tự lên thiết kế, dựng hoặc sửa mockup khi cần, triển khai trong Godot, chơi và review. Nếu chưa đạt, sửa cả phương án lẫn bản chơi rồi kiểm thử lại. Chủ động quyết định các lựa chọn triển khai thường ngày.

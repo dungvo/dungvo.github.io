@@ -8,6 +8,14 @@ const TOOLS := ["Lưới bạc","Giấy ép mực","Chốt tháo nước","Dây 
 const USES := ["choáng địch ở gần","hồi Nguyệt Nhãn","hồi Thiên Giáng","hồi Thiên Thăng","hồi Tơ Nguyệt","hồi Phá Tinh","hồi một tim","hồi Chuông Vọng"]
 const TINTS := ["#e8b47c","#aaafda","#8dc8c1","#98bedf","#a1cb9d","#b6a6d9","#9acdd5","#dfb784"]
 # Name, physical silhouette, two attacks in order, collectible specimen.
+const INHERITED := {
+    1:["Chỉ Co","Chiêu Z hồi sớm 0,7 giây."],
+    5:["Tơ Nhả Mực","Chiêu X hồi sớm một giây."],
+    8:["Ngạnh Rút","Dụng cụ đường sông hồi sớm hai giây."],
+    9:["Cánh Rẽ Gió","Tăng 15% tốc độ tên và đạn đánh thường."],
+    13:["Neo Treo","Đánh thường trên không gây thêm một sát thương."],
+    17:["Vảy Khép","Dùng dụng cụ sẽ được bảo hộ 0,45 giây."],
+    22:["Mai Hồi Nhiệt","Dùng chiêu X hồi ngay một giây cho dụng cụ."]}
 const FAUNA := [
     ["Cáo Gặm Chì","wolf","lao","xòe","Sợi Chì Trắng"],["Dế Cắt Chỉ","bell_crab","kẹp","sóng","Vỏ Cánh Dế"],["Sứa Bấc Đỏ","ink_moth","mưa","khe","Tim Bấc Đỏ"],
     ["Ve Gõ Vỏ","golem","sóng","đâm","Vỏ Ve Rỗng"],["Chồn Nét Xiên","wolf","lùi","lao","Lông Chồn Mực"],["Nhện Mực Lam","mage","mưa","xòe","Tơ Nhện Lam"],

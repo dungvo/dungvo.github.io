@@ -61,6 +61,9 @@ jobs:
           grep -q 'ECLIPSE WIND BRIDGE PASS' wind-bridge.log
           timeout 90s godot --headless --fixed-fps 60 --script res://tests/sea_passage_test.gd 2>&1 | tee sea-passage.log
           grep -q 'ECLIPSE THREE ERA PASSAGE PASS' sea-passage.log
+          timeout 35s godot --headless --fixed-fps 60 --script res://tests/family_arms_test.gd 2>&1 | tee family-arms.log
+          grep -q 'ECLIPSE FAMILY ARMS PASS' family-arms.log
+          ! grep -Eq 'SCRIPT ERROR|ERROR:' family-arms.log
           timeout 90s godot --headless --fixed-fps 60 --script res://tests/river_posts_test.gd 2>&1 | tee river-posts.log
           grep -q 'ECLIPSE RIVER POSTS PASS' river-posts.log
           ! grep -Eq 'SCRIPT ERROR|ERROR:' river-posts.log

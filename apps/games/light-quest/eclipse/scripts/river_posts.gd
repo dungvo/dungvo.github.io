@@ -119,6 +119,9 @@ func _collect(id: int) -> void:
     game.echoes.sparks+=1
     game._persist()
     game.sound.play_cue("light")
+    if Book.INHERITED.has(id):
+        game._say(Book.FAUNA[id][4]+" · Thừa hưởng "+Book.INHERITED[id][0],3)
+        return
     game._say(Book.FAUNA[id][4]+(" · Mang đủ ba mẫu về trạm" if complete(id/3) else " · Theo dấu kế tiếp"),3)
 
 func interact() -> bool:
@@ -141,13 +144,17 @@ func interact() -> bool:
     game._persist()
     return true
 
+func inherits_sample(id: int) -> bool:
+    return (game.echo_active() or game.sea.active) and id in samples
+
 func use_tool() -> bool:
     if not (game.echo_active() or game.sea.active) or equipped not in tools or cooldown>0 or game.death_time>0 or game.dialogue.visible or not game.started or game.get_tree().paused: return false
     match equipped:
         0: game.arts._damage(145,1,true)
         6: game.echo_heal()
         _: game.arts.cooldowns[[-1,3,5,1,2,0,-1,4][equipped]]=0
-    cooldown=9
+    cooldown=7 if inherits_sample(8) else 9
+    if inherits_sample(17): game.i_frames=maxf(game.i_frames,0.45)
     game.sound.play_cue("light")
     game._say(Book.TOOLS[equipped]+" · "+Book.USES[equipped],2)
     return true
