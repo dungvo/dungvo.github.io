@@ -17,6 +17,9 @@ var warden_down := false
 var ledger := false
 var mirror_lit := false
 var drum_lit := false
+var wick_rest := false
+var shade_down := false
+var dawn := false
 var resume_port := false
 var pulls := 0
 var active := false
@@ -69,7 +72,7 @@ func leave_mode(game: Node2D) -> void:
     bridge_memory = false
 
 func save_state(game: Node2D) -> Dictionary:
-    return {"coast":game.sky.timeline.save_state() if active else coast, "signal":signal_found,"in_port":in_port if active else resume_port,"braked":braked,"rescued":rescued,"chain_cut":chain_cut,"port_seen":port_seen,"port_rest":port_rest,"ticket":ticket,"warden":warden_down,"ledger":ledger,"mirror":mirror_lit,"drum":drum_lit}
+    return {"coast":game.sky.timeline.save_state() if active else coast, "signal":signal_found,"in_port":in_port if active else resume_port,"braked":braked,"rescued":rescued,"chain_cut":chain_cut,"port_seen":port_seen,"port_rest":port_rest,"ticket":ticket,"warden":warden_down,"ledger":ledger,"mirror":mirror_lit,"drum":drum_lit,"wick":wick_rest,"shade":shade_down,"dawn":dawn}
 
 func restore(data: Variant) -> void:
     coast = data.coast.duplicate(true) if data is Dictionary and data.get("coast") is Dictionary else {}
@@ -88,6 +91,10 @@ func restore(data: Variant) -> void:
     mirror_lit = ledger and data.get("mirror",false)==true
     drum_lit = mirror_lit and data.get("drum",false)==true
 
+    wick_rest = drum_lit and data.get("wick",false)==true
+    shade_down = drum_lit and data.get("shade",false)==true
+    dawn = shade_down and data.get("dawn",false)==true
+
 func swap_bank(game: Node2D, entering: bool) -> void:
     if not active or not signal_found: return
     if entering: port_seen = true
@@ -102,7 +109,7 @@ func swap_bank(game: Node2D, entering: bool) -> void:
     game.cam.limit_left = int(sky.origin+(4000 if entering else 0))
     game.cam.limit_right = int(sky.origin+(Port.END_X+260 if entering else sky.timeline.MAP_WIDTH+FRAME_MARGIN))
     sky.timeline.ui.visible = not entering
-    _arrive(game,sky.point((Port.REST if port_rest else Port.START) if entering else SIGNAL))
+    _arrive(game,sky.point((Port.WICK if wick_rest else (Port.REST if port_rest else Port.START)) if entering else SIGNAL))
     game.curtain.show_region("Bến Chìm" if entering else "Bờ Đá Ba Thời","Đầu dây của Linh" if entering else "Phao thư")
 
 func build(time: Node2D) -> void:

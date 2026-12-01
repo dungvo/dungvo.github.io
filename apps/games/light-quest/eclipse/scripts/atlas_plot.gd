@@ -116,6 +116,7 @@ func _world() -> void:
             _world_link(chapter, link[0], chapter, link[1], color, link[2])
         if chapter < 6:
             _world_link(chapter, 3, chapter + 1, 0, Color("#efd19c"), "exit")
+    if atlas.overview_size() >= 10: _world_link(8,5,9,0,GOLD,"")
     if atlas.overview_size() >= 9: _world_link(7,3,8,0,GOLD,"")
     if atlas.overview_size() >= 8: _world_link(0,0,7,0,GOLD,"")
     for chapter in range(atlas.overview_size()):
@@ -154,7 +155,7 @@ func _world_link(chapter: int, room: int, next_chapter: int, next_room: int, tin
     var right := b.get_center()
     # The village-to-crypt and summit-to-shore descents use independent shafts.
     if chapter != next_chapter:
-        var shaft: float = 168 if next_chapter == 8 else (9 if next_chapter == 7 else [196, 378, 385, 480, 586, 712][chapter])
+        var shaft: float = 317 if next_chapter == 9 else 168 if next_chapter == 8 else (9 if next_chapter == 7 else [196, 378, 385, 480, 586, 712][chapter])
         var line := PackedVector2Array([left, Vector2(shaft, left.y), Vector2(shaft, right.y), right])
         draw_polyline(line, INK, 3.0, true)
         draw_polyline(line, tint if charted else Color("#a69ca2"), 1.5, true)

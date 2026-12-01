@@ -153,6 +153,7 @@ func cast(index: int, previous_anchor := Vector2.INF) -> bool:
             if game.has_boss_gift(3): game.dash_cooldown = 0
         3:
             game.sound.play_cue("light", 0.75)
+            if game.has_boss_gift(9): cooldowns[2] = 0
             if game.has_boss_gift(4): game.echo_heal()
         4:
             game.sound.play_cue("phase", 1.25)

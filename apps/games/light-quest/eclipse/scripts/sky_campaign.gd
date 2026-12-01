@@ -734,6 +734,12 @@ func respawn() -> void:
 func boss_defeated() -> void:
     boss_dead = true
     if game.sea.in_port:
+        if game.sea.drum_lit and game.hero.position.x>origin+7800:
+            game.sea.shade_down = true
+            game.echoes.claim_boss(9)
+            game._persist()
+            game._say("Mắt Bình Minh · Dùng Nguyệt Nhãn hồi Tơ Nguyệt",4)
+            return
         game.sea.warden_down = true
         game.echoes.claim_boss(8)
         game._persist()
@@ -862,6 +868,9 @@ func update_hud() -> void:
         game.chapter.text = "Hải Đăng Cuối Triều"
         game.light_status.text = "Bể Soi" if p.x < origin+7120 else "Thang Đối Trọng"
         objective.text = "4 · Soi đáy bể" if not game.sea.mirror_lit else ("E · Xem dải vải" if game.sea.drum_lit else "5 · Rung tang đồng trên gác")
+    if game.sea.in_port and p.x>origin+7540:
+        game.light_status.text = "Trạm Bấc" if p.x<origin+7810 else ("Phòng Kính" if p.x<origin+8570 else "Ban Công Ba Đèn")
+        objective.text = "E · Hạ đèn xuống mặt nước" if game.sea.shade_down else "Nghỉ ở trạm rồi vượt Phòng Kính"
     boss_label.visible = is_instance_valid(boss) and boss.awake and not boss_dead and (not game.time_mode or not timeline.indoors)
     boss_bar.visible = boss_label.visible
     if boss_label.visible:

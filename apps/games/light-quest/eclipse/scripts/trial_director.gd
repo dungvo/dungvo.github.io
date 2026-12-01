@@ -238,6 +238,13 @@ func interact() -> bool:
         game.sea.board(game)
         return true
     if game.story_mode and selected == 0 and game.sky.progress[3].homecoming and game.hero.position.distance_to(Vector2(290,432)) < 80:
+        if game.sea.dawn:
+            var line := "Tín luồn sợi chỉ qua lỗ kim cuối. Linh buộc đầu kia lên mũi ghe. Từ nay, hai chị em giữ ca đèn của cha."
+            if game.sea.ticket: line += " Người mẹ trên chuyến ghe cuối đặt tấm vé cũ vào tay Linh."
+            if game.echoes.letter and game.echoes.well_chart: line += " Người từ lạch giếng treo thêm đèn lên mái chợ."
+            game.dialogue_label.text = "Bến đoàn tụ\n"+line+"\nE · Trở lại làng"
+            game._show_dialogue(true)
+            return true
         var tide: Dictionary = game.sky.progress[3]
         var lamps := 0
         for region in range(7):

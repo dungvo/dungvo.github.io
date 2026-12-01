@@ -1,4 +1,4 @@
-extends "res://tests/sky_playthrough.gd"
+extends "res://tests/continuous_journey_test.gd"
 
 func _run() -> void:
     for who in ["An","Kha"]:
@@ -24,6 +24,36 @@ func _voyage(who: String) -> bool:
     previous.atlas = ["7/3/2"]
     game._apply_progress(previous)
     game.enter_journey(who)
+    if not await _board_to_buoy(who,slot): return false
+    var time = game.sky.timeline
+    var base: float = game.sky.origin
+    game.trials.return_menu()
+    game.enter_journey(who)
+    await _frames(8)
+    game.atlas.open()
+    game.atlas._use_anchor()
+    time.repaired = true
+    game._interact()
+    time.view_old_bridge()
+    if not check(time.repaired and not time.bridge_stands() and is_instance_valid(time.hidden_platform),"recall the span after its repair"): return false
+    game._interact()
+    time.view_old_bridge()
+    if not check(time.bridge_stands(),"return to the repaired span"): return false
+    if not await _walk_to(base+47): return false
+    game._interact()
+    if not check(game.story_mode and game.current_trial == 0 and game.character == who,"return to the village"): return false
+    if not await _walk_to(290): return false
+    game._interact()
+    if not check("Chị Linh" in game.dialogue_label.text,"Tín remembers the letter"): return false
+    game.trials.return_menu()
+    game.enter_time_coast()
+    if not check(time.era == 2 and time.metal == 8 and time.lit and not time.rescued,"old standalone inventory and ending survive"): return false
+    game.queue_free()
+    await process_frame
+    DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))
+    return true
+
+func _board_to_buoy(who: String, slot: String) -> bool:
     if not await _walk_to(145): return false
     game._interact()
     var time = game.sky.timeline
@@ -122,28 +152,4 @@ func _voyage(who: String) -> bool:
     game._interact()
     for room in range(7):
         if not check(game.atlas.visited(7,room),"physical discovery of room "+str(room)): return false
-    game.trials.return_menu()
-    game.enter_journey(who)
-    await _frames(8)
-    game.atlas.open()
-    game.atlas._use_anchor()
-    time.repaired = true
-    game._interact()
-    time.view_old_bridge()
-    if not check(time.repaired and not time.bridge_stands() and is_instance_valid(time.hidden_platform),"recall the span after its repair"): return false
-    game._interact()
-    time.view_old_bridge()
-    if not check(time.bridge_stands(),"return to the repaired span"): return false
-    if not await _walk_to(base+47): return false
-    game._interact()
-    if not check(game.story_mode and game.current_trial == 0 and game.character == who,"return to the village"): return false
-    if not await _walk_to(290): return false
-    game._interact()
-    if not check("Chị Linh" in game.dialogue_label.text,"Tín remembers the letter"): return false
-    game.trials.return_menu()
-    game.enter_time_coast()
-    if not check(time.era == 2 and time.metal == 8 and time.lit and not time.rescued,"old standalone inventory and ending survive"): return false
-    game.queue_free()
-    await process_frame
-    DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))
     return true

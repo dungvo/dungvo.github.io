@@ -1,4 +1,4 @@
-extends "res://tests/sky_playthrough.gd"
+extends "res://tests/sea_passage_test.gd"
 func _run() -> void:
     for who in ["An","Kha"]:
         if not await _route(who): return
@@ -6,15 +6,12 @@ func _run() -> void:
     quit()
 
 func _route(who: String) -> bool:
-    var slot := "user://port-"+Crypto.new().generate_random_bytes(7).hex_encode()+".json"
-    game = load("res://scenes/main.tscn").instantiate()
-    game.save_file = slot
-    root.add_child(game)
-    game._apply_progress({"story_room":7,"story_hero":who,"sky":[{},{},{},{"homecoming":true}],"sea":{"signal":true,"coast":{"era":2,"lit":true,"defeated":[false,false,true]}}})
-    game.enter_journey(who)
+    await _journey(who,true)
+    if failed: return false
+    var slot: String = game.save_file
+    if game.dialogue.visible: game._interact()
+    if not await _board_to_buoy(who,slot): return false
     var base: float = game.sky.origin
-    game.hero.position = game.sky.point(game.sea.SIGNAL)
-    await _frames(10)
     if not await _walk_to(base+2455): return false
     for i in 3: game._interact()
     if not check(game.sea.in_port,"three pulls reach the flooded port"): return false
@@ -44,9 +41,10 @@ func _route(who: String) -> bool:
     if not check(game.sea.port_rest,"save in the dry pump station"): return false
     if not await _walk_to(base+5608): return false
     await _frames(45)
-    game._interact()
-    if not check(game.sea.ticket,"collect passenger ticket under the grating"): return false
-    game._interact()
+    if who=="An":
+        game._interact()
+        if not check(game.sea.ticket,"collect passenger ticket under the grating"): return false
+        game._interact()
     if not await _leap(base+5660,521,false): return false
     if not await _leap(base+5730,456,false): return false
     if not await _walk_to(base+5783): return false
@@ -76,9 +74,24 @@ func _route(who: String) -> bool:
     game._interact()
     if not check(game.sea.drum_lit and "đường kim" in game.dialogue_label.text,"find the second keeper's ribbon"): return false
     game._interact()
+    if not await _walk_to(base+7700): return false
+    await _frames(40)
+    game._interact()
+    if not check(game.sea.wick_rest,"rest before the final lens"): return false
+    if not await _walk_to(base+7890): return false
+    if not await _defeat_sky_boss(3,who): return false
+    if not check(game.has_boss_gift(9),"receive final lens power"): return false
+    if not await _walk_to(base+8540): return false
+    if not await _leap(base+8620,399,false): return false
+    if not await _walk_to(base+8750): return false
+    game._interact()
+    if not check(game.sea.dawn and ("đứa bé" in game.dialogue_label.text)==(who=="An"),"lower the beacon and see the rescued passenger"): return false
+    game._interact()
+    for room in range(6):
+        if not check(game.atlas.visited(9,room),"walk through beacon room "+str(room)): return false
     game.atlas.open()
     game.atlas.select_region(-1)
-    game.atlas.select_region(8)
+    game.atlas.select_region(9)
     game.atlas._open_bestiary()
     game.loadout.close()
     game.trials.return_menu()
@@ -89,7 +102,31 @@ func _route(who: String) -> bool:
     root.add_child(game)
     game.enter_journey(who)
     if not check(game.sea.in_port and game.sea.chain_cut and game.sea.rescued and game.character==who,"resume in port with rescue preserved"): return false
-    if not check(game.sea.drum_lit and game.sea.ledger and game.sea.ticket and game.hero.position == game.sky.point(game.sea.Port.REST),"reload at dry station with both documents"): return false
+    if not check(game.sea.drum_lit and game.sea.ledger and game.sea.ticket==(who=="An") and game.hero.position == game.sky.point(game.sea.Port.WICK) and game.sea.dawn,"reload at wick with ending and documents"): return false
+    if who=="Kha":
+        if not await _walk_to(base+8540): return false
+        if not await _leap(base+8620,399,false): return false
+        if not await _walk_to(base+8860): return false
+        game._interact()
+        if not check(game.story_mode and game.story_room==0 and game.sea.dawn,"return home on the last ferry"): return false
+        if not await _walk_to(290): return false
+        game._interact()
+        if not check("Bến đoàn tụ" in game.dialogue_label.text,"Tín and Linh begin a new watch"): return false
+        game.queue_free()
+        await process_frame
+        DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))
+        return true
+    if not await _walk_to(base+7650): return false
+    if not await _leap(base+7630,385,false): return false
+    if not await _leap(base+7575,340,false): return false
+    if not await _leap(base+7480,305,false): return false
+    if not await _walk_to(base+6780): return false
+    if not await _leap(base+6735,489,false): return false
+    if not await _leap(base+6650,456,false): return false
+    if not await _walk_to(base+5580): return false
+    await _frames(40)
+    if not await _leap(base+5540,522,false): return false
+    if not await _leap(base+5480,456,false): return false
     if not await _walk_to(base+4080): return false
     game._interact()
     if not check(not game.sea.in_port and game.sea.active,"return to the buoy"): return false

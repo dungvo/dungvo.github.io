@@ -9,7 +9,7 @@ func _run() -> void:
     print("ECLIPSE CONTINUOUS STORY PASS")
     quit()
 
-func _journey(who: String) -> void:
+func _journey(who: String, continuing := false) -> void:
     game = load("res://scenes/main.tscn").instantiate()
     var slot := "user://eclipse-journey-test-%d-%s.json" % [OS.get_process_id(), who]
     game.save_file = slot
@@ -46,7 +46,7 @@ func _journey(who: String) -> void:
     await _reload(slot)
     if not check(game.character == who and game.journey_complete, "disk restore of lit lighthouse"): return
     if not await _sail_home(slot): return
-    DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))
+    if not continuing: DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))
     print("ECLIPSE HOMECOMING PASS ", who)
 
 func _reload(slot: String) -> void:

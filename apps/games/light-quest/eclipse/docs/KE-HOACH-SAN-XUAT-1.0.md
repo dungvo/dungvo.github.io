@@ -105,6 +105,12 @@ Kiểm kê sau mốc này có 9/10 boss chính, 1/4 boss phụ, 6/30 loài thư�
 
 Chìa khóa trong sổ trực mở đường đi bộ từ Cửa Xả sang chân Hải Đăng Cuối Triều. Ở Bể Soi, dùng Nguyệt Nhãn lên mặt kính ngập nước để kéo cửa đồng. Leo bốn bậc đối trọng rồi rung Chuông Vọng ở tang cuốn. Dải vải trên trục trả lời ai đã cùng cha giữ đèn. Hai trạng thái kính và tang được lưu riêng. Phần sau thang, địa đồ chương cuối, boss và cảnh đoàn tụ vẫn cần nối vào bản trên nhánh. Giữ số nghiệm thu ở 54/64.
 
+## V29b · Ba ngọn đèn về nhà
+
+Qua Thang Đối Trọng là Trạm Bấc, Phòng Kính và Ban Công Ba Đèn. Sáu khu Hải Đăng Cuối Triều có tọa độ địa hình, bản đồ và dấu khám phá riêng. Bóng Giữ Đèn đổi pha, dịch chuyển trước khi ra dấu và ép người chơi rời khỏi ấn dưới chân. Hạ boss để nhận Mắt Bình Minh. Nguyệt Nhãn giờ hồi ngay Tơ Nguyệt. Hạ đèn xuống mặt nước để gọi đoàn ghe. Tấm vé ở Bến Chìm và bộ thư, bản đồ giếng đổi chi tiết kết thúc. Có thể quay lui theo đường tháp hoặc đi ghe về gặp Tín.
+
+Kiểm kê tuyến chính có 10 chương, 60/64 khu và 10 boss chính. Bài thử Godot tại `tests/port_rescue_test.gd` xuất phát từ ô lưu mới với An và Kha, sử dụng các chương trước để mở chuyến đi, rồi đi tới bình minh. Còn hai khu Hầm Bóng, hai khu Đỉnh Nguyệt, Linh điều khiển tự do, danh mục quái, boss phụ, trang bị và các mục nghiệm thu khác. Mốc này chưa phải 1.0.
+
 ## Cách tiếp tục giữa các phiên
 
 Khi Dũng nói “tiếp”, đọc kế hoạch này, đối chiếu HEAD của nhánh `feature/eclipse-godot-room-select-v1`, PR #85 và manifest của Pages. Chọn phần chơi nhỏ nhất còn thiếu trên đường tới 1.0. Tự lên thiết kế, dựng hoặc sửa mockup khi cần, triển khai trong Godot, chơi và review. Nếu chưa đạt, sửa cả phương án lẫn bản chơi rồi kiểm thử lại. Chủ động quyết định các lựa chọn triển khai thường ngày.

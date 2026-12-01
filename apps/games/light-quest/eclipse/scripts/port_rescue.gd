@@ -8,7 +8,11 @@ const REST := Vector2(5450,432)
 const LEDGER := Vector2(6360,432)
 const TICKET := Vector2(5585,565)
 const PORT_END := 6500
-const END_X := 7550
+const END_X := 8920
+const WICK := Vector2(7700,432)
+const FERRY := Vector2(8860,375)
+const BEACON := Vector2(8750,375)
+var shutter: StaticBody2D
 const MIRROR := Vector2(6860,507)
 const DRUM := Vector2(7370,281)
 var mirror_gate: StaticBody2D
@@ -44,6 +48,15 @@ func build(host: Node2D) -> void:
     sky._platform(Rect2(7140,416,98,16))
     sky._platform(Rect2(7230,358,103,16))
     sky._platform(Rect2(7325,305,225,30))
+    sky._platform(Rect2(7525,456,1075,70),false)
+    sky._platform(Rect2(8570,399,350,80),false)
+    sky._platform(Rect2(7555,385,90,15))
+    sky._platform(Rect2(7510,340,80,15))
+    sky._marker("checkpoint",WICK+Vector2(0,24),"E · Trạm Bấc",4)
+    sky._marker("ferry",FERRY+Vector2(0,24),"E · Ghe về làng",2)
+    sky._marker("lantern",BEACON+Vector2(0,24),"E · Hạ đèn",3)
+    if not game.sea.drum_lit:
+        shutter = sky._wall(Rect2(7508,-220,17,525))
     sky._anchor(Vector2(7360,239))
     sky._marker("basin",MIRROR+Vector2(0,24),"4 · Soi mặt kính",3)
     sky._marker("drum",DRUM+Vector2(0,24),"5 · Rung đối trọng",4)
@@ -85,6 +98,32 @@ func interact(at: Vector2) -> void:
             game.echoes.cores += 1
             game._persist()
         _read("Cha ghi mực đỏ vào ca trực cuối. “Nếu chỉ kịp thắp một ngọn đèn, hãy hạ nó xuống mặt nước. Mỗi người chèo ghe sẽ mang theo một bóng đèn của riêng mình.” Bìa sau giấu chìa khóa Hải Đăng Cuối Triều.")
+    elif at.distance_to(WICK)<50 and s.drum_lit:
+        s.wick_rest = true
+        game.checkpoint = to_global(WICK)
+        game.health = game.max_health
+        game._persist()
+        game._say("Đã nghỉ tại Trạm Bấc",2)
+    elif at.distance_to(FERRY)<45:
+        if not s.dawn:
+            game._say("Người chèo ghe còn đợi đèn từ ban công.",2)
+            return
+        s.leave_mode(game)
+        s.resume_port = false
+        game.story_room = 0
+        game.enter_journey(game.story_hero)
+        s._arrive(game,s.PIER+Vector2(55,0))
+        game.curtain.show_region("Bến đoàn tụ","Lần này Linh giữ đèn ở mũi ghe.")
+    elif at.distance_to(BEACON)<57 and s.shade_down:
+        if not s.dawn:
+            s.dawn = true
+            game.sound.play_cue("victory")
+            game._persist()
+        var ending := "Linh kéo dây. Ngọn đèn hạ ngang mặt nước. Tín đếm từng bóng ghe đang lần theo vệt sáng về nhà. Hai chị em giữ ca đèn đầu tiên của mình."
+        if s.ticket: ending += " Trên chiếc ghe cuối, đứa bé trên tấm vé cũ giơ đèn đáp lại."
+        if game.echoes.letter and game.echoes.well_chart: ending += " Dân làng theo bản đồ và lá thư tìm được cả những ghe mắc ở lạch giếng."
+        game.dialogue_label.text = "Bình minh Cuối Triều\n"+ending+"\nE · Ngắm bình minh"
+        game._show_dialogue(true)
     elif at.distance_to(DRUM)<55 and s.drum_lit:
         _read("Tang đồng nhả ra một dải vải. Linh nhận ra đường kim của mẹ. Những đêm cha đi ghe, mẹ đã giữ đèn trên tháp. Hai đầu sợi chỉ từng thuộc về hai người.")
     elif at.distance_to(WINCH)<56:
@@ -135,6 +174,7 @@ func reveal(at: Vector2) -> void:
 func ring(at: Vector2) -> void:
     if game.sea.mirror_lit and to_local(at).distance_to(DRUM)<115 and not game.sea.drum_lit:
         game.sea.drum_lit = true
+        if is_instance_valid(shutter): sky._remove_body(shutter)
         game.sound.play_cue("light")
         game.emit_impact(to_global(DRUM),Color("#efcd94"))
         game._persist()
@@ -152,6 +192,20 @@ func ring(at: Vector2) -> void:
 
 func tick(dt: float) -> void:
     var local_x: float = to_local(game.hero.position).x
+    if game.sea.drum_lit and not game.sea.shade_down and local_x>7870:
+        if not is_instance_valid(sky.boss):
+            var shade = preload("res://scripts/trial_boss.gd").new()
+            shade.kind = "mage"
+            shade.trial = 2
+            shade.title = "Bóng Giữ Đèn"
+            shade.max_hp = 24
+            shade.position = sky.point(Vector2(8310,456-shade.SIZES.mage.y*0.5))
+            shade.arena = Vector2(sky.origin+7810,sky.origin+8550)
+            sky.root.add_child(shade)
+            game.enemies.append(shade)
+            sky.boss = shade
+            sky.boss_dead = false
+        sky.boss.awake = true
     if game.sea.chain_cut and not game.sea.warden_down and local_x>5750:
         if not is_instance_valid(sky.boss): start_encounter()
         else: sky.boss.awake = true
@@ -184,6 +238,12 @@ func _draw() -> void:
         if flight>=0:
             var tip := CAGE+Vector2(flight,-14+offset*flight/(RING.x-CAGE.x))
             draw_line(tip-Vector2(24,0),tip,Color("#ffe4b3"),2,true)
+    var lantern := BEACON-Vector2(0,45 if game.sea.dawn else 110)
+    draw_line(BEACON-Vector2(0,165),lantern,Color("#ccb792"),3,true)
+    draw_arc(lantern,20,0,TAU,32,Color("#d9b379"),3,true)
+    if game.sea.dawn:
+        draw_circle(lantern,13,Color("#ffe2a5"))
+        draw_colored_polygon(PackedVector2Array([lantern,lantern+Vector2(380,-7),lantern+Vector2(380,40)]),Color("#ffe69950"))
     var lens := MIRROR-Vector2(0,24)
     draw_arc(lens,24,0,TAU,32,Color("#bce3dd"),3,true)
     if game.sea.mirror_lit:

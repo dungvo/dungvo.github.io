@@ -368,6 +368,7 @@ func _refresh_text() -> void:
         description.text = "Chạm một khu để xem lối nối   ·   Dùng + và kéo để xem gần"
 
 func overview_size() -> int:
+    if game.sea.ledger and (game.story_mode or game.sea.active): return 10
     if game.sea.port_seen and (game.story_mode or game.sea.active): return 9
     return 8 if game.sea.active or (game.story_mode and game.sea.available(game)) else 7
 
@@ -387,6 +388,7 @@ func room_visible(region: int, room: int, era: int) -> bool:
 
 func region_visible(region: int) -> bool:
     if not game.story_mode and not game.sea.active: return true
+    if region == 9: return game.sea.ledger
     if region == 8: return game.sea.port_seen
     if region == 7: return game.sea.available(game)
     for room in Atlas.names(region).size():
@@ -394,6 +396,7 @@ func region_visible(region: int) -> bool:
     return false
 
 func current_region() -> int:
+    if game.sea.in_port and game.hero.position.x>=game.sky.origin+6500: return 9
     return 8 if game.sea.in_port else (7 if game.time_mode else game.current_trial)
 
 func current_era() -> int:
@@ -453,6 +456,11 @@ func restore(data: Variant, floors: Variant = {}) -> void:
 func gate(region: int, kind: String, era: int) -> String:
     if kind.is_empty(): return ""
     var timeline: Node2D = game.sky.timeline
+    if region == 9:
+        if kind=="mirror" and not game.sea.mirror_lit: return "Soi gương ngập bằng Nguyệt Nhãn"
+        if kind=="drum" and not game.sea.drum_lit: return "Rung tang đồng bằng Chuông Vọng"
+        if kind=="lens" and not game.sea.shade_down: return "Hạ Bóng Giữ Đèn"
+        return ""
     if region == 8: return "Mượn cung của Linh để cắt xích" if kind == "sluice" and not game.sea.chain_cut else ""
     if region == 7:
         if kind == "moth" and era == 2 and timeline.companion != 1:
@@ -535,6 +543,7 @@ func _live_terrain(index: int, room: int, stationary_only: bool) -> Array[Rect2]
 
 func pins(region: int, era: int) -> Array:
     var points := []
+    if region == 9: return [{"at":game.sea.Port.WICK,"kind":"rest","live":game.sea.wick_rest},{"at":Vector2(7360,239),"kind":"hook","live":true}]
     if region == 8: return [{"at":game.sea.Port.REST,"kind":"rest","live":game.sea.port_rest},{"at":Vector2(4720,242),"kind":"hook","live":true}]
     if region < 3:
         points.append({"at": Vector2(1010, 432), "kind": "rest", "live": game.trials.saved[region]})

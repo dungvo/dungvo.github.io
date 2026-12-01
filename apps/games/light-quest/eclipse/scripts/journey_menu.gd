@@ -99,6 +99,8 @@ func refresh() -> void:
     if returning: chosen_hero = game.story_hero
     continue_button.text = "TIẾP TỤC" if returning else "ĐI CẢNH"
     travel_label.text = ("Bờ Đá Ba Thời" if game.story_room == 7 else Map.NAMES[game.story_room]) if returning else "Làng Trăng"
+    if returning and game.story_room==7 and game.sea.resume_port:
+        travel_label.text = Map.NAMES[9 if game.sea.wick_rest else 8]
     lead.texture = Art.portrait(chosen_hero == "Kha")
     for i in hero_buttons.size():
         hero_buttons[i].modulate = GOLD if chosen_hero == ("An" if i == 0 else "Kha") else Color.WHITE
