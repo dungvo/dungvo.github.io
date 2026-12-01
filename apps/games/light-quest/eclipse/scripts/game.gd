@@ -130,6 +130,7 @@ var story_mode := false
 var time_mode := false
 var story_room := -1
 var story_hero := "An"
+var posts := preload("res://scripts/river_posts.gd").new()
 var keepers := preload("res://scripts/hidden_keepers.gd").new()
 var travel_partner := "An"
 var journey_complete := false
@@ -166,6 +167,7 @@ func _ready() -> void:
     atlas = preload("res://scripts/world_atlas.gd").new()
     add_child(atlas)
     add_child(keepers)
+    add_child(posts)
     _restore()
     if activated: light_circuit.restore_solved()
     scenery.plaza_chest.hide()
@@ -490,6 +492,7 @@ func enter_time_coast() -> void:
 
 func show_front_menu() -> void:
     keepers.clear_encounter()
+    posts.leave()
     sea.leave_mode(self)
     harbor_preview = false
     if not practice_snapshot.is_empty():
@@ -515,6 +518,7 @@ func _panel_style() -> StyleBoxFlat:
 
 func _start(who: String) -> void:
     keepers.clear_encounter()
+    posts.leave()
     cam.position.y = -142
     flourish.reset()
     strike_emphasis = 0.0
@@ -550,7 +554,7 @@ func _start(who: String) -> void:
 func _set_actor(who: String) -> void:
     character = who
     actor_anim.sprite_frames = Art.archer_frames() if who == "Linh" else Art.actor_frames(who == "Kha")
-    actor_anim.offset.y = -86 if who == "Linh" else Art.HERO_CELL.y * 0.5 - Art.HERO_FOOTLINE
+    actor_anim.offset.y = Art.HERO_CELL.y * 0.5 - Art.HERO_FOOTLINE
     actor_anim.play("idle")
     anim_label = "idle"
 
@@ -610,6 +614,7 @@ func _input(event:InputEvent) -> void:
             jump_buffer_clock = JUMP_BUFFER_WINDOW
         match event.keycode:
             KEY_E: _interact()
+            KEY_H: posts.use_tool()
             KEY_T: swap_archer()
             KEY_J: _request_attack()
             KEY_K: _dash()
@@ -647,6 +652,7 @@ func _physics_process(delta:float) -> void:
     if time_mode and sky.timeline.panel.visible: return
     if not started or dialogue.visible or victory_panel.visible or loadout.panel.visible: return
     keepers.tick()
+    posts.tick(delta)
     flourish.tick(delta)
     visual_clock += delta
     burst_cooldown = maxf(0, burst_cooldown - delta)
@@ -826,7 +832,7 @@ func _update_character_animation() -> void:
     if basic_swing:
         candidate = "attack_%d" % combo_step if character == "An" else "staff_cast"
         pose = 0 if attack_windup > 0 else (1 if blade_flash > 0.055 or strike_emphasis > 0 else 2)
-        if character == "Kha" and attack_windup <= 0:
+        if character != "An" and attack_windup <= 0:
             pose = 1 if slash_time > 0.17 else 2
         actor_anim.animation = candidate
         actor_anim.pause()
@@ -966,6 +972,7 @@ func damage_player(amount: int, from_x: float) -> void:
 
 func _respawn() -> void:
     keepers.clear_encounter()
+    posts.leave()
     _set_crouch(false,true)
     health = max_health
     death_time = 0
@@ -1224,7 +1231,7 @@ func _interact() -> void:
     if dialogue.visible:
         _show_dialogue(false)
         return
-    if keepers.interact(): return
+    if posts.interact() or keepers.interact(): return
     if story_mode and not sky.active and trials.active:
         var local_x := hero.position.x-current_trial*1920
         if current_trial > 0 and absf(local_x-95) < 58 and hero.position.y > 374:
@@ -1325,7 +1332,7 @@ func _persist() -> void:
         f.store_string(JSON.stringify(_progress_data()))
 
 func _progress_data() -> Dictionary:
-    return {"version":2, "keepers":keepers.trophies.duplicate(), "echoes":echoes.save_state(), "journey_next":journey_next, "story_room":story_room, "story_hero":story_hero,"travel_partner":travel_partner, "journey_complete":journey_complete, "atlas":atlas.discovered.keys(), "atlas_floors":atlas.floor_history, "sea":sea.save_state(self), "timeline":sea.standalone if sea.active else sky.timeline.save_state(), "weapon":loadout.weapon, "favorite":loadout.favorite, "met_npc":met_npc, "moon_dash":moon_dash, "secrets":trials.secrets, "wins":trials.wins, "saved":trials.saved, "collected":trials.collected, "air_step":trials.routes.air_step_unlocked, "route_claimed":trials.routes.claimed, "route_roots":trials.routes.roots_awake, "route_opened":trials.routes.opened, "sky":sky.progress if is_instance_valid(sky) else []}
+    return {"version":2, "keepers":keepers.trophies.duplicate(),"posts":posts.state(), "echoes":echoes.save_state(), "journey_next":journey_next, "story_room":story_room, "story_hero":story_hero,"travel_partner":travel_partner, "journey_complete":journey_complete, "atlas":atlas.discovered.keys(), "atlas_floors":atlas.floor_history, "sea":sea.save_state(self), "timeline":sea.standalone if sea.active else sky.timeline.save_state(), "weapon":loadout.weapon, "favorite":loadout.favorite, "met_npc":met_npc, "moon_dash":moon_dash, "secrets":trials.secrets, "wins":trials.wins, "saved":trials.saved, "collected":trials.collected, "air_step":trials.routes.air_step_unlocked, "route_claimed":trials.routes.claimed, "route_roots":trials.routes.roots_awake, "route_opened":trials.routes.opened, "sky":sky.progress if is_instance_valid(sky) else []}
 
 func _restore() -> void:
     if not save_enabled or not FileAccess.file_exists(save_file): return
@@ -1339,6 +1346,7 @@ func _apply_progress(data: Dictionary) -> void:
     story_room = clampi(int(data.get("story_room", -1)), -1, 7)
     journey_complete = data.get("journey_complete", false) == true
     keepers.restore(data.get("keepers",[]))
+    posts.restore(data.get("posts",{}))
     travel_partner = "Kha" if data.get("travel_partner") == "Kha" else "An"
     story_hero = "Kha" if data.get("story_hero") == "Kha" else "An"
     atlas.discovered.clear()

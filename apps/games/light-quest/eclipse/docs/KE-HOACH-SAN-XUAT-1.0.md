@@ -135,6 +135,14 @@ Godot 4.4.1 đã chạy `hidden_keepers_test.gd`: Kha vào từng vùng từ c�
 
 Phần tiếp nối là các loài quái thường, người giữ trạm, trang bị, nhiệm vụ và vật phẩm. Kiểm tra CI tại HEAD trước khi tiếp tục.
 
+## V33 · Tám người giữ trạm
+
+Từ Dì Sen vá lưới ở làng đến chú Du đúc đế đèn sau bình minh, tám người giữ trạm kể vì sao họ ở lại khi nước lên. Theo ba dấu cọc trên bờ, hạ ba loài địa phương rồi mang mẫu về cho người giao việc. Kho → Nhật ký → Sổ đường sông có hình, đòn báo, mẫu đã tìm được và nút trang bị/dùng dụng cụ. H dùng dụng cụ đang mang. Các việc này có thể bỏ qua khi đi tuyến chính.
+
+Godot 4.4.1 đã chạy `river_posts_test.gd`: mở lần lượt tám vùng từ ô lưu cũ, đi đến NPC, đánh đủ 24 loài qua va chạm thật, quay lại lấy và dùng tám dụng cụ, kiểm tra hồi chiêu và mở lại từ đĩa. Tổng chiến dịch đạt 30 loài thường (6 trước đây + 24), 12 NPC (Thợ Lưu Giữ, Tín, Bà Lam, Linh + 8 chủ trạm). Sổ đường sông ghi 24 loại mẫu và 8 loại dụng cụ. Mỗi trạm là một nhiệm vụ phụ. Đối chiếu tiếp với các vật phẩm và nhiệm vụ cũ trước khi chốt 42/30. Linh dùng bốn tư thế từ bộ sprite cung thủ gốc, nối vào đứng, chạy, kéo dây và buông tên.
+
+Mốc tiếp là trang bị sáu vũ khí mỗi người và bốn chiêu cá nhân, rồi kiểm kê năng lực thừa hưởng, bốn thú, toàn bộ vật phẩm và nhiệm vụ. Chưa thử Safari iPhone thật.
+
 ## Cách tiếp tục giữa các phiên
 
 Khi Dũng nói “tiếp”, đọc kế hoạch này, đối chiếu HEAD của nhánh `feature/eclipse-godot-room-select-v1`, PR #85 và manifest của Pages. Chọn phần chơi nhỏ nhất còn thiếu trên đường tới 1.0. Tự lên thiết kế, dựng hoặc sửa mockup khi cần, triển khai trong Godot, chơi và review. Nếu chưa đạt, sửa cả phương án lẫn bản chơi rồi kiểm thử lại. Chủ động quyết định các lựa chọn triển khai thường ngày.

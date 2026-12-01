@@ -59,10 +59,9 @@ static func ruin(index: int) -> AtlasTexture:
 
 static func archer_frames() -> SpriteFrames:
     var result := SpriteFrames.new()
-    var pose := preload("res://assets/eclipse/linh-port.webp")
-    for state in ["idle","run","jump","fall","hurt","dash","attack","staff_cast"]:
-        result.add_animation(state)
-        for index in (3 if state == "staff_cast" else 1): result.add_frame(state,pose)
+    var sheet := preload("res://assets/eclipse/linh-journey.webp")
+    var poses := {"idle":[0],"run":[1],"jump":[1],"fall":[1],"dash":[1],"hurt":[0],"attack":[2,3],"staff_cast":[2,3,0]}
+    for state in poses: _add(result,state,sheet,HERO_CELL,poses[state],8)
     return result
 
 static func actor_frames(is_kha: bool) -> SpriteFrames:

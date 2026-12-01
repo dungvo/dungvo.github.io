@@ -399,6 +399,8 @@ func _journal() -> void:
     for i in tasks.size():
         _label(content, Rect2(48, 326 + i * 39, 535, 34), ("+   " if tasks[i][0] else "·   ") + tasks[i][1],
             16, AQUA if tasks[i][0] else TEXT)
+    if (game.echo_active() or game.sea.active) and not game.posts.jobs.is_empty():
+        _button(content,Rect2(409,91,171,39),"Sổ đường sông",_posts.bind(game.posts.jobs.back()))
     _surface(content, Rect2(616, 81, 318, 430))
     _label(content, Rect2(636, 98, 277, 28), "VỊ TRÍ HIỆN TẠI", 15, GOLD)
     var plot := AtlasPlot.new()
@@ -420,6 +422,46 @@ func _journal() -> void:
             game.swap_archer()
         )
     _button(content, Rect2(637, 463, 274, 40), "Về màn chọn", game.trials.return_menu)
+
+func _posts(i: int) -> void:
+    panel.remove_child(content)
+    content.queue_free()
+    content=Control.new()
+    content.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    panel.add_child(content)
+    var posts=game.posts
+    _surface(content,Rect2(25,82,267,429))
+    _surface(content,Rect2(304,82,631,429))
+    for j in posts.Book.REGIONS.size():
+        var name: String=MapData.NAMES[posts.Book.REGIONS[j]]
+        _button(content,Rect2(37,91+j*49,243,44),posts.Book.PEOPLE[j]+" · "+name if j in posts.jobs else name,_posts.bind(j),i==j)
+    _label(content,Rect2(322,95,592,46),posts.Book.PEOPLE[i]+" · "+posts.Book.JOBS[i] if i in posts.jobs else MapData.NAMES[posts.Book.REGIONS[i]],22,GOLD)
+    _wrap(content,Rect2(322,145,584,68),posts.Book.LETTERS[i] if i in posts.jobs else "Tìm lá cờ nhỏ ở bờ đường để gặp người giữ trạm.",16,TEXT)
+    for j in 3:
+        var id:=i*3+j
+        var s: Array=posts.Book.FAUNA[id]
+        var x:=320+j*202
+        _surface(content,Rect2(x,223,193,145))
+        _label(content,Rect2(x+8,234,177,32),s[0] if i in posts.jobs else "Dấu chưa rõ",16,GOLD)
+        var family: String=s[1]
+        var cell_index: int={"wolf":0,"golem":2,"mage":4,"bat":5,"bell_crab":0,"ink_moth":1}[family]
+        var animal:=Art.bell_sprite(cell_index) if family in ["bell_crab","ink_moth"] else Art.cell(Art.CREATURES,cell_index,Art.ENEMY_CELL)
+        var illustration:=_picture(content,animal,Rect2(x+47,261,97,57))
+        illustration.modulate=Color(posts.Book.TINTS[i]) if id in posts.samples else Color("#596374")
+        illustration.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+        _wrap(content,Rect2(x+8,322,177,40),s[4]+" · Đã thu" if id in posts.samples else ("Dấu báo · "+s[2] if i in posts.jobs else "Chưa khám phá"),15,AQUA if id in posts.samples else TEXT)
+    _wrap(content,Rect2(322,380,578,53),posts.Book.TOOLS[i]+" · "+posts.Book.USES[i] if i in posts.tools else "Mang ba mẫu về cho người giữ trạm.",17,TEXT)
+    if i in posts.tools:
+        _button(content,Rect2(327,442,250,49),"Đang mang" if posts.equipped==i else "Mang theo",func():
+            posts.equipped=i
+            game._persist()
+            _posts(i)
+        )
+        if posts.equipped==i:
+            _button(content,Rect2(594,442,301,49),"Dùng dụng cụ · H",func():
+                close()
+                posts.use_tool()
+            )
 
 func _choose_weapon(index: int) -> void:
     if not can_wield(index): return
