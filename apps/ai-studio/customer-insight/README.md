@@ -3,6 +3,10 @@
 Chỉ chứa Customer Insight, không chứa AI Studio hoặc các demo khác. Tất cả số liệu mặc định là giả lập.
 
 ## Chạy local
+- **Download single HTML**: mở trực tiếp `customer-insight.html` bằng Chrome hoặc Edge. Không cần giải nén, Python, npm hay server cho các trang chính.
+- **Download full page (ZIP)**: dùng khi cần source code và tài liệu cho AI tiếp tục phát triển. Giải nén trước, không mở file trong chế độ xem trước ZIP.
+- `index.html` trong gói ZIP tích hợp sẵn Business Cases, Intelligence Loop, Vision & Knowledge. Các file HTML riêng cũng được giữ để dễ chỉnh sửa. Nếu trình xem trước trên điện thoại hạn chế JavaScript, dùng trình duyệt đầy đủ.
+
 1. Giải nén customer-insight.zip.
 2. Mở customer-insight/index.html trong Chrome, Edge hoặc Firefox. Phần HTML/JS/SVG/Canvas và upload JSON chạy ở trình duyệt.
 3. Khuyến nghị chạy HTTP local nếu trình duyệt giới hạn file://:
@@ -16,4 +20,4 @@ Chỉ chứa Customer Insight, không chứa AI Studio hoặc các demo khác. T
 ## File
 index.html — dashboard và các module; intelligence.html — business cases; vision.html / VISION.md — kiến thức; loop.html — visual Intelligence Loop; download.js — đóng gói ZIP phía client; AGENTS.md — hướng dẫn phát triển; README.md — hướng dẫn local.
 
-Nút Download full page hoạt động trên HTTP/HTTPS. ZIP không phải bản snapshot của dữ liệu người dùng đã upload; chỉ gồm mã prototype và dữ liệu demo có sẵn. 
+Các nút Download hoạt động trên bản online HTTP/HTTPS; bản local không cần đóng gói lại. ZIP không phải bản snapshot của dữ liệu người dùng đã upload; chỉ gồm mã prototype và dữ liệu demo có sẵn. 
