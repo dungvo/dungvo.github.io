@@ -7,7 +7,11 @@ const RING := Vector2(5200,418)
 const REST := Vector2(5450,432)
 const LEDGER := Vector2(6360,432)
 const TICKET := Vector2(5585,565)
-const END_X := 6500
+const PORT_END := 6500
+const END_X := 7550
+const MIRROR := Vector2(6860,507)
+const DRUM := Vector2(7370,281)
+var mirror_gate: StaticBody2D
 const NAMES := ["Cọc Dây","Sân Tời","Gác Buồm","Lồng Chắn Rác","Trụ Cạn","Cửa Xả"]
 var aiming := false
 var aim_clock := 0.0
@@ -33,6 +37,18 @@ func build(host: Node2D) -> void:
     sky._marker("port_rest",REST+Vector2(0,24),"E · Nghỉ ở Trụ Cạn",4)
     sky._marker("port_ticket",TICKET+Vector2(0,24),"E · Nhặt vé ghe",3)
     sky._marker("port_ledger",LEDGER+Vector2(0,24),"E · Sổ trực cửa xả",3)
+    sky._platform(Rect2(6500,456,200,50),false)
+    sky._platform(Rect2(6700,531,510,56),false)
+    sky._platform(Rect2(6690,489,76,14))
+    sky._platform(Rect2(7050,475,95,16))
+    sky._platform(Rect2(7140,416,98,16))
+    sky._platform(Rect2(7230,358,103,16))
+    sky._platform(Rect2(7325,305,225,30))
+    sky._anchor(Vector2(7360,239))
+    sky._marker("basin",MIRROR+Vector2(0,24),"4 · Soi mặt kính",3)
+    sky._marker("drum",DRUM+Vector2(0,24),"5 · Rung đối trọng",4)
+    if not game.sea.mirror_lit:
+        mirror_gate = sky._wall(Rect2(7120,0,16,532))
     for r in [Rect2(4490,397,128,18),Rect2(4595,346,118,18),Rect2(4700,296,160,18)]:
         sky._platform(r)
     sky._anchor(Vector2(4720,242))
@@ -69,6 +85,8 @@ func interact(at: Vector2) -> void:
             game.echoes.cores += 1
             game._persist()
         _read("Cha ghi mực đỏ vào ca trực cuối. “Nếu chỉ kịp thắp một ngọn đèn, hãy hạ nó xuống mặt nước. Mỗi người chèo ghe sẽ mang theo một bóng đèn của riêng mình.” Bìa sau giấu chìa khóa Hải Đăng Cuối Triều.")
+    elif at.distance_to(DRUM)<55 and s.drum_lit:
+        _read("Tang đồng nhả ra một dải vải. Linh nhận ra đường kim của mẹ. Những đêm cha đi ghe, mẹ đã giữ đèn trên tháp. Hai đầu sợi chỉ từng thuộc về hai người.")
     elif at.distance_to(WINCH)<56:
         s.braked = true
         game._persist()
@@ -107,7 +125,20 @@ func start_encounter() -> void:
     sky.boss_dead = false
     keeper.awake = true
 
+func reveal(at: Vector2) -> void:
+    if not game.sea.ledger or game.sea.mirror_lit or to_local(at).distance_to(MIRROR)>115: return
+    game.sea.mirror_lit = true
+    sky._remove_body(mirror_gate)
+    game.emit_impact(to_global(MIRROR),Color("#a5eddb"))
+    game._persist()
+
 func ring(at: Vector2) -> void:
+    if game.sea.mirror_lit and to_local(at).distance_to(DRUM)<115 and not game.sea.drum_lit:
+        game.sea.drum_lit = true
+        game.sound.play_cue("light")
+        game.emit_impact(to_global(DRUM),Color("#efcd94"))
+        game._persist()
+        return
     if to_local(at).distance_to(CAGE)>115 or game.sea.rescued: return
     if not game.sea.braked:
         game._say("Dây căng quá. Hãm bánh tời trên gác trước.",2)
@@ -153,6 +184,11 @@ func _draw() -> void:
         if flight>=0:
             var tip := CAGE+Vector2(flight,-14+offset*flight/(RING.x-CAGE.x))
             draw_line(tip-Vector2(24,0),tip,Color("#ffe4b3"),2,true)
+    var lens := MIRROR-Vector2(0,24)
+    draw_arc(lens,24,0,TAU,32,Color("#bce3dd"),3,true)
+    if game.sea.mirror_lit:
+        draw_colored_polygon(PackedVector2Array([lens,DRUM-Vector2(0,36),DRUM-Vector2(0,20)]),Color("#f6e7b14a"))
+    draw_arc(DRUM-Vector2(0,28),27,0,TAU,32,Color("#c99969"),4,true)
     draw_arc(WINCH,19,0,TAU,26,Color("#e7bf80"),4,true)
     draw_line(WINCH,CAGE+Vector2(0,-62),Color("#bd624d"),3,true)
     if not game.sea.rescued:

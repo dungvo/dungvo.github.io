@@ -455,7 +455,8 @@ func _background() -> void:
 func _scroll_background(immediate := false) -> void:
     var camera: Vector2 = game.cam.get_screen_center_position()
     if game.sea.in_port:
-        _backdrop_texture(game.sea.Port.BACK,immediate)
+        var tower: bool = game.hero.position.x > origin+6500
+        _backdrop_texture(preload("res://assets/eclipse/moon-tower.webp") if tower else game.sea.Port.BACK,immediate)
         backdrop.position = Vector2(-clampf(80+(camera.x-origin-4000)*0.12,0,340),0)
         backdrop.modulate = Color("#ccd4de")
         return
@@ -501,7 +502,7 @@ func tick(delta: float) -> void:
     elapsed += delta
     if is_instance_valid(harbor) and game.hero.position.x > origin + 4230: harbor.tick(delta)
     if game.sea.in_port:
-        game.hero.position.x = clampf(game.hero.position.x,origin+4020,origin+(game.sea.Port.END_X-18 if game.sea.chain_cut else 5220))
+        game.hero.position.x = clampf(game.hero.position.x,origin+4020,origin+((game.sea.Port.END_X-18 if game.sea.ledger else game.sea.Port.PORT_END-18) if game.sea.chain_cut else 5220))
         game.sea.port.tick(delta)
         for mark in markers: mark.tick(delta,game.hero.position)
         _scroll_background()
@@ -545,6 +546,7 @@ func tick(delta: float) -> void:
 
 func use_art(id: int, at: Vector2) -> void:
     if game.sea.in_port:
+        if id == 3: game.sea.port.reveal(at)
         if id == 4: game.sea.port.ring(at)
         return
     if id == 4 and active and is_instance_valid(wind_bridge): wind_bridge.ring(at)
@@ -856,6 +858,10 @@ func update_hud() -> void:
         objective.text = ("Gặp Linh · E" if game.sea.chain_cut else "E · Ngắm và bắn cùng Linh") if game.sea.rescued else ("5 · Rung chốt lồng" if game.sea.braked else "Leo lên gác hãm tời")
         if game.sea.chain_cut:
             objective.text = ("E · Sổ trực" if not game.sea.ledger else "Chìa khóa hải đăng") if game.sea.warden_down else "Qua Trụ Cạn · né vệt nước trắng"
+    if game.sea.in_port and p.x>origin+6500:
+        game.chapter.text = "Hải Đăng Cuối Triều"
+        game.light_status.text = "Bể Soi" if p.x < origin+7120 else "Thang Đối Trọng"
+        objective.text = "4 · Soi đáy bể" if not game.sea.mirror_lit else ("E · Xem dải vải" if game.sea.drum_lit else "5 · Rung tang đồng trên gác")
     boss_label.visible = is_instance_valid(boss) and boss.awake and not boss_dead and (not game.time_mode or not timeline.indoors)
     boss_bar.visible = boss_label.visible
     if boss_label.visible:

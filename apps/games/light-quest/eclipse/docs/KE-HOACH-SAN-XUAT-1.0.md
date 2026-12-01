@@ -101,6 +101,10 @@ Người Gác Cửa Xả đánh hai pha. Đường trắng dưới chân đánh 
 
 Kiểm kê sau mốc này có 9/10 boss chính, 1/4 boss phụ, 6/30 loài thường và 5/18 vũ khí kho hành trình. Cung dùng tại cọc ngắm của Linh vẫn là cơ chế giải đố. Chặng kế là dùng chìa khóa mở lối cuối, cho Linh trực tiếp cầm cung và khép lại câu chuyện của ba đèn.
 
+## V29a · Dải vải trên tang đồng
+
+Chìa khóa trong sổ trực mở đường đi bộ từ Cửa Xả sang chân Hải Đăng Cuối Triều. Ở Bể Soi, dùng Nguyệt Nhãn lên mặt kính ngập nước để kéo cửa đồng. Leo bốn bậc đối trọng rồi rung Chuông Vọng ở tang cuốn. Dải vải trên trục trả lời ai đã cùng cha giữ đèn. Hai trạng thái kính và tang được lưu riêng. Phần sau thang, địa đồ chương cuối, boss và cảnh đoàn tụ vẫn cần nối vào bản trên nhánh. Giữ số nghiệm thu ở 54/64.
+
 ## Cách tiếp tục giữa các phiên
 
 Khi Dũng nói “tiếp”, đọc kế hoạch này, đối chiếu HEAD của nhánh `feature/eclipse-godot-room-select-v1`, PR #85 và manifest của Pages. Chọn phần chơi nhỏ nhất còn thiếu trên đường tới 1.0. Tự lên thiết kế, dựng hoặc sửa mockup khi cần, triển khai trong Godot, chơi và review. Nếu chưa đạt, sửa cả phương án lẫn bản chơi rồi kiểm thử lại. Chủ động quyết định các lựa chọn triển khai thường ngày.

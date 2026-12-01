@@ -15,6 +15,8 @@ var port_rest := false
 var ticket := false
 var warden_down := false
 var ledger := false
+var mirror_lit := false
+var drum_lit := false
 var resume_port := false
 var pulls := 0
 var active := false
@@ -67,7 +69,7 @@ func leave_mode(game: Node2D) -> void:
     bridge_memory = false
 
 func save_state(game: Node2D) -> Dictionary:
-    return {"coast":game.sky.timeline.save_state() if active else coast, "signal":signal_found,"in_port":in_port if active else resume_port,"braked":braked,"rescued":rescued,"chain_cut":chain_cut,"port_seen":port_seen,"port_rest":port_rest,"ticket":ticket,"warden":warden_down,"ledger":ledger}
+    return {"coast":game.sky.timeline.save_state() if active else coast, "signal":signal_found,"in_port":in_port if active else resume_port,"braked":braked,"rescued":rescued,"chain_cut":chain_cut,"port_seen":port_seen,"port_rest":port_rest,"ticket":ticket,"warden":warden_down,"ledger":ledger,"mirror":mirror_lit,"drum":drum_lit}
 
 func restore(data: Variant) -> void:
     coast = data.coast.duplicate(true) if data is Dictionary and data.get("coast") is Dictionary else {}
@@ -82,6 +84,9 @@ func restore(data: Variant) -> void:
     ticket = chain_cut and data.get("ticket",false)==true
     warden_down = chain_cut and data.get("warden",false)==true
     ledger = warden_down and data.get("ledger",false)==true
+
+    mirror_lit = ledger and data.get("mirror",false)==true
+    drum_lit = mirror_lit and data.get("drum",false)==true
 
 func swap_bank(game: Node2D, entering: bool) -> void:
     if not active or not signal_found: return

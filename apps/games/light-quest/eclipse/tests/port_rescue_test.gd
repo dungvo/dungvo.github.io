@@ -62,6 +62,20 @@ func _route(who: String) -> bool:
     game._interact()
     for i in range(6):
         if not check(game.atlas.visited(8,i),"discover port room "+str(i)): return false
+    if not await _walk_to(base+6860): return false
+    await _frames(45)
+    game.arts.cast(3)
+    await _frames(4)
+    if not check(game.sea.mirror_lit and not is_instance_valid(game.sea.port.mirror_gate),"mirror releases bronze grille"): return false
+    if not await _walk_to(base+7010): return false
+    if not await _leap(base+7090,475,false): return false
+    if not await _leap(base+7180,416,false): return false
+    if not await _leap(base+7274,358,false): return false
+    if not await _leap(base+7370,305,false): return false
+    game.arts.cast(4)
+    game._interact()
+    if not check(game.sea.drum_lit and "đường kim" in game.dialogue_label.text,"find the second keeper's ribbon"): return false
+    game._interact()
     game.atlas.open()
     game.atlas.select_region(-1)
     game.atlas.select_region(8)
@@ -75,7 +89,7 @@ func _route(who: String) -> bool:
     root.add_child(game)
     game.enter_journey(who)
     if not check(game.sea.in_port and game.sea.chain_cut and game.sea.rescued and game.character==who,"resume in port with rescue preserved"): return false
-    if not check(game.sea.ledger and game.sea.ticket and game.hero.position == game.sky.point(game.sea.Port.REST),"reload at dry station with both documents"): return false
+    if not check(game.sea.drum_lit and game.sea.ledger and game.sea.ticket and game.hero.position == game.sky.point(game.sea.Port.REST),"reload at dry station with both documents"): return false
     if not await _walk_to(base+4080): return false
     game._interact()
     if not check(not game.sea.in_port and game.sea.active,"return to the buoy"): return false
