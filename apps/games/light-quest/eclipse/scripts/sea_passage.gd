@@ -12,6 +12,8 @@ var rescued := false
 var chain_cut := false
 var port_seen := false
 var port_rest := false
+var practice_bell := false
+var quiver := false
 var ticket := false
 var warden_down := false
 var ledger := false
@@ -72,7 +74,7 @@ func leave_mode(game: Node2D) -> void:
     bridge_memory = false
 
 func save_state(game: Node2D) -> Dictionary:
-    return {"coast":game.sky.timeline.save_state() if active else coast, "signal":signal_found,"in_port":in_port if active else resume_port,"braked":braked,"rescued":rescued,"chain_cut":chain_cut,"port_seen":port_seen,"port_rest":port_rest,"ticket":ticket,"warden":warden_down,"ledger":ledger,"mirror":mirror_lit,"drum":drum_lit,"wick":wick_rest,"shade":shade_down,"dawn":dawn}
+    return {"coast":game.sky.timeline.save_state() if active else coast, "signal":signal_found,"in_port":in_port if active else resume_port,"braked":braked,"rescued":rescued,"chain_cut":chain_cut,"practice_bell":practice_bell,"quiver":quiver,"port_seen":port_seen,"port_rest":port_rest,"ticket":ticket,"warden":warden_down,"ledger":ledger,"mirror":mirror_lit,"drum":drum_lit,"wick":wick_rest,"shade":shade_down,"dawn":dawn}
 
 func restore(data: Variant) -> void:
     coast = data.coast.duplicate(true) if data is Dictionary and data.get("coast") is Dictionary else {}
@@ -82,6 +84,8 @@ func restore(data: Variant) -> void:
     braked = signal_found and data.get("braked",false)==true
     rescued = braked and data.get("rescued",false)==true
     chain_cut = rescued and data.get("chain_cut",false)==true
+    practice_bell = chain_cut and data.get("practice_bell",false) == true
+    quiver = practice_bell and data.get("quiver",false) == true
     port_seen = resume_port or braked or (signal_found and data.get("port_seen",false)==true)
     port_rest = chain_cut and data.get("port_rest",false)==true
     ticket = chain_cut and data.get("ticket",false)==true

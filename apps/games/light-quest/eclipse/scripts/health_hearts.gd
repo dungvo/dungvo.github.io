@@ -15,7 +15,12 @@ func show_health(value: int, maximum: int) -> void:
 func show_hero(name_text: String) -> void:
     if who == name_text: return
     who = name_text
-    face = Art.portrait(who == "Kha", true)
+    if who == "Linh":
+        var cut := AtlasTexture.new()
+        cut.atlas = preload("res://assets/eclipse/linh-port.webp")
+        cut.region = Rect2(36,2,53,58)
+        face = cut
+    else: face = Art.portrait(who == "Kha",true)
     queue_redraw()
 
 func _draw() -> void:

@@ -1,5 +1,8 @@
 extends Node2D
 const BACK := preload("res://assets/eclipse/sluice-port.webp")
+const BELL := Vector2(4380,425)
+const SPAR := Vector2(4280,285)
+const QUIVER := Vector2(4280,330)
 const START := Vector2(4080,432)
 const WINCH := Vector2(4770,272)
 const CAGE := Vector2(5010,432)
@@ -31,6 +34,7 @@ func build(host: Node2D) -> void:
     game = sky.game
     position.x = sky.origin
     sky._platform(Rect2(4000,456,1270,50),false)
+    if game.sea.practice_bell: lower_spar()
     sky._platform(Rect2(5260,456,260,50),false)
     sky._platform(Rect2(5500,589,240,45),false)
     sky._platform(Rect2(5695,456,805,50),false)
@@ -76,9 +80,28 @@ func build(host: Node2D) -> void:
         gate = sky._wall(Rect2(5224,156,18,300))
     sky._marker("port_ring",Vector2(5180,456),"Vòng giữ cửa",2)
 
+func lower_spar() -> void:
+    sky._anchor(SPAR)
+    sky._platform(Rect2(QUIVER.x-65,QUIVER.y+24,130,16))
+
+func bow_target(start: Vector2, finish: Vector2) -> bool:
+    if not game.sea.chain_cut or game.sea.practice_bell: return false
+    var bell := to_global(BELL)
+    if Geometry2D.get_closest_point_to_segment(bell,start,finish).distance_to(bell) > 17: return false
+    game.sea.practice_bell = true
+    lower_spar()
+    game._persist()
+    game.sound.play_cue("phase")
+    game._say("Sào vừa hạ. Dùng dây cứu hộ của Linh để lên lấy ống tên.",4)
+    return true
+
 func interact(at: Vector2) -> void:
     var s = game.sea
-    if at.distance_to(START)<50:
+    if s.practice_bell and at.distance_to(QUIVER)<48:
+        s.quiver = true
+        game._persist()
+        _read("Ống tên của cha có rãnh ghì đuôi tên. Khi Linh nhảy bắn, tên gây thêm một sát thương.")
+    elif at.distance_to(START)<50:
         s.swap_bank(game,false)
     elif at.distance_to(REST)<55 and s.chain_cut:
         s.port_rest = true
@@ -142,6 +165,8 @@ func interact(at: Vector2) -> void:
             aiming = false
             flight = 0
             game.sound.play_cue("cast")
+    elif at.distance_to(CAGE)<65 and s.chain_cut:
+        game.swap_archer()
     elif at.distance_to(CAGE)<65:
         game.dialogue_label.text = ("Linh · Em tôi còn giữ đầu dây sao? Cha hạ đèn xuống dưới cầu để ghe nhìn được bóng đèn trên nước." if s.rescued else "Linh · Đừng kéo dây! Hãm tời trên gác rồi rung chốt đồng cạnh tôi.")+"\nE · Tiếp tục"
         game._show_dialogue(true)
@@ -191,6 +216,7 @@ func ring(at: Vector2) -> void:
     queue_redraw()
 
 func tick(dt: float) -> void:
+    archer.visible = game.character != "Linh"
     var local_x: float = to_local(game.hero.position).x
     if game.sea.drum_lit and not game.sea.shade_down and local_x>7870:
         if not is_instance_valid(sky.boss):
@@ -223,12 +249,19 @@ func tick(dt: float) -> void:
                 if is_instance_valid(gate): sky._remove_body(gate)
                 game.emit_impact(to_global(RING),Color("#fbe197"))
                 game._persist()
-                game._say("Xích đã đứt. Cửa xả mở ra.",2)
+                game._say("E cạnh Linh để đổi người · T hoặc Kho → Nhật ký khi đang đi đường",4)
             else: game._say("Tên lướt qua vòng. E để ngắm lại.",2)
     queue_redraw()
 
 func _draw() -> void:
     if not is_instance_valid(game): return
+    if game.sea.chain_cut:
+        draw_line(BELL-Vector2(0,76),BELL,Color("#c8ae88"),2,true)
+        draw_arc(BELL,15,0,TAU,24,Color("#a3d8bd") if game.sea.practice_bell else Color("#ffe4a4"),3,true)
+        if game.sea.practice_bell:
+            draw_line(SPAR+Vector2(0,9),QUIVER+Vector2(0,24),Color("#be966c"),3,true)
+            draw_rect(Rect2(QUIVER-Vector2(7,1),Vector2(14,24)),Color("#aa7155"))
+            for i in range(3): draw_line(QUIVER+Vector2(i*4-5,5),QUIVER+Vector2(i*6-7,-13),Color("#f5ddab"),2,true)
     if game.sea.rescued and not game.sea.chain_cut:
         draw_arc(RING,15,0,TAU,32,Color("#ffd684"),3,true)
         if aiming:

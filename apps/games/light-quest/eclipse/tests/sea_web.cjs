@@ -40,6 +40,26 @@ module.exports = async function seaWeb({page,base,mobile,tap,at}) {
     await page.waitForTimeout(250);
     await tap(888,42);
     await page.waitForTimeout(250);
+    async function swapToLinh() {
+        if (mobile) {
+            await tap(78,106);
+            await page.waitForTimeout(150);
+            await tap(705,42);
+            await page.waitForTimeout(150);
+            await tap(760,433);
+        } else await page.keyboard.press('t');
+    }
+    await swapToLinh();
+    await waitForSave(page,s=>s.story_hero==='Linh','crew selection');
+    if (mobile) await tap(805,449);
+    else await page.keyboard.press('j');
+    await waitForSave(page,s=>s.sea?.practice_bell,'arrow hits the bell');
+    if (mobile) await tap(898,471);
+    else await page.keyboard.press('l');
+    await page.waitForTimeout(1800);
+    await interact();
+    await waitForSave(page,s=>s.sea?.quiver,'hook reaches the quiver');
+    await resume('ECLIPSE SKY: 3 Linh');
     await interact();
     await waitForSave(page,s=>s.sea?.in_port===false && s.sea.chain_cut && s.timeline.metal===7,'return rope');
     await seedSave(page,base,{version:2,story_room:7,story_hero:who,sky:[{},{},{},{homecoming:true}],

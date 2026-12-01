@@ -119,6 +119,12 @@ Godot 4.4.1 đã chạy `tide_survey_test.gd` với An và Kha qua bốn khu b�
 
 Mốc nhận việc tiếp theo là cho Linh tự di chuyển, bắn cung, móc dây sau khi cắt xích; tiếp tục rà danh mục quái, boss phụ, chiêu thức, vũ khí, nhiệm vụ, vật phẩm, NPC và thú.
 
+## V31 · Linh nhận ca
+
+Sau phát bắn cắt xích, nhấn E cạnh Linh, T trên bàn phím hoặc mở Kho → Nhật ký để đổi người. Tại đầu bến, bắn chuông đồng để hạ sào, kéo mình lên bằng dây cứu hộ và lấy ống tên của cha. Ống tên tăng sát thương khi nhảy bắn. Dây cũng có thể kéo Linh tới gần đối thủ. Tam Vũ bắn ba tên theo ba hướng.
+
+Bài thử `port_rescue_test.gd` có lượt thứ ba từ ô lưu mới bằng Kha, đổi sang Linh sau khi xong bài học, qua hai boss cuối, tải lại Trạm Bấc và về làng. `sea_web.cjs` thử thao tác đổi người, bắn và móc dây bằng bàn phím và chạm trên bản Web. Đối chiếu kết quả CI của commit này trước khi tính nghiệm thu. Phần hiển thị dùng tư thế Linh tại bến; bộ bốn tư thế và đối chiếu trên Safari thật còn chờ. Danh mục ngoài 64 khu vẫn đang hoàn thiện.
+
 ## Cách tiếp tục giữa các phiên
 
 Khi Dũng nói “tiếp”, đọc kế hoạch này, đối chiếu HEAD của nhánh `feature/eclipse-godot-room-select-v1`, PR #85 và manifest của Pages. Chọn phần chơi nhỏ nhất còn thiếu trên đường tới 1.0. Tự lên thiết kế, dựng hoặc sửa mockup khi cần, triển khai trong Godot, chơi và review. Nếu chưa đạt, sửa cả phương án lẫn bản chơi rồi kiểm thử lại. Chủ động quyết định các lựa chọn triển khai thường ngày.

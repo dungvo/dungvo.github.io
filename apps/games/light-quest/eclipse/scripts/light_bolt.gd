@@ -6,6 +6,7 @@ var velocity := Vector2.ZERO
 var friendly := false
 var damage := 1
 var life := 1.65
+var arrow := false
 var reflection := false
 var reflected := false
 
@@ -18,6 +19,9 @@ func step(delta: float, game: Node2D) -> void:
     var hurt_layer := Combat.HOSTILE_HURT if friendly else Combat.HERO_HURT
     var hit := Combat.ray(get_world_2d().direct_space_state, global_position, next, Combat.WORLD | hurt_layer)
     var endpoint: Vector2 = next if hit.is_empty() else hit.position
+    if arrow and game.sea.in_port and game.sea.port.bow_target(global_position,endpoint):
+        queue_free()
+        return
     if reflection and game.time_mode and game.sky.timeline.arrow_trigger(global_position,endpoint,reflected):
         if reflected:
             queue_free()
@@ -50,6 +54,13 @@ func step(delta: float, game: Node2D) -> void:
 func _draw() -> void:
     var tint := Color("#77dfff") if friendly else Color("#a05cf3")
     var direction := velocity.normalized()
+    if arrow:
+        var wing := direction.orthogonal()
+        draw_line(-direction*29,Vector2.ZERO,Color("#edcf94"),2,true)
+        draw_colored_polygon(PackedVector2Array([direction*4,-direction*5+wing*3,-direction*5-wing*3]),Color("#e0f1da"))
+        for side in [-1,1]:
+            draw_line(-direction*21,-direction*29 + wing*4*side,Color("#e07969"),2,true)
+        return
     draw_line(-direction * 20, Vector2.ZERO, Color(tint, 0.35), 7, true)
     draw_circle(Vector2.ZERO, 12, Color(tint, 0.18), true)
     draw_circle(Vector2.ZERO, 6, tint, true)

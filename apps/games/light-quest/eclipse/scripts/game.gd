@@ -130,6 +130,7 @@ var story_mode := false
 var time_mode := false
 var story_room := -1
 var story_hero := "An"
+var travel_partner := "An"
 var journey_complete := false
 var harbor_preview := false
 var practice_snapshot: Dictionary = {}
@@ -515,12 +516,9 @@ func _start(who: String) -> void:
     strike_emphasis = 0.0
     vfx.clear()
     _set_crouch(false,true)
-    character = who
+    _set_actor(who)
     current_trial = demo_room_select.get_selected_id() if is_instance_valid(demo_room_select) else 0
     last_room = -1
-    actor_anim.sprite_frames = Art.actor_frames(character == "Kha")
-    actor_anim.play("idle")
-    anim_label = "idle"
     started = true
     victory_panel.hide()
     menu.hide()
@@ -544,6 +542,39 @@ func _start(who: String) -> void:
     _update_hud()
     if OS.has_feature("web") and "--eclipse-render-probe" in OS.get_cmdline_user_args():
         _measure_browser_render_rate()
+
+func _set_actor(who: String) -> void:
+    character = who
+    actor_anim.sprite_frames = Art.archer_frames() if who == "Linh" else Art.actor_frames(who == "Kha")
+    actor_anim.offset.y = -86 if who == "Linh" else Art.HERO_CELL.y * 0.5 - Art.HERO_FOOTLINE
+    actor_anim.play("idle")
+    anim_label = "idle"
+
+func crew_available() -> bool:
+    return sea.chain_cut and (sea.active or echo_active())
+
+func swap_archer() -> bool:
+    if not crew_available() or not started or dialogue.visible or victory_panel.visible or death_time > 0 or get_tree().paused: return false
+    if character == "Linh": _set_actor(travel_partner)
+    else:
+        travel_partner = character
+        _set_actor("Linh")
+    story_hero = character
+    attack_windup = 0
+    attack_buffer = 0
+    burst_time = 0
+    skill_time = 0
+    slash_time = 0
+    arts.grapple_time = 0
+    _update_hud()
+    _persist()
+    _say("Linh · J bắn cung · L kéo dây · Q bắn Tam Vũ" if character == "Linh" else character + " nhận ca",4)
+    return true
+
+func _arrow(motion: Vector2, amount: int) -> void:
+    if sea.quiver and not hero.is_on_floor(): amount += 1
+    var shot := spawn_bolt(hero.position+Vector2(0,-8),motion,true,amount)
+    shot.arrow = true
 
 func _measure_browser_render_rate() -> void:
     var started_at := Time.get_ticks_msec()
@@ -575,6 +606,7 @@ func _input(event:InputEvent) -> void:
             jump_buffer_clock = JUMP_BUFFER_WINDOW
         match event.keycode:
             KEY_E: _interact()
+            KEY_T: swap_archer()
             KEY_J: _request_attack()
             KEY_K: _dash()
             KEY_R: _respawn()
@@ -811,6 +843,7 @@ func _update_character_animation() -> void:
         if pose == 0: actor_anim.scale *= Vector2(1.04, 0.95)
         if pose == 1: actor_anim.scale *= Vector2(1.05, 0.99)
     actor_anim.position = Vector2(shift, Hit.PLAYER_BODY.y * 0.5)
+    if character == "Linh" and motion_state == "run": actor_anim.position.y -= absf(sin(visual_clock*13))*2.6
     actor_anim.rotation = -0.065 * facing if motion_state == "dash" and not hero.is_on_floor() else 0.0
 
 func _select_motion_state() -> String:
@@ -975,6 +1008,10 @@ func _attack() -> void:
     slash_time = attack_cooldown - 0.03
 
 func _resolve_attack() -> void:
+    if character == "Linh":
+        sound.play_cue("cast",1.32)
+        _arrow(Vector2(830*attack_facing,0),2)
+        return
     sound.play_cue("cast" if character == "Kha" else "slash", 1 + (combo_step - 1) * 0.08)
     if character == "Kha":
         flourish.play(Flourish.CAST, hero.position, attack_facing, 42.0)
@@ -1019,6 +1056,28 @@ func _resolve_attack() -> void:
 
 func _skill() -> void:
     if not started or dialogue.visible or shield_cooldown > 0 or death_time > 0: return
+    if character == "Linh":
+        var anchor: Vector2 = sky.nearest_anchor(hero.position) if sky.active else Vector2.INF
+        var target := anchor + Vector2(0,24)
+        if anchor == Vector2.INF:
+            var gap := 320.0
+            for foe in enemies:
+                if not is_instance_valid(foe) or foe.state == "dead": continue
+                var offset := foe.position - hero.position
+                if facing*offset.x <= 0 or offset.length() >= gap: continue
+                if not Combat.ray(get_world_2d().direct_space_state,hero.position,foe.position,Combat.WORLD).is_empty(): continue
+                gap = offset.length()
+                target = foe.position - offset.normalized()*55
+        if target == Vector2.INF:
+            _say("Dây cứu hộ · Quay về phía đối thủ hoặc lại gần một vòng neo",2)
+            return
+        arts.grapple_target = target
+        arts.grapple_time = 0.8
+        arts.vfx.begin(2,hero.position,facing,target)
+        shield_cooldown = 2.2
+        i_frames = maxf(i_frames,0.23)
+        sound.play_cue("dash",1.35)
+        return
     shield_cooldown = 4.5 if echo_active() and echoes.known("mage") else 6.0
     skill_time = 0.46
     attack_facing = facing
@@ -1059,7 +1118,12 @@ func _signature() -> void:
     slash_time = 0
     anim_label = ""
     trials.routes.resonate(hero.position)
-    if character == "An":
+    if character == "Linh":
+        for angle in [-0.15,0.0,0.15]:
+            _arrow(Vector2(facing*850,0).rotated(angle),2)
+        sound.play_cue("cast",1.2)
+        _say("Linh · Tam Vũ",1.5)
+    elif character == "An":
         sound.play_cue("slash", 0.75)
         _signature_hits()
         flourish.play(Flourish.SWEEP, hero.position + Vector2(facing * 67, -9), facing, 160)
@@ -1253,7 +1317,7 @@ func _persist() -> void:
         f.store_string(JSON.stringify(_progress_data()))
 
 func _progress_data() -> Dictionary:
-    return {"version":2, "echoes":echoes.save_state(), "journey_next":journey_next, "story_room":story_room, "story_hero":story_hero, "journey_complete":journey_complete, "atlas":atlas.discovered.keys(), "atlas_floors":atlas.floor_history, "sea":sea.save_state(self), "timeline":sea.standalone if sea.active else sky.timeline.save_state(), "weapon":loadout.weapon, "favorite":loadout.favorite, "met_npc":met_npc, "moon_dash":moon_dash, "secrets":trials.secrets, "wins":trials.wins, "saved":trials.saved, "collected":trials.collected, "air_step":trials.routes.air_step_unlocked, "route_claimed":trials.routes.claimed, "route_roots":trials.routes.roots_awake, "route_opened":trials.routes.opened, "sky":sky.progress if is_instance_valid(sky) else []}
+    return {"version":2, "echoes":echoes.save_state(), "journey_next":journey_next, "story_room":story_room, "story_hero":story_hero,"travel_partner":travel_partner, "journey_complete":journey_complete, "atlas":atlas.discovered.keys(), "atlas_floors":atlas.floor_history, "sea":sea.save_state(self), "timeline":sea.standalone if sea.active else sky.timeline.save_state(), "weapon":loadout.weapon, "favorite":loadout.favorite, "met_npc":met_npc, "moon_dash":moon_dash, "secrets":trials.secrets, "wins":trials.wins, "saved":trials.saved, "collected":trials.collected, "air_step":trials.routes.air_step_unlocked, "route_claimed":trials.routes.claimed, "route_roots":trials.routes.roots_awake, "route_opened":trials.routes.opened, "sky":sky.progress if is_instance_valid(sky) else []}
 
 func _restore() -> void:
     if not save_enabled or not FileAccess.file_exists(save_file): return
@@ -1266,6 +1330,7 @@ func _restore() -> void:
 func _apply_progress(data: Dictionary) -> void:
     story_room = clampi(int(data.get("story_room", -1)), -1, 7)
     journey_complete = data.get("journey_complete", false) == true
+    travel_partner = "Kha" if data.get("travel_partner") == "Kha" else "An"
     story_hero = "Kha" if data.get("story_hero") == "Kha" else "An"
     atlas.discovered.clear()
     atlas.restore(data.get("atlas", []), data.get("atlas_floors", {}))
@@ -1296,6 +1361,7 @@ func _apply_progress(data: Dictionary) -> void:
     if is_instance_valid(sky):
         sky.restore(data.get("sky", []))
         sea.restore(data.get("sea",{}))
+        if data.get("story_hero") == "Linh" and sea.chain_cut: story_hero = "Linh"
         if story_room == 7 and not sea.available(self): story_room = 0
         if data.get("timeline") is Dictionary: sky.timeline.restore(data.timeline)
     echoes.restore(data.echoes if data.get("echoes") is Dictionary else {})

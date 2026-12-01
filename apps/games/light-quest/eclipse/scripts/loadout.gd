@@ -409,7 +409,12 @@ func _journal() -> void:
         _map()
         game.atlas.select_region(region)
     )
-    _button(content, Rect2(637, 439, 274, 43), "Về màn chọn", game.trials.return_menu)
+    if game.crew_available():
+        _button(content, Rect2(637, 413, 274, 42), "Đổi sang " + (game.travel_partner if game.character == "Linh" else "Linh") + " · T", func():
+            close()
+            game.swap_archer()
+        )
+    _button(content, Rect2(637, 463, 274, 40), "Về màn chọn", game.trials.return_menu)
 
 func _choose_weapon(index: int) -> void:
     if not can_wield(index): return

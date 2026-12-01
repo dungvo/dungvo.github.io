@@ -57,6 +57,14 @@ static func ruin(index: int) -> AtlasTexture:
     atlas.filter_clip = true
     return atlas
 
+static func archer_frames() -> SpriteFrames:
+    var result := SpriteFrames.new()
+    var pose := preload("res://assets/eclipse/linh-port.webp")
+    for state in ["idle","run","jump","fall","hurt","dash","attack","staff_cast"]:
+        result.add_animation(state)
+        for index in (3 if state == "staff_cast" else 1): result.add_frame(state,pose)
+    return result
+
 static func actor_frames(is_kha: bool) -> SpriteFrames:
     var result := SpriteFrames.new()
     result.remove_animation("default")
