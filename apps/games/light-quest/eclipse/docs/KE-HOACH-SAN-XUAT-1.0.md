@@ -159,6 +159,18 @@ Kiểm tra ảnh thật tại Cọc Dây cho thấy hướng dẫn của Bờ Đ
 
 Điều kiện giao bản là CI của cùng SHA phải đạt, HTML công khai trỏ đúng PCK, cả hai khớp SHA-256 trong manifest, và HEAD nhánh/PR còn trùng source_sha. Phạm vi thiết bị gồm Godot Linux và Chromium máy tính/cảm ứng mô phỏng 812 × 375 ở DPR 3. Safari iPhone 13 mini vật lý chưa thử.
 
+## 1.0.1 · Ba bấc trong đèn của mẹ
+
+Đèn của Tín trôi về làng trước chiếc ghe. Sau nhà Thợ Lưu Giữ, người chơi nhặt Bấc Lòng Ghe. Ngay trước trụ nghỉ là Bấc Mắt Nước. Bấc Đom Rừng nằm trên đường vào Rừng Vọng. Đến gần đốm sáng để nhặt; mở Bện bấc (C), chạm hai sợi, bện lại rồi dùng G hoặc nút mang tên chiêu. Mỗi sợi giữ một ký ức của gia đình. Ba cách ghép mở ba sức mạnh dùng lại được, giữ qua tải lại. Mang cả ba ký ức về gặp Tín sau đoàn tụ để nghe câu chuyện em giữ ca đèn.
+
+| Cặp bấc | Chiêu | Điều xảy ra khi đánh |
+| --- | --- | --- |
+| Lòng Ghe + Mắt Nước | Kiếm Rẽ Con Nước | Lưỡi kiếm bạc từ trên cao chém dọc cột sáng. |
+| Lòng Ghe + Đom Rừng | Bàn Tay Giữ Bờ | Dấu tay lửa của mẹ quét ngang và gạt đạn đang bay. |
+| Mắt Nước + Đom Rừng | Mưa Đèn Qua Bãi | Năm vệt lửa lần lượt rơi xuống nhiều điểm quanh mục tiêu. |
+
+Đã chơi từ ô mới qua Làng Trăng sang Rừng Vọng, nhặt bấc qua di chuyển, hợp đủ ba cặp, quan sát nhịp báo và sát thương, mở lại ô lưu. Trên bản Web đã bện bấc, trang bị và tung kiếm bằng bàn phím và cảm ứng mô phỏng. Đối chiếu khung Godot với tranh hiệu ứng dẫn đến hai chỉnh sửa: làm dịu nền ở thời điểm va chạm và hạ bảng tên chương khi người chơi ra chiêu. Khung hình thật ở `docs/qa/ba-bac-trong-den.webp`. Bản Web giữ khung game 960 × 540 và bỏ bước phóng bộ đệm lên DPR 3. Trong lần đo ngắn khi tung kiếm ở Chromium cảm ứng mô phỏng 812 × 375, tốc độ hiển thị đi từ 13,9 lên 20,4 FPS trên bộ kết xuất phần mềm. Chưa thử nhiệt, pin hoặc Safari trên iPhone thật.
+
 ## Cách tiếp tục giữa các phiên
 
 Khi Dũng nói “tiếp”, đọc kế hoạch này, đối chiếu HEAD của nhánh `feature/eclipse-godot-room-select-v1`, PR #85 và manifest của Pages. Chọn phần chơi nhỏ nhất còn thiếu trên đường tới 1.0. Tự lên thiết kế, dựng hoặc sửa mockup khi cần, triển khai trong Godot, chơi và review. Nếu chưa đạt, sửa cả phương án lẫn bản chơi rồi kiểm thử lại. Chủ động quyết định các lựa chọn triển khai thường ngày.

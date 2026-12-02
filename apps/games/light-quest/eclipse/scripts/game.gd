@@ -130,6 +130,7 @@ var story_mode := false
 var time_mode := false
 var story_room := -1
 var story_hero := "An"
+var wicks := preload("res://scripts/wick_ritual.gd").new()
 var family := preload("res://scripts/family_arms.gd").new()
 var posts := preload("res://scripts/river_posts.gd").new()
 var keepers := preload("res://scripts/hidden_keepers.gd").new()
@@ -169,6 +170,7 @@ func _ready() -> void:
     add_child(atlas)
     add_child(keepers)
     add_child(posts)
+    add_child(wicks)
     _restore()
     if activated: light_circuit.restore_solved()
     scenery.plaza_chest.hide()
@@ -430,6 +432,7 @@ func _notification(what: int) -> void:
         jump_buffer_clock = 0
         attack_buffer = 0
 func _menu() -> void:
+    wicks.clear_scene()
     var layer := CanvasLayer.new()
     layer.layer = 10
     add_child(layer)
@@ -518,6 +521,7 @@ func _panel_style() -> StyleBoxFlat:
     return style
 
 func _start(who: String) -> void:
+    wicks.clear_scene()
     keepers.clear_encounter()
     posts.leave()
     cam.position.y = -142
@@ -615,6 +619,7 @@ func _input(event:InputEvent) -> void:
             jump_buffer_clock = JUMP_BUFFER_WINDOW
         match event.keycode:
             KEY_E: _interact()
+            KEY_G: wicks.cast()
             KEY_Z: family.cast(self,0)
             KEY_X: family.cast(self,1)
             KEY_H: posts.use_tool()
@@ -657,6 +662,7 @@ func _physics_process(delta:float) -> void:
     keepers.tick()
     posts.tick(delta)
     family.tick(delta)
+    wicks.tick(delta)
     flourish.tick(delta)
     visual_clock += delta
     burst_cooldown = maxf(0, burst_cooldown - delta)
@@ -975,6 +981,7 @@ func damage_player(amount: int, from_x: float) -> void:
     _update_hud()
 
 func _respawn() -> void:
+    wicks.clear_scene()
     keepers.clear_encounter()
     posts.leave()
     _set_crouch(false,true)
@@ -1347,7 +1354,7 @@ func _persist() -> void:
         f.store_string(JSON.stringify(_progress_data()))
 
 func _progress_data() -> Dictionary:
-    return {"version":2, "keepers":keepers.trophies.duplicate(),"tempered":family.tempered.duplicate(),"family":family.carried.duplicate(),"posts":posts.state(), "echoes":echoes.save_state(), "journey_next":journey_next, "story_room":story_room, "story_hero":story_hero,"travel_partner":travel_partner, "journey_complete":journey_complete, "atlas":atlas.discovered.keys(), "atlas_floors":atlas.floor_history, "sea":sea.save_state(self), "timeline":sea.standalone if sea.active else sky.timeline.save_state(), "weapon":loadout.weapon, "favorite":loadout.favorite, "met_npc":met_npc, "moon_dash":moon_dash, "secrets":trials.secrets, "wins":trials.wins, "saved":trials.saved, "collected":trials.collected, "air_step":trials.routes.air_step_unlocked, "route_claimed":trials.routes.claimed, "route_roots":trials.routes.roots_awake, "route_opened":trials.routes.opened, "sky":sky.progress if is_instance_valid(sky) else []}
+    return {"version":2, "wicks":wicks.state(),"keepers":keepers.trophies.duplicate(),"tempered":family.tempered.duplicate(),"family":family.carried.duplicate(),"posts":posts.state(), "echoes":echoes.save_state(), "journey_next":journey_next, "story_room":story_room, "story_hero":story_hero,"travel_partner":travel_partner, "journey_complete":journey_complete, "atlas":atlas.discovered.keys(), "atlas_floors":atlas.floor_history, "sea":sea.save_state(self), "timeline":sea.standalone if sea.active else sky.timeline.save_state(), "weapon":loadout.weapon, "favorite":loadout.favorite, "met_npc":met_npc, "moon_dash":moon_dash, "secrets":trials.secrets, "wins":trials.wins, "saved":trials.saved, "collected":trials.collected, "air_step":trials.routes.air_step_unlocked, "route_claimed":trials.routes.claimed, "route_roots":trials.routes.roots_awake, "route_opened":trials.routes.opened, "sky":sky.progress if is_instance_valid(sky) else []}
 
 func _restore() -> void:
     if not save_enabled or not FileAccess.file_exists(save_file): return
@@ -1358,6 +1365,7 @@ func _restore() -> void:
     _apply_progress(data)
 
 func _apply_progress(data: Dictionary) -> void:
+    wicks.restore(data.get("wicks",{}))
     story_room = clampi(int(data.get("story_room", -1)), -1, 7)
     journey_complete = data.get("journey_complete", false) == true
     keepers.restore(data.get("keepers",[]))

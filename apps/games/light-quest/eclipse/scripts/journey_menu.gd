@@ -97,8 +97,8 @@ func show_home() -> void:
 func refresh() -> void:
     var returning: bool = game.story_room >= 0
     if returning: chosen_hero = game.story_hero
-    continue_button.text = "TIẾP TỤC" if returning else "ĐI CẢNH"
-    travel_label.text = ("Bờ Đá Ba Thời" if game.story_room == 7 else Map.NAMES[game.story_room]) if returning else "Làng Trăng"
+    continue_button.text = "TIẾP TỤC" if returning else "Theo đèn tìm Tín"
+    travel_label.text = ("Bờ Đá Ba Thời" if game.story_room == 7 else Map.NAMES[game.story_room]) if returning else "Đèn của Tín trôi về làng. Chiếc ghe vẫn bặt tin."
     if returning and game.story_room==7 and game.sea.resume_port:
         travel_label.text = Map.NAMES[9 if game.sea.wick_rest else 8]
     lead.texture = Art.portrait(chosen_hero == "Kha")

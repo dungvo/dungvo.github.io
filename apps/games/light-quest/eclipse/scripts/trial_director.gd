@@ -263,6 +263,8 @@ func interact() -> bool:
             game.dialogue_label.text = "Tín · Chữ ghi chuyến thứ tư là của con. Cha quay ghe lại đón nhà bên bãi. Con kéo chuông cho cha nghe.\n" + game.dialogue_label.text
         if game.sky.progress[1].grove_sail:
             game.dialogue_label.text = "Tín · Hàng khuy thấp vừa tay con! Hôm nay con sẽ tự căng buồm cho mẹ xem.\n" + game.dialogue_label.text
+        if game.wicks.learned==7:
+            game.dialogue_label.text="Tín xếp ba sợi bấc vào tay Linh. “Em nhận ra tay mẹ trong ngọn đèn. Lần này chị ngủ đi, em giữ lửa.”\n"+game.dialogue_label.text
         if game.sea.signal_found:
             game.dialogue_label.text = "Tín · Chị Linh luôn xâu chỉ vào lỗ giữa trước. Chị đã đợi em bao lâu rồi?\n" + game.dialogue_label.text
         if routes.roots_awake:

@@ -230,6 +230,7 @@ async function run() {
             await preview;
             await page.waitForTimeout(300);
             await require('./garden_web.cjs')({page, base, mobile, tap, at, evidence});
+            await require('./wick_web.cjs')({page,base,mobile,tap});
             await require('./sea_web.cjs')({page,base,mobile,tap,at});
             assert.deepEqual(errors, [], 'no browser or Godot runtime errors');
             await context.close();

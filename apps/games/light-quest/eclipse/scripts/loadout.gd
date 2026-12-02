@@ -30,6 +30,9 @@ const GUIDES := [
     "Nhảy lên trên sàn nứt rồi giáng. Sàn chỉ vỡ khi chạm."
 ]
 var weapon := 0
+var wick_button: Button
+var cast_button: Button
+var wick_selection:=0
 var favorite := -1
 var game: Node2D
 var panel: Control
@@ -48,6 +51,10 @@ func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
     opener = _button(self, Rect2(21, 88, 125, 36), "KHO · I", toggle)
     opener.hide()
+    wick_button=_button(self,Rect2(21,135,126,42),"Bện bấc · C",open.bind(6))
+    cast_button=_button(self,Rect2(21,184,181,46),"",func(): game.wicks.cast(),true)
+    wick_button.hide()
+    cast_button.hide()
     portrait_button = Button.new()
     portrait_button.flat = true
     portrait_button.focus_mode = Control.FOCUS_NONE
@@ -77,6 +84,12 @@ func _process(_delta: float) -> void:
     if is_instance_valid(game.atlas):
         opener.visible = can_open() and not panel.visible
         portrait_button.visible = opener.visible
+        var fire=game.wicks
+        wick_button.visible=opener.visible and fire.available() and fire.collected>0
+        cast_button.visible=wick_button.visible and fire.equipped>=0
+        if cast_button.visible:
+            cast_button.disabled=fire.cooldown>0
+            cast_button.text=(str(ceili(fire.cooldown))+" s" if fire.cooldown>0 else "G")+" · "+fire.NAMES[fire.equipped]
 
 func _input(event: InputEvent) -> void:
     if not event is InputEventKey or not event.pressed or event.echo: return
@@ -84,6 +97,8 @@ func _input(event: InputEvent) -> void:
         if event.keycode in [KEY_I, KEY_ESCAPE]: close()
         elif event.keycode == KEY_M: _map()
         else: return
+    elif event.keycode==KEY_C and wick_button.visible:
+        open(6)
     elif event.keycode == KEY_I and can_open():
         open(0)
     else:
@@ -134,6 +149,7 @@ func show_page(index: int) -> void:
         3: _bestiary()
         4: _family_page()
         5: _log_page(0)
+        6: _wick_page()
 
 func _gear() -> void:
     var timeline: Node2D = game.sky.timeline
@@ -342,6 +358,56 @@ func _skills() -> void:
     _surface(content, Rect2(25, 432, 909, 79))
     _label(content, Rect2(40, 443, 875, 25), "F / ẤN   ·   Ưu tiên hồi nhanh hơn 20%", 16, AQUA)
     _label(content, Rect2(40, 475, 875, 22), "Phím 1–6 và sáu biểu tượng dưới màn chơi vẫn dùng trực tiếp.", 15, TEXT)
+
+func _wick_page() -> void:
+    var fire=game.wicks
+    _surface(content,Rect2(25,82,907,426),Color("#0b1423"),GOLD.darkened(0.6))
+    var water:=_picture(content,COAST,Rect2(27,84,904,422))
+    water.modulate=Color("#62768e80")
+    _surface(content,Rect2(34,88,397,413),Color("#0c182be0"),Color.TRANSPARENT)
+    _label(content,Rect2(52,100,360,36),"Ba bấc trong đèn của mẹ",23,GOLD)
+    _wrap(content,Rect2(53,145,357,53),"Chạm hai sợi bấc. Sợi còn lại sẽ kể một chuyện khác.",16,TEXT)
+    for i in 3:
+        var owned: bool=fire.collected & (1<<i)
+        var y:=205+i*92
+        var card:=_button(content,Rect2(49,y,364,79),"",_pick_wick.bind(i),bool(wick_selection & (1<<i)))
+        card.disabled=not owned
+        var icon:=_picture(card,fire.art(2),Rect2(8,8,58,62))
+        icon.material=fire.material
+        icon.modulate=fire.TINTS[i] if owned else Color("#697387")
+        _label(card,Rect2(76,6,278,32),fire.WICKS[i],18,fire.TINTS[i])
+        _label(card,Rect2(76,40,286,31),fire.PLACES[i],13,TEXT)
+    var recipe: int=fire.PAIRS.find(wick_selection)
+    _surface(content,Rect2(439,88,483,413),Color("#08111de3"),Color.TRANSPARENT)
+    if recipe<0:
+        var id:=0
+        for j in 3:
+            if wick_selection & (1<<j): id=j
+        var wick:=_picture(content,fire.art(2),Rect2(595,100,164,179))
+        wick.material=fire.material
+        wick.modulate=fire.TINTS[id]
+        _label(content,Rect2(461,279,432,40),fire.WICKS[id] if wick_selection!=0 else "Chiếc đèn hai tim",23,GOLD)
+        _wrap(content,Rect2(461,330,428,100),fire.MEMORIES[id] if wick_selection!=0 else "Trên vành đèn, Tín khắc hai vạch cạnh nhau. Khi con nước dâng, mẹ luôn châm cả hai.",17,TEXT)
+        return
+    var spirit:=_picture(content,fire.art(recipe),Rect2(537,91,280,181))
+    spirit.material=fire.material
+    spirit.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    _label(content,Rect2(459,268,446,36),fire.NAMES[recipe],24,GOLD)
+    _wrap(content,Rect2(460,310,445,59),fire.TALES[recipe],16,TEXT)
+    _wrap(content,Rect2(460,375,446,55),fire.USES[recipe],16,AQUA)
+    _button(content,Rect2(460,443,438,47),"Mang theo" if fire.learned & (1<<recipe) else "Bện hai ngọn lửa",func():
+        if fire.weave(recipe):
+            close()
+            game._say(fire.NAMES[recipe]+" · G hoặc chạm nút chiêu để đánh",4)
+            print("ECLIPSE WICK WOVEN ",recipe)
+    ,true)
+
+func _pick_wick(id: int) -> void:
+    var bit:=1<<id
+    if wick_selection & bit: wick_selection ^= bit
+    elif wick_selection in [3,5,6]: wick_selection=bit
+    else: wick_selection |= bit
+    show_page(6)
 
 func _family_page() -> void:
     var arms=game.family
