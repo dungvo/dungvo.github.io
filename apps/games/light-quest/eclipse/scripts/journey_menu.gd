@@ -66,7 +66,11 @@ func _ready() -> void:
         hero_buttons.append(card)
     _button(home, Rect2(49, 425, 158, 39), "Luyện tập", _practice)
     _button(home, Rect2(217, 425, 158, 39), "Cỗ Máy", game.enter_time_coast)
-    _button(home, Rect2(49, 476, 326, 38), "Sổ tay sáu ấn", _open_guide)
+    _button(home, Rect2(49, 476, 158, 38), "Sổ tay sáu ấn", _open_guide)
+    var handbook := _button(home, Rect2(217, 476, 158, 38), "Sổ tay Eclipse ↗", _open_handbook)
+    # Launch from the input gesture so mobile browsers allow opening the reader.
+    handbook.pressed.disconnect(_open_handbook)
+    handbook.pressed.connect(_open_handbook)
     _build_guide()
     practice = Panel.new()
     practice.position = Vector2(240, 86)
@@ -87,6 +91,9 @@ func _ready() -> void:
     _button(practice, Rect2(29, 268, 420, 43), "Về menu", show_home)
     _button(practice, Rect2(29, 319, 420, 37), "Thử đoạn kết · Bến Trở Về", game.preview_harbor)
     show_home()
+
+func _open_handbook() -> void:
+    OS.shell_open("https://dungvo.github.io/apps/games/light-quest/eclipse/so-tay/")
 
 func show_home() -> void:
     guide.hide()
