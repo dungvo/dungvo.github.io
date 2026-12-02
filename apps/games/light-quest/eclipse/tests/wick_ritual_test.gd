@@ -13,6 +13,11 @@ func _run() -> void:
     game._interact()
     game._interact()
     if not await _walk_to(505): return
+    if not check(w.collected==0,"walking past signal leaves wick in water"): return
+    for beat in 2:
+        while fmod(w.signal_clock,1.5)>0.4 or int(w.signal_clock/1.5)==w.answered_beat: await physics_frame
+        game._interact()
+        game._interact()
     if not check(w.collected==1,"discover boat wick"): return
     if not await _walk_to(924): return
     if not check(w.collected==3 and w.weave(0),"weave two village wicks"): return

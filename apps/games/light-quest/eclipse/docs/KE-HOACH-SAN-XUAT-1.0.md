@@ -176,3 +176,11 @@ Kiểm tra ảnh thật tại Cọc Dây cho thấy hướng dẫn của Bờ Đ
 Khi Dũng nói “tiếp”, đọc kế hoạch này, đối chiếu HEAD của nhánh `feature/eclipse-godot-room-select-v1`, PR #85 và manifest của Pages. Chọn phần chơi nhỏ nhất còn thiếu trên đường tới 1.0. Tự lên thiết kế, dựng hoặc sửa mockup khi cần, triển khai trong Godot, chơi và review. Nếu chưa đạt, sửa cả phương án lẫn bản chơi rồi kiểm thử lại. Chủ động quyết định các lựa chọn triển khai thường ngày.
 
 Ghi lại mốc, tiêu chí đã kiểm tra, bằng chứng và việc còn thiếu vào kế hoạch hoặc tài liệu của mốc. Đi qua các vòng này tới khi đạt nghiệm thu 1.0. Phát hành bản 1.0 khi chiến dịch đủ nội dung, thử từ đầu tới kết truyện, kiểm tra lưu và tải lại, và xác nhận gói chạy đúng trên Pages. Báo rõ giới hạn kiểm thử thiết bị nếu không có Safari iPhone thật. Chỉ thông báo “vào chơi bản đầy đủ” khi 1.0 thực sự phát hành. Link của bản thử giữa chừng phải ghi đúng mốc.
+
+## 1.0.2 · Ghe gọi đèn
+
+- An lướt đúng lúc lưỡi kiếm của Vệ Binh chạm người sẽ để lại bóng xanh. Bấm đánh trong 0,78 giây và trong tầm kiếm để trả đòn. Chiêu phòng thủ riêng của An vẫn dùng được.
+- Ở Làng Trăng, lá trôi sang phải và bấc đèn đi ngược. Đến gần và dùng nút tương tác trong hai nhịp đèn sáng để nhận Bấc Lòng Ghe. Ô lưu đã có bấc tiếp tục dùng được.
+- Ghép Bấc Lòng Ghe và Bấc Mắt Nước để gọi Kiếm Rẽ Con Nước. Hai dải lửa quấn vào kiếm, bóng lưỡi hiện dưới đất trước nhát chém. Người chơi vẫn di chuyển được.
+- Sau khi cứu Linh, về Trụ Cạn dùng Bàn Tay Giữ Bờ. Mặt sóng hạ, sàn và vòng dây trên xác ghe xuất hiện. Dùng chiêu dây cứu hộ của Linh lên boong, tương tác để đọc dấu khắc của cha. Ô lưu giữ đường và ký ức.
+- Godot 4.4.1: wick_ritual_test kiểm tra nhịp đáp, ghép ba cặp và hồi chiêu. port_rescue_test đi cả ba tuyến đến bình minh, gồm Linh dùng chưởng và dây tại Trụ Cạn. four_chapters_review dựng vị trí để kiểm tra lướt trúng đòn, phản kích bằng nút đánh và quay bốn cảnh. Chưa đo tốc độ trên iPhone thật.

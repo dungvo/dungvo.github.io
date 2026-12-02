@@ -64,7 +64,7 @@ func step(delta: float, game: Node2D) -> void:
             if move_name in ["cleave", "rush", "pounce"]:
                 var area := _melee_area()
                 area.position += position
-                if not dealt_strike: dealt_strike = game.enemy_strike(area, position)
+                if not dealt_strike: dealt_strike = game.enemy_strike(area, position, self if title=="Vệ Binh Chuông Tàn" else null)
             elif move_name == "seal" and not dealt_strike:
                 dealt_strike = true
                 game.enemy_strike(Rect2(tell_origin + Vector2(-68, -32), Vector2(136, 85)), position)
@@ -170,6 +170,15 @@ func _draw() -> void:
         # Gameplay rectangles are in world pixels even when the wolf sprite is enlarged.
         draw_set_transform(Vector2.ZERO, 0, Vector2.ONE / scale)
         var tint := Color("#fff1b4") if clock < 0.2 else Color("#f3b476")
+        if title=="Vệ Binh Chuông Tàn":
+            var lift:=smoothstep(0.0,0.62,0.84-clock)
+            var hand:=Vector2(charge_direction*(21-13*lift),-8-22*lift)
+            var tip:=hand+Vector2(charge_direction*(46-67*lift),-23-37*lift)
+            draw_line(Vector2(-charge_direction*8,-12),hand,Color("#997f6d"),8,true)
+            draw_line(hand,tip,Color("#263348"),8,true)
+            draw_line(hand,tip,tint,3,true)
+            draw_line(hand-Vector2(7,1),hand+Vector2(7,1),tint,4,true)
+            if clock<0.2: draw_circle(tip,4+clock*16,Color("#fff9c8"))
         if move_name == "seal":
             var at := tell_origin - position
             draw_rect(Rect2(at + Vector2(-68, -32), Vector2(136, 85)), Color(0.7, 0.35, 1, 0.17))

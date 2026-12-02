@@ -55,6 +55,21 @@ func _route(who: String, recruit := false) -> bool:
     if not await _walk_to(base+5450): return false
     game._interact()
     if not check(game.sea.port_rest,"save in the dry pump station"): return false
+    if recruit:
+        # This port fixture carries the two wicks verified by wick_ritual_test.
+        game.wicks.collected |= 5
+        if not check(game.wicks.weave(1) and game.wicks.cast(),"cast palm from dry pump station"): return false
+        await _frames(70)
+        if not check(game.wicks.wake_open,"palm stills water"): return false
+        game.facing=1
+        game._control_pressed("skill")
+        await _frames(90)
+        game._control_released("skill")
+        game._interact()
+        if not check(game.wicks.hull_memory and "vết khía" in game.dialogue_label.text,"Linh hooks mast and reads father's marks"): return false
+        game._interact()
+        if not await _walk_to(base+5380): return false
+        await _frames(40)
     if not await _walk_to(base+5608): return false
     await _frames(45)
     if who=="An":
@@ -120,6 +135,7 @@ func _route(who: String, recruit := false) -> bool:
     if not check(game.sea.in_port and game.sea.chain_cut and game.sea.rescued and game.character==("Linh" if recruit else who),"resume in port with rescue preserved"): return false
     if not check(game.sea.drum_lit and game.sea.ledger and game.sea.ticket==(who=="An") and game.hero.position == game.sky.point(game.sea.Port.WICK) and game.sea.dawn,"reload at wick with ending and documents"): return false
     if recruit:
+        if not check(game.wicks.hull_memory and game.wicks.wake_open,"saved wreck after voyage"): return false
         game._respawn()
         if not check(game.character=="Linh" and game.sea.quiver and game.hero.position==game.sky.point(game.sea.Port.WICK),"Linh respawns at Trạm Bấc"): return false
     if who=="Kha":

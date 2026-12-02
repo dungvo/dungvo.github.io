@@ -71,6 +71,8 @@ var facing := 1
 var i_frames := 0.0
 var attack_cooldown := 0.0
 var dash_cooldown := 0.0
+var counter_time := 0.0
+var counter_target: Node2D
 var dash_time := 0.0
 var boss_shield_time := 0.0
 var boss_pedestal_cooldown := 0.0
@@ -662,6 +664,7 @@ func _physics_process(delta:float) -> void:
     keepers.tick()
     posts.tick(delta)
     family.tick(delta)
+    counter_time=maxf(0,counter_time-delta)
     wicks.tick(delta)
     flourish.tick(delta)
     visual_clock += delta
@@ -945,9 +948,26 @@ func show_damage(origin: Vector2, amount: int) -> void:
     drift.tween_property(value, "modulate:a", 0.0, 0.42).set_delay(0.14)
     drift.chain().tween_callback(value.queue_free)
 
-func enemy_strike(area: Rect2, origin: Vector2) -> bool:
+func enemy_strike(area: Rect2, origin: Vector2, duelist: Node2D=null) -> bool:
     var space := get_world_2d().direct_space_state
     if not Combat.overlapping(space, area, Combat.HERO_HURT).is_empty() and Combat.ray(space, origin, hero.position, Combat.WORLD).is_empty():
+        if duelist!=null and character=="An" and dash_time>0 and skill_time<=0:
+            counter_target=duelist
+            counter_time=0.78
+            var ghost:=Sprite2D.new()
+            ghost.texture=actor_anim.sprite_frames.get_frame_texture(actor_anim.animation,actor_anim.frame)
+            ghost.transform=actor_anim.global_transform
+            ghost.flip_h=actor_anim.flip_h
+            ghost.offset=actor_anim.offset
+            ghost.modulate=Color("#acffe7bb")
+            ghost.z_index=4
+            add_child(ghost)
+            var fade:=ghost.create_tween()
+            fade.tween_property(ghost,"modulate:a",0.0,0.42)
+            fade.tween_callback(ghost.queue_free)
+            sound.play_cue("light",1.35)
+            _say("Sát lưỡi · Đánh để phản kích",0.78)
+            return true
         damage_player(1, origin.x)
         return true
     return false
@@ -1024,6 +1044,9 @@ func _attack() -> void:
     attack_buffer = 0.0
     strike_emphasis = 0.0
     attack_facing = facing
+    if counter_time>0 and is_instance_valid(counter_target) and character=="An":
+        attack_facing=1 if counter_target.position.x>=hero.position.x else -1
+        facing=attack_facing
     combo_step = (combo_step % 3) + 1 if combo_window > 0 and character == "An" else 1
     combo_window = 0.61
     attack_cooldown = ATTACK_CYCLE[combo_step - 1] if character == "An" else 0.46
@@ -1082,7 +1105,11 @@ func _resolve_attack() -> void:
         if not Combat.ray(space, hero.position, point, Combat.WORLD).is_empty(): continue
         var foe: CharacterBody2D = area.get_parent()
         var hp_before: int = foe.hp
-        foe.take_hit((2 if combo_step == 3 else 1) + bonus + airborne, self, point)
+        var counter:=counter_time>0 and foe==counter_target
+        if counter:
+            counter_time=0
+            _burst(point,Color("#adffe4"),17,175)
+        foe.take_hit((2 if counter else 0) + (2 if combo_step == 3 else 1) + bonus + airborne, self, point)
         landed = landed or foe.hp < hp_before
     if landed:
         strike_emphasis = 0.145 if combo_step == 3 else 0.102
@@ -1105,6 +1132,8 @@ func _skill() -> void:
         if target == Vector2.INF:
             _say("Dây cứu hộ · Quay về phía đối thủ hoặc lại gần một vòng neo",2)
             return
+        if sea.active and sea.in_port and is_instance_valid(sea.port) and wicks.wake_open and anchor==sea.port.to_global(sea.port.MAST):
+            sea.port.hull_hooked=true
         arts.grapple_target = target
         arts.grapple_time = 0.8
         arts.vfx.begin(2,hero.position,facing,target)
@@ -1253,6 +1282,7 @@ func _interact() -> void:
     if dialogue.visible:
         _show_dialogue(false)
         return
+    if wicks.answer_lamp(): return
     if posts.interact() or keepers.interact(): return
     if story_mode and not sky.active and trials.active:
         var local_x := hero.position.x-current_trial*1920

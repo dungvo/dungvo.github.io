@@ -10,6 +10,9 @@ const RING := Vector2(5200,418)
 const REST := Vector2(5450,432)
 const LEDGER := Vector2(6360,432)
 const TICKET := Vector2(5585,565)
+const MAST:=Vector2(5490,242)
+const CABIN:=Vector2(5490,288)
+var hull_hooked:=false
 const PORT_END := 6500
 const END_X := 8920
 const WICK := Vector2(7700,432)
@@ -40,6 +43,7 @@ func build(host: Node2D) -> void:
     sky._platform(Rect2(5695,456,805,50),false)
     sky._platform(Rect2(5510,522,86,15))
     sky._platform(Rect2(5630,521,90,15))
+    if game.wicks.wake_open: raise_hull()
     sky._detail(5,REST+Vector2(0,24),Vector2(50,72))
     sky._detail(9,LEDGER+Vector2(0,24),Vector2(59,45))
     sky._marker("port_rest",REST+Vector2(0,24),"E · Nghỉ ở Trụ Cạn",4)
@@ -80,6 +84,26 @@ func build(host: Node2D) -> void:
         gate = sky._wall(Rect2(5224,156,18,300))
     sky._marker("port_ring",Vector2(5180,456),"Vòng giữ cửa",2)
 
+func raise_hull() -> void:
+    sky._platform(Rect2(CABIN.x-69,CABIN.y+24,138,14))
+    var hull:=Sprite2D.new()
+    hull.texture=preload("res://assets/eclipse/lantern-ferry.webp")
+    hull.scale=Vector2.ONE*(178.0/hull.texture.get_width())
+    hull.position=CABIN+Vector2(0,25-hull.texture.get_height()*hull.scale.y*0.40)
+    hull.modulate=Color("#9aacb8")
+    hull.z_index=-1
+    add_child(hull)
+    sky._anchor(MAST)
+    sky._detail(9,CABIN+Vector2(22,23),Vector2(46,35))
+
+func still_wake(view: Rect2, center: Vector2) -> void:
+    if game.wicks.wake_open or not game.sea.chain_cut: return
+    if not view.has_point(to_global(CABIN)) or absf(to_local(center).y-REST.y)>140: return
+    game.wicks.wake_open=true
+    raise_hull()
+    game._persist()
+    game._say("Sóng lặng. Vòng dây trên xác ghe vừa trồi lên.",3)
+
 func lower_spar() -> void:
     sky._anchor(SPAR)
     sky._platform(Rect2(QUIVER.x-65,QUIVER.y+24,130,16))
@@ -97,7 +121,14 @@ func bow_target(start: Vector2, finish: Vector2) -> bool:
 
 func interact(at: Vector2) -> void:
     var s = game.sea
-    if s.practice_bell and at.distance_to(QUIVER)<48:
+    if game.wicks.wake_open and at.distance_to(CABIN)<50:
+        if game.character!="Linh" or not (hull_hooked or game.wicks.hull_memory):
+            game._say("Linh có thể móc dây vào cột buồm để đọc nét khắc.",3)
+            return
+        game.wicks.hull_memory=true
+        game._persist()
+        _read("Linh miết hai vết khía dưới ghế chèo. Một dài, một ngắn. Cha vẫn đánh dấu chiều cao của hai chị em ở đây, cả năm ghe chưa về.")
+    elif s.practice_bell and at.distance_to(QUIVER)<48:
         s.quiver = true
         game._persist()
         _read("Ống tên của cha có rãnh ghì đuôi tên. Khi Linh nhảy bắn, tên gây thêm một sát thương.")
@@ -256,6 +287,19 @@ func tick(dt: float) -> void:
 func _draw() -> void:
     if not is_instance_valid(game): return
     if game.sea.chain_cut:
+        var deck:=CABIN+Vector2(0,24)
+        if game.wicks.wake_open:
+            draw_colored_polygon(PackedVector2Array([deck+Vector2(-85,-8),deck+Vector2(-50,18),deck+Vector2(46,18),deck+Vector2(82,-8)]),Color("#704c43"))
+            draw_line(deck,MAST,Color("#c69e73"),5,true)
+            draw_arc(MAST,11,0,TAU,22,Color("#fbe2a5"),3,true)
+        else:
+            for i in 4:
+                var wave:=PackedVector2Array()
+                for j in 21:
+                    wave.append(REST+Vector2(-70+j*8,-8-5*i+sin(j*0.44+game.visual_clock*3+i)*5))
+                draw_polyline(wave,Color("#82dfdd"),2,true)
+            if to_local(game.hero.position).distance_to(REST)<105:
+                draw_string(ThemeDB.fallback_font,REST+Vector2(-80,-84),"Giữ sóng · Bàn Tay Giữ Bờ",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#ffdcab"))
         draw_line(BELL-Vector2(0,76),BELL,Color("#c8ae88"),2,true)
         draw_arc(BELL,15,0,TAU,24,Color("#a3d8bd") if game.sea.practice_bell else Color("#ffe4a4"),3,true)
         if game.sea.practice_bell:

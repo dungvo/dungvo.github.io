@@ -275,7 +275,7 @@ func interact() -> bool:
     if selected == 0 and not game.met_npc and game.hero.position.distance_to(Vector2(290, 432)) < 90:
         game.met_npc = true
         if game.story_mode:
-            game.dialogue_label.text = "Thợ Lưu Giữ · Ghe của Tín chưa về. Theo đom đóm tìm hai mảnh chuông. Bầy sói tha thư lên mái ngói.\n" + ("Khi Vệ Binh giơ kiếm, đợi nó lóe vàng rồi phản đòn bằng L." if game.character == "An" else "Khi Vệ Binh cúi vai, nhảy qua đường lao rồi bắn lúc nó dừng.") + "\nE · Lên đường"
+            game.dialogue_label.text = "Thợ Lưu Giữ · Ghe của Tín chưa về. Theo đom đóm tìm hai mảnh chuông. Bầy sói tha thư lên mái ngói.\n" + ("Đợi kiếm lóe ở đầu lưỡi. Lướt xuyên qua rồi bấm đánh để An trả đòn." if game.character == "An" else "Khi Vệ Binh cúi vai, nhảy qua đường lao rồi bắn lúc nó dừng.") + "\nE · Lên đường"
         else:
             game.dialogue_label.text = "Thợ Lưu Giữ: Hai mảnh chuông nằm trên các bệ đá. Mang chúng đến Vệ Binh. Khi lưỡi kiếm lóe vàng, lướt qua đòn hoặc dùng L để phản đòn.\n\nE để đóng."
         game._show_dialogue(true)
