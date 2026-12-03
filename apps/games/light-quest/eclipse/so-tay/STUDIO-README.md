@@ -4,3 +4,6 @@ Asset Review inventories verified files from main, matching their blob SHA again
 
 ## V2 Combat Lab
 10 motion studies, 3 layered SVG boss prototypes (body/left/right/full), real Godot character sprite animation, timeline, frame step, hitbox overlay, camera shake, recipe export. No CDN, Canvas 2D. New vector bosses are not Godot assets; no gameplay changes. The sequence is scripted and hitboxes are illustrative, not a collision simulation. Next: browser/device QA, paint new frame sheets, port chosen rig/VFX into Godot.
+
+## V3 Motion Library
+24 original Canvas studies in movement, weapon, elements, boss/summon, environment and UI/cinematic. References are linked; no third-party game assets copied. Static thumbnails use the same renderer; interactive stage, playback, color/speed/density, local shortlist and notes, JSON export. These are scripted visual studies, not real physics, GPU shaders or gameplay. Next: actual-browser visual QA and port reviewed favorites to Godot.
