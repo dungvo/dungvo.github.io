@@ -10,3 +10,6 @@ Asset Review inventories verified files from main, matching their blob SHA again
 
 ## Quality reset 1.1
 User feedback 03/12/2026: prioritize actual Godot visual quality and gameplay over new demo counts. See [QUALITY-RESET-1.1.md](QUALITY-RESET-1.1.md). No source or build changes in this checkpoint.
+
+## Quality Slice 01 — Chuông Tàn
+Standalone playable Canvas web arena. Original bronze bell vector boss, existing An sprite and combat-ink flipbook, old line mode comparison, fixed 120 Hz simulation, three attack patterns, phase two, collision/HP, touch controls. Not Godot integration, not a new animation sheet. Main game build unchanged. Physical device QA pending.
