@@ -7,3 +7,6 @@ Asset Review inventories verified files from main, matching their blob SHA again
 
 ## V3 Motion Library
 24 original Canvas studies in movement, weapon, elements, boss/summon, environment and UI/cinematic. References are linked; no third-party game assets copied. Static thumbnails use the same renderer; interactive stage, playback, color/speed/density, local shortlist and notes, JSON export. These are scripted visual studies, not real physics, GPU shaders or gameplay. Next: actual-browser visual QA and port reviewed favorites to Godot.
+
+## Quality reset 1.1
+User feedback 03/12/2026: prioritize actual Godot visual quality and gameplay over new demo counts. See [QUALITY-RESET-1.1.md](QUALITY-RESET-1.1.md). No source or build changes in this checkpoint.
