@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="144" viewBox="0 0 384 144">
+<defs>
+ <linearGradient id="steel" x2=".18" y2="1"><stop stop-color="#ffffd7"/><stop offset=".28" stop-color="#e4fff8"/><stop offset=".48" stop-color="#67d4d3"/><stop offset=".62" stop-color="#294d67"/><stop offset=".84" stop-color="#7aa9ba"/><stop offset="1" stop-color="#d7f7de"/></linearGradient>
+ <linearGradient id="brass" x2="0" y2="1"><stop stop-color="#fff3b2"/><stop offset=".4" stop-color="#d1a75f"/><stop offset="1" stop-color="#674756"/></linearGradient>
+ <linearGradient id="veil"><stop stop-color="#5ba4c6" stop-opacity="0"/><stop offset=".52" stop-color="#83c5d6" stop-opacity=".42"/><stop offset="1" stop-color="#d8ffe7" stop-opacity=".9"/></linearGradient>
+</defs>
+<!-- Crescent, point facing right -->
+<path fill="url(#steel)" d="M23 60Q78 72 111 29Q112 61 86 78Q57 95 26 77L40 73Q28 70 23 60Z"/>
+<path fill="#f5ffdb" d="M36 67Q84 70 111 29Q91 66 56 72Z"/>
+<path fill="url(#brass)" d="M16 66Q32 62 42 71L49 66L44 78L35 80L37 74Z"/>
+<path fill="#a0f8e6" d="M39 70l5 2-4 4-4-3Z"/>
+<!-- Spirit sword with open wing guard -->
+<g transform="translate(128)">
+<path fill="url(#steel)" d="M37 71L57 63L120 53L95 69L50 77L36 75Z"/>
+<path fill="#edffe9" d="M46 72L115 55L95 65Z"/>
+<path fill="url(#brass)" d="M42 72Q32 68 28 48Q44 56 46 68L53 62L49 72L54 83L44 77Q38 87 25 88Z M10 74L37 70L39 75L10 80L5 78Z"/>
+<path fill="#9dfff3" d="M37 68l9 2-3 7-8-2Z"/>
+</g>
+<!-- Tapered translucent silk with broken inner filaments -->
+<g transform="translate(256)"><path fill="url(#veil)" d="M0 73Q52 47 128 62L128 82Q86 63 47 74L18 79L49 69Z"/><path fill="url(#veil)" d="M5 84Q65 56 128 70L128 73Q64 62 5 84Z"/></g>
+</svg>

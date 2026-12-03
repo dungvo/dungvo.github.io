@@ -13,3 +13,10 @@ User feedback 03/12/2026: prioritize actual Godot visual quality and gameplay ov
 
 ## Quality Slice 01 — Chuông Tàn
 Standalone playable Canvas web arena. Original bronze bell vector boss, existing An sprite and combat-ink flipbook, old line mode comparison, fixed 120 Hz simulation, three attack patterns, phase two, collision/HP, touch controls. Not Godot integration, not a new animation sheet. Main game build unchanged. Physical device QA pending.
+
+## Quality Slice 02 · Ba lưỡi trăng (04/12/2026)
+Open quality-slice.html from the handbook. Web prototype, based on Slice 01 on main at 6ffa9e1. Godot 4.4.1 release 1.0.2, development and PR #85 were all at source 22a2a7d on entry.
+
+moon-relics.svg has three 128 × 144 cells facing right (crescent, spirit, translucent ribbon). moon-arsenal.js stores world-space trails and samples the moving hero on return. Automatic range is 290 world units, Q extends it to 410. Each crescent resolves one hit on arrival. E summons a four-second guard. bell-resonance.js owns timings, tells, shockwave and volley collision, the three marked ultimate strikes and the post-attack opening. Controls include replay, slow motion, orbit width, device-local notes and favorite.
+
+QA: headless Chromium with keyboard and emulated touch at 1280×800, 812×375 and 375×812. Loaded all atlas images, captured the playable arena, checked horizontal overflow, exercised movement and summoning. In-browser fixed-step checks covered wind-up/strike/return, 12 damage per flight after jumping and dashing, all five boss patterns, awakening, victory, defeat and reset. Visual review led to a continuous tapered ribbon, engraved bronze banding, revised floor and a landscape canvas height limit. Physical iPhone performance and Safari remain to be measured. Next: review the flight readability and dodge windows before authoring a Godot port or extending the cast.
