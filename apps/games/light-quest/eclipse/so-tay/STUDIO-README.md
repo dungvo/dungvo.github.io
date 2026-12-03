@@ -1,0 +1,3 @@
+# Eclipse Studio 01
+
+Asset Review inventories verified files from main, matching their blob SHA against the Godot 1.0.2 source. Concept/capture labels are inferred from documented naming. Review is device-local and can export JSON. Visual Lab contains 12 original Canvas 2D prototypes, not gameplay code. Each exports a versioned design preset with Godot mapping. No CDN required. Next: independent creature/boss sprites, item icons, import presets into Godot with tests, Safari device QA. Keep simulation/hitbox independent of render timing. Main-only docs update; Godot source SHA and build stay unchanged.
