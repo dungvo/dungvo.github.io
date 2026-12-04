@@ -12,3 +12,6 @@ For every request to update MyBrain knowledge, remind the owner in Vietnamese: â
 
 ## Portal maintenance
 When editing public knowledge, update the curated document catalog and embedded snapshot in index.html in the same change. Verify every catalog entry points to an existing public-safe file. Never include private context in the portal. Use canonical Markdown/JSON as source of truth; do not create contradictory copies.
+
+## Cognitive-first operation
+Read core/cognitive-model.md as the working method, then select relevant knowledge modules. Use core/worldview.md and core/decision-playbook.md for reasoning; for GROW use core/growth-map.md and skills/cognitive-growth/SKILL.md. Treat observed request patterns as preferences, not proof of competence or personality. Distinguish user-confirmed beliefs from candidate inferences and validated facts. Record changes in understanding using learning/COGNITIVE-RECORD.md. Do not prioritize cataloging projects over learning; propose one next development step with a test. Keep public-safe only and preserve the mandatory Private First reminder.
