@@ -25,3 +25,8 @@ QA: headless Chromium with keyboard and emulated touch at 1280×800, 812×375 an
 visual-lab.html#vat-lieu automatically plays a muted inline H.264 playlist. Forge and Tide are original 6-second material studies, Moon is a 12-second staged capture from the Slice 02 simulation. Reels are independent of input and game state. Select a thumbnail to switch, use native controls to scrub or pause, and use the two buttons for half-speed or single-scene repeat. Reduced-motion preference starts on the poster. Native play remains available if autoplay is blocked. Source for the two offline studies: reels/render.py (forge tide). Output is 768×432 at 30 encoded frames per second. This is video playback, not a device or Godot performance measurement.
 
 Hỏa tức adds a fourth reel, a six-second hero cast composited from a warm-luminance key of BrillLyle’s CC0 fireplace plate. Source and bake command are in reels/fire-sword.py.
+
+## Visual Lab · Cận cảnh vật liệu
+The forge remains the reference film. Cinder, Tide and Moon default to four-second close-ups, rendered at 704×396, 30 fps. Use Xem bản trước to review the original presentations, including the Slice 02 capture. These three new studies are offline art direction, independent of the campaign and its combat rules.
+
+Bake each study using Blender 4.3 and reels/material-study/stage.py. Pass the film ID and a frame directory after --. Then run finish.py with the same film ID and directory; cinder also expects the original BrillLyle CC0 fireplace video as its third argument. Camera-space anchors bind the composited flame and impact sparks to metal geometry. Tide uses a displaced water surface and ballistic droplets. The source geometry, materials, easing and contact timing can be edited independently.
