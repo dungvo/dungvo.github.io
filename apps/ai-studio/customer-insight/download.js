@@ -1,6 +1,6 @@
 /* Standalone ZIP (store method, UTF-8 names). No external ZIP library. */
 (function(){
-const files=['index.html','intelligence.html','vision.html','loop.html','download.js','VISION.md','AGENTS.md','README.md'];
+const files=['index.html','intelligence.html','vision.html','loop.html','download.js','VISION.md','AGENTS.md','README.md','INSURANCE-BRAIN.md'];
 const crcTable=Uint32Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=(i>>>1)^((i&1)?0xedb88320:0);return i>>>0});
 function crc(bytes){let c=0xffffffff;for(let b of bytes)c=(c>>>8)^crcTable[(c^b)&255];return (c^0xffffffff)>>>0}
 function makeZip(entries){const enc=new TextEncoder(),parts=[],central=[];let offset=0,centralLength=0;for(let [name,data] of entries){const n=enc.encode(name),c=crc(data),local=new Uint8Array(30+n.length),l=new DataView(local.buffer);l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(6,0x0800,true);l.setUint16(12,0x21,true);l.setUint32(14,c,true);l.setUint32(18,data.length,true);l.setUint32(22,data.length,true);l.setUint16(26,n.length,true);local.set(n,30);parts.push(local,data);const head=new Uint8Array(46+n.length),v=new DataView(head.buffer);v.setUint32(0,0x02014b50,true);v.setUint16(4,20,true);v.setUint16(6,20,true);v.setUint16(8,0x0800,true);v.setUint16(14,0x21,true);v.setUint32(16,c,true);v.setUint32(20,data.length,true);v.setUint32(24,data.length,true);v.setUint16(28,n.length,true);v.setUint32(42,offset,true);head.set(n,46);central.push(head);centralLength+=head.length;offset+=local.length+data.length}
