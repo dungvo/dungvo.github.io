@@ -21,3 +21,5 @@ Chỉ chứa Customer Insight, không chứa AI Studio hoặc các demo khác. T
 index.html — dashboard và các module; intelligence.html — business cases; vision.html / VISION.md — kiến thức; loop.html — visual Intelligence Loop; download.js — đóng gói ZIP phía client; AGENTS.md — hướng dẫn phát triển; README.md — hướng dẫn local.
 
 Các nút Download hoạt động trên bản online HTTP/HTTPS; bản local không cần đóng gói lại. ZIP không phải bản snapshot của dữ liệu người dùng đã upload; chỉ gồm mã prototype và dữ liệu demo có sẵn. 
+
+Business Cases includes an executive proposal, agent insight, module guide and synthetic pilot calculator. INSURANCE-BRAIN.md is the reusable knowledge specification included in the ZIP; the same content is embedded in Business Cases for single HTML. Not a trained or connected agent.
