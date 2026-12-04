@@ -6,3 +6,5 @@
 2026-12-05 — v0.2: added public Knowledge Portal, banking and software/AI modules, system discovery and evidence-driven insight skills. New knowledge is candidate guidance, not verified operational results. Private migration remains pending.
 
 2026-12-05 — v0.3: expanded public project inventory; added thinking methods, reusable cross-project lessons, project review skill and knowledge gaps. Repository inventory inspected, runtime/release status not independently verified. Private migration still pending.
+
+2026-12-05 — v0.4: cognitive-first architecture; working model, worldview hypotheses, decision playbook, growth map, cognitive record and cognitive-growth skill. Portal emphasizes thinking and development before resource catalog. No personal/private records, employer data or measured competency claims.

@@ -6,3 +6,6 @@ REVIEW: challenge evidence, find duplication and outdated rules, suggest changes
 UPDATE: after approval, check current HEAD, edit targeted files, validate, commit and report SHA. Do not overwrite unrelated changes. Log changes and avoid duplicate records.
 
 Private First gate for every knowledge UPDATE (including REFLECT & UPDATE): remind the owner to create the private repository; classify content before writing; report the reminder even if no change is committed. See AGENTS.md.
+
+GROW: read the cognitive model and relevant growth priorities; identify the most useful knowledge gap, a concrete practice/experiment, evidence of improvement, revisit trigger and what to defer. Propose cognitive record updates after results, not before.
+THINK: identify the question, assumptions, model, evidence, counterarguments, decision and unknowns; don't imitate unverified beliefs or give automatic agreement.

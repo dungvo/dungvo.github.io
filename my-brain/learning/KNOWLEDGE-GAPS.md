@@ -15,3 +15,8 @@
 ## Vận hành
 - Router tự động, retrieval, agent execution, đánh giá token/chi phí và continuous learning chưa triển khai. Markdown/JSON vẫn là nguồn chính.
 - Mỗi lần cập nhật cần kiểm tra evidence, sensitivity, trùng lặp, portal và Git diff. Không tự động học chỉ vì có prompt.
+
+## Cognitive development
+- Review cognitive model with owner; confirm or revise candidate patterns rather than treating them as personality facts.
+- Capture approved belief changes, decision results and experiments over time. Current growth map is a proposal, not measured ability or an agreed calendar.
+- Keep private reflections for authorized private storage; public Git history is not made private by deleting files later.
