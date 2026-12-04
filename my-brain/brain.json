@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "visibility": "public-safe",
   "entrypoint": "AGENTS.md",
   "retrieval_budget_tokens": 2000,
@@ -10,7 +10,8 @@
     "REVIEW",
     "UPDATE",
     "THINK",
-    "GROW"
+    "GROW",
+    "CONTINUE"
   ],
   "routes": [
     {
@@ -183,12 +184,43 @@
         "plain language"
       ],
       "path": "core/review-examples.json"
+    },
+    {
+      "topics": [
+        "work",
+        "working style",
+        "rules"
+      ],
+      "path": "core/WORKING-AGREEMENT.md"
+    },
+    {
+      "topics": [
+        "continue",
+        "tiếp",
+        "handoff"
+      ],
+      "path": "workflows/SESSION-HANDOFF.md"
+    },
+    {
+      "topics": [
+        "feedback",
+        "correction",
+        "repeat"
+      ],
+      "path": "learning/FEEDBACK-RULES.md"
+    },
+    {
+      "topics": [
+        "working style test",
+        "benchmark"
+      ],
+      "path": "evaluations/WORKING-STYLE.md"
     }
   ],
   "private_context": "external authorized storage only",
   "automatic_learning": false,
   "core_model": "core/cognitive-model.md",
   "default_read_order": [
-    "core/cognitive-model.md"
+    "core/WORKING-AGREEMENT.md"
   ]
 }
