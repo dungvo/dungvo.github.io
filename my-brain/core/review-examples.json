@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "description": "Tình huống khái quát từ chủ đề công việc và học tập; không phải trích lời riêng tư, hồ sơ cá nhân hay kết luận đã xác nhận. Mỗi cách hiểu đang chờ chủ sở hữu phản hồi. Feedback không gửi tự động lên GitHub.",
+  "cases": [
+    {
+      "id": "understanding",
+      "title": "Hỏi nhiều có làm mình hiểu hơn không?",
+      "context": "Một người đọc câu trả lời AI, thấy hợp lý, nhưng không tự giải thích hoặc áp dụng được khi gặp bài toán khác.",
+      "interpretation": "Hỏi chỉ là một cách học. Mục tiêu là phát hiện và xử lý khoảng trống trong sự hiểu biết; đọc, thực hành hay tự suy luận cũng có thể hữu ích.",
+      "boundary": "Không có nghĩa là phải tự học mọi thứ, không được hỏi AI hoặc hỏi nhiều luôn tốt. Chưa biết phương pháp nào hiệu quả nhất ở từng bối cảnh.",
+      "next": "Chọn một chủ đề, tự giải thích không nhìn đáp án, thử một tình huống mới và tìm phản ví dụ; xem mình còn thiếu gì."
+    },
+    {
+      "id": "knowledge-debt",
+      "title": "AI viết code nhanh, nhưng ai hiểu hệ thống?",
+      "context": "AI có thể tạo nhiều code trong thời gian ngắn. Đội ngũ vẫn phải review, vận hành, sửa lỗi và biết logic nào đúng.",
+      "interpretation": "Tốc độ tạo code không phải toàn bộ giá trị. Cần giữ khả năng hiểu, kiểm chứng và sửa hệ thống, thay vì chỉ nhìn số lượng code.",
+      "boundary": "Không suy ra rằng code AI luôn kém, phải quay lại viết thủ công hoặc công nghệ không còn quan trọng.",
+      "next": "So sánh hai cách thực hiện cùng nhiệm vụ; đo thời gian tạo, review, sửa lỗi và khả năng giải thích flow."
+    },
+    {
+      "id": "business-value",
+      "title": "Dashboard đẹp rồi, nhưng nó có giá trị gì?",
+      "context": "Một dashboard bảo hiểm hiển thị customer, agent và các score. Cần biết dữ liệu có thực sự tồn tại, được tính đúng và tác động đến quyết định nào.",
+      "interpretation": "Bắt đầu từ vấn đề kinh doanh, kiểm tra dữ liệu, giải thích từng chỉ số, rồi mới chọn hành động và đo kết quả.",
+      "boundary": "Không khẳng định một dashboard không có giá trị chỉ vì chưa có thử nghiệm; cũng không khẳng định ROI hoặc nhân quả từ demo.",
+      "next": "Chọn một use case retention; xác minh nguồn, định nghĩa khách hàng, đối soát và thiết kế đo hiệu quả so với hiện trạng."
+    },
+    {
+      "id": "product-purpose",
+      "title": "Tại sao người dùng phải mở ứng dụng lần nữa?",
+      "context": "Một app đọc có nhiều câu chuyện, quote và tính năng. Nhiều nội dung không tự động tạo lý do để người dùng quay lại.",
+      "interpretation": "Tìm nhu cầu và giá trị thật của sản phẩm trước khi thêm tính năng. Một câu chuyện phải đáng đọc, không chỉ có thông điệp hay.",
+      "boundary": "Không kết luận gamification vô ích hoặc người dùng nào cũng có cùng nhu cầu. Cần phản hồi thực tế.",
+      "next": "Thử một luồng đọc theo tình huống với nội dung đáng đọc; hỏi người dùng vì sao họ mở, dừng hoặc quay lại."
+    },
+    {
+      "id": "iteration",
+      "title": "Có nên làm thêm thật nhiều chức năng ngay?",
+      "context": "Một game có thể có nhiều skill, map và boss nhưng cảm giác chơi, chuyển động, né đòn và hiệu ứng vẫn chưa đạt mong muốn.",
+      "interpretation": "Cần làm một ví dụ đủ chất lượng, xem kết quả thực tế rồi nhân rộng; giữ những gì đang tốt.",
+      "boundary": "Không suy ra mọi dự án chỉ nên làm nhỏ hay đã chứng minh được chất lượng. Khi mở rộng vẫn cần kế hoạch tổng thể.",
+      "next": "Chọn một trận đấu hoàn chỉnh, kiểm tra chuyển động, tương tác, hiệu ứng và phản hồi; ghi tiêu chí đạt trước khi mở rộng."
+    }
+  ]
+}
