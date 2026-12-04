@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "visibility": "public-safe",
   "entrypoint": "AGENTS.md",
   "retrieval_budget_tokens": 2000,
@@ -174,6 +174,15 @@
         "next step"
       ],
       "path": "skills/cognitive-growth/SKILL.md"
+    },
+    {
+      "topics": [
+        "review thinking",
+        "examples",
+        "owner feedback",
+        "plain language"
+      ],
+      "path": "core/review-examples.json"
     }
   ],
   "private_context": "external authorized storage only",

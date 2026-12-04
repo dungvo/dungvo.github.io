@@ -8,3 +8,5 @@
 2026-12-05 — v0.3: expanded public project inventory; added thinking methods, reusable cross-project lessons, project review skill and knowledge gaps. Repository inventory inspected, runtime/release status not independently verified. Private migration still pending.
 
 2026-12-05 — v0.4: cognitive-first architecture; working model, worldview hypotheses, decision playbook, growth map, cognitive record and cognitive-growth skill. Portal emphasizes thinking and development before resource catalog. No personal/private records, employer data or measured competency claims.
+
+2026-12-05 — v0.5: plain-language homepage with five example-led cognitive interpretations, explicit boundaries, next steps and local review/copy workflow. No owner confirmations assumed. No browser QA or deployment verification.
