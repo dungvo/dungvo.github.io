@@ -9,3 +9,6 @@
 
 ## Mandatory Private First reminder (pending migration)
 For every request to update MyBrain knowledge, remind the owner in Vietnamese: “Bạn nhớ tạo repo Private `dungvo/my-brain` để lưu kiến thức cá nhân và kinh nghiệm chuyên môn được phép lưu nhé. MyBrain hiện vẫn là Public.” Include this reminder in the user-facing result even if the update is blocked or no new record is needed. Until a private repository has been verified and migration approved, keep this folder public-safe only. Do not publish personal or restricted knowledge. Once migration is verified, update this rule with owner approval.
+
+## Portal maintenance
+When editing public knowledge, update the curated document catalog and embedded snapshot in index.html in the same change. Verify every catalog entry points to an existing public-safe file. Never include private context in the portal. Use canonical Markdown/JSON as source of truth; do not create contradictory copies.

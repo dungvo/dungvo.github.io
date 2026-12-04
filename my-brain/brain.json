@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "visibility": "public-safe",
   "entrypoint": "AGENTS.md",
   "retrieval_budget_tokens": 2000,
@@ -29,14 +29,6 @@
     },
     {
       "topics": [
-        "software",
-        "ai",
-        "review"
-      ],
-      "path": "core/principles.md"
-    },
-    {
-      "topics": [
         "product",
         "ux",
         "proposal"
@@ -56,6 +48,47 @@
         "learning"
       ],
       "path": "skills/learning/SKILL.md"
+    },
+    {
+      "topics": [
+        "banking",
+        "ledger",
+        "account"
+      ],
+      "path": "domains/banking.md"
+    },
+    {
+      "topics": [
+        "software",
+        "ai",
+        "knowledge debt"
+      ],
+      "path": "domains/software-ai.md"
+    },
+    {
+      "topics": [
+        "system discovery",
+        "metadata",
+        "readiness"
+      ],
+      "path": "skills/system-discovery/SKILL.md"
+    },
+    {
+      "topics": [
+        "metric",
+        "evidence",
+        "insight",
+        "experiment"
+      ],
+      "path": "skills/evidence-driven-insight/SKILL.md"
+    },
+    {
+      "topics": [
+        "principles",
+        "thinking",
+        "review"
+      ],
+      "path": "core/principles.md"
     }
   ],
   "private_context": "external authorized storage only",
