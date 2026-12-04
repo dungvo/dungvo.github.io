@@ -14,3 +14,5 @@
 @media(max-width:550px){.reel-select{gap:5px}.reel-select img{aspect-ratio:2.5/1}.reel-copy{padding:10px}.reel-tools small{width:100%}}
 
 .film-credit:not([hidden]){display:block;margin-top:8px}.film-credit a{color:#b9d9d7}
+
+.film-angle select{font:inherit;color:#ecdfcb;background:#172528;border:1px solid #526561;border-radius:6px;padding:7px 9px}.film-angle{color:#c5d5d0;font-size:.92rem}

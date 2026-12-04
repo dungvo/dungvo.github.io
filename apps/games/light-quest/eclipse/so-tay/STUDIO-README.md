@@ -30,3 +30,8 @@ Hỏa tức adds a fourth reel, a six-second hero cast composited from a warm-lu
 The forge remains the reference film. Cinder, Tide and Moon default to four-second close-ups, rendered at 704×396, 30 fps. Use Xem bản trước to review the original presentations, including the Slice 02 capture. These three new studies are offline art direction, independent of the campaign and its combat rules.
 
 Bake each study using Blender 4.3 and reels/material-study/stage.py. Pass the film ID and a frame directory after --. Then run finish.py with the same film ID and directory; cinder also expects the original BrillLyle CC0 fireplace video as its third argument. Camera-space anchors bind the composited flame and impact sparks to metal geometry. Tide uses a displaced water surface and ballistic droplets. The source geometry, materials, easing and contact timing can be edited independently.
+
+## Visual Lab · Toàn cảnh giao chiêu
+Three five-second room-scale films use An’s existing run and attack poses, the same Cycles bronze bell and curved blades as the close-ups, and the project environments. Open #moon-wide, #cinder-wide or #tide-wide. The original skill hashes still open the approved review route in close-up. The angle selector and previous-version comparison work separately. These are staged offline films; they do not change combat or saves.
+
+Render the transparent props with Blender using material-study/stage.py -- moon /tmp/props --props, then run material-study/encounter.py /tmp/props /path/to/ABOedit2015-Video-Fire.webm moon tide cinder. Fire uses the existing CC0 plate and frame-local sword sockets. Water samples the scene color on a moving crest. Moon blades return to the moving hero after staggered contacts. Export is 768×432 at 30 fps.

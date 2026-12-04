@@ -18,6 +18,13 @@
     'Mũi kiếm hạ xuống mặt nước. Nhìn phần thép chìm dưới mặt, vành nước dựng lên rồi vỡ thành giọt và lan ra thành sóng.',
     'Ba lưỡi trăng lần lượt chạm thân chuông đồng. Mặt thép đổi ánh theo góc xoay, chuông rung rồi lắng dần sau mỗi lần chạm.'
   ];
+  const wideNotes = [notes[0],
+    'An chạy lấy đà, đưa kiếm qua vai rồi phóng lửa vào chuông. Theo dõi lửa rời mép thép và chuông nghiêng sau cú đánh.',
+    'An đẩy một ngọn sóng dọc mép bến đá. Khi sóng vỗ vào vành chuông, nước bắn lên và dư sóng lan ra trên mặt hồ.',
+    'Ba lưỡi trăng lần lượt rời An, vòng lên đánh chuông rồi tìm về khi An nhảy lùi trên cầu.'
+  ];
+  const angleLabel = gallery.querySelector('.film-angle');
+  const angle = angleLabel.querySelector('select');
   let previous = false;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let index = 0;
@@ -30,12 +37,13 @@
     const original = choice.dataset.film === 'forge';
     previous = !original && old;
     compare.hidden = original;
+    angleLabel.hidden = original;
     compare.setAttribute('aria-pressed', String(previous));
     compare.textContent = previous ? 'Trở về bản mới' : 'Xem bản trước';
-    const file = 'reels/' + choice.dataset.film + (original || previous ? '' : '-study');
+    const file = 'reels/' + choice.dataset.film + (original || previous ? '' : '-' + angle.value);
     choices.forEach((button, n) => button.setAttribute('aria-pressed', String(n === i)));
     title.textContent = choice.textContent.trim() + (previous ? ' · Bản trước' : '');
-    caption.textContent = (previous ? previousNotes : notes)[i];
+    caption.textContent = (previous ? previousNotes : angle.value === 'wide' ? wideNotes : notes)[i];
     player.setAttribute('aria-label', title.textContent);
     gallery.querySelector('.film-credit').hidden = choice.dataset.film !== 'cinder';
     player.poster = file + '.jpg';
@@ -47,6 +55,7 @@
   choices.forEach((button,i) => button.addEventListener('click', () => show(i,true)));
   player.addEventListener('loadedmetadata', () => { player.playbackRate = speed; });
   player.addEventListener('ended', () => show(repeat ? index : (index + 1) % choices.length, true, repeat && previous));
+  angle.addEventListener('change', () => show(index, true));
   compare.addEventListener('click', () => show(index, true, !previous));
   slow.addEventListener('click', () => {
     speed = speed === 1 ? .5 : 1;
@@ -57,7 +66,9 @@
     repeat = !repeat;
     loop.setAttribute('aria-pressed', String(repeat));
   });
-  const selected = choices.findIndex(choice => '#' + choice.dataset.film === location.hash);
+  const hash = location.hash.slice(1);
+  const selected = choices.findIndex(choice => [choice.dataset.film, choice.dataset.film+'-wide'].includes(hash));
+  angle.value = selected >= 0 && !hash.endsWith('-wide') ? 'study' : 'wide';
   show(Math.max(0, selected), !reduced);
   if (selected >= 0) gallery.scrollIntoView({block:"start"});
 })();

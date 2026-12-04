@@ -131,7 +131,21 @@ def position(t):
             k=age-d;z=k*v*2.3-5*k*k;o.hide_render=k<0 or z<0;o.location=(.82+offset+cos(a)*v*k,-.12+sin(a)*v*k,max(0,z))
 def project(o,v):
     p=world_to_camera_view(sc,cam,o.matrix_world@Vector(v));return [p.x*704,(1-p.y)*396]
-for frame in range(120):
+def render_props():
+    # Use the actual close-up meshes for the room-scale choreography.
+    def visible(root, show):
+        for part in root.children_recursive:part.hide_render=not show
+    for blade in blades:visible(blade,False)
+    bell.location=(0,0,.15);cam.location=(0,-8,2.5);aim(cam,(0,0,1.12));cam.data.ortho_scale=4.9
+    sc.render.filepath=str(out/'bell.png');bpy.ops.render.render(write_still=True)
+    visible(bell,False);visible(blades[0],True)
+    o=blades[0];o.scale=(1,1,1);o.location=(-.45,0,1)
+    for i in range(16):
+        o.rotation_euler=(.85*sin(i*pi/8),-.12,.35*cos(i*pi/8))
+        sc.render.filepath=str(out/f'blade-{i:02}.png');bpy.ops.render.render(write_still=True)
+if '--props' in sys.argv:
+    render_props()
+for frame in range(0 if '--props' in sys.argv else 120):
     position(frame/30);bpy.context.view_layer.update()
     anchors=[project(o,(1.65,0,.68)) for o in blades] if kind=='moon' else [project(sword,(3.7*u,-.085,.13*u*u)) for u in (0,.20,.55,1)]
     (out/f'{frame:03}.json').write_text(json.dumps(anchors))
