@@ -97,7 +97,7 @@ class Shot:
         # The sharpened tip meets the marked point at the instant of contact.
         offset=d/(np.linalg.norm(d)+.001)*24 if flying else point(0,0)
         stamp(im,blade,*(loc-offset))
-    def draw(self,t):
+    def draw(self,t, *, clean_plate=False):
         room=self.room
 
         im=pixels(room)
@@ -115,11 +115,12 @@ class Shot:
         panel=panel.rotate(wobble,Image.Resampling.BICUBIC,center=(130,5));im.paste(panel,(x-130,y-5),panel)
         if self.kind=='moon':
             for j in range(3):self.moon(im,t,j,True)
-        if self.kind=='tide':im=pixels(element_surges.water(np.float32(im),t))
+        if self.kind=='tide' and not clean_plate:im=pixels(element_surges.water(np.float32(im),t))
         actor,hx,hy=self.hero(t);im.paste(actor,(round(hx),round(hy)),actor)
         if self.kind=='cinder':im=pixels(element_surges.fire(np.float32(im),t,self.actor,self.plate))
         if self.kind=='moon':
             for j in range(3):self.moon(im,t,j,False)
+        if clean_plate:return im
         draw=ImageDraw.Draw(im,'RGBA')
         for j,hit in enumerate(self.strikes):
             age=t-hit

@@ -38,3 +38,7 @@ Render the transparent props with Blender using material-study/stage.py -- moon 
 
 ## Visual Lab · Lửa trào và sóng cuộn
 Wide view now opens cinder-surge and tide-surge. Previous in wide view opens the preceding wide takes for an equal-scale comparison. Close-up and Moon continue using their existing routes. element_surges.py supplies the sustained fire jet, rising impact plume, crest, refraction, spray and wash. Run the encounter bake with tide cinder after producing the room-scale props. The 768×432 clips have 150 frames each. They are offline review footage.
+
+## Visual Lab · Kiếm thủy triều — ngọn sóng đổ
+The wide tide link selects tide-breaker. The previous button pairs it with tide-surge at the same camera scale. The four-second close-up still uses tide-study. The new five-second offline shot uses an animated closed wave mesh, refractive room plate, separate crest, spray and receding wash. Material IOR is 1.333. The wave profile is authored, not a fluid simulation.
+From reels/material-study, prepare existing props with stage.py, then run python breaker_plates.py /tmp/props /tmp/plates, blender -b -t 8 -P breaker.py -- /tmp/plates /tmp/break, and python breaker_finish.py /tmp/plates /tmp/break.

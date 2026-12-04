@@ -24,8 +24,16 @@
     'Ba lưỡi trăng lần lượt rời An, vòng lên đánh chuông rồi tìm về khi An nhảy lùi trên cầu.'
   ];
   const surges = {
-    cinder: 'Lửa phóng thành dòng từ mũi kiếm tới Chuông Tàn, bùng ngược lên thân đồng rồi rơi tàn xuống nền lò.',
-    tide: 'Nước dâng từ bến đá thành một con sóng cao. Ngọn sóng cuộn quanh vành chuông, vỡ ra thành bọt và nước tràn.'
+    cinder: {
+      current: '-surge', prior: '-wide',
+      caption: 'Lửa phóng thành dòng từ mũi kiếm tới Chuông Tàn, bùng ngược lên thân đồng rồi rơi tàn xuống nền lò.',
+      priorCaption: wideNotes[1]
+    },
+    tide: {
+      current: '-breaker', prior: '-surge',
+      caption: 'Mũi sóng dựng lên từ bến đá. Theo dõi hình vòm đá và ánh đồng đổi hướng trong lớp nước, rồi mép sóng gập xuống, tung giọt và để lại vệt bọt trên hồ.',
+      priorCaption: 'Nước dâng từ bến đá thành một con sóng cao. Ngọn sóng cuộn quanh vành chuông, vỡ ra thành bọt và nước tràn.'
+    }
   };
   const angleLabel = gallery.querySelector('.film-angle');
   const angle = angleLabel.querySelector('select');
@@ -45,14 +53,14 @@
     compare.setAttribute('aria-pressed', String(previous));
     compare.textContent = previous ? 'Trở về bản mới' : 'Xem bản trước';
     const film = choice.dataset.film;
-    const surge = angle.value === 'wide' && Object.hasOwn(surges, film);
+    const surge = angle.value === 'wide' ? surges[film] : null;
     let suffix = original || previous ? '' : '-' + angle.value;
-    if (surge) suffix = previous ? '-wide' : '-surge';
+    if (surge) suffix = previous ? surge.prior : surge.current;
     const file = 'reels/' + film + suffix;
     choices.forEach((button, n) => button.setAttribute('aria-pressed', String(n === i)));
     title.textContent = choice.textContent.trim() + (previous ? ' · Bản trước' : '');
     const baseline = previous ? previousNotes[i] : angle.value === 'wide' ? wideNotes[i] : notes[i];
-    caption.textContent = surge ? (previous ? wideNotes[i] : surges[film]) : baseline;
+    caption.textContent = surge ? (previous ? surge.priorCaption : surge.caption) : baseline;
     player.setAttribute('aria-label', title.textContent);
     gallery.querySelector('.film-credit').hidden = choice.dataset.film !== 'cinder';
     player.poster = file + '.jpg';
