@@ -1,0 +1,7 @@
+#gameplay-tham-khao { scroll-margin-top: 1rem; }
+.reference-screen iframe { display: block; width: 100%; aspect-ratio: 16/9; border: 0; background: #10171a; border-radius: .6rem; }
+.reference-credit:not([hidden]) { display: inline-block; padding: .75rem 0; }
+.clip-links { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: .75rem; }
+.clip-links a { display: grid; align-content: start; gap: .45rem; padding: 1rem; color: inherit; border: 1px solid #61727a; border-radius: .6rem; text-decoration: none; }
+.clip-links a:is(:hover,:focus-visible,[aria-current]) { border-color: #85e5d2; background: #142d32; }
+.clip-links small { color: #9be6d7; }
