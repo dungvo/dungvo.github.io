@@ -9,3 +9,5 @@ Private First gate for every knowledge UPDATE (including REFLECT & UPDATE): remi
 
 GROW: read the cognitive model and relevant growth priorities; identify the most useful knowledge gap, a concrete practice/experiment, evidence of improvement, revisit trigger and what to defer. Propose cognitive record updates after results, not before.
 THINK: identify the question, assumptions, model, evidence, counterarguments, decision and unknowns; don't imitate unverified beliefs or give automatic agreement.
+
+CONTINUE / Tiếp: inspect active project and latest handoff; reconcile with current source; execute the next unfinished action, validate and update handoff. Ask only if material ambiguity remains. See workflows/SESSION-HANDOFF.md.

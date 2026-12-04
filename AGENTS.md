@@ -1,0 +1,2 @@
+# Repository working instructions
+For tasks in this repository, read my-brain/AGENTS.md and my-brain/core/WORKING-AGREEMENT.md as shared owner working defaults. Follow more specific project AGENTS.md and current task instructions for project details. Before continuing, inspect project handoff, current branch/source and constraints; do not ask again for already recorded information. Preserve existing approved work and report only verified results. Do not publish private or restricted context. Load only relevant modules, not the entire Brain.
