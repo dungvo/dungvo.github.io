@@ -50,3 +50,11 @@ Mở `visual-lab.html#song-dau` để xem phim tự diễn 34 giây. Bốn mốc
 Hai tuyến di chuyển riêng điều khiển nhảy, né, đánh chéo sân và hồi sức. Kiếm trăng vòng về vị trí mới của An. Kiếm linh chặn một viên đạn trước khi xuất kích. Ba hồi chuông có độ lan khác nhau. Phản công dùng lại chất liệu Hoả Tức và Kiếm Thuỷ Triều, thêm hơi nước và giọt bám trên đồng. Đây là phim dựng cho Visual Lab, chưa tích hợp hành vi vào Godot.
 
 Để dựng lại từ thư mục `reels/material-study`, chạy `blender -b -P stage.py -- moon /tmp/props --props --duel`, sau đó `python duel.py /tmp/props`. Giữ các phim nguồn trong thư mục reels khi dựng. Video dùng H.264/AAC với metadata ở đầu tệp, đồng hồ hình và tiếng cùng bắt đầu từ giây 0.
+
+### Song đấu tại Điện Nguyệt
+
+`quality-slice.html#tu-dau` mở trận Canvas ở chế độ quan sát. Bấm phím điều khiển hoặc nút cảm ứng để cầm kiếm giữa trận. Trang không có fragment mở thẳng chế độ chơi. Hai chế độ dùng chung mô phỏng và va chạm.
+
+Tham khảo nhịp giữ khoảng cách của trận Hornet–Lace. An có lấy đà, bước tới theo từng nhát chém và khoảng hồi kiếm. Chuông Tàn khóa điểm đáp trước khi nhảy nện, có thể nhảy qua vai An và hở sườn khi hồi sức. Vỏ chuông và dùi chuông được dựng từ mô hình trong stage.py với tùy chọn --props --duel. Hai lớp xoay độc lập theo vận tốc. Sân dùng tranh guardian-hall và nhịp cầu trong atlas ruins. Âm tổng hợp bật bằng nút trên trang.
+
+Kiểm tra trên Chromium với đồng hồ mô phỏng 120 bước/giây cho thấy hai pha, đổi phía và kết thúc trận. Kiểm tra bàn phím tiếp quản và sự kiện nút nhảy ở viewport 375 px. Chưa đo trên iPhone vật lý. Bản thử nghiệm web, chưa xuất Godot.

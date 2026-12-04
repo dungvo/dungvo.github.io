@@ -1,0 +1,87 @@
+// World coordinates are shared with the hit tests in quality-slice.js.
+function courtBackdrop() {
+  const drift = (p.x + b.x - W) * .025;
+  g.fillStyle = '#111223';
+  g.fillRect(-12, -12, W+24, H+24);
+  if (ready(I.hall)) g.drawImage(I.hall, -24-drift, -38, W+48, H+48);
+  const pool = g.createLinearGradient(0,F-6,0,H);
+  pool.addColorStop(0,'#191a32'); pool.addColorStop(1,'#101320');
+  g.fillStyle=pool; g.fillRect(0,F,W,H-F);
+  if (ready(I.ruins)) {
+    for (let i=-1;i<4;i++) g.drawImage(I.ruins,483,101,234,135,312*i,F-9,316,176);
+  }
+  for (let i=0;i<33;i++) {
+    const u=(clock*(4+i%4)+i*47)%W;
+    const y=(clock*(3+i%3)+i*81)%(F-20);
+    g.fillStyle=i%4?'#fcdfa354':'#f1c5ff95';
+    g.beginPath(); g.ellipse(u+7*Math.sin(y*.04+i),y,i%4?1:2.5,1,i+clock*.5,0,TAU); g.fill();
+  }
+}
+function bronzeGuardian() {
+  if (!ready(I.shell) || !ready(I.clapper)) return;
+  const tell=b.state==='tell'?cl(b.age/b.pattern.tell):0;
+  const release=b.state==='strike'?Math.exp(-5*b.age):0;
+  const angle=b.face*(.13*tell-.31*release)+cl(b.velocity/1800,-.27,.27);
+  g.save(); g.translate(b.x,b.y-8); g.rotate(angle);
+  g.scale(1+.07*release,1-.07*release);
+  const swing=.24*Math.sin(clock*4)+angle*1.8;
+  g.save(); g.translate(0,-59); g.rotate(swing);
+  g.drawImage(I.clapper,-15,-7,30,61); g.restore();
+  g.drawImage(I.shell,-91,-150,182,135);
+  if(b.phase===2 || tell>0 || b.flash>0){
+    g.globalCompositeOperation='lighter';
+    light(0,-32,50,b.flash>0?'#fff4d3b0':'#ff91356b',.28+tell*.72+(b.flash>0?.7:0));
+  }
+  g.restore();
+}
+function watchFighter() {
+  const toBoss=Math.sign(b.x-p.x)||1, distance=Math.abs(b.x-p.x);
+  const tell=b.state==='tell', strike=b.state==='strike', id=b.pattern.id;
+  let direction=distance>108?toBoss:0;
+  if(tell && id==='sweep' && distance<180) direction=-toBoss;
+  if(tell && b.age>b.pattern.tell*.78 && ['slam','sweep','ultimate'].includes(id)) act('jump');
+  if(shots.some(s=>Math.abs(s.x-p.x)<95 && (s.x-p.x)*s.vx<0)) act('jump');
+  if(strike && distance<110 && p.dashCd<=0 && p.y<F-16){
+    p.face=toBoss;act('dash');
+  }
+  keys.delete('left'); keys.delete('right');
+  if(direction)keys.add(direction>0?'right':'left');
+  if((b.state==="recover" || (clock%1.45)<.32) && distance<129 && Math.abs(p.y-b.y)<108 && !tell && !strike && p.dash<=0){
+    p.face=toBoss; act('attack');
+  }
+  if(id==='volley' && tell) act('spirit');
+  if(b.state==='recover' && distance>180) act('skill');
+}
+function setWatch(value) {
+  watching=value;keys.clear();
+  $('watch').setAttribute('aria-pressed',String(value));
+  $('watch').textContent=value?'Cầm kiếm chơi':'Xem tự đấu';
+}
+
+let courtAudio;
+function courtTone(kind) {
+  if (!courtAudio || courtAudio.state!=='running') return;
+  const now=courtAudio.currentTime;
+  const bell=kind==='bell', hit=kind==='contact';
+  const base=bell?105:hit?510:850, length=bell?.85:hit?.12:.09;
+  for(const ratio of (bell?[1,2.41,4.13]:[1,1.57])){
+    const osc=courtAudio.createOscillator(), gain=courtAudio.createGain();
+    osc.type=bell?'sine':'triangle';
+    osc.frequency.setValueAtTime(base*ratio,now);
+    osc.frequency.exponentialRampToValueAtTime(base*ratio*(bell?.98:.38),now+length);
+    gain.gain.setValueAtTime(.001,now);
+    gain.gain.exponentialRampToValueAtTime((bell?.10:.032)/ratio,now+.008);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+length);
+    osc.connect(gain).connect(courtAudio.destination);osc.start(now);osc.stop(now+length);
+  }
+}
+document.getElementById('sound').addEventListener('click',async event=>{
+  const button=event.currentTarget;
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)return;
+  if(!courtAudio)courtAudio=new Audio();
+  if(button.getAttribute('aria-pressed')==='true') await courtAudio.suspend();
+  else await courtAudio.resume();
+  button.setAttribute('aria-pressed',String(courtAudio.state==='running'));
+  button.textContent=courtAudio.state==='running'?'Tắt âm thanh':'Bật âm thanh';
+});

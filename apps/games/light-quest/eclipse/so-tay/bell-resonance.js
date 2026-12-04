@@ -16,6 +16,7 @@ function ringWave(dir,fast) {
   shots.push({wave:true,x:b.x,y:F-18,vx:dir*(fast?420:300),vy:0,life:3});
 }
 function bellBeat(beat) {
+  courtTone("bell");
   const id=b.pattern.id;
   if(id==='sweep') {
     impactInk(0,b.x+b.face*104,b.y-82,284,.43,.23,b.face);
@@ -39,31 +40,57 @@ function bellBeat(beat) {
   }
 }
 function updateBell(dt) {
+  const oldX=b.x;
   b.age+=dt;
   const id=b.pattern.id;
   const speed=b.phase===2?1.12:1;
   if(b.state==='awaken'){
     if(b.age>=1.1){b.state='idle';b.wait=.42;b.age=0;b.index=4;}
+  } else if(b.state==='vault'){
+    const t=cl(b.age/.57);
+    b.x=b.from+(b.goal-b.from)*t;
+    b.y=F-8-104*4*t*(1-t);
+    if(t===1){b.state='idle';b.age=0;b.wait=.27;emit(b.x,F,3,72,.3);}
   } else if(b.state==='idle'){
     b.face=p.x<b.x?-1:1;
-    if(Math.abs(p.x-b.x)>215)b.x=cl(b.x+b.face*82*speed*dt,120,840);
+    b.evade=Math.max(0,b.evade-dt);
+    if(p.attack>.18 && Math.abs(p.x-b.x)<155 && b.evade<=0){
+      b.from=b.x;b.goal=cl(p.x+b.face*113,90,870);
+      b.evade=1.8;b.state='vault';b.age=0;return;
+    }
+    if(Math.abs(p.x-b.x)>126)b.x=cl(b.x+b.face*168*speed*dt,90,870);
     if(b.age>=b.wait) {
       b.pattern=bellMoves[b.index++%(b.phase===2?5:4)];
-      b.state='tell'; b.age=0; b.target=p.x; b.beat=0;
+      b.state='tell'; b.age=0; b.target=cl(p.x,70,890); b.beat=0;
+      b.from=b.x;
+      b.goal=cl(b.target+b.face*64,85,875);
     }
   } else if(b.state==='tell'){
-    if(b.age>=b.pattern.tell/speed){b.state='strike';b.age=0;}
+    const t=cl(b.age*speed/b.pattern.tell);
+    if(id==='slam'){
+      const u=cl((t-.2)/.8);
+      b.x=b.from+(b.target-b.from)*u*u*(3-2*u);
+      b.y=F-8-158*4*u*(1-u);
+    }
+    if(id==='sweep') b.x=cl(b.from-b.face*23*t*t,70,890);
+    if(t>=1){b.state='strike';b.age=0;b.from=b.x;}
   } else if(b.state==='strike'){
+    if(id==='sweep'){
+      const t=cl(b.age/.27);
+      b.x=b.from+(b.goal-b.from)*(1-(1-t)**2);
+      const gap=(p.x-b.x)*b.face;
+      if(gap>=-22 && gap<100 && Math.abs(p.y-b.y)<84)hitPlayer(16);
+    }
     const count=id==='ultimate'?3:id==='resonance'?2:1;
     if(b.beat<count && b.age>=b.beat*(id==='resonance'?.66:.46)+.035){
       bellBeat(b.beat++);
-      const reach=(p.x-b.x)*b.face;
-      if(id==='sweep' && reach>=-15 && reach<240 && p.y>F-110)hitPlayer(16);
+
     }
     if(b.age>=b.pattern.active){b.state='recover';b.age=0;}
   } else if(b.age>=b.pattern.recover/speed){
     b.state='idle'; b.age=0;b.wait=b.phase===2?.65:1;
   }
+  b.velocity += ((b.x-oldX)/dt-b.velocity)*Math.min(1,dt*13);
 }
 function updateBellShots(dt) {
   for(const s of shots){
