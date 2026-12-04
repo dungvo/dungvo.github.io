@@ -23,6 +23,10 @@
     'An đẩy một ngọn sóng dọc mép bến đá. Khi sóng vỗ vào vành chuông, nước bắn lên và dư sóng lan ra trên mặt hồ.',
     'Ba lưỡi trăng lần lượt rời An, vòng lên đánh chuông rồi tìm về khi An nhảy lùi trên cầu.'
   ];
+  const surges = {
+    cinder: 'Lửa phóng thành dòng từ mũi kiếm tới Chuông Tàn, bùng ngược lên thân đồng rồi rơi tàn xuống nền lò.',
+    tide: 'Nước dâng từ bến đá thành một con sóng cao. Ngọn sóng cuộn quanh vành chuông, vỡ ra thành bọt và nước tràn.'
+  };
   const angleLabel = gallery.querySelector('.film-angle');
   const angle = angleLabel.querySelector('select');
   let previous = false;
@@ -40,10 +44,15 @@
     angleLabel.hidden = original;
     compare.setAttribute('aria-pressed', String(previous));
     compare.textContent = previous ? 'Trở về bản mới' : 'Xem bản trước';
-    const file = 'reels/' + choice.dataset.film + (original || previous ? '' : '-' + angle.value);
+    const film = choice.dataset.film;
+    const surge = angle.value === 'wide' && Object.hasOwn(surges, film);
+    let suffix = original || previous ? '' : '-' + angle.value;
+    if (surge) suffix = previous ? '-wide' : '-surge';
+    const file = 'reels/' + film + suffix;
     choices.forEach((button, n) => button.setAttribute('aria-pressed', String(n === i)));
     title.textContent = choice.textContent.trim() + (previous ? ' · Bản trước' : '');
-    caption.textContent = (previous ? previousNotes : angle.value === 'wide' ? wideNotes : notes)[i];
+    const baseline = previous ? previousNotes[i] : angle.value === 'wide' ? wideNotes[i] : notes[i];
+    caption.textContent = surge ? (previous ? wideNotes[i] : surges[film]) : baseline;
     player.setAttribute('aria-label', title.textContent);
     gallery.querySelector('.film-credit').hidden = choice.dataset.film !== 'cinder';
     player.poster = file + '.jpg';

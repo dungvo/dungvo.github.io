@@ -8,6 +8,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter,map_coordinates
 from PIL import Image,ImageFilter,ImageDraw
 from finish import ROOT
+import element_surges
 W,H,FPS=768,432,30
 Y,X=np.mgrid[:H,:W].astype(np.float32)
 FOOT=354
@@ -96,58 +97,9 @@ class Shot:
         # The sharpened tip meets the marked point at the instant of contact.
         offset=d/(np.linalg.norm(d)+.001)*24 if flying else point(0,0)
         stamp(im,blade,*(loc-offset))
-    def fire(self,bg,t):
-        if not 1.22<t<3.35:return bg
-        u=float(phase(t,1.86,2.50))
-        # Socket coordinates measured on the 256x168 combo frames.
-        k=min(t,1.86);origin=self.actor(k)-point(120,164)
-        palm,steel_tip=(point(97,34),point(162,5)) if k<1.67 else ((point(106,75),point(183,98)) if k<1.82 else (point(175,51),point(251,52)))
-        start=origin+palm;tip=origin+steel_tip
-        early=float(phase(t,1.25,1.84))
-        # The released tongue leaves the tip, then splays up the side of the bell.
-        start=start*(1-u)+(self.target-point(40,-12))*u
-        tip=tip*(1-u)+(self.target+point(14,-3))*u
-        along=(X-start[0])/(tip[0]-start[0]+.001)
-        spine=start[1]+along*(tip[1]-start[1])-math.sin(math.pi*u)*28
-        env=np.sin(np.pi*np.clip(along,0,1)).clip(0,1)**.5
-        decay=1-float(phase(t,2.52,3.35))
-        rise=(34+u*50)*(.70+.22*np.sin(along*21-t*7)+.11*np.sin(along*42+t*8))
-        v=(spine-Y)/(2+rise*env)
-        sx=114+18*np.sin(along*13+v*.8)+4*np.sin(v*6+5*t)
-        sy=214-v*68
-        rgb=warp(self.plate[int(t*30)%len(self.plate)],sx,sy)
-        key=np.clip((rgb[:,:,0]-98)/125,0,1)*env*np.clip((1.18-v)*2.4,0,1)*np.clip((v+.11)*8,0,1)
-        key*=phase(t,1.22,1.48)*decay
-        glow=gaussian_filter(key,6)
-        back=warp(bg,X+glow*np.sin(Y*.3+t*14)*3,Y)
-        back+=rgb*key[:,:,None]*[1.15,.88,.58]+glow[:,:,None]*[97,40,7]
-        back+=np.exp(-((X-tip[0])/67)**2-((Y-FOOT-4)/10)**2)[:,:,None]*[34,14,3]*decay*early
-        return back
-    def water(self,bg,t):
-        if not 1.76<t<3.88:return bg
-        u=float(phase(t,1.76,2.64));cx=320+u*180;cy=FOOT-8-(38*u*u+19*math.sin(u*math.pi))
-        fade=float(phase(t,1.76,1.91)*(1-phase(t,2.78,3.88)))
-        dx=X-cx;dy=Y-cy;r=np.hypot(dx*.76,dy)
-        ridge=dy-(-37*np.exp(-((dx+4)/22)**2)+8*np.sin(dx*.085-t*9)*np.exp(-(dx/90)**2))
-        sheet=np.exp(-(ridge/(4+9*np.exp(-(dx/42)**2)))**2)*np.exp(-((dx+12)/63)**2)*fade
-        # Refraction displaces actual room pixels on the advancing lip.
-        foam=np.exp(-((ridge+4)/2.4)**2)*np.exp(-((dx+12)/48)**2)*(.55+.45*np.sin(dx*.45+dy*.3+t*8)**2)*fade
-        back=warp(bg,X+sheet*10,Y-sheet*13)
-        # Inside the crest the surface turns towards the camera: paint that
-        # thickness with an offset reflection from the cistern water below it.
-        body=np.exp(-((ridge-9)/13)**4)*np.exp(-((dx+10)/53)**2)*fade
-        wet=warp(bg,X+11*np.sin(dx*.08),365+12*np.sin(ridge*.17+t*4))
-        back=back*(1-.62*body[:,:,None])+(.66*wet+[7,18,18])*.62*body[:,:,None]
-        broken=.5+.5*np.sin(.52*dx+.22*Y+5*t)**2
-        back+=sheet[:,:,None]*[15,38,41]+(foam*broken)[:,:,None]*[117,166,155]
-        if t>=2.60:
-            age=t-2.60;rr=np.hypot((X-505)*.63,(Y-FOOT)*2.7)
-            rim=np.exp(-((rr-age*85)/3.1)**2)*math.exp(-age*2.3)
-            back+=rim[:,:,None]*[39,63,59]
-        return back
     def draw(self,t):
         room=self.room
-        if self.kind=='tide':room=self.water(room,t)
+
         im=pixels(room)
         ground=self.actor(t)[0];shadow=Image.new('RGBA',(W,H));d=ImageDraw.Draw(shadow)
         d.ellipse((ground-48,FOOT-3,ground+39,FOOT+6),fill=(8,13,21,98))
@@ -163,8 +115,9 @@ class Shot:
         panel=panel.rotate(wobble,Image.Resampling.BICUBIC,center=(130,5));im.paste(panel,(x-130,y-5),panel)
         if self.kind=='moon':
             for j in range(3):self.moon(im,t,j,True)
+        if self.kind=='tide':im=pixels(element_surges.water(np.float32(im),t))
         actor,hx,hy=self.hero(t);im.paste(actor,(round(hx),round(hy)),actor)
-        if self.kind=='cinder':im=pixels(self.fire(np.float32(im),t))
+        if self.kind=='cinder':im=pixels(element_surges.fire(np.float32(im),t,self.actor,self.plate))
         if self.kind=='moon':
             for j in range(3):self.moon(im,t,j,False)
         draw=ImageDraw.Draw(im,'RGBA')
@@ -184,12 +137,12 @@ class Shot:
                 else:draw.line((px-vx*.014,py-(vy+430*k)*.014,px,py),fill=(255,164+int(62*e),100,alpha),width=1+(e>.75))
         return im
 def bake(shot):
-    dest=ROOT/(shot.kind+'-wide.mp4')
+    dest=ROOT/(shot.kind+('-surge' if shot.kind in ('tide','cinder') else '-wide')+'.mp4')
     cmd=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','768x432','-r','30','-i','-','-c:v','libx264','-threads','2','-crf','19','-pix_fmt','yuv420p','-movflags','+faststart',str(dest)]
     with subprocess.Popen(cmd,stdin=subprocess.PIPE) as proc:
         for n in range(150):
             im=shot.draw(n/FPS)
-            if n=={'moon':64,'cinder':70,'tide':82}[shot.kind]:im.save(dest.with_suffix('.jpg'),quality=89)
+            if n=={'moon':64,'cinder':77,'tide':76}[shot.kind]:im.save(dest.with_suffix('.jpg'),quality=89)
             proc.stdin.write(im.tobytes())
         proc.stdin.close()
         if proc.wait():raise RuntimeError(dest)
