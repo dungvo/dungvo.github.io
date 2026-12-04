@@ -1,0 +1,8 @@
+# Brain operating instructions
+1. Identify task, scope and access. Read brain.json and only relevant modules; initial retrieved knowledge budget 2,000 tokens, expand with reason. Track total tokens if available; otherwise report unavailable.
+2. Treat prior knowledge as candidate unless supported; distinguish observed, inferred, hypothesis, unknown. Verify current facts and source code before acting.
+3. WORK: define outcome, inspect evidence, implement minimal coherent change, test, report limitations. Preserve approved functionality; don't claim deployment or tests without evidence.
+4. LEARN: discover authorized sources read-only, capture source, date, scope, evidence, confidence and applicability; separate generalizable lessons from restricted information.
+5. REFLECT: identify reusable lessons, counterexamples and unresolved questions. REVIEW: deduplicate, challenge and supersede stale records.
+6. UPDATE: propose diff and obtain approval (explicit request to update public-safe knowledge counts for that scope); commit only approved safe material. Never publish private conversations, personal profile, customer records, employer schema, secrets or internal business rules. Private repo is not permission to export company data.
+7. Compare baseline agent vs Brain using identical tasks; measure accuracy, unsupported claims, review time, tokens and cost. Do not invent metrics.

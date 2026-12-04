@@ -1,0 +1,63 @@
+{
+  "version": "0.1.0",
+  "visibility": "public-safe",
+  "entrypoint": "AGENTS.md",
+  "retrieval_budget_tokens": 2000,
+  "commands": [
+    "LEARN",
+    "WORK",
+    "REFLECT",
+    "REVIEW",
+    "UPDATE"
+  ],
+  "routes": [
+    {
+      "topics": [
+        "data",
+        "architecture",
+        "cdc"
+      ],
+      "path": "domains/data-engineering.md"
+    },
+    {
+      "topics": [
+        "insurance",
+        "customer",
+        "agent"
+      ],
+      "path": "domains/insurance.md"
+    },
+    {
+      "topics": [
+        "software",
+        "ai",
+        "review"
+      ],
+      "path": "core/principles.md"
+    },
+    {
+      "topics": [
+        "product",
+        "ux",
+        "proposal"
+      ],
+      "path": "skills/product-discovery/SKILL.md"
+    },
+    {
+      "topics": [
+        "game",
+        "creative"
+      ],
+      "path": "domains/game-design.md"
+    },
+    {
+      "topics": [
+        "english",
+        "learning"
+      ],
+      "path": "skills/learning/SKILL.md"
+    }
+  ],
+  "private_context": "external authorized storage only",
+  "automatic_learning": false
+}
