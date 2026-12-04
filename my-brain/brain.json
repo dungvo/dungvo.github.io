@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "visibility": "public-safe",
   "entrypoint": "AGENTS.md",
   "retrieval_budget_tokens": 2000,
@@ -89,6 +89,40 @@
         "review"
       ],
       "path": "core/principles.md"
+    },
+    {
+      "topics": [
+        "critical thinking",
+        "evidence",
+        "hypothesis",
+        "reflection"
+      ],
+      "path": "core/thinking-methods.md"
+    },
+    {
+      "topics": [
+        "project",
+        "app",
+        "portfolio",
+        "handoff"
+      ],
+      "path": "projects/README.md"
+    },
+    {
+      "topics": [
+        "product lessons",
+        "cross-project",
+        "experience"
+      ],
+      "path": "projects/product-lessons.md"
+    },
+    {
+      "topics": [
+        "project review",
+        "inventory",
+        "knowledge capture"
+      ],
+      "path": "skills/project-review/SKILL.md"
     }
   ],
   "private_context": "external authorized storage only",

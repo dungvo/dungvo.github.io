@@ -4,3 +4,5 @@
 2026-12-04 — Added mandatory Private First reminder for every knowledge update until private migration is verified.
 
 2026-12-05 — v0.2: added public Knowledge Portal, banking and software/AI modules, system discovery and evidence-driven insight skills. New knowledge is candidate guidance, not verified operational results. Private migration remains pending.
+
+2026-12-05 — v0.3: expanded public project inventory; added thinking methods, reusable cross-project lessons, project review skill and knowledge gaps. Repository inventory inspected, runtime/release status not independently verified. Private migration still pending.
