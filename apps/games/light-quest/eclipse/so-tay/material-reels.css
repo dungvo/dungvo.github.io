@@ -16,3 +16,8 @@
 .film-credit:not([hidden]){display:block;margin-top:8px}.film-credit a{color:#b9d9d7}
 
 .film-angle select{font:inherit;color:#ecdfcb;background:#172528;border:1px solid #526561;border-radius:6px;padding:7px 9px}.film-angle{color:#c5d5d0;font-size:.92rem}
+
+.reel-select{grid-template-columns:repeat(5,minmax(0,1fr))}
+.duel-chapters:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.duel-chapters button{padding:8px 12px;color:#e6d5ae;background:#242923;border:1px solid #75654c;border-radius:6px;cursor:pointer}
+@media(max-width:550px){.reel-select{grid-template-columns:repeat(3,minmax(0,1fr))}}

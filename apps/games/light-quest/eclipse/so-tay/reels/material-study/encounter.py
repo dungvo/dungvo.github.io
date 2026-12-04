@@ -117,7 +117,7 @@ class Shot:
             for j in range(3):self.moon(im,t,j,True)
         if self.kind=='tide' and not clean_plate:im=pixels(element_surges.water(np.float32(im),t))
         actor,hx,hy=self.hero(t);im.paste(actor,(round(hx),round(hy)),actor)
-        if self.kind=='cinder':im=pixels(element_surges.fire(np.float32(im),t,self.actor,self.plate))
+        if self.kind=='cinder' and not clean_plate:im=pixels(element_surges.fire(np.float32(im),t,self.actor,self.plate))
         if self.kind=='moon':
             for j in range(3):self.moon(im,t,j,False)
         if clean_plate:return im

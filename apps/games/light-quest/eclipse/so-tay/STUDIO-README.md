@@ -42,3 +42,11 @@ Wide view now opens cinder-surge and tide-surge. Previous in wide view opens the
 ## Visual Lab · Kiếm thủy triều — ngọn sóng đổ
 The wide tide link selects tide-breaker. The previous button pairs it with tide-surge at the same camera scale. The four-second close-up still uses tide-study. The new five-second offline shot uses an animated closed wave mesh, refractive room plate, separate crest, spray and receding wash. Material IOR is 1.333. The wave profile is authored, not a fluid simulation.
 From reels/material-study, prepare existing props with stage.py, then run python breaker_plates.py /tmp/props /tmp/plates, blender -b -t 8 -P breaker.py -- /tmp/plates /tmp/break, and python breaker_finish.py /tmp/plates /tmp/break.
+
+### Song đấu trên cầu đá · Visual Lab
+
+Mở `visual-lab.html#song-dau` để xem phim tự diễn 34 giây. Bốn mốc trên trình chiếu lần lượt là giao kiếm, thức tỉnh (14 giây), Tam hồi đoạn âm (23 giây) và phản công hợp nhất (29,9 giây). Có âm thanh chuông, tua chậm và lặp lại. Trình duyệt bắt đầu ở chế độ tắt tiếng.
+
+Hai tuyến di chuyển riêng điều khiển nhảy, né, đánh chéo sân và hồi sức. Kiếm trăng vòng về vị trí mới của An. Kiếm linh chặn một viên đạn trước khi xuất kích. Ba hồi chuông có độ lan khác nhau. Phản công dùng lại chất liệu Hoả Tức và Kiếm Thuỷ Triều, thêm hơi nước và giọt bám trên đồng. Đây là phim dựng cho Visual Lab, chưa tích hợp hành vi vào Godot.
+
+Để dựng lại từ thư mục `reels/material-study`, chạy `blender -b -P stage.py -- moon /tmp/props --props --duel`, sau đó `python duel.py /tmp/props`. Giữ các phim nguồn trong thư mục reels khi dựng. Video dùng H.264/AAC với metadata ở đầu tệp, đồng hồ hình và tiếng cùng bắt đầu từ giây 0.

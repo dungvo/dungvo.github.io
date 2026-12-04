@@ -37,6 +37,12 @@
   };
   const angleLabel = gallery.querySelector('.film-angle');
   const angle = angleLabel.querySelector('select');
+  const chapters = gallery.querySelector('.duel-chapters');
+  const duelCaption = 'An giao đấu với Chuông Tàn trên cầu đá. Bật loa để nghe ba hồi chuông và chọn từng hồi để xem lại.';
+  chapters.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+    player.currentTime = Number(button.dataset.second);
+    player.play().catch(() => {});
+  }));
   let previous = false;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let index = 0;
@@ -46,7 +52,9 @@
   function show(i, autoplay, old = false) {
     index = i;
     const choice = choices[i];
-    const original = choice.dataset.film === 'forge';
+    const duel = choice.dataset.film === 'song-dau';
+    const original = duel || choice.dataset.film === 'forge';
+    chapters.hidden = !duel;
     previous = !original && old;
     compare.hidden = original;
     angleLabel.hidden = original;
@@ -60,9 +68,9 @@
     choices.forEach((button, n) => button.setAttribute('aria-pressed', String(n === i)));
     title.textContent = choice.textContent.trim() + (previous ? ' · Bản trước' : '');
     const baseline = previous ? previousNotes[i] : angle.value === 'wide' ? wideNotes[i] : notes[i];
-    caption.textContent = surge ? (previous ? surge.priorCaption : surge.caption) : baseline;
+    caption.textContent = duel ? duelCaption : surge ? (previous ? surge.priorCaption : surge.caption) : baseline;
     player.setAttribute('aria-label', title.textContent);
-    gallery.querySelector('.film-credit').hidden = choice.dataset.film !== 'cinder';
+    gallery.querySelector('.film-credit').hidden = !(duel || choice.dataset.film === 'cinder');
     player.poster = file + '.jpg';
     player.src = file + '.mp4';
     player.playbackRate = speed;

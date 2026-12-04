@@ -138,6 +138,12 @@ def render_props():
     for blade in blades:visible(blade,False)
     bell.location=(0,0,.15);cam.location=(0,-8,2.5);aim(cam,(0,0,1.12));cam.data.ortho_scale=4.9
     sc.render.filepath=str(out/'bell.png');bpy.ops.render.render(write_still=True)
+    if '--duel' in sys.argv:
+        for part in bell.children_recursive:
+            if part.name.startswith(('Chain','Clapper')):part.hide_render=True
+        sc.render.filepath=str(out/'shell.png');bpy.ops.render.render(write_still=True)
+        visible(bell,False);bpy.data.objects['Clapper'].hide_render=False
+        sc.render.filepath=str(out/'clapper.png');bpy.ops.render.render(write_still=True)
     visible(bell,False);visible(blades[0],True)
     o=blades[0];o.scale=(1,1,1);o.location=(-.45,0,1)
     for i in range(16):
