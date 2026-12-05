@@ -21,9 +21,25 @@ function bronzeGuardian() {
   if (!ready(I.shell) || !ready(I.clapper)) return;
   const tell=b.state==='tell'?cl(b.age/b.pattern.tell):0;
   const release=b.state==='strike'?Math.exp(-5*b.age):0;
-  const angle=b.face*(.13*tell-.31*release)+cl(b.velocity/1800,-.27,.27);
+  const recoil=b.flash>0?Math.sin((1-b.flash/.16)*Math.PI)*.12*Math.sign(b.x-p.x):0;
+  const angle=recoil+b.face*(.13*tell-.31*release)+cl(b.velocity/1800,-.27,.27);
   g.save(); g.translate(b.x,b.y-8); g.rotate(angle);
   g.scale(1+.07*release,1-.07*release);
+  // The two cloth seals hang from the shoulder of the bell. Their free
+  // ends drag behind a vault, then overshoot as the bronze shell settles.
+  for(const side of [-1,1]){
+    const flutter=Math.sin(clock*4.3+side)*5;
+    const drag=cl(-b.velocity*.10,-35,35)+flutter;
+    g.save();g.translate(side*35,-121);g.scale(side,1);
+    const tip=28+side*drag, lift=Math.abs(drag)*.55;
+    g.beginPath();g.moveTo(0,0);g.bezierCurveTo(24,9,12,54,tip+17,79-lift);
+    g.lineTo(tip+7,76-lift);g.lineTo(tip+4,86-lift);
+    g.bezierCurveTo(12,67,15,25,-7,5);g.closePath();
+    g.fillStyle=b.phase===2?'#9b424b':'#573b5b';g.fill();
+    g.strokeStyle='#c6a16e';g.lineWidth=1.8;g.stroke();
+    g.beginPath();g.moveTo(6,10);g.quadraticCurveTo(18,30,16,44);g.stroke();
+    g.restore();
+  }
   const swing=.24*Math.sin(clock*4)+angle*1.8;
   g.save(); g.translate(0,-59); g.rotate(swing);
   g.drawImage(I.clapper,-15,-7,30,61); g.restore();
@@ -47,7 +63,7 @@ function watchFighter() {
   keys.delete('left'); keys.delete('right');
   if(direction)keys.add(direction>0?'right':'left');
   if((b.state==="recover" || (clock%1.45)<.32) && distance<129 && Math.abs(p.y-b.y)<108 && !tell && !strike && p.dash<=0){
-    p.face=toBoss; act('attack');
+    if(p.attack<=0 && p.missRecovery<=0){p.face=toBoss;act('attack');}
   }
   if(id==='volley' && tell) act('spirit');
   if(b.state==='recover' && distance>180) act('skill');

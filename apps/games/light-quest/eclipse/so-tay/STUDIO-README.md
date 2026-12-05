@@ -58,3 +58,7 @@ Hai tuyến di chuyển riêng điều khiển nhảy, né, đánh chéo sân v�
 Tham khảo nhịp giữ khoảng cách của trận Hornet–Lace. An có lấy đà, bước tới theo từng nhát chém và khoảng hồi kiếm. Chuông Tàn khóa điểm đáp trước khi nhảy nện, có thể nhảy qua vai An và hở sườn khi hồi sức. Vỏ chuông và dùi chuông được dựng từ mô hình trong stage.py với tùy chọn --props --duel. Hai lớp xoay độc lập theo vận tốc. Sân dùng tranh guardian-hall và nhịp cầu trong atlas ruins. Âm tổng hợp bật bằng nút trên trang.
 
 Kiểm tra trên Chromium với đồng hồ mô phỏng 120 bước/giây cho thấy hai pha, đổi phía và kết thúc trận. Kiểm tra bàn phím tiếp quản và sự kiện nút nhảy ở viewport 375 px. Chưa đo trên iPhone vật lý. Bản thử nghiệm web, chưa xuất Godot.
+
+### Điện Nguyệt · Chuyển thế kiếm
+
+An dùng hình vẽ phân lớp và các khớp chuyển động liên tục trong an-motion.js. Ba thế kiếm có đường đi bàn tay, góc kiếm và điểm dồn trọng lượng riêng. MoonArsenal lấy đường vệt từ mũi kiếm của cùng tư thế. Vạt áo trễ theo vận tốc, đầu gối gập khi hạ người, nhát đánh hụt có thời gian thu kiếm. Dải ấn trên chuông trễ theo vận tốc ngang. Chế độ xem tự đấu và cầm kiếm dùng cùng mô phỏng. Đã chạy Chromium ở tốc độ thường, chậm ×0,4, mô phỏng đủ hai pha và thử nút nhảy ở khung 375 px.

@@ -88,9 +88,7 @@ class MoonArsenal {
       this.trace(spirit,dt);
     }
     if(hero.attack>0) {
-      const swing=(1-hero.attack/.32)*2.65-1.5;
-      this.edge.x=hero.x+hero.face*(22+Math.cos(swing)*75);
-      this.edge.y=hero.y-81+Math.sin(swing)*46;
+      Object.assign(this.edge,anTip(hero));
       this.trace(this.edge,dt);
     } else this.ageTrace(this.edge,dt);
   }
