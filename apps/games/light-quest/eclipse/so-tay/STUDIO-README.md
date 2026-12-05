@@ -72,3 +72,6 @@ Dùng lại tranh An trong heroes, hero-run, hero-states và an-combo cho cả t
 
 ### Song đấu · Đổi cự ly
 An lướt xa, lùi ra biên dùng Hỏa tức, Thủy triều và tích cả hai để Hợp nhất. Điều khiển R/T/F hoặc các nút nguyên tố. Boss có Chuông đuổi bóng nổ lần lượt ba điểm rồi phát sóng, và cú giáng pha hai có hai dư chấn. Đã chạy mô phỏng tự đấu hai pha trong Chromium và thử nút Hỏa tức ở khung 375 px. Hình nguyên tố dùng flipbook thời gian thực; phim trình diễn trong Visual Lab vẫn là tài sản riêng.
+
+### Ca đèn đầu tiên · Bản truyện tương tác
+ca-den.html và ca-den.js triển khai tuyến văn học mở rộng, 10 chương theo tuyến địa danh đã có và hậu truyện. Chương 6 giải thích vùng nhật thực trong kính, chương 7 xác định người kéo chốt, chương 9 cho biết cha lên bờ nào. Lựa chọn vé và cặp thư/bản in cho hai kết quả độc lập. Lưu tiến độ đọc cục bộ, không ghi vào save Godot. truyen.html tiếp tục mô tả bản game hiện hành.
