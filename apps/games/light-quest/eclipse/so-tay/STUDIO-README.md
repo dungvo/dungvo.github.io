@@ -66,3 +66,6 @@ An dùng hình vẽ phân lớp và các khớp chuyển động liên tục tro
 ### Điện Nguyệt · Sân đấu minh họa
 
 Hai tranh gốc vigil-court.svg và vigil-warden.svg dùng cho trận tự đấu và khi cầm kiếm. Lớp sương sáng tách hai đấu thủ khỏi tháp xa. Tay cầm chuông nâng lên khi boss báo đòn; An hạ hông và ghì chân sau khi đổi hướng. Đã thử Chromium ở tốc độ thường và ×0,4, mô phỏng đến hết trận hai pha và thử nút nhảy ở khung 375 px. Bản Canvas, chưa đo trên iPhone thật.
+
+### An · Tạo hình kiếm sĩ
+Dùng lại tranh An trong heroes, hero-run, hero-states và an-combo cho cả tự đấu và cầm kiếm. Các tư thế chung đường chân, chuyển trọng tâm khi hạ người và điểm mũi kiếm theo từng hình. Thay tạo hình riêng An, giữ sân đấu và boss của lần review trước.
