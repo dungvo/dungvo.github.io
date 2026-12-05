@@ -1,5 +1,5 @@
 # MyBrain — Personal Learning Brain
-Version 0.6 · 2026-12-05 · Public-safe knowledge layer.
+Version 0.7 · 2026-12-05 · Public-safe knowledge layer.
 This folder is a portable knowledge pack, not a trained model or autonomous service. Its primary purpose is a public-safe working agreement for AI to act consistently, continue tasks across sessions and reduce repeated instructions. Cognitive models, domains and projects are supporting modules. It is not a private profile or employer data.
 Start with [AGENTS.md](AGENTS.md), then [brain.json](brain.json). Use LEARN, WORK, REFLECT, REVIEW, UPDATE. Keep personal context and authorized company context in separate private storage; never commit them here. Git is the source of truth for approved records. A compatible agent with repository access must perform updates explicitly.
 
@@ -19,3 +19,6 @@ Optional: review examples in core/review-examples.json. Each contains a concrete
 
 ## Start working
 Read START.md, then core/WORKING-AGREEMENT.md. The main product is actionable AI behavior, not a personality profile. Use workflows/SESSION-HANDOFF.md for continuity and learning/FEEDBACK-RULES.md for durable corrections. Evaluate how often the user must repeat instructions; no measured baseline yet.
+
+## Verify understanding
+See learning/RULE-AUDIT.md for seven initial traceable rules: basis, scope, AI action and acceptance test. Actual behavior remains unmeasured. Correct a rule by ID instead of repeating the entire context.

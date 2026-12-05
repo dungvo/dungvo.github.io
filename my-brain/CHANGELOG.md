@@ -12,3 +12,5 @@
 2026-12-05 — v0.5: plain-language homepage with five example-led cognitive interpretations, explicit boundaries, next steps and local review/copy workflow. No owner confirmations assumed. No browser QA or deployment verification.
 
 2026-12-05 — v0.6: working agreement first, continuation/handoff, feedback rules, behavior tests and portable start prompt. Root AGENTS.md points to Brain for compatible coding agents. Prior thinking and knowledge retained as optional reference. No automatic cross-AI loading or measured improvement.
+
+2026-12-05 — v0.7: initial seven-rule audit, explicit vs proposed scope, rule correction and change reporting. No owner confirmations or measured behavior invented.

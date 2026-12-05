@@ -22,3 +22,6 @@ Do not reduce the owner's thinking to generic labels. Explain candidate interpre
 
 ## Continuity and feedback
 Use workflows/SESSION-HANDOFF.md for project continuation and handoff. Apply learning/FEEDBACK-RULES.md to durable corrections with permission. Measure repeat-instruction rate using evaluations/WORKING-STYLE.md. Do not ask the user to repeatedly validate general personality interpretations. Prefer actionable working rules and results.
+
+## Rule traceability and verification
+For durable rules, distinguish explicit owner instruction, observed project preference, proposed generalization, and tested behavior. Maintain learning/RULE-AUDIT.md with stable IDs, safe paraphrased rationale, scope, action and acceptance test. No raw private chat. For Brain updates, report material rule diffs and unverified assumptions; never equate rule saved with rule followed. Do not request repeated confirmation of already clear instructions. Audit is initially a sample, expand only as needed.

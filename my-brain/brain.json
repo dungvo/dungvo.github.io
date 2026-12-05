@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.7.0",
   "visibility": "public-safe",
   "entrypoint": "AGENTS.md",
   "retrieval_budget_tokens": 2000,
@@ -215,6 +215,15 @@
         "benchmark"
       ],
       "path": "evaluations/WORKING-STYLE.md"
+    },
+    {
+      "topics": [
+        "audit",
+        "rule verification",
+        "hiểu đúng",
+        "rule id"
+      ],
+      "path": "learning/RULE-AUDIT.md"
     }
   ],
   "private_context": "external authorized storage only",
