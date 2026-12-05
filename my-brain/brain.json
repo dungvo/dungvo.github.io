@@ -1,5 +1,5 @@
 {
-  "version": "0.7.0",
+  "version": "0.8.0",
   "visibility": "public-safe",
   "entrypoint": "AGENTS.md",
   "retrieval_budget_tokens": 2000,
@@ -11,7 +11,10 @@
     "UPDATE",
     "THINK",
     "GROW",
-    "CONTINUE"
+    "CONTINUE",
+    "SAVE",
+    "FIND LIBRARY",
+    "EDIT LIBRARY"
   ],
   "routes": [
     {
@@ -224,6 +227,16 @@
         "rule id"
       ],
       "path": "learning/RULE-AUDIT.md"
+    },
+    {
+      "topics": [
+        "save content",
+        "my library",
+        "lưu bài",
+        "lưu ý tưởng",
+        "lưu cho selflo"
+      ],
+      "path": "library/README.md"
     }
   ],
   "private_context": "external authorized storage only",
@@ -231,5 +244,11 @@
   "core_model": "core/cognitive-model.md",
   "default_read_order": [
     "core/WORKING-AGREEMENT.md"
-  ]
+  ],
+  "library": {
+    "path": "library/items.json",
+    "instructions": "library/README.md",
+    "independent_of_brain_rules": true,
+    "auto_promote": false
+  }
 }

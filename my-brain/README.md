@@ -1,5 +1,5 @@
 # MyBrain — Personal Learning Brain
-Version 0.7 · 2026-12-05 · Public-safe knowledge layer.
+Version 0.8 · 2026-12-05 · Public-safe knowledge layer.
 This folder is a portable knowledge pack, not a trained model or autonomous service. Its primary purpose is a public-safe working agreement for AI to act consistently, continue tasks across sessions and reduce repeated instructions. Cognitive models, domains and projects are supporting modules. It is not a private profile or employer data.
 Start with [AGENTS.md](AGENTS.md), then [brain.json](brain.json). Use LEARN, WORK, REFLECT, REVIEW, UPDATE. Keep personal context and authorized company context in separate private storage; never commit them here. Git is the source of truth for approved records. A compatible agent with repository access must perform updates explicitly.
 
@@ -22,3 +22,6 @@ Read START.md, then core/WORKING-AGREEMENT.md. The main product is actionable AI
 
 ## Verify understanding
 See learning/RULE-AUDIT.md for seven initial traceable rules: basis, scope, AI action and acceptance test. Actual behavior remains unmeasured. Correct a rule by ID instead of repeating the entire context.
+
+## My Library — separate from the Brain
+Open https://dungvo.github.io/my-brain/library/ to read saved ideas, stories, articles, Selflo drafts and interesting knowledge. Read library/README.md for the SAVE workflow. The collection does not represent beliefs, rules or verified knowledge. Public-safe only pending private migration.
