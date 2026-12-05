@@ -14,3 +14,5 @@
 2026-12-05 — v0.6: working agreement first, continuation/handoff, feedback rules, behavior tests and portable start prompt. Root AGENTS.md points to Brain for compatible coding agents. Prior thinking and knowledge retained as optional reference. No automatic cross-AI loading or measured improvement.
 
 2026-12-05 — v0.7: initial seven-rule audit, explicit vs proposed scope, rule correction and change reporting. No owner confirmations or measured behavior invented.
+
+2026-12-05 — v0.8: independent My Library collection, category/status/search reader, canonical JSON and SAVE/FIND/EDIT workflow. Empty initial collection; no fabricated saved content. Public-safe only, private migration pending.
