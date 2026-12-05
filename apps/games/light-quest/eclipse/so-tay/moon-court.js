@@ -61,6 +61,16 @@ function watchFighter() {
   const toBoss=Math.sign(b.x-p.x)||1, distance=Math.abs(b.x-p.x);
   const tell=b.state==='tell', strike=b.state==='strike', id=b.pattern.id;
   let direction=distance>108?toBoss:0;
+  const rally=clock%9;
+  if(rally>5 && rally<7.4){
+    const edge=b.x>W/2?70:W-70;
+    direction=Math.abs(edge-p.x)>24?Math.sign(edge-p.x):0;
+    if(distance>130)act('fire');
+  }
+  if(distance>110 && b.state==='tell')act('tide');
+  if(b.phase===2 && b.state==='recover')act('fusion');
+  if(distance<380 && rally<.16)act('skill');
+  if(distance<220 && b.phase===2)act('spirit');
   if(tell && id==='sweep' && distance<180) direction=-toBoss;
   if(tell && b.age>b.pattern.tell*.78 && ['slam','sweep','ultimate'].includes(id)) act('jump');
   if(shots.some(s=>Math.abs(s.x-p.x)<95 && (s.x-p.x)*s.vx<0)) act('jump');

@@ -69,3 +69,6 @@ Hai tranh gốc vigil-court.svg và vigil-warden.svg dùng cho trận tự đấ
 
 ### An · Tạo hình kiếm sĩ
 Dùng lại tranh An trong heroes, hero-run, hero-states và an-combo cho cả tự đấu và cầm kiếm. Các tư thế chung đường chân, chuyển trọng tâm khi hạ người và điểm mũi kiếm theo từng hình. Thay tạo hình riêng An, giữ sân đấu và boss của lần review trước.
+
+### Song đấu · Đổi cự ly
+An lướt xa, lùi ra biên dùng Hỏa tức, Thủy triều và tích cả hai để Hợp nhất. Điều khiển R/T/F hoặc các nút nguyên tố. Boss có Chuông đuổi bóng nổ lần lượt ba điểm rồi phát sóng, và cú giáng pha hai có hai dư chấn. Đã chạy mô phỏng tự đấu hai pha trong Chromium và thử nút Hỏa tức ở khung 375 px. Hình nguyên tố dùng flipbook thời gian thực; phim trình diễn trong Visual Lab vẫn là tài sản riêng.
