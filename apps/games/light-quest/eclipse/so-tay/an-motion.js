@@ -34,6 +34,12 @@ function jointLine(x,y,tx,ty,length,bend,thickness,color){
 function advanceAn(dt,previousY){
   const m=p.motion;
   const speed=Math.abs(p.vx);
+  if(m.intent!==p.face && p.y>=F-1 && !p.dash){
+    m.pivot=.20;
+    m.anchor=p.x+(m.intent||p.face)*12;
+  }
+  m.intent=p.face;
+  m.pivot=Math.max(0,m.pivot-dt);
   m.stride+=dt*speed/17;
   m.gait+=(cl(speed/170)*(p.y>=F-.1 && !p.attack && !p.dash?1:0)-m.gait)*(1-Math.exp(-dt*18));
   m.facing+=(p.face-m.facing)*(1-Math.exp(-dt*24));
@@ -44,7 +50,7 @@ function advanceAn(dt,previousY){
 }
 function bodyOffset(hero){
   const m=hero.motion;
-  return 6*m.land+Math.abs(Math.sin(m.stride))*2*m.gait+
+  return 7*Math.sin(Math.PI*m.pivot/.20)+6*m.land+Math.abs(Math.sin(m.stride))*2*m.gait+
     (hero.dash>0?9:0)+1.3*Math.sin(clock*3);
 }
 function anTip(hero){
@@ -61,7 +67,11 @@ function drawHero(){
   g.scale(facing*(.61+.39*Math.abs(m.facing)),1);
   for(const side of [-1,1]){
     const phase=m.stride+(side>0?Math.PI:0);
-    const foot=side*(13+Math.abs(shift)*.38)+Math.sin(phase)*21*m.gait+side*air*9;
+    let foot=side*(13+Math.abs(shift)*.38)+Math.sin(phase)*21*m.gait+side*air*9;
+    if(side<0 && m.pivot>0){
+      const planted=cl((m.anchor-p.x)/facing,-29,29);
+      foot+=(planted-foot)*Math.sin(Math.PI*m.pivot/.20);
+    }
     const height=-3-Math.max(0,Math.cos(phase))*13*m.gait-air*(side>0?26:9);
     jointLine(lean*.4,-40+bob,foot,height-4,23,-1,side>0?8:7,side>0?'#48516f':'#262b47');
     g.save();g.translate(foot,height);
@@ -80,11 +90,13 @@ function drawHero(){
   paintAn('M-5 -5 L7 1 L-3 20 L-8 17Z','#658b95');
   paintAn('M-10 16 L9 12 L10 17 L-11 21Z','#dcaa70');
   // Face, swept hair, collar and crescent clasp.
+  g.save();g.translate(4,-12);g.scale(1-.24*Math.sin(Math.PI*m.pivot/.20),1);g.translate(-4,12);
   paintAn('M-7 -25 Q-6 -37 6 -35 Q18 -33 16 -22 L19 -18 L15 -17 Q12 -5 4 -6 L-3 -11Z','#e8bc9e','#392d43');
   paintAn('M-11 -15 Q-21 -19 -20 -31 L-14 -28 Q-16 -42 -4 -43 L-6 -47 Q10 -47 17 -36 L21 -32 Q15 -30 10 -33 Q6 -25 -2 -21 L1 -28 Q-4 -24 -5 -13Z','#28243b','#b69da5');
   paintAn('M-12 -31 Q-7 -43 9 -39 Q0 -39 -9 -30Z','#75617c');
   paintAn('M8 -23 L15 -24 L12 -21Z','#34273e');
-  paintAn('M-11 -9 Q-2 -5 12 -12 L13 -6 L4 2 L-9 -2Z','#b2c7c4');
+  g.restore();
+  paintAn('M-11 -9 Q-2 -5 12 -12 L13 -6 L4 2 L-9 -2Z','#ffa979');
   paintAn('M-8 -3 Q-12 7 -4 7 Q1 7 2 4 Q-1 13 -9 10 Q-16 6 -8 -3Z','#f7ce80');
   g.restore();
   jointLine(lean+4,-72,handX,handY,24,1,7,'#485269');

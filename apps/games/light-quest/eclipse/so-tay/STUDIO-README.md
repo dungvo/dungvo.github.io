@@ -62,3 +62,7 @@ Kiểm tra trên Chromium với đồng hồ mô phỏng 120 bước/giây cho t
 ### Điện Nguyệt · Chuyển thế kiếm
 
 An dùng hình vẽ phân lớp và các khớp chuyển động liên tục trong an-motion.js. Ba thế kiếm có đường đi bàn tay, góc kiếm và điểm dồn trọng lượng riêng. MoonArsenal lấy đường vệt từ mũi kiếm của cùng tư thế. Vạt áo trễ theo vận tốc, đầu gối gập khi hạ người, nhát đánh hụt có thời gian thu kiếm. Dải ấn trên chuông trễ theo vận tốc ngang. Chế độ xem tự đấu và cầm kiếm dùng cùng mô phỏng. Đã chạy Chromium ở tốc độ thường, chậm ×0,4, mô phỏng đủ hai pha và thử nút nhảy ở khung 375 px.
+
+### Điện Nguyệt · Sân đấu minh họa
+
+Hai tranh gốc vigil-court.svg và vigil-warden.svg dùng cho trận tự đấu và khi cầm kiếm. Lớp sương sáng tách hai đấu thủ khỏi tháp xa. Tay cầm chuông nâng lên khi boss báo đòn; An hạ hông và ghì chân sau khi đổi hướng. Đã thử Chromium ở tốc độ thường và ×0,4, mô phỏng đến hết trận hai pha và thử nút nhảy ở khung 375 px. Bản Canvas, chưa đo trên iPhone thật.

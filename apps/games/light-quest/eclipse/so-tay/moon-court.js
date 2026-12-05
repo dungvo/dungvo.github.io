@@ -3,13 +3,7 @@ function courtBackdrop() {
   const drift = (p.x + b.x - W) * .025;
   g.fillStyle = '#111223';
   g.fillRect(-12, -12, W+24, H+24);
-  if (ready(I.hall)) g.drawImage(I.hall, -24-drift, -38, W+48, H+48);
-  const pool = g.createLinearGradient(0,F-6,0,H);
-  pool.addColorStop(0,'#191a32'); pool.addColorStop(1,'#101320');
-  g.fillStyle=pool; g.fillRect(0,F,W,H-F);
-  if (ready(I.ruins)) {
-    for (let i=-1;i<4;i++) g.drawImage(I.ruins,483,101,234,135,312*i,F-9,316,176);
-  }
+  if (ready(I.hall)) g.drawImage(I.hall,-20-drift,0,1000,H);
   for (let i=0;i<33;i++) {
     const u=(clock*(4+i%4)+i*47)%W;
     const y=(clock*(3+i%3)+i*81)%(F-20);
@@ -40,10 +34,23 @@ function bronzeGuardian() {
     g.beginPath();g.moveTo(6,10);g.quadraticCurveTo(18,30,16,44);g.stroke();
     g.restore();
   }
+  // The casting arm lifts a handbell before a strike. Its wrist trails
+  // the shoulder on release; both use the same attack clock as the hit.
+  g.save();g.scale(b.face,1);g.translate(44,-75);
+  g.rotate(-.32-tell*.98+release*.95);
+  g.fillStyle='#3a3045';g.strokeStyle='#242031';g.lineWidth=3;
+  g.beginPath();g.moveTo(-12,-8);g.quadraticCurveTo(12,-18,28,-5);
+  g.lineTo(52,-26);g.lineTo(59,-17);g.lineTo(32,12);
+  g.quadraticCurveTo(13,16,-10,6);g.closePath();g.fill();g.stroke();
+  g.translate(55,-23);g.rotate(.23+release*.37);
+  g.fillStyle='#b78c69';g.fillRect(-3,-20,6,28);
+  g.beginPath();g.moveTo(-7,0);g.quadraticCurveTo(-9,15,-18,20);
+  g.quadraticCurveTo(0,29,18,20);g.quadraticCurveTo(8,12,7,0);
+  g.closePath();g.fill();g.stroke();g.restore();
   const swing=.24*Math.sin(clock*4)+angle*1.8;
   g.save(); g.translate(0,-59); g.rotate(swing);
   g.drawImage(I.clapper,-15,-7,30,61); g.restore();
-  g.drawImage(I.shell,-91,-150,182,135);
+  g.drawImage(I.shell,-100,-155,200,176);
   if(b.phase===2 || tell>0 || b.flash>0){
     g.globalCompositeOperation='lighter';
     light(0,-32,50,b.flash>0?'#fff4d3b0':'#ff91356b',.28+tell*.72+(b.flash>0?.7:0));
