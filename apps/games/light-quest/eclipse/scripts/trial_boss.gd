@@ -15,6 +15,11 @@ var tell_origin := Vector2.ZERO
 var charge_direction := 1
 var dodges := 0
 
+const DASH_STRIKE_SECONDS := 0.38
+
+func _dash_strike_speed() -> float:
+    return 370.0 if trial == 1 else 285.0
+
 func _ready() -> void:
     super._ready()
     hp = max_hp
@@ -58,7 +63,7 @@ func step(delta: float, game: Node2D) -> void:
             if clock <= 0: _begin_strike(game)
         "strike":
             if move_name in ["rush", "pounce"]:
-                velocity.x = charge_direction * (370.0 if trial == 1 else 285.0)
+                velocity.x = charge_direction * _dash_strike_speed()
             else:
                 velocity.x = 0
             if move_name in ["cleave", "rush", "pounce"]:
@@ -120,7 +125,7 @@ func _melee_area() -> Rect2:
     return Rect2(Vector2(0 if charge_direction > 0 else -reach, -28), Vector2(reach, 89))
 
 func _begin_strike(game: Node2D) -> void:
-    _set_state("strike", 0.38 if move_name in ["rush", "pounce"] else 0.22)
+    _set_state("strike", DASH_STRIKE_SECONDS if move_name in ["rush", "pounce"] else 0.22)
     dealt_strike = false
     if move_name == "volley":
         var angles := [-0.3, 0.0, 0.3] if phase_two else [-0.18, 0.18]
@@ -160,6 +165,15 @@ func reset_encounter() -> void:
     phase_two = false
     awake = false
     combo_left = 0
+    action_count = 0
+    retreat_count = 0
+    dodges = 0
+    attacks_seen.clear()
+    move_name = ""
+    ranged_action = false
+    dealt_strike = false
+    flash = 0.0
+    phase_flash = 0.0
     dodge_cooldown = 1.5
     modulate.a = 1
     _set_state("patrol", 0.6)
@@ -186,8 +200,8 @@ func _draw() -> void:
             draw_arc(at, 58, 0, TAU, 32, tint, 2, true)
         elif move_name in ["rush", "pounce"]:
             var reach := 116.0 if trial == 0 else 86.0
-            var run := 285.0 if move_name == "rush" else 370.0
-            var extent := reach + minf(run*0.38, arena.y-position.x if charge_direction > 0 else position.x-arena.x)
+            var run := _dash_strike_speed()
+            var extent := reach + minf(run * DASH_STRIKE_SECONDS, arena.y-position.x if charge_direction > 0 else position.x-arena.x)
             var y := 29.0
             draw_line(Vector2(0,y), Vector2(charge_direction*extent,y), Color("#30182d99"), 8, true)
             for i in range(1,5):
