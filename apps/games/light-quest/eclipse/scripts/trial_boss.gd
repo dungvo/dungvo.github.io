@@ -40,6 +40,7 @@ func step(delta: float, game: Node2D) -> void:
     clock = maxf(0, clock - delta)
     velocity.y += 1140.0 * delta
     var target: Vector2 = game.hero.position - position
+    var previous_state := state
     match state:
         "patrol":
             facing = 1 if target.x >= 0 else -1
@@ -96,7 +97,7 @@ func step(delta: float, game: Node2D) -> void:
     velocity.x /= time_factor
     position.x = clampf(position.x, arena.x, arena.y)
     _pose(sin(game.visual_clock * 11) * 0.035 if state in ["patrol", "evade"] else 0.0)
-    if state in ["tell", "strike", "phase"]: queue_redraw()
+    if state != previous_state or state in ["tell", "strike", "phase"]: queue_redraw()
 
 func _choose_attack(game: Node2D, target: Vector2) -> void:
     action_count += 1
@@ -177,6 +178,7 @@ func reset_encounter() -> void:
     dodge_cooldown = 1.5
     modulate.a = 1
     _set_state("patrol", 0.6)
+    queue_redraw()
 
 func _draw() -> void:
     if state == "dead": return
@@ -201,7 +203,8 @@ func _draw() -> void:
         elif move_name in ["rush", "pounce"]:
             var reach := 116.0 if trial == 0 else 86.0
             var run := _dash_strike_speed()
-            var extent := reach + minf(run * DASH_STRIKE_SECONDS, arena.y-position.x if charge_direction > 0 else position.x-arena.x)
+            var available := maxf(0.0, arena.y-position.x if charge_direction > 0 else position.x-arena.x)
+            var extent := reach + minf(run * DASH_STRIKE_SECONDS, available)
             var y := 29.0
             draw_line(Vector2(0,y), Vector2(charge_direction*extent,y), Color("#30182d99"), 8, true)
             for i in range(1,5):
