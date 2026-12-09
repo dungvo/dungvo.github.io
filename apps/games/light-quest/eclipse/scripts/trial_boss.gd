@@ -35,6 +35,7 @@ func step(delta: float, game: Node2D) -> void:
         return
     if not awake: return
     flash = maxf(0, flash - delta)
+    var had_phase_flash := phase_flash > 0.0
     phase_flash = maxf(0, phase_flash - delta)
     dodge_cooldown = maxf(0, dodge_cooldown - delta)
     clock = maxf(0, clock - delta)
@@ -81,6 +82,7 @@ func step(delta: float, game: Node2D) -> void:
                     charge_direction = 1 if game.hero.position.x > position.x else -1
                     facing = charge_direction
                     move_name = "cleave" if trial == 0 else "pounce"
+                    velocity.x = 0
                     _set_state("tell", 0.52)
                 else:
                     _set_state("recover", 0.95 if not phase_two else 0.72)
@@ -97,7 +99,7 @@ func step(delta: float, game: Node2D) -> void:
     velocity.x /= time_factor
     position.x = clampf(position.x, arena.x, arena.y)
     _pose(sin(game.visual_clock * 11) * 0.035 if state in ["patrol", "evade"] else 0.0)
-    if state != previous_state or state in ["tell", "strike", "phase"]: queue_redraw()
+    if state != previous_state or state in ["tell", "strike", "phase"] or had_phase_flash: queue_redraw()
 
 func _choose_attack(game: Node2D, target: Vector2) -> void:
     action_count += 1
@@ -115,6 +117,8 @@ func _choose_attack(game: Node2D, target: Vector2) -> void:
                 game.emit_impact(position, Color("#b6a1ff"))
                 goal_direction = (game.hero.position - position).normalized()
                 facing = 1 if goal_direction.x > 0 else -1
+    charge_direction = facing
+    velocity.x = 0
     attacks_seen[move_name] = true
     ranged_action = move_name == "volley"
     combo_left = 1 if phase_two and move_name in ["cleave", "pounce"] else 0
