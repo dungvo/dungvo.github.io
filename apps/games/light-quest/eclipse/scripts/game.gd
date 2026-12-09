@@ -1023,6 +1023,11 @@ func _respawn() -> void:
     burst_time = 0
     burst_hits.clear()
     attack_buffer = 0.0
+    attack_cooldown = 0.0
+    combo_step = 0
+    combo_window = 0.0
+    counter_time = 0.0
+    counter_target = null
     jump_buffer_clock = 0.0
     for bolt in bolts:
         if is_instance_valid(bolt): bolt.queue_free()
