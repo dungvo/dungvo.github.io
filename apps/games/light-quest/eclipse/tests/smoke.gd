@@ -110,7 +110,14 @@ func _run() -> void:
     boss.dodges = 2
     boss.attacks_seen["cleave"] = true
     boss.dealt_strike = true
+    game.attack_cooldown = 0.4
+    game.attack_buffer = 0.12
+    game.combo_step = 2
+    game.combo_window = 0.5
+    game.counter_time = 0.3
+    game.counter_target = boss
     game._respawn()
+    if not ensure(game.attack_cooldown == 0.0 and game.attack_buffer == 0.0 and game.combo_step == 0 and game.combo_window == 0.0 and game.counter_time == 0.0 and game.counter_target == null, "retry clears player combo and counter state"): return
     if not ensure(boss.action_count == 0 and boss.dodges == 0 and boss.attacks_seen.is_empty() and not boss.dealt_strike, "retry clears previous encounter decisions"): return
     if not ensure(boss.hp == boss.max_hp and not boss.phase_two and not boss.awake and game.hero.position == game.checkpoint and game.bolts.is_empty(), "death resets encounter and returns to checkpoint"): return
     # All three secrets are one-shot; fragment and checkpoint progress survive reload.
