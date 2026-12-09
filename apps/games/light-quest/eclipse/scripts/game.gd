@@ -1098,6 +1098,7 @@ func _resolve_attack() -> void:
     flourish.play(Flourish.SWEEP, reach.get_center() + Vector2.UP * 6, attack_facing, reach.size.x, tilt)
     var space := get_world_2d().direct_space_state
     var landed := false
+    var counter_landed := false
     for hit in Combat.overlapping(space, reach, Combat.HOSTILE_HURT):
         var area: Area2D = hit.collider
         var shape: CollisionShape2D = area.get_child(0)
@@ -1115,10 +1116,14 @@ func _resolve_attack() -> void:
             counter_time=0
             _burst(point,Color("#adffe4"),17,175)
         foe.take_hit((2 if counter else 0) + (2 if combo_step == 3 else 1) + bonus + airborne, self, point)
-        landed = landed or foe.hp < hp_before
+        var damaged: bool = foe.hp < hp_before
+        landed = landed or damaged
+        counter_landed = counter_landed or (counter and damaged)
     if landed:
-        strike_emphasis = 0.145 if combo_step == 3 else 0.102
-        sound.play_cue("contact", 0.81 if combo_step == 3 else 1.05)
+        # Accent confirmed hits only; keep simulation and input timing unchanged.
+        strike_emphasis = 0.18 if counter_landed else (0.145 if combo_step == 3 else 0.102)
+        shake_time = maxf(shake_time, 0.15 if counter_landed else (0.12 if combo_step == 3 else 0.09))
+        sound.play_cue("contact", 0.72 if counter_landed else (0.81 if combo_step == 3 else 1.05))
 
 func _skill() -> void:
     if not started or dialogue.visible or shield_cooldown > 0 or death_time > 0: return
