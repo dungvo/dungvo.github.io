@@ -46,7 +46,8 @@ func _draw() -> void:
         var rect := Rect2(-width * 0.5, -height * 0.5, width, height)
         draw_set_transform(at, event.tilt * event.direction, Vector2(event.direction, 1))
         var fade := 1.0 - smoothstep(0.70, 1.0, time)
-        var blend := smoothstep(0.35, 1.0, frame - index)
+        # The last atlas frame has no successor; preserve its opacity until fade-out.
+        var blend := smoothstep(0.35, 1.0, frame - index) if index < 3 else 0.0
         draw_texture_rect_region(SHEET, rect, Rect2(Vector2(index,row)*cell,cell), Color(Color.WHITE, fade*(1-blend)))
         if blend > 0 and index < 3:
             draw_texture_rect_region(SHEET, rect, Rect2(Vector2(index+1,row)*cell,cell), Color(Color.WHITE, fade*blend))
