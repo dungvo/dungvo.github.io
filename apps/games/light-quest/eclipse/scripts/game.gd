@@ -1112,11 +1112,12 @@ func _resolve_attack() -> void:
         var foe: CharacterBody2D = area.get_parent()
         var hp_before: int = foe.hp
         var counter:=counter_time>0 and foe==counter_target
-        if counter:
-            counter_time=0
-            _burst(point,Color("#adffe4"),17,175)
         foe.take_hit((2 if counter else 0) + (2 if combo_step == 3 else 1) + bonus + airborne, self, point)
         var damaged: bool = foe.hp < hp_before
+        if counter and damaged:
+            counter_time = 0.0
+            counter_target = null
+            _burst(point,Color("#adffe4"),17,175)
         landed = landed or damaged
         counter_landed = counter_landed or (counter and damaged)
     if landed:
