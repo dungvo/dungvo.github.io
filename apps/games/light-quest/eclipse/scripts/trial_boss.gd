@@ -99,7 +99,7 @@ func step(delta: float, game: Node2D) -> void:
     velocity.x /= time_factor
     position.x = clampf(position.x, arena.x, arena.y)
     _pose(sin(game.visual_clock * 11) * 0.035 if state in ["patrol", "evade"] else 0.0)
-    if state != previous_state or state in ["tell", "strike", "phase"] or had_phase_flash: queue_redraw()
+    if state != previous_state or state in ["tell", "strike", "phase", "recover"] or had_phase_flash: queue_redraw()
 
 func _choose_attack(game: Node2D, target: Vector2) -> void:
     action_count += 1
@@ -211,6 +211,10 @@ func _draw() -> void:
             var extent := reach + minf(run * DASH_STRIKE_SECONDS, available)
             var y := 29.0
             draw_line(Vector2(0,y), Vector2(charge_direction*extent,y), Color("#30182d99"), 8, true)
+            if trial == 1 and move_name == "pounce":
+                # Mark the end of the dash travel separately from the attack reach.
+                var travel_end := charge_direction * minf(run * DASH_STRIKE_SECONDS, available)
+                draw_line(Vector2(travel_end,y-13), Vector2(travel_end,y+8), tint, 3, true)
             for i in range(1,5):
                 var x := charge_direction * extent * i / 4
                 draw_polyline(PackedVector2Array([Vector2(x-charge_direction*9,y-6), Vector2(x,y), Vector2(x-charge_direction*9,y+6)]), tint, 2.5, true)
@@ -229,6 +233,15 @@ func _draw() -> void:
         draw_set_transform(Vector2.ZERO)
     if state == "recover" and trial == 0:
         draw_arc(Vector2(0,-36), 10, 0, PI, 14, Color("#9eeac9"), 2.5, true)
+    if state == "recover" and trial == 1:
+        # A shrinking ring signals the actual remaining punish window, not a new hitbox.
+        var remaining := clampf(clock / (0.72 if phase_two else 0.95), 0.0, 1.0)
+        draw_set_transform(Vector2.ZERO, 0, Vector2.ONE / scale)
+        var marker := Vector2(0, -58)
+        draw_arc(marker, 12, 0, TAU, 32, Color("#263348"), 4, true)
+        if remaining > 0.0:
+            draw_arc(marker, 12, -PI * 0.5, -PI * 0.5 + TAU * remaining, 32, Color("#9eeac9"), 3, true)
+        draw_set_transform(Vector2.ZERO)
     if state == "strike" and move_name == "cleave":
         var angle := 0.0 if facing > 0 else PI
         draw_arc(Vector2.ZERO, 110, angle - 0.4, angle + 0.8, 32, Color("#ffe2c9"), 8, true)
