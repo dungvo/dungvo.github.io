@@ -38,6 +38,9 @@ var well_open := false
 var well_chart := false
 var watch_open := false
 var watch_report := false
+var bells_open := false
+var shuttle_found := false
+var thread_tied := false
 
 func known(kind: String) -> bool:
     return int(kills.get(kind, 0)) > 0
@@ -72,7 +75,8 @@ func feed(index: int, core: bool) -> bool:
 func save_state() -> Dictionary:
     return {"kills":kills.duplicate(), "trophies":trophies.duplicate(), "sparks":sparks, "cores":cores,
         "walks":walks.duplicate(), "charge":charge.duplicate(), "loft":loft_open, "letter":letter, "ink":second_ink,
-        "survey":survey.duplicate(), "well_open":well_open, "well_chart":well_chart, "watch_open":watch_open, "watch_report":watch_report}
+        "survey":survey.duplicate(), "well_open":well_open, "well_chart":well_chart, "watch_open":watch_open, "watch_report":watch_report,
+        "bells_open":bells_open, "shuttle_found":shuttle_found, "thread_tied":thread_tied}
 
 func restore(data: Dictionary) -> void:
     kills.clear()
@@ -103,3 +107,6 @@ func restore(data: Dictionary) -> void:
             if key in records: survey.append(key)
     watch_open = known("mage") and data.get("watch_open", false) == true
     watch_report = watch_open and data.get("watch_report", false) == true
+    bells_open = data.get("bells_open", false) == true
+    shuttle_found = bells_open and data.get("shuttle_found", false) == true
+    thread_tied = shuttle_found and data.get("thread_tied", false) == true

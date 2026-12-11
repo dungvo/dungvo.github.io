@@ -19,6 +19,7 @@ static func entries(g,tab: int) -> Array:
             for i in 8: rows.append([posts.Book.PEOPLE[i]+" · "+posts.Book.JOBS[i],i in posts.tools])
             for i in 3: rows.append(["Di vật · "+g.trials.routes.TITLES[i],g.trials.routes.claimed[i]])
             rows.append_array([["Sổ ghe trên cầu gió",sky[0].wind_book],["Gia cố cầu cho Bà Lam",coast.get("repaired",false)],["Ống tên trên sào",sea.quiver]])
+            rows.append(["Dây báo ghe · Mang con thoi tới cọc chẻ ở Rừng Vọng" if echoes.shuttle_found else "Dây báo ghe · Tìm nắp đồng đầu Làng Trăng", echoes.thread_tied])
         2:
             rows=[["Sáp thư trên mái làng",echoes.second_ink],["Sổ gác trong rừng",echoes.watch_report],["Giếng Bản Đồ",echoes.well_chart],["Tấm vải đo dòng","lens" in echoes.survey],["Lá buồm ở giàn ươm",sky[1].grove_sail],["Hành khách dưới song sắt",sea.ticket]]
         3:

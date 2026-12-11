@@ -793,6 +793,7 @@ func _physics_process(delta:float) -> void:
         hero.position.y = maxf(hero.position.y, -225)
     var fall_limit := 895 if sky.in_tide_vault(hero.position) else (830 if time_mode else 620)
     if trials.active and is_instance_valid(trials.routes.survey) and trials.routes.survey.below: fall_limit = 1040
+    if trials.active and is_instance_valid(trials.routes.mud_bells) and trials.routes.mud_bells.inside: fall_limit = 1050
     if hero.position.y > fall_limit: _respawn()
     var room := mini(6, int(hero.position.x/ROOM_W))
     if room != last_room:
@@ -1012,6 +1013,8 @@ func _respawn() -> void:
         trials.routes.survey.below = false
         cam.position.y = -142
         cam.limit_bottom = 600
+    if trials.active and is_instance_valid(trials.routes.mud_bells) and trials.routes.mud_bells.inside:
+        trials.routes.mud_bells.reset_room()
     hero.position = checkpoint
     hero.velocity = Vector2.ZERO
     i_frames = 1.0

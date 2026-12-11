@@ -4,6 +4,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 
 folder = pathlib.Path('build/web')
 sha = os.environ['GITHUB_SHA']
@@ -19,9 +20,12 @@ config['mainPack'] = pack
 config['fileSizes'][pack] = config['fileSizes'].pop('index.pck')
 html = html[:match.start(1)] + json.dumps(config, separators=(',', ':')) + html[match.end(1):]
 html_path.write_text(html)
+reader = folder / 'truyen' / 'index.html'
+reader.parent.mkdir(exist_ok=True)
+shutil.copyfile('truyen/index.html', reader)
 info = {'engine': '4.4.1.stable.official.49a5bc7b6', 'source_sha': sha,
-        'release': 'eclipse-1.0.2-ghe-goi-den', 'main_pack': pack,
-        'files': {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-                  for p in folder.iterdir() if p.is_file() and p.name != 'build-info.json'}}
+        'release': 'eclipse-buong-chuong-bun', 'main_pack': pack,
+        'files': {p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                  for p in folder.rglob('*') if p.is_file() and p.name != 'build-info.json'}}
 (folder / 'build-info.json').write_text(json.dumps(info, indent=2) + '\n')
 print(f'Export sealed: {pack}')

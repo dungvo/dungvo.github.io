@@ -51,6 +51,9 @@ jobs:
           grep -q 'ECLIPSE ECHOES PASS' echoes.log
           timeout 45s godot --headless --fixed-fps 60 --script res://tests/forest_watch_test.gd 2>&1 | tee forest-watch.log
           grep -q 'ECLIPSE FOREST WATCH PASS' forest-watch.log
+          timeout 75s godot --headless --fixed-fps 60 --script res://tests/mud_bells_test.gd 2>&1 | tee mud-bells.log
+          grep -q "ECLIPSE MUD BELLS PASS" mud-bells.log
+          ! grep -Eq "SCRIPT ERROR|ERROR:" mud-bells.log
           timeout 45s godot --headless --fixed-fps 60 --script res://tests/map_well_test.gd 2>&1 | tee map-well.log
           grep -q 'ECLIPSE MAP WELL PASS' map-well.log
           timeout 45s godot --headless --fixed-fps 60 --script res://tests/bell_walk_test.gd 2>&1 | tee bell-walk.log

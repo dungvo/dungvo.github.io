@@ -232,6 +232,7 @@ async function run() {
             await require('./garden_web.cjs')({page, base, mobile, tap, at, evidence});
             await require('./wick_web.cjs')({page,base,mobile,tap});
             await require('./sea_web.cjs')({page,base,mobile,tap,at});
+            await require('./mud_bells_web.cjs')({page,base,mobile,tap,at,evidence});
             assert.deepEqual(errors, [], 'no browser or Godot runtime errors');
             await context.close();
         }

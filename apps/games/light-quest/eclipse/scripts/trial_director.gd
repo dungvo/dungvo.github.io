@@ -242,6 +242,7 @@ func interact() -> bool:
             var line := "Tín luồn sợi chỉ qua lỗ kim cuối. Linh buộc đầu kia lên mũi ghe. Từ nay, hai chị em giữ ca đèn của cha."
             if game.sea.ticket: line += " Người mẹ trên chuyến ghe cuối đặt tấm vé cũ vào tay Linh."
             if game.echoes.letter and game.echoes.well_chart: line += " Người từ lạch giếng treo thêm đèn lên mái chợ."
+            if game.echoes.thread_tied: line += " Trên dây báo ghe, cờ của ông Miên vừa mở. Tín mang thêm một chén cơm ra bến."
             game.dialogue_label.text = "Bến đoàn tụ\n"+line+"\nE · Trở lại làng"
             game._show_dialogue(true)
             return true
@@ -392,6 +393,7 @@ func suspend() -> void:
 func update_hud() -> void:
     if not active: return
     game.chapter.text = TITLES[selected]
+    if is_instance_valid(routes.mud_bells) and routes.mud_bells.inside: game.chapter.text = "Buồng Chuông Bùn"
     if is_instance_valid(routes.survey) and routes.survey.below:
         game.chapter.text = game.atlas.Atlas.names(2)[game.atlas.current_room()]
     if game.echo_active() and is_instance_valid(routes.bell_walk) and routes.bell_walk.unlocked and game.atlas.current_room() == 5:
@@ -402,6 +404,7 @@ func update_hud() -> void:
     if game.story_mode:
         game.light_status.text = ""
         objective.text = ("E · Thợ Lưu Giữ" if not game.met_npc and selected == 0 else ("%d / 2 mảnh ấn" % sigils if sigils < 2 else "")) if not wins[selected] else ""
+        if is_instance_valid(routes.mud_bells) and routes.mud_bells.inside: objective.text = ""
     else:
         game.light_status.text = "Đã giải phóng" if wins[selected] else "Khám phá / đấu trường"
         objective.text = ("Gặp Thợ Lưu Giữ · E" if selected == 0 and not game.met_npc else ("Thu mảnh ấn %d/2 · E gần pha lê" % sigils if sigils < 2 else "Đánh bại " + BOSS_NAMES[selected]))
