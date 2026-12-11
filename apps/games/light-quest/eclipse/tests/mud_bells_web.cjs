@@ -12,10 +12,14 @@ module.exports = async function mudBellsWeb({page, base, mobile, at, tap, eviden
         tap(458,495)
     ]);
     await reader.getByRole('heading', {name:'Dây báo ghe'}).waitFor();
-    const details = reader.locator('details');
+    const details = reader.locator('#chuong-2');
     assert.equal(await details.getAttribute('open'), null);
-    await reader.locator('summary').click();
+    await details.locator('summary').click();
     await reader.getByRole('heading', {name:'Người chờ bằng tay'}).waitFor();
+    const cave = reader.locator("#chuong-3");
+    assert.equal(await cave.getAttribute("open"), null);
+    await cave.locator("summary").click();
+    await reader.getByRole("heading", {name:"Một dòng nước không tên"}).waitFor();
     assert(await reader.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await reader.close();
     await page.bringToFront();

@@ -22,6 +22,7 @@ static func entries(g,tab: int) -> Array:
             rows.append(["Dây báo ghe · Mang con thoi tới cọc chẻ ở Rừng Vọng" if echoes.shuttle_found else "Dây báo ghe · Tìm nắp đồng đầu Làng Trăng", echoes.thread_tied])
         2:
             rows=[["Sáp thư trên mái làng",echoes.second_ink],["Sổ gác trong rừng",echoes.watch_report],["Giếng Bản Đồ",echoes.well_chart],["Tấm vải đo dòng","lens" in echoes.survey],["Lá buồm ở giàn ươm",sky[1].grove_sail],["Hành khách dưới song sắt",sea.ticket]]
+            rows.append(["Sợi chỉ bạc dưới chân bia" if "rubbing" in echoes.survey else "Dấu khâu trong Hầm Bóng", "thread" in echoes.survey])
         3:
             for i in 24: rows.append([posts.Book.FAUNA[i][4],i in posts.samples])
             for i in 8: rows.append([posts.Book.TOOLS[i],i in posts.tools])

@@ -196,6 +196,8 @@ func cast() -> bool:
 
 func _strike(i: int) -> void:
     var at:=motes[i]
+    if game.trials.active and is_instance_valid(game.trials.routes.survey):
+        game.trials.routes.survey.wick_impact(equipped,at,cast_area)
     for foe in game.enemies.duplicate():
         if not is_instance_valid(foe) or foe.state=="dead" or not cast_area.has_point(foe.position): continue
         var gap: Vector2=foe.position-at

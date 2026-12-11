@@ -105,6 +105,8 @@ func restore(data: Dictionary) -> void:
     if records is Array:
         for key in ["staff","rubbing","vane","lens"]:
             if key in records: survey.append(key)
+    for pair in [["channel","rubbing"],["steam","channel"],["thread","steam"]]:
+        if records is Array and pair[0] in records and pair[1] in survey: survey.append(pair[0])
     watch_open = known("mage") and data.get("watch_open", false) == true
     watch_report = watch_open and data.get("watch_report", false) == true
     bells_open = data.get("bells_open", false) == true

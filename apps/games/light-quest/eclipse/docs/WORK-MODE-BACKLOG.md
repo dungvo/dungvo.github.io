@@ -1,5 +1,17 @@
 # Work Mode Backlog · Light Quest Eclipse
 
+## Điểm bàn giao ngày 12/12/2026
+
+HEAD đầu lượt là `4a63d7c`. Đợt trước đã làm đường vồ của Lang Vương và chương truyện thứ ba. CI #218 xuất Web thành công rồi dừng vì phép thử trang đọc chọn cả hai chương đang gấp. Bài thử nay chọn đúng từng chương và xác nhận người đọc mở được cả hai.
+
+**Dòng Nước Mang Ký Ức, chương 3.** Mang ba bấc từ làng và rừng vào Hầm Bóng, xuống Giếng Bản Đồ, hạ thước và in ngấn nước lên vải ở Kho Bia. Đứng trên bệ bia nhìn về van bên trái. Bện Kiếm Rẽ Con Nước rồi tung G để nước tới van. Bện Mưa Đèn Qua Bãi, chờ chiêu hồi rồi tung vào nước. Nút sáp bật ra. Xuống chân bia, nhặt sợi chỉ bạc và dùng E để thông ra bờ trước đấu trường. Đi ngược qua cùng điểm được. Đường chính vẫn dùng thang dây cũ. Nhật ký ghi nhận bí mật, chương 3 nay kể chuyện Tín nhận ra dấu răng trên sáp.
+
+| Hạng mục | Trạng thái của lượt này |
+| --- | --- |
+| Van nước, phản ứng của hai phép tại điểm trúng, hốc chỉ, đường tắt | Đã triển khai và chạy Godot 4.4.1 với An và Kha. Test chuẩn bị ba bấc rồi dùng điều khiển đi từ đầu Hầm Bóng, dùng hỏa trước nước, mở van đúng thứ tự, lấy chỉ, đi hai chiều và mở lại save. |
+| Ảnh hưởng tới boss Hầm Bóng | Chưa triển khai. Lượt kế tiếp thử cho người chơi đọc vị trí xuất hiện sau khi Kẻ Dệt Bóng dịch chuyển qua gợn nước. So sánh cả hai pha và bản lưu chưa tìm được chỉ. |
+| Tiểu thuyết chương 4, đánh giá người mới, thời lượng thực | Còn trong backlog. Lịch phát triển ba giờ đọc HEAD và log CI trước khi lấy mục tiếp. |
+
 ## Điểm bàn giao ngày 11/12/2026
 
 PR [#158](https://github.com/dungvo/dungvo.github.io/pull/158) dùng nhánh `feature/eclipse-combat-readability-v6`, base `feature/eclipse-godot-room-select-v1`. Mốc vào đợt này là `ac03a2d`. Các bản sửa báo đòn, combo và VFX đã nằm trong lịch sử nhánh. Trước khi viết tiếp, lấy HEAD hiện tại của PR, đọc các commit kể từ mốc bàn giao và xem workflow trên đúng SHA. Cùng một HEAD có thể đã được task ba giờ cập nhật. Push fast-forward hoặc dùng điều kiện expected SHA. Giữ nguyên quy trình duyệt trước khi phát hành lên Pages.
@@ -10,7 +22,7 @@ PR [#158](https://github.com/dungvo/dungvo.github.io/pull/158) dùng nhánh `fea
 | --- | ---: | --- |
 | 1 · Làng Trăng | 6 gốc + 1 mới | Buồng Chuông Bùn, hai chuông, bậc kéo lên, võng, dây hai chiều, cờ. Tự động chơi từ làng tới hết trận Vệ Binh với An/Kha. Cần người mới tìm cửa không chỉ dẫn. |
 | 2 · Rừng Vọng | 6 | Từ cổng thật đem thoi sang cọc rồi quay về, kiểm cả lưu trên đĩa. Rà nhịp trận Lang Vương trong đợt tiếp. |
-| 3 · Hầm Bóng | 7 | Tuyến giếng và survey có test riêng. Chương truyện kế tiếp đang chờ viết cùng sự kiện gameplay. |
+| 3 · Hầm Bóng | 7 | Tuyến giếng và survey có test riêng. Chương 3 đã có trong mục đọc. Hai phép dung hợp mở dòng nước, lấy chỉ và thông đường tắt. |
 | 4 · Tháp Gió | 6 | Tuyến cầu và đổi gió có hồi quy. |
 | 5 · Vườn Treo | 7 | Tuyến móc, lá buồm, quay lại nhà ươm có hồi quy. |
 | 6 · Đỉnh Nguyệt | 6 | Kính khảo sát và đường lên đỉnh có hồi quy. |
@@ -20,7 +32,7 @@ PR [#158](https://github.com/dungvo/dungvo.github.io/pull/158) dùng nhánh `fea
 | 10 · Hải Đăng Cuối Triều | 6 | Gương, đối trọng và kết bình minh có hồi quy. |
 | Phần II trở đi | Chưa lập danh mục | Giữ móc truyện, chờ nghiệm thu phần I. |
 
-Các con số đếm vị trí có biên phòng trong atlas. Phần I hiện có 65 khu và 10 chương. Số giờ chơi thực chất chưa được xác minh. Truyện web đã viết hai chương; các chương 3–10 chưa có bản văn trong mục đọc này. Mốc 1.0.2 của bản xuất trước là phiên bản phần mềm.
+Các con số đếm vị trí có biên phòng trong atlas. Phần I hiện có 65 khu và 10 chương. Số giờ chơi thực chất chưa được xác minh. Truyện web hiện có ba chương. Các chương 4–10 chưa có bản văn trong mục đọc này. Mốc 1.0.2 của bản xuất trước là phiên bản phần mềm.
 
 ## Bằng chứng bàn giao
 

@@ -24,7 +24,7 @@ reader = folder / 'truyen' / 'index.html'
 reader.parent.mkdir(exist_ok=True)
 shutil.copyfile('truyen/index.html', reader)
 info = {'engine': '4.4.1.stable.official.49a5bc7b6', 'source_sha': sha,
-        'release': 'eclipse-buong-chuong-bun', 'main_pack': pack,
+        'release': 'eclipse-dong-nuoc-mang-ky-uc', 'main_pack': pack,
         'files': {p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                   for p in folder.rglob('*') if p.is_file() and p.name != 'build-info.json'}}
 (folder / 'build-info.json').write_text(json.dumps(info, indent=2) + '\n')

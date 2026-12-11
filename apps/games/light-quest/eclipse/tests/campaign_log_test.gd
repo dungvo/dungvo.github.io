@@ -9,7 +9,7 @@ func _run() -> void:
     await _frames(8)
     for tab in 4:
         var rows:=Ledger.entries(game,tab)
-        if not check(rows.size()==[10,15,6,42][tab],"ledger size"): return
+        if not check(rows.size()==[10,15,7,42][tab],"ledger size"): return
         var names := {}
         for row in rows:
             if not check(not row[1] and not names.has(row[0]),"new slot, unique entry "+row[0]): return
