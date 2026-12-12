@@ -95,3 +95,41 @@ Ví dụ giả lập: Agent A có 80% hợp đồng bảo vệ, B có 20%, C có
 - Data readiness là điều kiện cần, không đủ: kiểm tra coverage, chất lượng, lịch sử, grain, nhãn, point-in-time và thiết kế nhân quả.
 - Chưa kiểm kê schema thực tế; chỉ yêu cầu tên nhóm bảng và ý nghĩa, không yêu cầu record thật.
 - Không đưa roadmap theo số phiên bản lên Vision & Knowledge.
+
+
+## 12. Agent Insight theo Business Context và thời điểm (2026-12-12)
+Cùng agent, khách hàng, sản phẩm nhưng khác chỉ tiêu, hoa hồng, thưởng, chiến dịch, thời hạn, tiến độ cá nhân thì lựa chọn có thể thay đổi. Business Context bao quanh Customer, Agent, Product Insight; không nhất thiết là menu riêng. Phase 1 vẫn tập trung Customer Insight.
+
+Ví dụ giả lập: A gồm ba khách, mỗi người 20 triệu APE, dễ tiếp cận hơn nhưng dự kiến duy trì thấp; B gồm một khách 60 triệu APE, khó tiếp cận hơn nhưng dự kiến duy trì cao. Giả định phí năm bằng APE trong ví dụ, không phải quy tắc chung.
+| Chính sách giả lập | A | B |
+|---|---:|---:|
+| 2 triệu/khách mới | 6tr | 2tr |
+| 10% tổng APE | 6tr | 6tr |
+| 8tr nếu một hợp đồng APE ≥ 50tr | 0 | 8tr |
+| 10% APE còn hiệu lực (giả định A 50%, B 100%) | 3tr | 6tr |
+
+Mức thưởng tiềm năng nếu đủ điều kiện, không phải giá trị kỳ vọng. Xét xác suất thành công, công sức, deadline và chỉ tiêu còn thiếu. Nếu sản phẩm yêu cầu phí năm ≥50tr, ba khách có ngân sách 20tr không phù hợp; không ép mua. Suitability, affordability, consent và quyền lợi khách hàng là ràng buộc trước tối ưu thưởng. Không suy diễn động cơ cá nhân từ dữ liệu bán.
+Dữ liệu: incentive version/effective dates, target type/threshold, product eligibility, agent progress as-of, campaign, assignment, exposure/response, suitability, issue, persistency, complaints. Point-in-time join, tránh leakage từ thưởng thực nhận tương lai; kiểm tra drift, confounding, selection/exposure bias; so sánh cohort hoặc thí nghiệm phù hợp.
+Nguồn: [IAIS – Issues Paper on customers receiving value from insurance products (11/2026)](https://www.iais.org/2026/11/iais-publishes-issues-paper-on-customers-receiving-value-from-insurance-products/); [IAIS – Fair treatment (2025)](https://www.iais.org/2025/07/iais-publishes-application-paper-on-fair-treatment-of-a-wide-range-of-consumers/). Các vấn đề hoa hồng/xung đột lợi ích được thảo luận trong ngành, không chứng minh chính sách cụ thể.
+
+## 13. Cơ sở của Closed-loop Customer Intelligence Framework
+Data → Insight → Action → Result/Feedback → Data là mô hình đề xuất cho dự án, không phải tên một tiêu chuẩn quốc tế đã xác minh. Ghi Decision trên cạnh Insight → Action. Cơ sở tương đồng chức năng:
+- [PDSA – Deming Institute](https://deming.org/explore/pdsa/): Plan, Do, Study, Act, cải tiến liên tục; [AHRQ](https://www.ahrq.gov/cahps/improvement-guide/improvement-models/plan-do-study-act.html) minh họa trong y tế.
+- [OODA – Canada National Defence](https://www.canada.ca/en/department-national-defence/maple-leaf/defence/2023/11/ooda-loop-halfbeat.html): John Boyd, Observe, Orient, Decide, Act, quân sự; phản hồi cập nhật quan sát.
+- [CRISP-DM – IBM](https://www.ibm.com/docs/en/spss-modeler/18.6.0?topic=projects-crisp-dm-view): business understanding, data understanding, preparation, modeling, evaluation, deployment, phương pháp data mining liên ngành. Không thay thế đo lường outcome vận hành.
+- [Microsoft Dynamics 365](https://learn.microsoft.com/en-us/dynamics365/customer-insights/data/real-time-web-personalization-scenarios): ví dụ khép vòng phân khúc/hành động/phản hồi web.
+Không gọi các bước tương đương hoàn toàn hoặc gán mô hình dự án cho các tác giả trên.
+
+| Cạnh | Vai trò đề xuất | Việc làm |
+|---|---|---|
+| Data → Insight | DE + DS + SME | Data quality, phân tích, kiểm chứng |
+| Insight → Action | Business + DS + Compliance | Quyết định, suitability, consent, owner và KPI |
+| Action → Result | Agent + Ops + CRM | Thực thi, ghi exposure, phản hồi, từ chối và outcome |
+| Result → Data | BI + DE + DS | Đối chứng, đo tác động, ingest, theo dõi drift, học lại |
+
+## 14. Điều kiện tạo giá trị và điểm nghẽn
+Business/People định hướng câu hỏi và quyết định; Data làm nền bằng chứng; Model khuếch đại phân tích (rule hoặc thống kê đơn giản có thể đủ); Tools/Workflow đưa insight đến người thực hiện; Action/Feedback chứng minh tác động. Không có tỷ trọng chung. Nút thắt phụ thuộc độ trưởng thành, không mặc định model quan trọng nhất.
+Bảo hiểm có nhu cầu tiềm ẩn, dữ liệu giao dịch thưa, kết quả dài hạn, vai trò PO/LA/BEN, agent và thưởng gây bias, sản phẩm phức tạp, dữ liệu nhạy cảm và drift. Cần FNA, quyền lợi, affordability, consent, identity/role/time, interaction/exposure, outcome, kiểm chứng và giám sát.
+Ví dụ: đóng phí trễ 3 lần → giả thuyết quên/lỗi thanh toán/khó khăn tài chính → xác minh nguyên nhân → hỗ trợ phù hợp → đo persistency, complaint, đối chứng → phản hồi vào dữ liệu. Insight không phải nguyên nhân đã biết; Intelligence là hành động và học có kiểm chứng.
+Ưu tiên pilot retention/service: mục tiêu, owner, KPI → kiểm tra dữ liệu tối thiểu → insight có căn cứ → workflow nhỏ → thử nghiệm và đo → mở rộng. Ví dụ giả lập 1.000 khách mỗi nhóm, retention 90% đối chứng và 93% can thiệp, +3 điểm % và 30 khách tăng thêm theo ước lượng điểm; cần đánh giá độ bất định, chi phí, khiếu nại. Không phải kết quả thực.
+Đọc các hình minh họa và bài tập mở đáp án trong [Vision & Knowledge](vision.html#context-insight).
