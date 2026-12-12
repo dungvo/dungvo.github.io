@@ -16,3 +16,9 @@
 
 ## Tiêu chí map hoàn chỉnh
 Mục tiêu chính/phụ, địa hình, triển khai quân, enemy AI, điều kiện thắng/thua, hội thoại, phần thưởng, manh mối bí mật nếu có, cân bằng và test save/load; thử ít nhất hai chiến thuật khác nhau. Gắn trạng thái playable/verified riêng với planned/reserved.
+
+## Yêu cầu phân nhánh đã chốt
+- Kết hôn với một trong hai công chúa hoặc độc thân tạo cơ hội tuyển quân khác nhau; độc thân có đồng minh tương lai riêng.
+- Trận cuối phần I có nhánh thắng và thất bại tiếp tục cốt truyện; bị bắt và chạy thoát là gameplay, số phận từng đồng đội ảnh hưởng phần II.
+- Có con và thất bại: con dẫn dắt phần II cứu cha; không con và thất bại: anh hùng mới. Phần III anh hùng mới và hội tụ có điều kiện.
+- Giữ bản sắc mỗi phần và tính nhất quán của lịch sử. Xem STORY-BIBLE.md và BRANCHING-NARRATIVE.md.

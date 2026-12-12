@@ -20,3 +20,6 @@ Thêm manifest entry và dữ liệu map, không sửa vòng lặp campaign, UI 
 
 ## Triển khai
 Source Godot trong godot/, content trong content/, build web tương lai ở play/; trang index.html là project hub. Chưa export, chưa kiểm thử runtime, chưa có CI. Sau vertical slice thêm CI headless, validator và web smoke test; không commit cache .godot/.
+
+## Narrative continuity — đề xuất V0.1
+Đọc STORY-BIBLE.md và BRANCHING-NARRATIVE.md. Tách WorldHistory (sự kiện đã xảy ra), CharacterState (alive/captured/escaped/dead và quan hệ), RecruitmentEligibility (điều kiện), MapVariantResolver và CampaignTransition. Schema có nullable spouse/child IDs, boss outcomes theo ID, protagonist resolver và immutable end-of-part snapshot. Map ID cố định, variant ID độc lập. Event condition theo dữ liệu; kiểm tra tính loại trừ và fallback; transition idempotent, save migration và backup. Không hardcode 3 phần hoặc nhân bản campaign theo tích Descartes. Chưa triển khai runtime. Truyền cấp/trang bị và quy tắc tuổi con chưa quyết định.
