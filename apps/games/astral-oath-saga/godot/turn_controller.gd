@@ -1,0 +1,172 @@
+class_name TurnController
+extends RefCounted
+## One instance per mission attempt. UI and enemy AI use the same command API.
+const Grid = preload("res://tactical_grid.gd")
+const Combat = preload("res://combat_rules.gd")
+const Gate = preload("res://mission_gate.gd")
+
+const PLAYER := "player"
+const ENEMY := "enemy"
+enum UnitState { READY, MOVED, SPENT, DEFEATED }
+
+var phase := PLAYER
+var round_number := 1
+var _size: Vector2i
+var _terrain: Dictionary
+var _units: Dictionary
+var _objectives: Dictionary
+var _result: Dictionary
+var _rng := RandomNumberGenerator.new()
+var _moving_unit := ""
+var _origin: Vector2i
+var _animation_id := 0
+var _next_id := 1
+
+## Roster keys are nonempty stable IDs. Each unit has side, cell, move, and
+## Combat Rules stats. Optional objectives: boss_id, required_ids, escort_id
+## + exit_cell, last_round (inclusive, evaluated after the enemy phase).
+func _init(size: Vector2i, terrain: Dictionary, roster: Dictionary, objectives: Dictionary, battle_seed: int):
+	_size = size
+	_terrain = terrain.duplicate(true)
+	_units = roster.duplicate(true)
+	_objectives = objectives.duplicate(true)
+	_rng.seed = battle_seed
+	for unit in _units.values():
+		unit.state = UnitState.READY if unit.hp > 0 else UnitState.DEFEATED
+	_evaluate_mission(false)
+
+func unit_snapshot(id: String) -> Dictionary:
+	return _units.get(id, {}).duplicate(true)
+
+func mission_result() -> Dictionary:
+	return _result.duplicate(true)
+
+func can_advance() -> bool:
+	return _animation_id == 0 and Gate.can_advance(_result)
+
+func _accepts_commands() -> bool:
+	return _animation_id == 0 and _result.mission_result == "pending"
+
+func _can_act(id: String) -> bool:
+	if not _accepts_commands() or not _units.has(id):
+		return false
+	var unit: Dictionary = _units[id]
+	return unit.side == phase and unit.state in [UnitState.READY, UnitState.MOVED] and (_moving_unit == "" or _moving_unit == id)
+
+func movement(id: String) -> Dictionary:
+	if not _can_act(id) or _units[id].state != UnitState.READY:
+		return {}
+	var allies := {}
+	var enemies := {}
+	for other in _units.values():
+		if other.state == UnitState.DEFEATED:
+			continue
+		if other.side == phase:
+			allies[other.cell] = true
+		else:
+			enemies[other.cell] = true
+	var unit: Dictionary = _units[id]
+	return Grid.movement(_size, unit.cell, unit.move, _terrain, allies, enemies)
+
+## A valid move reserves this unit until wait, attack, or cancel. Bind the
+## returned ID to this instance's animation completion (also for skipped FX).
+func move_unit(id: String, destination: Vector2i) -> Dictionary:
+	var options := movement(id)
+	if not options.get("stops", {}).has(destination):
+		return {}
+	var unit: Dictionary = _units[id]
+	_origin = unit.cell
+	_moving_unit = id
+	unit.cell = destination
+	unit.state = UnitState.MOVED
+	return {"path": Grid.path(options, _origin, destination), "animation_id": _lock_animation()}
+
+## Cancellation snaps back to the origin. Provisional cells never score objectives.
+func cancel_move(id: String) -> bool:
+	if not _can_act(id) or _moving_unit != id:
+		return false
+	_units[id].cell = _origin
+	_units[id].state = UnitState.READY
+	_moving_unit = ""
+	return true
+
+func forecast(id: String, target_id: String) -> Dictionary:
+	if not _can_act(id) or not _units.has(target_id):
+		return {}
+	var actor: Dictionary = _units[id]
+	var target: Dictionary = _units[target_id]
+	if target.side == actor.side:
+		return {}
+	return Combat.forecast(actor, target, _distance(actor.cell, target.cell))
+
+func attack(id: String, target_id: String) -> Dictionary:
+	var preview := forecast(id, target_id)
+	if preview.is_empty() or not preview.attack.legal:
+		return {}
+	var actor: Dictionary = _units[id]
+	var target: Dictionary = _units[target_id]
+	var exchange := Combat.resolve(actor, target, _distance(actor.cell, target.cell), _rng)
+	_units[id] = exchange.attacker
+	_units[target_id] = exchange.defender
+	_units[id].state = UnitState.SPENT if exchange.attacker.hp > 0 else UnitState.DEFEATED
+	if exchange.defender.hp <= 0:
+		_units[target_id].state = UnitState.DEFEATED
+	_moving_unit = ""
+	return {"events": exchange.events, "animation_id": _lock_animation()}
+
+func wait_unit(id: String) -> bool:
+	if not _can_act(id):
+		return false
+	_units[id].state = UnitState.SPENT
+	_moving_unit = ""
+	_evaluate_mission(false)
+	return true
+
+func _lock_animation() -> int:
+	_animation_id = _next_id
+	_next_id += 1
+	return _animation_id
+
+func finish_animation(id: int) -> bool:
+	if id == 0 or id != _animation_id:
+		return false
+	_animation_id = 0
+	if _moving_unit == "":
+		_evaluate_mission(false)
+	return true
+
+func end_phase(expected_side: String) -> bool:
+	if not _accepts_commands() or phase != expected_side or _moving_unit != "":
+		return false
+	var last_round := int(_objectives.get("last_round", 0))
+	if phase == ENEMY and last_round > 0 and round_number >= last_round:
+		_evaluate_mission(true)
+		return true
+	if phase == ENEMY:
+		round_number += 1
+	phase = ENEMY if phase == PLAYER else PLAYER
+	for unit in _units.values():
+		if unit.side == phase and unit.state != UnitState.DEFEATED:
+			unit.state = UnitState.READY
+	return true
+
+func _evaluate_mission(deadline: bool) -> void:
+	var team_wiped := true
+	for unit in _units.values():
+		if unit.side == PLAYER and unit.hp > 0:
+			team_wiped = false
+			break
+	var required_alive := true
+	for id in _objectives.get("required_ids", []):
+		if int(_units.get(id, {}).get("hp", 0)) <= 0:
+			required_alive = false
+			break
+	var boss: Dictionary = _units.get(_objectives.get("boss_id", ""), {})
+	var escort: Dictionary = _units.get(_objectives.get("escort_id", ""), {})
+	var boss_defeated: bool = not boss.is_empty() and boss.hp <= 0
+	var escorted: bool = not escort.is_empty() and escort.hp > 0 and escort.cell == _objectives.get("exit_cell")
+	_result = Gate.resolve(boss_defeated, escorted, required_alive, team_wiped, deadline)
+
+static func _distance(a: Vector2i, b: Vector2i) -> int:
+	var delta := (a - b).abs()
+	return delta.x + delta.y
