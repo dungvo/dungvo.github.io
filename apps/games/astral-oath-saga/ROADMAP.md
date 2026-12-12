@@ -15,3 +15,5 @@ Trạng thái: M0 đã soạn; project Godot chưa được chạy hoặc export
 2026-12-12 lượt 02: thêm tactical grid weighted movement và 12 assertion; chưa chạy runtime, chưa tích hợp. Playable/verified 0/120.
 
 2026-12-12 lượt 03: combat forecast/resolution và 14 checks đã viết; chưa chạy Godot, chưa tích hợp. Playable/verified 0/120.
+
+2026-12-12 lượt 04: M2 đã có bộ điều phối lượt nối grid, combat và mission gate. Bốn bộ test đạt trên Godot 4.4.1 headless. Scene Cầu Tro, UI, AI và web export còn mở trong AOS-W01. Playable/verified 0/120.
