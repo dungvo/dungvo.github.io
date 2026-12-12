@@ -172,3 +172,10 @@ Presentation: A/B exercise → incentive context → insurance insight → AIA c
 - [Chapter 17 — 20 slides, screen keywords, Vietnamese speaker notes and demo cues](vision.html#presentation-master). Approx. 34 minutes, excluding Q&A; synthetic data and prototype status. A/B exercise → insurance context → insight/intelligence → live demo → value/closing.
 - [Chapter 18 — 71 questions and answers linked to all 20 slides](vision.html#presentation-qa). Study by definition, example, limitation and validation. Covers Business, agent incentives, identity/roles, data/architecture, graph, segmentation, ML, uplift, governance, ROI and pilot.
 - Answer in your own words first, then reveal answers. External references support hypotheses, not local ROI. No proprietary company data.
+
+
+## 19. Knowledge Sharing synthesis
+- [Ordered slide gallery](presentation-gallery.html), [interactive English study preview](presentation-preview.html), [speaker script](vision.html#presentation-master), [71 Q&A](vision.html#presentation-qa), [research notes](vision.html#research-reading), [synthesis](vision.html#sharing-synthesis).
+- Presentation: one message per slide; approved premium ivory/navy/teal/gold style; evidence supports story, demo is central; Vietnamese meaning/intent/vocabulary separate. Gallery uses actual WebP image assets when published, clearly labeled HTML/SVG fallback otherwise. New image designs exist for 01, 08–14, 17, 20; remaining 10 prior draft designs. Slide 13 mockup must not present research numbers as prototype KPIs.
+- Relationship Intelligence: overview → cluster → focus → action; 3D optional, choose 2D/table when clearer. Edge role, provenance, time and evidence required. Agent departure example identifies servicing gaps, not causal lapse. References: [Shneiderman 1996](https://doi.org/10.1109/VL.1996.545307), [Zurich / Neo4j vendor case](https://neo4j.com/customer-stories/zurich-insurance/). Proposed action prioritization is not an implemented feature.
+- External evidence supports hypotheses; validate with local controlled pilot. Keep public repo synthetic and company context private.

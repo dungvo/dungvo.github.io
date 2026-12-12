@@ -16,4 +16,8 @@ Trạng thái: M0 đã soạn; project Godot chưa được chạy hoặc export
 
 2026-12-12 lượt 03: combat forecast/resolution và 14 checks đã viết; chưa chạy Godot, chưa tích hợp. Playable/verified 0/120.
 
-2026-12-12 lượt 04: M2 đã có bộ điều phối lượt nối grid, combat và mission gate. Bốn bộ test đạt trên Godot 4.4.1 headless. Scene Cầu Tro, UI, AI và web export còn mở trong AOS-W01. Playable/verified 0/120.
+2026-12-13: PR #159 reports 114 Godot checks, not merged. HTML preview deployed but rejected visually; not official map. Proposed Cầu Tro map data and Godot art direction added; M2 remains open, official playable/verified 0/120.
+
+### 2026-12-13 · P01-M001 PROPOSED
+- [x] Bản thử Cầu Tro chạy bằng Godot 4.4.1 và Web đơn luồng, hai mục tiêu, AI, dự báo, phản công và chơi lại.
+- [ ] Hoàn thiện hoạt ảnh từng nhân vật và xác nhận trên điện thoại thật trước khi tính là màn chính thức.

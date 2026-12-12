@@ -1,0 +1,9 @@
+# Cầu Tro — Godot presentation brief (PROPOSED)
+User rejected the HTML preview's visual quality. Godot 4.4.1 is the production presentation; do not polish the JS fork as the main game.
+- Logical canvas 640×360, 32px map tiles, nearest texture filtering; camera pans rather than shrinking sprites into unreadable icons. Responsive HUD and touch targets outside pixel canvas.
+- Dusk riverbank palette: ink #202B35, shadow #34464A, grass #697B50, light #A2AD72, river #395F75, foam #91B6B7, stone #85827B, brass #C4A16B. Original art only.
+- TileSet atlas: grass variations, forest canopy edges, river banks/corners, bridge planks and rails, stone ruins, exit marker. Separate ground, detail, units and overlays using TileMapLayer. Terrain readability before ornament.
+- Map sprites: distinct silhouette for sword, bow, messenger and commander; 32×48 logical sprite frames, idle/walk 4 directions, spent tint, team markers. Battle sprites: larger side-view silhouettes, anticipation, contact, recovery, hit, evade, defeat; bow projectile and spear thrust distinct from sword. AnimationPlayer consumes controller events; no second RNG roll.
+- UI: dark navy panels, brass borders, portrait slots, action menu near selected unit, forecast with hit/damage/crit and counter eligibility, turn banner, dialogue box. No opaque full-screen HUD covering map. Vietnamese text must remain legible.
+- Battle scene: riverbank parallax, camera cut, HP interpolation, contact flash, brief shake, optional reduced motion; return to exact map state. Do not unlock controller until matching animation ID completes.
+- Acceptance: actual Godot web build in play/, two successful objectives and failure/retry from UI; screenshots of map and battle from running build; desktop and touch smoke tests; no placeholder counted as complete. Compare readability and animation cadence with classic tactical RPGs, not copied assets.
