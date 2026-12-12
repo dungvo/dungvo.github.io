@@ -26,10 +26,36 @@ func _draw() -> void:
         draw_rect(Rect2(x, 0, section, minf(depth, 6)), Color("#3d4b3c"))
         var overhang := minf(depth * 0.14, 9.0)
         draw_texture_rect(stone, Rect2(x, -overhang, section, depth + overhang), false, Color("#b0b9c9"))
-    draw_line(Vector2(0, 0.5), Vector2(width, 0.5), Color("#a7b99d53"), 1.0)
+    # Layered moss and irregular roots soften the repeated stone silhouettes.
+    # Deterministic local geometry: no per-frame animation or collision changes.
+    if not masonry:
+        var moss := PackedVector2Array()
+        var glints := PackedVector2Array()
+        var roots := PackedVector2Array()
+        for i in range(0, int(width), 13):
+            var x := float(i)
+            var h := float(3 + (i * 17 % 9))
+            var end_x := minf(width, x + 12.0)
+            moss.append(Vector2(x, 0.0))
+            moss.append(Vector2(end_x, -h * 0.45))
+            if i % 3 == 0:
+                glints.append(Vector2(x, -1.0))
+                glints.append(Vector2(end_x, -h * 0.45))
+            if i % 4 == 0 and depth > 12.0:
+                var root_end := minf(depth * 0.7, 22.0 + h)
+                roots.append(Vector2(x, 3.0))
+                roots.append(Vector2(minf(width, x + 5.0), root_end))
+        if not roots.is_empty(): draw_multiline(roots, Color("#172c2b99"), 2.0, true)
+        if not moss.is_empty(): draw_multiline(moss, Color("#526b49"), 3.0, true)
+        if not glints.is_empty(): draw_multiline(glints, Color("#a6b77a99"), 1.0, true)
+    else:
+        draw_line(Vector2(0, 0.5), Vector2(width, 0.5), Color("#a7b99d53"), 1.0)
+    var flecks := PackedVector2Array()
     for i in range(0, int(width), 11):
         var phase := (i * 13) % 7
-        draw_line(Vector2(i, 1), Vector2(minf(width, i + 4 + phase), 1), Color("#b6bd9770"), 1.0)
+        flecks.append(Vector2(i, 1))
+        flecks.append(Vector2(minf(width, i + 4 + phase), 1))
+    if not flecks.is_empty(): draw_multiline(flecks, Color("#b6bd9770"), 1.0)
 
 func lip() -> Rect2:
     return Rect2(global_position, Vector2(width, 1))

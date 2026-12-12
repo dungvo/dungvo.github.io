@@ -9,7 +9,7 @@ const TINTS := [Color("#ffb867"),Color("#81e3dc"),Color("#a9b5ff")]
 const PAIRS := [3,5,6]
 const NAMES := ["Kiếm Rẽ Con Nước","Bàn Tay Giữ Bờ","Mưa Đèn Qua Bãi"]
 const TALES := ["Cha bổ mái chèo gãy xuống dòng xiết, chừa một lối cho ghe mẹ qua.","Dấu tay mẹ còn in trên mạn ghe. Đêm nước dâng, một mình mẹ ghì cả con thuyền.","Linh đếm đèn để ru Tín ngủ. Đến ngọn thứ năm, mưa lửa phủ kín bãi bồi."]
-const USES := ["Một nhát kiếm từ trời, 7 sát thương dọc cột sáng.","Chưởng ấn quét ngang, gây 5 sát thương và xóa đạn địch.","Năm đợt lửa dội qua màn chơi, 3 sát thương mỗi đợt trúng."]
+const USES := ["Một nhát kiếm từ trời, 7 sát thương dọc cột sáng.","Chưởng ấn quét ngang, gây 5 sát thương. Hỏa tức lóe ở nơi đạn địch bị đốt.","Năm đợt lửa dội qua màn chơi, 3 sát thương mỗi đợt trúng."]
 const RECOVERY := [10.0,12.0,13.0]
 var dusk := Polygon2D.new()
 var game: Node2D
@@ -27,6 +27,7 @@ var probe_start := 0
 var probe_frames := 0
 var wave := 0
 var focus := Vector2.ZERO
+var breath_contacts := PackedVector2Array()
 var orientation := 1
 var cast_area := Rect2()
 var site := -1
@@ -78,6 +79,7 @@ func clear_scene() -> void:
     elapsed=-1
     region=-1
     site=-1
+    breath_contacts.clear()
     motes.clear()
     hide()
 
@@ -178,6 +180,7 @@ func cast() -> bool:
         nearest=gap.length()
         focus=foe.position
     focus.x=clampf(focus.x,cast_area.position.x+55,cast_area.end.x-55)
+    breath_contacts.clear()
     motes.clear()
     for i in 5:
         var offset: float=[0.0,-0.22,0.22,-0.40,0.40][i]*cast_area.size.x
@@ -189,13 +192,15 @@ func cast() -> bool:
     elapsed=0
     cooldown=RECOVERY[equipped]
     show()
-    game.sound.play_cue("cast",0.73)
+    game.sound.play_cue("cast",[1.14,0.73,0.89][equipped])
     game._say(NAMES[equipped],1.8)
     print("ECLIPSE WICK CAST ",equipped)
     return true
 
 func _strike(i: int) -> void:
     var at:=motes[i]
+    if game.trials.active and is_instance_valid(game.trials.routes.survey):
+        game.trials.routes.survey.wick_impact(equipped,at,cast_area)
     for foe in game.enemies.duplicate():
         if not is_instance_valid(foe) or foe.state=="dead" or not cast_area.has_point(foe.position): continue
         var gap: Vector2=foe.position-at
@@ -206,11 +211,15 @@ func _strike(i: int) -> void:
             game.sea.port.still_wake(cast_area,focus)
         for shot in game.bolts.duplicate():
             if is_instance_valid(shot) and not shot.friendly and cast_area.has_point(shot.position) and absf(shot.position.y-focus.y)<136:
+                if breath_contacts.size() < 4: breath_contacts.append(shot.position)
                 game.bolts.erase(shot)
                 shot.queue_free()
+        if not breath_contacts.is_empty():
+            game.sound.play_cue("dash",0.72)
+            game._say("Hỏa tức · Đã đốt luồng đạn",1.3)
     game.shake_time=maxf(game.shake_time,0.10 if i==0 else 0.045)
     game.emit_impact(at,TINTS[1 if equipped==0 else 0])
-    game.sound.play_cue("contact",0.68+0.08*i)
+    game.sound.play_cue("contact",[1.18,0.68,0.85][equipped]+0.08*i)
 
 func _stamp(i: int,at: Vector2,size: Vector2,angle: float,opacity: float) -> void:
     draw_set_transform(at,angle)
@@ -258,6 +267,18 @@ func _draw() -> void:
     elif equipped==1:
         var x:=lerpf(focus.x-orientation*cast_area.size.x*0.48,focus.x+orientation*55,ease(pace,2.1))
         var center:=Vector2(x,focus.y-h*0.21)
+        # Breath flares at the intercepted projectile rather than at the caster.
+        var age:=clampf((elapsed-0.44)/0.34,0,1)
+        for point in breath_contacts:
+            var length:=18+44*age
+            var tip:=point+Vector2(orientation*length,-14*age)
+            var base:=point-Vector2(orientation*10,0)
+            draw_colored_polygon(PackedVector2Array([base+Vector2(0,-6),tip,base+Vector2(0,7)]),Color(1,0.46,0.21,1-age))
+            draw_line(base,tip,Color(1,0.86,0.53,1-age),2,true)
+        # Streamers point back to the caster as the flame front advances.
+        for j in 4:
+            var plume := center+Vector2(-orientation*39,(j-1.5)*20)
+            draw_line(plume,plume+Vector2(-orientation*(42+pace*75),sin(elapsed*9+j)*13),Color(1,0.51,0.22,fade*0.7),3,true)
         for ring in 3:
             draw_arc(center,76+ring*26+pace*28,-2.4+elapsed,2.5+elapsed,50,Color(1,0.61,0.30,fade*0.43),2,true)
         _stamp(1,center,Vector2(h*0.79,h*0.79)*(0.45+0.55*pace),orientation*0.14,fade)
@@ -272,5 +293,8 @@ func _draw() -> void:
     if equipped!=2 and elapsed>=0.44:
         var swell:=(elapsed-0.44)/0.5
         draw_set_transform(focus+Vector2(0,20),0,Vector2(1,0.24))
-        draw_arc(Vector2.ZERO,34+swell*285,0,TAU,64,Color(1,0.79,0.48,fade*0.8),3,true)
+        var rim := Color(0.55,0.94,1,fade*0.85) if equipped==0 else Color(1,0.79,0.48,fade*0.8)
+        draw_arc(Vector2.ZERO,34+swell*285,0,TAU,40,rim,3,true)
+        if equipped==0:
+            draw_arc(Vector2.ZERO,24+swell*207,0.15,PI*0.98,22,rim,5,true)
         draw_set_transform(Vector2.ZERO)

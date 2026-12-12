@@ -35,7 +35,9 @@ func _run() -> void:
         if not check(w.cast() and not w.cast() and not w.weave((i+1)%3),"one cast and locked recipe during strike"): return
         await _frames(17)
         if not check(foe.hp==hp,"tell precedes damage"): return
+        if i==1: game.spawn_bolt(Vector2(w.cast_area.get_center().x,w.focus.y-66),Vector2(-12,0),false,1)
         await _frames(12)
+        if i==1 and not check(not w.breath_contacts.is_empty(),"fire breath contacts=%s elapsed=%s focus=%s view=%s" % [w.breath_contacts,w.elapsed,w.focus,w.cast_area]): return
         await _capture("wick-"+str(i))
         await _frames(66)
         if not check(not is_instance_valid(foe) or foe.hp<hp,"land a real ritual hit "+str(i)): return

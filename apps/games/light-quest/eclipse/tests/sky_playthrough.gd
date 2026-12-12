@@ -29,7 +29,9 @@ func _complete_sky(stage: int, who: String) -> bool:
     if not check(sky.progress[stage].checkpoint == 1,"save cloud checkpoint"): return false
     game.arts.cast(3)
     if not check(sky.progress[stage].sight,"reveal spectral bridge"): return false
-    if not await _leap(sky.point(Vector2(1130,-260)).x,-260,true): return false
+    # Walk to the lip first so the double jump also reaches the bridge at its far extreme.
+    if not await _walk_to(sky.point(Vector2(969,-120)).x): return false
+    if not await _leap(sky.point(Vector2(1130,-260)).x,-260,true,false,sky.ghost_bodies[0]): return false
     if not await _rise_to(Vector2(1200,-450)): return false
     if not await _leap(sky.point(Vector2(900,-620)).x,-620,true): return false
     game.arts.cast(4)

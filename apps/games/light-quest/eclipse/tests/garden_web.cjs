@@ -30,8 +30,24 @@ async function gardenWeb({page, base, mobile, tap, at, evidence}) {
         await waitForProgress('grove_rings', count);
         await page.waitForTimeout(1500);
     }
+    // Software-rendered touch runs can advance fewer physics frames per wall-clock second.
+    // Keep ordinary movement active until the actual persisted room is observed.
     await walk(3600);
-    await waitForProgress('atlas', '4/6/0');
+    if (mobile) {
+        let reached = false;
+        for (let attempt = 0; attempt < 3 && !reached; attempt++) {
+            try {
+                await waitForProgress('atlas', '4/6/0');
+                reached = true;
+            } catch (error) {
+                if (error.message !== 'Timed out waiting for saved atlas' || attempt === 2) throw error;
+                await walk(1800);
+            }
+        }
+    } else {
+        await waitForProgress('atlas', '4/6/0');
+    }
+    if (dev) await dev.detach();
     await page.screenshot({path: path.join(evidence, 'v25-nursery-' + (mobile ? 'touch' : 'desktop') + '.png')});
     console.log('ECLIPSE GARDEN WEB PASS', mobile ? 'touch' : 'keyboard');
 }

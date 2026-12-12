@@ -45,6 +45,20 @@ async function run() {
                 assert.notEqual(shell, probe, 'Godot export accepts diagnostic args');
                 await route.fulfill({ response, body: probe });
             });
+            const gallery = await context.newPage();
+            await gallery.goto(new URL('gallery/index.html', base).href);
+            const overflow = await gallery.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+            assert.equal(overflow, false, 'gallery fits the viewport');
+            for (const img of await gallery.locator('img').all()) {
+                await img.scrollIntoViewIfNeeded();
+                await img.evaluate(el => el.decode());
+            }
+            await gallery.locator('select[name=hero]').selectOption('Kha');
+            await gallery.getByLabel('Mang chỉ bạc đọc đòn boss').check();
+            const quickStart = gallery.waitForEvent('console', { predicate: m => m.text().includes('ECLIPSE CHAPTER: 2 Kha'), timeout: 60000 });
+            await Promise.all([quickStart, gallery.getByRole('button', { name: 'Vào chơi thử' }).click()]);
+            assert.equal(new URL(gallery.url()).searchParams.get('thread'), '1');
+            await gallery.close();
             await page.goto(base);
             await page.locator('#status').waitFor({ state: 'detached', timeout: 60000 });
             assert.equal(responses.get('index.wasm'), 200, 'WASM loads');
@@ -232,6 +246,7 @@ async function run() {
             await require('./garden_web.cjs')({page, base, mobile, tap, at, evidence});
             await require('./wick_web.cjs')({page,base,mobile,tap});
             await require('./sea_web.cjs')({page,base,mobile,tap,at});
+            await require('./mud_bells_web.cjs')({page,base,mobile,tap,at,evidence});
             assert.deepEqual(errors, [], 'no browser or Godot runtime errors');
             await context.close();
         }

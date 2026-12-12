@@ -415,6 +415,7 @@ func local_position() -> Vector2:
 func current_room() -> int:
     var room := Atlas.locate(current_region(), local_position(), current_era(), repaired())
     if current_region() < 2 and room == 5 and not (game.echo_active() and game.echoes.walks[current_region()]): return 1
+    if current_region() == 0 and room == 6 and not (game.trials.active and is_instance_valid(game.trials.routes.mud_bells) and game.trials.routes.mud_bells.inside): return 0
     if current_region() == 0 and room == 4 and not (game.echo_active() and game.echoes.loft_open): return 0
     if current_region() == 1 and room == 4 and not (game.echo_active() and game.echoes.watch_open): return 0
     return room
@@ -468,6 +469,7 @@ func gate(region: int, kind: String, era: int) -> String:
         return ""
     if region < 3:
         if kind == "rigging" and not game.echoes.walks[region]: return "Thu di vật đường cao rồi kéo dây cạnh rương"
+        if kind == "shuttle" and not game.echoes.shuttle_found: return "Con thoi nằm trên võng trong buồng chuông"
         if kind == "outlet" and not game.echoes.well_chart: return "Đọc bản đồ dưới giếng để thông cống"
         if kind == "well" and not game.echoes.well_open: return "Sàn nứt · Thiên Giáng"
         if kind == "watch" and not game.echoes.watch_open: return "Đèn đá chưa đáp lại"
