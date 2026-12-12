@@ -14,6 +14,8 @@ var arena := Vector2.ZERO
 var tell_origin := Vector2.ZERO
 var charge_direction := 1
 var dodges := 0
+var blink_destination := Vector2.ZERO
+var blink_duration := 0.0
 
 const DASH_STRIKE_SECONDS := 0.38
 
@@ -60,6 +62,16 @@ func step(delta: float, game: Node2D) -> void:
         "evade":
             velocity.x = charge_direction * 290.0
             if clock <= 0: _set_state("patrol", 0.35)
+        "blink_tell":
+            velocity.x = 0
+            if clock <= 0:
+                position.x = blink_destination.x
+                game.emit_impact(position, Color("#b6a1ff"))
+                goal_direction = (game.hero.position - position).normalized()
+                facing = 1 if goal_direction.x > 0 else -1
+                charge_direction = facing
+                tell_origin = Vector2(clampf(game.hero.position.x, arena.x, arena.y), game.hero.position.y)
+                _set_state("tell", 0.84 if not phase_two else 0.68)
         "tell":
             velocity.x = 0
             if clock <= 0: _begin_strike(game)
@@ -99,7 +111,7 @@ func step(delta: float, game: Node2D) -> void:
     velocity.x /= time_factor
     position.x = clampf(position.x, arena.x, arena.y)
     _pose(sin(game.visual_clock * 11) * 0.035 if state in ["patrol", "evade"] else 0.0)
-    if state != previous_state or state in ["tell", "strike", "phase", "recover"] or had_phase_flash: queue_redraw()
+    if state != previous_state or state in ["blink_tell", "tell", "strike", "phase", "recover"] or had_phase_flash: queue_redraw()
 
 func _choose_attack(game: Node2D, target: Vector2) -> void:
     action_count += 1
@@ -112,17 +124,18 @@ func _choose_attack(game: Node2D, target: Vector2) -> void:
         2:
             move_name = "seal" if action_count % 2 == 0 else "volley"
             if action_count % 3 == 0:
-                # Blink only before the visible tell, never into the player.
-                position.x = arena.x + 70 if game.hero.position.x > (arena.x + arena.y) * 0.5 else arena.y - 70
-                game.emit_impact(position, Color("#b6a1ff"))
-                goal_direction = (game.hero.position - position).normalized()
-                facing = 1 if goal_direction.x > 0 else -1
+                # Lock the destination before showing the ripple.
+                blink_destination = Vector2(arena.x + 70 if game.hero.position.x > (arena.x + arena.y) * 0.5 else arena.y - 70, position.y)
+                blink_duration = 0.42 if phase_two else 0.60
     charge_direction = facing
     velocity.x = 0
     attacks_seen[move_name] = true
     ranged_action = move_name == "volley"
     combo_left = 1 if phase_two and move_name in ["cleave", "pounce"] else 0
-    _set_state("tell", 0.84 if not phase_two else 0.68)
+    if trial == 2 and action_count % 3 == 0:
+        _set_state("blink_tell", blink_duration)
+    else:
+        _set_state("tell", 0.84 if not phase_two else 0.68)
     game.sound.play_cue("phase", 1.25 if trial == 1 else 0.8)
 
 func _melee_area() -> Rect2:
@@ -173,6 +186,8 @@ func reset_encounter() -> void:
     action_count = 0
     retreat_count = 0
     dodges = 0
+    blink_destination = Vector2.ZERO
+    blink_duration = 0.0
     attacks_seen.clear()
     move_name = ""
     ranged_action = false
@@ -186,6 +201,15 @@ func reset_encounter() -> void:
 
 func _draw() -> void:
     if state == "dead": return
+    if state == "blink_tell":
+        var at := Vector2(blink_destination.x - position.x, 28)
+        var progress := 1.0 - clampf(clock / maxf(blink_duration, 0.01), 0.0, 1.0)
+        for i in range(3):
+            var radius := 12.0 + 14.0 * i + 10.0 * progress
+            draw_set_transform(at, 0, Vector2(1.0, 0.32))
+            draw_arc(Vector2.ZERO, radius, 0, TAU, 32, Color(0.55, 0.85, 1.0, 0.85 - i * 0.18), 3, true)
+        draw_set_transform(Vector2.ZERO)
+        draw_line(at + Vector2(0, -34), at + Vector2(0, -6), Color("#c4a4ff"), 2, true)
     if state == "tell":
         # Gameplay rectangles are in world pixels even when the wolf sprite is enlarged.
         draw_set_transform(Vector2.ZERO, 0, Vector2.ONE / scale)
