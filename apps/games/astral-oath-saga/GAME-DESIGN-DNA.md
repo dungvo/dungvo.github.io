@@ -22,3 +22,5 @@ Mục tiêu chính/phụ, địa hình, triển khai quân, enemy AI, điều ki
 - Trận cuối phần I có nhánh thắng và thất bại tiếp tục cốt truyện; bị bắt và chạy thoát là gameplay, số phận từng đồng đội ảnh hưởng phần II.
 - Có con và thất bại: con dẫn dắt phần II cứu cha; không con và thất bại: anh hùng mới. Phần III anh hùng mới và hội tụ có điều kiện.
 - Giữ bản sắc mỗi phần và tính nhất quán của lịch sử. Xem STORY-BIBLE.md và BRANCHING-NARRATIVE.md.
+
+- Bắt buộc: story defeat ≠ mission failure. Nhánh bị bắt chỉ mở khi đạt mục tiêu thay thế; mọi map kể cả hậu chiến/đào thoát phải hoàn thành nhiệm vụ thật. Game Over không chuyển phần.

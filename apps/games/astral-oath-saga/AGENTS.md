@@ -7,3 +7,6 @@ Chủ dự án quyết định canon, định hướng cốt truyện và tiêu 
 Mỗi lượt: đọc README, GAME-DESIGN-DNA, STORY-BIBLE, ARCHITECTURE, ROADMAP và HEAD mới nhất; kiểm tra diff/CI; kế thừa việc tốt, không ghi đè công việc mới; ưu tiên playable, test được và bảo trì được. Cập nhật trạng thái thực tế, test và blocker trong tài liệu. Không tuyên bố đã hoàn thành nếu chỉ có placeholder hoặc mockup. Giữ mọi thay đổi trong path game này trừ khi chủ dự án yêu cầu tích hợp.
 
 Mục tiêu không phải nhiều map đơn thuần: từng map phải có bản sắc, mục đích, thử thách và câu chuyện. Phần 1 phải hoàn chỉnh trước khi mở rộng sản xuất phần 2, đồng thời engine không được hardcode ba phần.
+
+## Vòng lặp phát triển tự chủ
+Đọc DEVELOPMENT-LOOP.md và BRANCHING-NARRATIVE.md trước mỗi lượt. Giữ canon và quy tắc mission complete khác story defeat. Mỗi lượt chọn lát cắt có thể hoàn thành, triển khai/test trong khả năng, lưu handoff và prompt lượt sau; nếu cần Work mode, tạo prompt cụ thể có HEAD, phạm vi, acceptance criteria, blocker, không giả vờ đã chạy Godot/CI. Không khóa toàn bộ tiến độ vì một blocker; làm việc độc lập an toàn khác nếu có. Nội dung sáng tạo chưa được chủ dự án chốt ghi PROPOSED, triển khai thử có thể đảo ngược.

@@ -23,3 +23,6 @@ Source Godot trong godot/, content trong content/, build web tương lai ở pla
 
 ## Narrative continuity — đề xuất V0.1
 Đọc STORY-BIBLE.md và BRANCHING-NARRATIVE.md. Tách WorldHistory (sự kiện đã xảy ra), CharacterState (alive/captured/escaped/dead và quan hệ), RecruitmentEligibility (điều kiện), MapVariantResolver và CampaignTransition. Schema có nullable spouse/child IDs, boss outcomes theo ID, protagonist resolver và immutable end-of-part snapshot. Map ID cố định, variant ID độc lập. Event condition theo dữ liệu; kiểm tra tính loại trừ và fallback; transition idempotent, save migration và backup. Không hardcode 3 phần hoặc nhân bản campaign theo tích Descartes. Chưa triển khai runtime. Truyền cấp/trang bị và quy tắc tuổi con chưa quyết định.
+
+## Objective gate (bắt buộc)
+Tách mission_result (completed/failed), objective_id và story_outcome. CampaignTransition chỉ nhận completed + validated objective; failure giữ checkpoint, không ghi lịch sử. Escape commit trạng thái từng unit chỉ khi mục tiêu hợp lệ. Kiểm thử team wipe, không hoàn thành mục tiêu, đạt mục tiêu thay thế, retry và load. Chưa triển khai.
