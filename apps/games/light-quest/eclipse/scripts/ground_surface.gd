@@ -27,9 +27,12 @@ func _draw() -> void:
         var overhang := minf(depth * 0.14, 9.0)
         draw_texture_rect(stone, Rect2(x, -overhang, section, depth + overhang), false, Color("#b0b9c9"))
     draw_line(Vector2(0, 0.5), Vector2(width, 0.5), Color("#a7b99d53"), 1.0)
+    var flecks := PackedVector2Array()
     for i in range(0, int(width), 11):
         var phase := (i * 13) % 7
-        draw_line(Vector2(i, 1), Vector2(minf(width, i + 4 + phase), 1), Color("#b6bd9770"), 1.0)
+        flecks.append(Vector2(i, 1))
+        flecks.append(Vector2(minf(width, i + 4 + phase), 1))
+    if not flecks.is_empty(): draw_multiline(flecks, Color("#b6bd9770"), 1.0)
 
 func lip() -> Rect2:
     return Rect2(global_position, Vector2(width, 1))

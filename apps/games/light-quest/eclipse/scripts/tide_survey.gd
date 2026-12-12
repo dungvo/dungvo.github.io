@@ -83,6 +83,7 @@ func interact(world: Vector2) -> bool:
 
 func _cross(destination: Vector2) -> void:
     below = not below
+    queue_redraw()
     game.cam.limit_bottom = 1060 if below else 600
     game.cam.position.y = -40 if below else -142
     game.hero.position = to_global(destination)
@@ -134,12 +135,18 @@ func _draw() -> void:
         if game.echoes.survey.has("lens"):
             draw_colored_polygon(PackedVector2Array([glass,glass+Vector2(118,135),glass+Vector2(175,135)]),Color("#e5d68e50"))
         return
-    draw_texture_rect(preload("res://assets/eclipse/cistern-waterworks.webp"),Rect2(-170,605,1620,462),false)
-    for door: Vector2 in [WELL_DOOR,CAVE_DOOR]:
+    if not below:
+        if "thread" in game.echoes.survey:
+            draw_line(BANK+Vector2(0,20),BANK+Vector2(0,-23),gold,3,true)
+            draw_arc(BANK,9,0,TAU,20,teal,2,true)
+    else:
+        draw_texture_rect(preload("res://assets/eclipse/cistern-waterworks.webp"),Rect2(-170,605,1620,462),false)
+    for door: Vector2 in ([CAVE_DOOR] if below else [WELL_DOOR]):
         for x in [-9,9]:
             draw_line(door+Vector2(x,-18),door+Vector2(x,24),timber,4,true)
         for y in range(-15,24,8):
             draw_line(door+Vector2(-9,y),door+Vector2(9,y),gold,2,true)
+    if not below: return
     draw_line(STAFF+Vector2(0,21),STAFF+Vector2(0,-56),gold,5,true)
     for i in range(6):
         draw_line(STAFF+Vector2(-2,-48+i*10),STAFF+Vector2(11,-48+i*10),teal,2,true)
@@ -158,6 +165,3 @@ func _draw() -> void:
         if "steam" in game.echoes.survey:
             for i in 3: draw_arc(VALVE+Vector2(i*8-8,-17-i*6),7,PI,TAU,14,Color("#d6f6e4bd"),2,true)
             draw_arc(THREAD,11,0,TAU,22,Color("#eee6d4"),3,true)
-    if "thread" in game.echoes.survey:
-        draw_line(BANK+Vector2(0,20),BANK+Vector2(0,-23),gold,3,true)
-        draw_arc(BANK,9,0,TAU,20,teal,2,true)

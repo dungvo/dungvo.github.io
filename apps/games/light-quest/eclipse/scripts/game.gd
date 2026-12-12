@@ -179,6 +179,26 @@ func _ready() -> void:
     # Chapter bosses are spawned when a chapter is selected.
     _update_hud()
     _menu()
+    if OS.has_feature("web"):
+        var params: Dictionary = JSON.parse_string(JavaScriptBridge.eval("JSON.stringify(Object.fromEntries(new URLSearchParams(location.search)))"))
+        if preload("res://scripts/quick_trials.gd").enter(self,params.get("practice",""),params.get("hero","An"),params.get("thread","")=="1"):
+            if params.get("profile","")=="1":
+                _profile_trial()
+
+func _profile_trial() -> void:
+    await get_tree().create_timer(1.0).timeout
+    var frames := Engine.get_frames_drawn()
+    var start := Time.get_ticks_usec()
+    var samples := []
+    for i in 12:
+        await get_tree().create_timer(0.5).timeout
+        samples.append([Performance.get_monitor(Performance.TIME_PROCESS)*1000,
+            Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000,
+            Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+            Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED),
+            vfx.size(), bolts.size(), Performance.get_monitor(Performance.PHYSICS_2D_ACTIVE_OBJECTS)])
+    var fps := (Engine.get_frames_drawn()-frames)*1000000.0/(Time.get_ticks_usec()-start)
+    print("ECLIPSE PROFILE ",JSON.stringify({"fps":fps,"samples":samples}))
 
 func _make_stage() -> void:
     scenery = RuinStage.new()

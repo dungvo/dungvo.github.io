@@ -72,6 +72,9 @@ func _ready() -> void:
     handbook.pressed.disconnect(_open_handbook)
     handbook.pressed.connect(_open_handbook)
     if OS.has_feature("web"):
+        var gallery := _button(home, Rect2(386, 425, 143, 39), "Chơi thử & ảnh", _open_gallery)
+        gallery.pressed.disconnect(_open_gallery)
+        gallery.pressed.connect(_open_gallery)
         var novel := _button(home, Rect2(386, 476, 143, 38), "Đọc truyện ↗", _open_novel)
         novel.pressed.disconnect(_open_novel)
         novel.pressed.connect(_open_novel)
@@ -95,6 +98,9 @@ func _ready() -> void:
     _button(practice, Rect2(29, 268, 420, 43), "Về menu", show_home)
     _button(practice, Rect2(29, 319, 420, 37), "Thử đoạn kết · Bến Trở Về", game.preview_harbor)
     show_home()
+
+func _open_gallery() -> void:
+    JavaScriptBridge.eval("location.assign(new URL('gallery/index.html', document.baseURI))")
 
 func _open_novel() -> void:
     JavaScriptBridge.eval("window.open(new URL('truyen/index.html', document.baseURI).href, '_blank', 'noopener')")

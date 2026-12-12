@@ -17,6 +17,21 @@ var dodges := 0
 var blink_destination := Vector2.ZERO
 var blink_duration := 0.0
 
+var silver_clue := false
+var reveal_left := 0.0
+var blink_material: ShaderMaterial
+const REVEAL_SECONDS := 0.20
+
+func _blink_ink(amount: float) -> void:
+    if amount <= 0:
+        if blink_material and sprite.material == blink_material: sprite.material = null
+        return
+    if not blink_material:
+        blink_material = ShaderMaterial.new()
+        blink_material.shader = preload("res://scripts/shadow_dissolve.gdshader")
+    sprite.material = blink_material
+    blink_material.set_shader_parameter("dissolve", amount)
+
 const DASH_STRIKE_SECONDS := 0.38
 
 func _dash_strike_speed() -> float:
@@ -43,6 +58,9 @@ func step(delta: float, game: Node2D) -> void:
     clock = maxf(0, clock - delta)
     velocity.y += 1140.0 * delta
     var target: Vector2 = game.hero.position - position
+    if reveal_left > 0:
+        reveal_left = maxf(0, reveal_left - delta)
+        _blink_ink(reveal_left / REVEAL_SECONDS)
     var previous_state := state
     match state:
         "patrol":
@@ -64,8 +82,13 @@ func step(delta: float, game: Node2D) -> void:
             if clock <= 0: _set_state("patrol", 0.35)
         "blink_tell":
             velocity.x = 0
+            if title == "Kẻ Dệt Bóng": _blink_ink(1.0 - smoothstep(0, 0.24, clock))
             if clock <= 0:
                 position.x = blink_destination.x
+                reset_physics_interpolation()
+                if title == "Kẻ Dệt Bóng":
+                    reveal_left = REVEAL_SECONDS
+                    game.sound.play_cue("cast", 1.35)
                 game.emit_impact(position, Color("#b6a1ff"))
                 goal_direction = (game.hero.position - position).normalized()
                 facing = 1 if goal_direction.x > 0 else -1
@@ -86,14 +109,20 @@ func step(delta: float, game: Node2D) -> void:
                 if not dealt_strike: dealt_strike = game.enemy_strike(area, position, self if title=="Vệ Binh Chuông Tàn" else null)
             elif move_name == "seal" and not dealt_strike:
                 dealt_strike = true
-                game.enemy_strike(Rect2(tell_origin + Vector2(-68, -32), Vector2(136, 85)), position)
+                game.enemy_strike(Rect2(tell_origin + Vector2(-68, -32), Vector2(136, 85)), position, self if title == "Kẻ Dệt Bóng" else null)
                 game.emit_impact(tell_origin, Color("#da9cff"))
             if clock <= 0:
                 if combo_left > 0:
                     combo_left -= 1
                     charge_direction = 1 if game.hero.position.x > position.x else -1
                     facing = charge_direction
-                    move_name = "cleave" if trial == 0 else "pounce"
+                    if trial == 2:
+                        move_name = "seal"
+                        tell_origin = Vector2(clampf(game.hero.position.x, arena.x, arena.y), game.hero.position.y)
+                        attacks_seen["seal"] = true
+                        ranged_action = false
+                    else:
+                        move_name = "cleave" if trial == 0 else "pounce"
                     velocity.x = 0
                     _set_state("tell", 0.52)
                 else:
@@ -133,6 +162,9 @@ func _choose_attack(game: Node2D, target: Vector2) -> void:
     ranged_action = move_name == "volley"
     combo_left = 1 if phase_two and move_name in ["cleave", "pounce"] else 0
     if trial == 2 and action_count % 3 == 0:
+        if title == "Kẻ Dệt Bóng":
+            silver_clue = game.echo_active() and "thread" in game.echoes.survey
+            if phase_two and move_name == "volley": combo_left = 1
         _set_state("blink_tell", blink_duration)
     else:
         _set_state("tell", 0.84 if not phase_two else 0.68)
@@ -161,6 +193,10 @@ func take_hit(amount: int, game: Node2D, contact_at := Vector2.INF) -> void:
     flash = 0.12
     game.enemy_feedback(self, hp == 0, contact_at, Vector2(SIZES[kind]).x * 0.5)
     game.show_damage(position, amount)
+    if hp == 0 or (hp <= max_hp / 2 and not phase_two):
+        reveal_left = 0
+        combo_left = 0
+        _blink_ink(0)
     if hp == 0:
         _set_state("dead", 0.6)
         collision_layer = 0
@@ -188,6 +224,9 @@ func reset_encounter() -> void:
     dodges = 0
     blink_destination = Vector2.ZERO
     blink_duration = 0.0
+    silver_clue = false
+    reveal_left = 0
+    _blink_ink(0)
     attacks_seen.clear()
     move_name = ""
     ranged_action = false
@@ -204,11 +243,16 @@ func _draw() -> void:
     if state == "blink_tell":
         var at := Vector2(blink_destination.x - position.x, 28)
         var progress := 1.0 - clampf(clock / maxf(blink_duration, 0.01), 0.0, 1.0)
+        draw_set_transform(at, 0, Vector2(1.0, 0.32))
         for i in range(3):
             var radius := 12.0 + 14.0 * i + 10.0 * progress
-            draw_set_transform(at, 0, Vector2(1.0, 0.32))
             draw_arc(Vector2.ZERO, radius, 0, TAU, 32, Color(0.55, 0.85, 1.0, 0.85 - i * 0.18), 3, true)
         draw_set_transform(Vector2.ZERO)
+        if silver_clue:
+            var sign_x := signf(at.x)
+            for offset in [16, 30, 50]:
+                var stitch := at + Vector2(-offset * sign_x, -7)
+                draw_line(stitch, stitch + Vector2(sign_x * (12 if offset == 50 else 6), -5), Color("#f4edce"), 2, true)
         draw_line(at + Vector2(0, -34), at + Vector2(0, -6), Color("#c4a4ff"), 2, true)
     if state == "tell":
         # Gameplay rectangles are in world pixels even when the wolf sprite is enlarged.
@@ -257,7 +301,7 @@ func _draw() -> void:
         draw_set_transform(Vector2.ZERO)
     if state == "recover" and trial == 0:
         draw_arc(Vector2(0,-36), 10, 0, PI, 14, Color("#9eeac9"), 2.5, true)
-    if state == "recover" and trial == 1:
+    if state == "recover" and (trial == 1 or title == "Kẻ Dệt Bóng"):
         # A shrinking ring signals the actual remaining punish window, not a new hitbox.
         var remaining := clampf(clock / (0.72 if phase_two else 0.95), 0.0, 1.0)
         draw_set_transform(Vector2.ZERO, 0, Vector2.ONE / scale)

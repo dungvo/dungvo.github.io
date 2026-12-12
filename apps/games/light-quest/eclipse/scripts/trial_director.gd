@@ -218,13 +218,18 @@ func tick(delta: float) -> void:
     if is_instance_valid(boss) and not boss.awake and boss.state != "dead" and game.hero.position.x > start + 1340 and sigils >= 2 and (selected != 0 or game.met_npc):
         boss.awake = true
         arena_locked = true
-        game._say(BOSS_NAMES[selected] + " · Vệt vàng báo đòn: né rồi phản công!", 4)
+        var tip := " · Vệt vàng báo đòn: né rồi phản công!"
+        if selected == 2:
+            tip = " · Nhìn gợn nước để biết nơi bóng hiện."
+            if game.echo_active() and "thread" in game.echoes.survey:
+                tip = " · Hai mũi ngắn, một mũi dài — chỉ bạc đánh dấu nơi bóng hiện."
+        game._say(BOSS_NAMES[selected] + tip, 4)
     # Existing body is closed behind the player only after entry.
     if arena_locked and is_instance_valid(boss) and boss.state != "dead":
         game.hero.position.x = maxf(game.hero.position.x, start + 1315)
     if sigils >= 2 and (selected != 0 or game.met_npc) and is_instance_valid(barrier):
         barrier.queue_free()
-        game._say("Đấu trường đã mở · Lưu ở trụ trước khi vào", 3)
+        if not arena_locked: game._say("Đấu trường đã mở · Lưu ở trụ trước khi vào", 3)
         queue_redraw()
     hud_clock -= delta
     if hud_clock <= 0:

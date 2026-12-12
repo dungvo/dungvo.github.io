@@ -1,5 +1,31 @@
 # Work Mode Backlog · Light Quest Eclipse
 
+## Đợt Kẻ Dệt Bóng và thư viện chơi thử · 12/12/2026
+
+Tiếp từ `ef65259624f0a27b8ab8393d21f16cb2dabb2d0c` trên PR #158. Mở `gallery/index.html` trong bản xuất, hoặc nhấn **Chơi thử & ảnh** trên menu Web. Hai nhân vật, ba boss và ba điểm luyện. Lượt thử giữ tiến độ tạm trong RAM và khôi phục chiến dịch khi thoát. Chương 3 trong mục đọc có cảnh Tín nhận ra động tác vá lưới.
+
+| Hạng mục | Planned | Implemented | Playtested |
+| --- | --- | --- | --- |
+| Boss Hầm Bóng | Điểm đến đọc được trước khi bóng mất | Gợn 600/420 ms, tan ở 240 ms cuối, tái hiện 200 ms, chỉ bạc tùy chọn, vòng hồi đòn, ở pha hai loạt kim sau dịch chuyển nối tới triện khóa vị trí mới; An có thể lướt qua triện để mở phản kích | 36/26 nhịp vật lý ở 60 Hz cho cả hai tình trạng manh mối. Hành trình chương 1–3 với An/Kha và trận Web đã chạy. Chưa đo tỷ lệ đọc đúng của người mới. |
+| Dị hỏa | Phân biệt kiếm nước và chưởng lửa bằng hình và âm | Kiếm có hai viền sóng ở điểm chạm; Hỏa tức lóe tại viên đạn bị Bàn Tay Giữ Bờ xóa; cao độ xuất chiêu và va chạm riêng | Test ba phép, một viên đạn đi vào vùng lửa; video Web có tiếng và kiếm nước. |
+| Vào nhanh và gallery | Đến thẳng sáu điểm, tách tiến độ chiến dịch | Menu, liên kết sâu, ảnh so sánh, ảnh Kha, combo, bản đồ, bí mật, video 7,99 giây có tiếng | Test cả sáu lối vào rồi thoát, so tệp save từng byte. Web desktop và cấu hình cảm ứng giả lập. |
+| Hiệu năng phần I | 60 FPS desktop, 30 FPS mobile | Gom nét mặt đất và bỏ lệnh vẽ kho bia ngầm khi đứng trên bờ | Chưa đạt mục tiêu trên SwiftShader. Cần desktop GPU thật và Safari trên iPhone; ưu tiên đo trận có nhiều đạn và pha hai. |
+
+### Số đo trận Web
+
+Linux, AMD EPYC 9V74, Chrome Headless Shell 143, WebGL2 qua ANGLE/Vulkan SwiftShader. Desktop 960×540 DPR1; cảm ứng 812×375 DPR3, viewport nội bộ Godot 960×540, HiDPI Web tắt. Hai bản dùng cùng WASM đơn luồng và cùng lối vào nhanh. Sau một giây làm nóng, game lấy 12 mẫu cách nhau 0,5 giây. Thứ tự lượt là trước, sau, sau, trước. FPS lấy từ số khung thực vẽ chia thời gian tường. Thời gian CPU trang lấy từ CDP TaskDuration, có thể bao gồm công việc khác của trang. Thời gian GPU là truy vấn WebGL quanh lệnh vẽ trên **GPU phần mềm**, đo ở lượt riêng, tải máy có thể dao động.
+
+| Bản / cấu hình | FPS trung bình 2 lượt | Process ms p50 | Physics ms p50 | Draw calls p50 | GPU ms p50 (n) | CPU trang ms/giây |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| before / desktop | 18.05 | 69.90 | 2.70 | 242.5 | 62.82 (16) | 995.6 |
+| before / touch | 19.68 | 67.15 | 2.80 | 346 | 45.12 (22) | 997.0 |
+| after / desktop | 18.54 | 69.80 | 3.20 | 218 | 43.55 (21) | 993.4 |
+| after / touch | 21.01 | 67.15 | 2.70 | 322 | 55.81 (17) | 993.5 |
+
+Cả bốn cấu hình báo 107.826.087 byte texture (102,83 MiB), 3 đối tượng vật lý hoạt động ở trung vị. WASM 43.699.190 byte trước và sau. Mẫu gồm cả số hạt hiệu ứng CPU và số đạn đang sống; đỉnh tương ứng 14 và 2 trong phép đo này. [Dữ liệu từng lượt](weaver-web-profile.json). Để đo lại, mở `index.html?practice=weaver&thread=1&profile=1`, đọc dòng `ECLIPSE PROFILE` trên console. Thời gian đánh trong test chưa phải thời lượng chơi phần I.
+
+**Bàn giao cho lượt ba giờ.** Lấy HEAD và CI của #158, so với `source_sha` ở preview riêng rồi xem clip trước khi sửa boss. Thử người chơi mới nhận ra hai dấu của pha hai lúc nào. Đo lại trên GPU phần cứng, xem riêng Hỏa tức và mưa năm bấc. Viết tiếp truyện chương 4 sau khi đối chiếu hành trình Tháp Gió. Giữ thứ tự hoàn thiện và đo phần I trước khi mở phần II.
+
 ## Điểm bàn giao ngày 12/12/2026
 
 HEAD đầu lượt là `4a63d7c`. Đợt trước đã làm đường vồ của Lang Vương và chương truyện thứ ba. CI #218 xuất Web thành công rồi dừng vì phép thử trang đọc chọn cả hai chương đang gấp. Bài thử nay chọn đúng từng chương và xác nhận người đọc mở được cả hai.

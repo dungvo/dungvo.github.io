@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: chickensoft-games/setup-godot@v2
         with:
           version: 4.4.1
@@ -82,6 +84,9 @@ jobs:
           timeout 60s godot --headless --fixed-fps 60 --script res://tests/tide_survey_test.gd 2>&1 | tee tide-survey.log
           grep -q 'ECLIPSE TIDE SURVEY PASS' tide-survey.log
           ! grep -Eq 'SCRIPT ERROR|ERROR:' tide-survey.log
+          timeout 45s godot --headless --fixed-fps 60 --script res://tests/weaver_trial_test.gd 2>&1 | tee weaver.log
+          grep -q 'ECLIPSE WEAVER TRIAL PASS' weaver.log
+          ! grep -Eq 'SCRIPT ERROR|ERROR:' weaver.log
           timeout 60s godot --headless --fixed-fps 60 --script res://tests/port_rescue_test.gd 2>&1 | tee port-rescue.log
           grep -q 'ECLIPSE PORT RESCUE PASS' port-rescue.log
           ! grep -Eq 'SCRIPT ERROR|ERROR:' port-rescue.log sea-passage.log echoes.log forest-watch.log map-well.log bell-walk.log anchor-garden.log wind-bridge.log
@@ -124,7 +129,7 @@ jobs:
           ! grep -Eq 'SCRIPT ERROR|Parse Error|ERROR:' export.log
           test -s build/web/index.wasm
           test -s build/web/index.pck
-          python3 tools/stamp_web.py
+          GITHUB_SHA="$(git rev-parse HEAD)" python3 tools/stamp_web.py
 
       - uses: actions/setup-node@v4
         with:
@@ -182,6 +187,8 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
         with:
           ref: main
           fetch-depth: 1

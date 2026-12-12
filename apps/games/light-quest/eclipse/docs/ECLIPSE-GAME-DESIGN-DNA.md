@@ -35,3 +35,7 @@ Tư liệu công khai để đọc đối chiếu gồm [trao đổi về dạy 
 Mỗi phần nhắm tới ít nhất 48 giờ chơi có nội dung. Với phần I, giữ nguyên ID của 64 khu trong 10 chương gốc. Khu bổ sung nối sau các ID cũ để bản lưu nhận diện đúng. Đo trên hành trình của từng người chơi mới có đồng ý ghi nhận, tách tuyến chính, nhánh tự chọn, thời gian nghỉ và lượt làm lại. Báo số người, thời gian thực và khoảng phân bố. Không cộng thời gian của An với Kha, không cộng các nhánh loại trừ nhau, không tính thời gian chạy kiểm thử.
 
 Chỉ chuyển sản xuất sang phần II sau khi nghiệm thu nội dung, kết truyện, độ ổn định và mục tiêu thời lượng của phần I. Số phần tiếp theo để mở. Móc nối đang giữ là bàn tay ở đầu dây báo ghe. Tác giả phần sau có thể trả lời bằng một nhân vật đã chịu hệ quả từ lựa chọn ở phần I.
+
+## Hai mũi ngắn, một mũi dài
+
+Người chỉ đi đường chính vẫn nhìn được ba vòng nước ở nơi Kẻ Dệt Bóng sắp hiện. Người đã gỡ chỉ ở kho bia nhận ra đường khâu của gia đình Tín trong ba vệt bạc cạnh vòng. Cùng một vật có ba nghĩa qua hành động của người chơi — mở lối từ hầm, đọc chuyển động trong trận, nhận ra bàn tay vá lưới trong truyện. Dấu chỉ chỉ nơi xuất hiện. Hướng loạt kim và vùng triện kế tiếp có dấu báo riêng. Khi thử với người chơi mới, hỏi họ đã nhìn xuống nước ở lần dịch chuyển thứ mấy.
