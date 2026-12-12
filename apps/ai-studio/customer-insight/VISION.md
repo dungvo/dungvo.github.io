@@ -166,3 +166,9 @@ Xem [bản đọc trực tiếp trên web, chương 16](vision.html#research-rea
 - [LIMRA Barometer 2026](https://www.limra.com/barometer): research program overview, self-reported US consumer need and behavior; not full report.
 - [IAIS AI supervision](https://www.iais.org/2025/07/the-iais-publishes-application-paper-on-the-supervision-of-artificial-intelligence/), [fair treatment webinar and slides](https://www.iais.org/events/public-discussion-session-on-application-paper-on-fair-treatment-of-a-wide-range-of-consumers/): risk-based governance, accountability, robustness, explainability, fairness and redress; not a local legal determination.
 Presentation: A/B exercise → incentive context → insurance insight → AIA closed-loop and uplift → local pilot. External evidence supports hypotheses and design, not local ROI. Full text availability is stated per source; no proprietary material copied. Keep all company-specific data private.
+
+
+## 17–18. Customer Insight knowledge sharing & speaker practice (2026-12-12)
+- [Chapter 17 — 20 slides, screen keywords, Vietnamese speaker notes and demo cues](vision.html#presentation-master). Approx. 34 minutes, excluding Q&A; synthetic data and prototype status. A/B exercise → insurance context → insight/intelligence → live demo → value/closing.
+- [Chapter 18 — 71 questions and answers linked to all 20 slides](vision.html#presentation-qa). Study by definition, example, limitation and validation. Covers Business, agent incentives, identity/roles, data/architecture, graph, segmentation, ML, uplift, governance, ROI and pilot.
+- Answer in your own words first, then reveal answers. External references support hypotheses, not local ROI. No proprietary company data.
