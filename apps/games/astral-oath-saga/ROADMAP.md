@@ -9,3 +9,5 @@
 - [ ] M5: phần 2 đủ 40 map, nối tiếp theo canon; phần 3 đủ 40 map, tương tự. Phần 4+ chỉ thêm campaign/content theo kiến trúc mở.
 
 Trạng thái: M0 đã soạn; project Godot chưa được chạy hoặc export. Không có map playable. Tên và framework do AI chọn theo ủy quyền của chủ dự án; chưa kiểm tra nhãn hiệu.
+
+2026-12-12: World Bible đề xuất v0.1, mission gate và test 32 tổ hợp đã viết; chưa chạy Godot, chưa tích hợp gameplay. Xem HANDOFF và WORK-MODE-BACKLOG. Playable/verified 0/120.

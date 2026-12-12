@@ -1,0 +1,5 @@
+# Handoff — 2026-12-12
+Base HEAD 836ed3f9cb4a74f7488159d744e2d57cccf3b860; commit hiện tại xác định bằng git log của file này (không tự ghi SHA chưa biết). Không có PR Astral Oath Saga khi kiểm tra; CI Pages của base xanh, không phải Godot test.
+Đã thêm WORLD-BIBLE.md (PROPOSED), mission_gate.gd và test 32 tổ hợp. Gate ưu tiên fail khi mất đơn vị bắt buộc hoặc team wipe, sau đó boss, sau đó alternate, rồi deadline; ưu tiên này là đề xuất cần hiển thị trong UI. Gate chưa nối vào gameplay; alternate_completed phải do objective tracker thực tế cung cấp, không phải lựa chọn tự do. Không có Godot executable trong môi trường; test GDScript chưa chạy.
+Tiến độ playable/verified: I 0/40, II 0/40, III 0/40. Không có ảnh gameplay. Work AOS-W01 xem backlog.
+Prompt lượt sau: đọc HEAD mới nhất và trạng thái AOS-W01; nếu chưa có vertical slice, triển khai grid/pathfinding thuần GDScript và test địa hình/occupancy, không ghi đè thay đổi Work; nếu đã có, review test và bổ sung tuyển quân có điều kiện. Giữ canon, chỉ sửa path game.
