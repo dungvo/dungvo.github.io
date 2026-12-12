@@ -1,5 +1,6 @@
 extends Node2D
 const Art = preload("res://art.gd")
+const Characters = preload("res://character_art.gd")
 const Turns = preload("res://turn_controller.gd")
 const Grid = preload("res://tactical_grid.gd")
 const GOLD = Color("f6cd7c")
@@ -35,7 +36,7 @@ func _ready():
 	var costs = Art.landscape($Ground, data)
 	var roster := {}
 	for u in data.units:
-		images[u.id] = Art.sprite(u.id)
+		images[u.id] = Characters.map_frame(u.id, false)
 		u.cell = Vector2i(u.cell[0], u.cell[1])
 		u.max_hp = u.hp
 		u.uses = 50
@@ -234,20 +235,22 @@ func bar(x, y, w, h, ratio, enemy):
 
 func figure(u, p, s, flip = false):
 	var direction = -1 if flip else 1
+	var walking_frame = moving == u.id and int(clock * 10) % 2 == 1
+	var tex = Characters.map_frame(u.id, walking_frame)
 	draw_set_transform(p, 0, Vector2(direction * s, s))
 	draw_texture_rect(
-		images[u.id],
-		Rect2(-6, -8, 12, 16),
+		tex,
+		Rect2(-8, -17, 16, 24),
 		false,
-		Color("89899b") if not fight and u.state == Turns.UnitState.SPENT else Color.WHITE
+		Color("89899b") if u.state == Turns.UnitState.SPENT else Color.WHITE
 	)
-	if u.min_range == 2:
-		draw_arc(Vector2(5, 0), 4, -1.57, 1.57, 10, GOLD, .8)
-		draw_line(Vector2(5, -4), Vector2(5, 4), PAPER, .3)
-	elif u.id != "neri":
-		draw_line(Vector2(5, 2), Vector2(8, -5), Color("161632"), 1.8)
-		draw_line(Vector2(5, 2), Vector2(8, -5), PAPER, 1)
-		draw_line(Vector2(4, 0), Vector2(7, 1), GOLD, 1)
+	draw_set_transform(Vector2.ZERO)
+
+
+func battle_figure(u, p: Vector2, pose: int, flip: bool):
+	var tex = Characters.battle_frame(u.id, pose)
+	draw_set_transform(p, 0, Vector2(-1 if flip else 1, 1))
+	draw_texture_rect(tex, Rect2(-64, -80, 128, 160), false)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -390,13 +393,18 @@ func draw_battle():
 		draw_rect(Rect2(x + shake, 272, 31, 3), GOLD)
 	for i in 2:
 		var u = fight.pair[i]
-		var p = Vector2(140 + i * 360 + shake, 206)
+		var p = Vector2(140 + i * 360 + shake, 198)
 		if i == index:
 			p.x += direction * (20 if archer else 246) * travel
 			p.y -= sin(travel * PI) * 24
 		else:
 			p.x += direction * impact * (10 if event.hit else 55)
-		figure(u, p, 8, i == 1)
+		var pose := 0
+		if i == index:
+			pose = 1 if beat < .28 else (2 if beat < .65 else 0)
+		elif event.hit and beat >= .5 and beat < .78:
+			pose = 3
+		battle_figure(u, p, pose, i == 1)
 		var hp = u.hp
 		if i != index:
 			hp -= round(event.damage * smoothstep(.5, .78, beat))
