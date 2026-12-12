@@ -15,3 +15,5 @@ Trạng thái: M0 đã soạn; project Godot chưa được chạy hoặc export
 2026-12-12 lượt 02: thêm tactical grid weighted movement và 12 assertion; chưa chạy runtime, chưa tích hợp. Playable/verified 0/120.
 
 2026-12-12 lượt 03: combat forecast/resolution và 14 checks đã viết; chưa chạy Godot, chưa tích hợp. Playable/verified 0/120.
+
+2026-12-13: PR #159 reports 114 Godot checks, not merged. HTML preview deployed but rejected visually; not official map. Proposed Cầu Tro map data and Godot art direction added; M2 remains open, official playable/verified 0/120.
