@@ -1,0 +1,111 @@
+<!doctype html><html lang="vi"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=robots content=noindex><title>Sân sau · Nhà trước</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f7f2;color:#193b34;font:14px system-ui,sans-serif}main{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:1120px;margin:auto;padding:0 10px max(8px,env(safe-area-inset-bottom));gap:7px}header,nav,footer{display:flex;align-items:center;gap:5px}header{padding:10px 2px 3px;justify-content:space-between}h1{font:600 21px Georgia;margin:0}button,select,a,input{font:inherit;color:inherit;cursor:pointer}button,select,a{background:#fff;border:1px solid #d5dcd6;padding:9px 10px;border-radius:12px;font-weight:600;text-decoration:none;touch-action:manipulation;white-space:nowrap}button:active{transform:scale(.97)}nav button,footer button,select{flex:1}button.on{background:#14574c;color:white;border-color:#14574c}nav{background:#e3e9e2;border-radius:14px;padding:3px}nav button{border:0;background:none}section{position:relative;overflow:hidden;border-radius:18px;background:radial-gradient(ellipse at 50% 40%,#fffdf6,#dce5df);flex:1;min-height:0}canvas,img{position:absolute;width:100%;height:100%;object-fit:contain;touch-action:none;cursor:grab;inset:0}img{background:#162622}aside{display:grid;position:absolute;bottom:12px;right:10px;gap:6px}aside button{width:40px;height:40px;padding:0;font-size:20px;box-shadow:0 1px 6px #1232}#badge{position:absolute;top:10px;left:10px;background:#fffffff0;border-radius:8px;font-size:12px;font-weight:600;padding:6px 9px;pointer-events:none}p{margin:0;font-size:13px;line-height:1.42}#hint{min-height:36px;padding:0 4px}small{color:#52685d}dialog{border:none;border-radius:18px;color:inherit;max-width:min(92vw,430px);padding:20px}dialog::backdrop{background:#122c2877}dialog label{display:flex;justify-content:space-between;align-items:center;margin:10px 0}input{width:96px;padding:8px}dialog p{margin:12px 0}h2{font-size:18px;margin:0} [hidden]{display:none!important}@media(max-width:480px){button,select,a{font-size:13px;padding:10px 6px}header{font-size:12px}h1{font-size:19px}}@media(max-height:500px){main{display:grid;grid-template-columns:1fr 235px;grid-template-rows:auto auto auto 1fr auto}section{grid-column:1;grid-row:1/6;height:98dvh}header,nav,footer,#hint{grid-column:2}header small{display:none}button,select,a{font-size:12px;padding:8px 4px}}
+</style>
+<main><header><a href="./index.html#hoc-moi" id=back>‹ Nhà trước</a><h1>Sân sau</h1><small id=type>V24 · Bố trí thử</small></header>
+<nav><button class=on id=model>3D xoay</button><button id=plan>Phối cảnh</button><button id=real hidden>Ảnh thật</button></nav>
+<section><canvas id=c></canvas><img id=pic hidden alt="Sân sau"><span id=badge></span><aside><button id=plus aria-label="Phóng to">+</button><button id=minus aria-label="Thu nhỏ">−</button><button id=reset aria-label="Về góc ban đầu">↺</button></aside></section>
+<footer id=views><select id=view aria-label="Góc quan sát"><option>Toàn sân</option><option>Hiên giặt rửa</option><option>Chậu rửa</option><option>Máy giặt</option><option>Từ nhà sau</option><option>Nhìn từ trên</option></select><button id=roof>Hiện mái</button><button id=measure>Số đo</button></footer>
+<footer id=photos hidden><select id=photo aria-label="Góc chụp"><option>Từ nhà trước</option><option>Sân phơi</option><option>Nhìn ngược về hiên</option><option>Chi tiết đường ống</option></select></footer>
+<p id=hint></p></main>
+<dialog id=dlg><form method=dialog><h2>Kích thước thử · cm</h2><p>Đây là giả định để xem bố cục. Nhập số đo thực tế để thử lại. Các thay đổi chỉ có hiệu lực trong lần mở này.</p><div id=fields></div><p id=gap></p><p>Đo thêm phần tường trống khi cửa xám mở hết, vùng mưa tạt và cao độ thoát nước. Vị trí rãnh, phần sân nở, cửa sổ và mái lấy sáng chỉ minh họa.</p><footer><button value=cancel formnovalidate>Hủy</button><button class=on value=ok>Áp dụng</button></footer></form></dialog>
+<script>
+const $=id=>document.getElementById(id),C=$('c'),ctx=C.getContext('2d'),pic=$('pic'),photos=['plan.webp'],modes=['model','plan','real'];
+let W=2.4,L=2.55,D=3.2,E=.85,mode=0,v=0,roof=false,A,B,U,V,H,zoom,dx,dy,scale,w,h,img,zbuf,frame;
+const fields=['Ngang hiên','Sâu hiên có mái','Dài sân hở','Nở thêm bên phải'];
+$('fields').innerHTML=fields.map((x,i)=>'<label>'+x+'<input type=number inputmode=numeric required min='+[160,175,130,0][i]+' max='+[600,600,900,400][i]+'></label>').join('');
+const inputs=[...document.querySelectorAll('input')];
+function check(){let d=+inputs[0].value-55-65;$('gap').textContent='Nếu đặt đối diện, chậu sâu 55 và máy sâu 65 còn '+d+' cm ở giữa, chưa trừ ống, cửa máy và chỗ đứng.'}
+$('measure').onclick=()=>{inputs.forEach((x,i)=>x.value=Math.round([W,L,D,E][i]*100));check();$('dlg').returnValue='';$('dlg').showModal()};
+$('fields').oninput=check;$('dlg').onclose=()=>{if($('dlg').returnValue==='ok'){[W,L,D,E]=inputs.map(x=>x.value/100);home()}};
+function home(){v=$('view').selectedIndex;zoom=1;dx=dy=0;const T=L+D;
+[A,B,U,V,H,scale]=[[.35,.97,(W+E)*.5,T*.53,.85,Math.max(T+1.1,W+E+1.7)],[.4,.72,W/2,L*.48,.9,Math.max(W+1.12,L+.9)],[-1.08,.44,.26,.97,.96,2.36],[1.23,.43,W-.38,L*.61,1,2.35],[Math.PI-.26,.77,W*.54,T*.47,.78,Math.max(T+1,W+E+1.7)],[0,Math.PI/2,(W+E)/2,T/2,0,Math.max(T+.6,W+E+.6)]][v];refresh()}
+function refresh(){
+modes.forEach((id,i)=>$(id).classList.toggle('on',mode===i));C.hidden=mode!==0;pic.hidden=!mode;$('views').hidden=!!mode;$('photos').hidden=mode!==2;
+$('roof').textContent=roof?'Ẩn mái':'Hiện mái';$('roof').classList.toggle('on',roof);
+$('badge').textContent=mode===1?'Phối cảnh đã chọn':mode===2?'Hiện trạng · '+$('photo').selectedOptions[0].text:'3D · Số đo tạm tính';
+$('hint').textContent=mode===1?'Ảnh minh họa cố định. Phần mái trong và rãnh thu nước là đề xuất. Chụm hai ngón để thu phóng.':mode===2?'Ảnh chụp trước cải tạo. Chọn góc chụp ở trên, phóng to rồi kéo để xem chi tiết.':roof?'Mái tôn và phần nối lấy sáng minh họa. Ẩn mái để xem vị trí thiết bị bên dưới.':['Kéo để xoay · Chụm để zoom · Hai ngón để di chuyển. Tường gần tự hạ để nhìn vào sân.','Từ nhà trước nhìn ra, chậu ở trái, máy ở phải. Giữ lối giữa và kiểm tra độ mở cửa xám.','Đặt chậu và chỗ đứng dưới mái, cạnh cụm ống. Chừa khoảng tiếp cận van nước.','Góc xô và can cạnh cửa xám. Chỉ đặt máy nếu đủ khô, đủ chỗ mở cửa và bảo trì.','Nhìn từ nhà sau nên hai bên đổi vị trí trên màn hình.','Nhà trước ở dưới, nhà sau ở trên. Rãnh ngang chỉ là đề xuất, cần đo độ dốc.'][v];
+if(mode)pic.src=photos[mode===1?0:1+$('photo').selectedIndex];queue()}
+function queue(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
+function draw(){
+if(mode){pic.style.transform='translate('+dx+'px,'+dy+'px) scale('+zoom+')';return}
+const ratio=Math.min(devicePixelRatio||1,frame?1:1.65,1000/Math.max(C.clientWidth,C.clientHeight));
+w=Math.max(1,Math.round(C.clientWidth*ratio));h=Math.max(1,Math.round(C.clientHeight*ratio));
+if(C.width!==w||C.height!==h||!img){C.width=w;C.height=h;img=ctx.createImageData(w,h);zbuf=new Float32Array(w*h)}
+let data=new Uint32Array(img.data.buffer);data.fill(0);zbuf.fill(-1e6);
+let ca=Math.cos(A),sa=Math.sin(A),sb=Math.sin(B),cb=Math.cos(B),S=zoom*Math.min(w/(scale*(v===5?.65:v===0||v===4?.92:1)),h/scale),cx=w/2+dx*ratio,cy=h/2+dy*ratio;
+function pt(x,y,z){x-=U;y-=V;z-=H;let d=x*sa+y*ca;return [cx+S*(x*ca-y*sa),cy-S*(d*sb+z*cb),z*sb-d*cb]}
+function tri(a,b,c,col){
+let [ax,ay,az]=a,bx=b[0]-ax,by=b[1]-ay,ex=c[0]-ax,ey=c[1]-ay,det=bx*ey-ex*by;if(Math.abs(det)<.001)return;
+let x0=Math.max(0,Math.floor(Math.min(ax,b[0],c[0]))),x1=Math.min(w-1,Math.ceil(Math.max(ax,b[0],c[0]))),y0=Math.max(0,Math.floor(Math.min(ay,b[1],c[1]))),y1=Math.min(h-1,Math.ceil(Math.max(ay,b[1],c[1])));
+let i=ey/det,j=-ex/det,k=-by/det,m=bx/det;
+for(let y=y0;y<=y1;y++){let u=(x0-ax)*i+(y-ay)*j,t=(x0-ax)*k+(y-ay)*m;for(let x=x0,n=y*w+x;x<=x1;x++,n++,u+=i,t+=k){if(u<-.00001||t<-.00001||u+t>1.00001)continue;let zz=az+u*(b[2]-az)+t*(c[2]-az);if(zz>=zbuf[n]){zbuf[n]=zz;data[n]=col}}}}
+function color(c,f){return 0xff000000|(Math.min(255,(c>>16)*f)|0)|((Math.min(255,((c>>8)&255)*f)|0)<<8)|((Math.min(255,(c&255)*f)|0)<<16)}
+function box(x,y,z,a,b,d,c){
+let p=(i,j,k)=>pt(x+i*a,y+j*b,z+k*d);
+function face(a,b,c,d,k){tri(a,b,c,k);tri(a,c,d,k)}
+let i=sa<0?1:0,j=ca<0?1:0;
+if(cb>.00001){face(p(i,0,0),p(i,1,0),p(i,1,1),p(i,0,1),color(c,i?.91:.78));face(p(0,j,0),p(1,j,0),p(1,j,1),p(0,j,1),color(c,j?.81:.97))}
+face(p(0,0,1),p(1,0,1),p(1,1,1),p(0,1,1),color(c,1.06))}
+function disc(x,y,z,r,c){let o=pt(x,y,z),p=pt(x,y+r,z);for(let i=1;i<=40;i++){let q=pt(x,y+r*Math.cos(i*Math.PI/20),z+r*Math.sin(i*Math.PI/20));tri(o,p,q,color(c,1));p=q}}
+let T=L+D,R=W+E,cream=0xf3e9d4,green=0x397a70,dark=0x34474a,white=0xfffcf1,grey=0x9ca9a7,oak=0xc38e56,steel=0xc5d0ce,glass=0x80a9ac;
+function floor(x,y,a,b,lit){box(x,y,-.14,a,b,.135,0x938c80);for(let i=0;i<a-.001;i+=.36)for(let j=0;j<b-.001;j+=.36){let c=lit?0xd9cebb:0xbcb6aa;box(x+i,y+j,-.008,Math.min(.355,a-i),Math.min(.355,b-j),.008,c-((Math.round((i+j)*100)%5)*0x020202))}}
+floor(0,0,W,L,0);floor(0,L,R,D,1);
+let cut=B>1.41,lh=cut||sa>.14?.12:2.55,rh=cut||sa<-.14?.12:2.55,bh=cut||ca<.1?.13:2.8;
+box(-.1,0,0,.1,T,lh,cream);box(W,0,0,.1,L,rh,cream);if(E)box(W,L-.09,0,E,.09,ca<0?.16:rh,cream);
+box(R,L,0,.1,D,rh,cream);
+function windowX(x,y,len,z,h){box(x,y,z,.025,len,h,glass);for(let i=0;i<=4;i++)box(x-.02,y+i*len/4,z,.06,.035,h,white);for(let i=0;i<3;i++)box(x-.02,y,z+i*h/2,.065,len,.035,white)}
+if(rh>2)windowX(R-.03,L+D*.21,D*.67,1.02,1.27);
+box(0,T,0,R*.65,.1,bh,0xaeb6af);box(R*.94,T,0,R*.06,.1,bh,0xaeb6af);
+if(bh>1){box(R*.65,T,0,R*.29,.1,2.1,0x384947);box(R*.65,T,2.1,R*.29,.1,.7,0xaeb6af);
+box(.14*R,T-.04,.77,.405*R,.055,1.13,0x76624d);
+for(let i=0;i<=4;i++)box(.14*R+.10*R*i,T-.085,.77,.04,.06,1.13,white);
+for(let z of [.77,1.38,1.9])box(.14*R,T-.09,z,.41*R,.065,.045,white);
+for(let x of [.14,.65]){box(R*x,T-.03,2.19,R*.28,.035,.28,dark);for(let z of [2.18,2.31,2.45])box(R*x,T-.06,z,R*.28,.06,.04,cream)}
+box(0,T-.26,2.77,R,.37,.075,green)}
+let door=cut||sa<-.14?.1:2;
+box(W-.055,.02,0,.05,.71,door,0x84908c);if(door>1){for(let z of [.2,1.1])box(W-.07,.09,z,.03,.55,.73,grey);box(W-.13,.61,.91,.09,.13,.045,dark)}
+if(v!==3||sa<.2){let y=Math.min(.55,L-.96);
+box(.01,y-.04,.002,.62,.87,.006,0x827c71);
+for(let x of [.04,.5])for(let j of [y+.03,y+.73])box(x,j,0,.035,.035,.84,grey);
+box(.03,y,.19,.5,.76,.026,steel);box(.07,y+.07,.6,.4,.62,.23,grey);
+box(0,y,.815,.55,.76,.046,steel);box(.055,y+.06,.86,.438,.635,.007,0x657a7a);box(.09,y+.09,.866,.39,.57,.006,0x839595);
+box(.03,y+.36,.86,.035,.04,.31,grey);box(.03,y+.36,1.15,.23,.04,.04,steel);box(.23,y+.36,1.09,.034,.04,.08,steel);
+box(.04,y+.34,.23,.24,.055,.055,grey);box(.24,y+.34,.24,.05,.055,.4,grey);
+for(let z of [1.36,1.71]){box(0,y,z,.225,.76,.028,steel);for(let i=0;i<7;i++)box(.035,y+.07+i*.09,z+.03,.155,.033,.15,i%3?white:0x90b8b1);box(.2,y,z+.08,.02,.76,.022,grey)}
+box(0,y,1.99,.19,.76,.05,dark);box(.16,y,1.975,.04,.76,.025,0xffce78);
+box(0,y+.8,0,.11,.14,lh,cream);box(.105,y+.83,0,.032,.04,lh,0x497e88);box(.11,y+.81,.53,.12,.05,.04,0xb8643e);
+}let my=Math.max(.81,L*.51),X=W-.65;
+box(X-.03,my-.04,.001,.67,.7,.035,0x988f80);box(X,my,.035,.623,.61,.85,white);
+box(X-.01,my+.02,.725,.02,.57,.125,0xe3e7e4);box(X-.021,my+.06,.75,.014,.21,.075,dark);
+for(let [i,r,c] of [[1,.239,steel],[2,.215,dark],[3,.175,0x456172],[4,.126,0x294350]])disc(X-.01*i,my+.305,.41,r,c);
+disc(X-.05,my+.455,.788,.045,grey);disc(X-.042,my+.24,.48,.046,0x829ba0);
+box(W-.26,my,1.48,.26,.65,.04,oak);for(let i=0;i<3;i++){box(W-.21,my+.08+i*.17,1.52,.12,.115,.18,i==1?green:white);box(W-.17,my+.11+i*.17,1.7,.05,.055,.038,oak)}
+for(let x of [W-.69,W-.04])box(x,my+.67,0,.024,.025,1.86,grey);
+for(let z of [.03,.86,1.84])box(W-.69,my+.67,z,.68,.025,.024,grey);
+for(let i=0;i<10;i++)box(W-.63+i*.06,my+.67,0,.012,.02,1.84,0xb1cfce);
+box(0,L-.02,.001,W,.075,.01,dark);for(let x=0;x<W;x+=.045)box(x,L-.02,.012,.016,.076,.005,steel);
+function pot(x,y,s){box(x-s*.43,y-s*.43,0,s*.86,s*.86,s,0xb56d49);for(let i=0;i<12;i++)box(x+s*(Math.sin(i*4)*.59-.22),y+s*(Math.cos(i*4)*.59-.22),s*.86,s*.46,s*.46,s*(.55+i%4*.23),[0x41735c,0x789a54,0x98b75b][i%3])}
+pot(.3,T-.36,.27);pot(.82,T-.32,.19);pot(1.15,T-.27,.145);
+let rack=R-.38;for(let t of [.19,.7]){box(rack,L+D*t,0,.032,.032,1.36,grey);box(rack-.19,L+D*t,0,.42,.045,.045,dark)}
+box(rack,L+D*.19,1.36,.035,D*.51,.035,grey);
+for(let i=0;i<5;i++){let j=L+D*(.25+i*.09);box(rack-.17,j,.73,.36,.035,.56,[0xbb8269,0xf8f1dc,green,0xdeae5d,0x81a4b3][i]);box(rack,j,1.29,.02,.02,.084,grey)}
+if(roof){box(-.11,0,2.55,W+.22,L,.06,grey);for(let x=0;x<W;x+=.115)box(x,0,2.61,.035,L,.028,steel);for(let x=0;x<W;x+=.06)box(x,L,2.56,.032,.39,.01,0x9bbec2);box(0,L+.38,2.55,W,.04,.04,dark)}
+ctx.putImageData(img,0,0)}
+let pointers=new Map();
+for(const e of [C,pic]){
+e.ondragstart=()=>false;e.onpointerdown=t=>{e.setPointerCapture(t.pointerId);pointers.set(t.pointerId,t)};
+e.onlostpointercapture=e.onpointercancel=e.onpointerup=t=>pointers.delete(t.pointerId);
+e.onpointermove=t=>{let o=pointers.get(t.pointerId);if(!o)return;let x=t.clientX-o.clientX,y=t.clientY-o.clientY;
+if(pointers.size>1){let b=[...pointers.values()].find(k=>k.pointerId!==t.pointerId),d=k=>Math.hypot(b.clientX-k.clientX,b.clientY-k.clientY);adjust(d(t)/Math.max(1,d(o)));dx+=x/2;dy+=y/2}
+else if(mode||t.shiftKey){dx+=x;dy+=y}else{A+=x*.012;B=Math.min(Math.PI/2,Math.max(.12,B+y*.009))}
+pointers.set(t.pointerId,t);queue()};
+e.onwheel=t=>{t.preventDefault();adjust(Math.exp(-t.deltaY*.0015))}}
+function adjust(f){zoom=Math.max(.38,Math.min(5,zoom*f));queue()}
+$('plus').onclick=()=>adjust(1.25);$('minus').onclick=()=>adjust(.8);
+$('reset').onclick=$('photo').onchange=$('view').onchange=home;
+$('roof').onclick=()=>{roof=!roof;refresh()};
+modes.forEach((id,i)=>$(id).onclick=()=>{mode=i;home()});
+if(photos.length>1){$('real').hidden=false;$('type').textContent='Bản riêng';$('back').hidden=true}
+window.onresize=queue;home()
+</script></html>
