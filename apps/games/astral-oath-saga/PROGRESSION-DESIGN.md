@@ -1,0 +1,7 @@
+# Progression v1 — PROPOSED
+Player requested items, skills and levels after approving current gameplay. Keep existing map and art. Godot source is authoritative.
+- Personal inventory: two class-specific weapons with separate durability, one 10 HP salve. Basic weapons keep original 50 durability and damage; rare weapons +2 damage, 8 strikes. Equip before committing action; healing spends action and commits movement. No free refill on switching.
+- Three active attack skills: Aren Crescent (+4 damage), Lia Aim (+1 damage, +20 hit), Neri Starlight (+3 damage, +5 hit). Two charges per attempt; consumes charge only on valid committed attack. Forecast uses same projection as actual strike; no bonus on subsequent counters. Skill-specific new VFX deferred.
+- XP: 10 miss / 20 hit / +45 finishing blow, includes counterattacks, only living opt-in allies receive XP. Every 100 XP level up, +2 max/current HP, +1 power, +1 defense on even levels; cap 20. No XP for waiting or items. Deterministic prototype growth, not final balance.
+- Inventory / skill modal accessible from selected unit, HUD shows LV/EXP and combat summary. Map retry resets attempt; persistence, shops, trade, loot, class promotion, skill learning, cross-part transfer not implemented. Do not canonize transfer.
+- Tests: run six Godot scripts including test_progression; regression both objectives, failure/retry and inspect touch menu. New export only after actual run. Maintain existing web preview until verified.

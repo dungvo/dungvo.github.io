@@ -2,6 +2,7 @@ extends Node2D
 const Art = preload("res://art.gd")
 const Characters = preload("res://character_art.gd")
 const Turns = preload("res://turn_controller.gd")
+const Progress = preload("res://progression.gd")
 const Grid = preload("res://tactical_grid.gd")
 const GOLD = Color("f6cd7c")
 const PAPER = Color("fff1cd")
@@ -21,6 +22,10 @@ var game: Turns
 
 var selected := ""
 var target := ""
+var chosen_skill := ""
+var inventory_open := false
+var progress_notice := ""
+var progress_until := 0.0
 var cursor := Vector2i(2, 3)
 var options := {}
 var moving := ""
@@ -49,6 +54,7 @@ func _ready():
 		u.crit = 5
 		u.min_range = 2 if u.id in ["lia", "archer"] else 1
 		u.max_range = u.min_range
+		Progress.initialize(u)
 		roster[u.id] = u
 	var goal = data.objectives
 	goal.exit_cell = Vector2i(goal.exit_cell[0], goal.exit_cell[1])
@@ -89,6 +95,8 @@ func announce(message):
 
 
 func clear_selection():
+	inventory_open = false
+	chosen_skill = ""
 	selected = ""
 	target = ""
 	options = {}
@@ -108,6 +116,9 @@ func _unhandled_input(event):
 
 
 func cancel():
+	if inventory_open:
+		inventory_open = false
+		return
 	if target != "":
 		target = ""
 	elif selected != "":
@@ -121,6 +132,12 @@ func click(pos):
 	if not pending():
 		if Rect2(244, 204, 152, 36).has_point(pos):
 			get_tree().reload_current_scene()
+		return
+	if inventory_open:
+		inventory_click(pos)
+		return
+	if selected != "" and Rect2(468, 195, 162, 29).has_point(pos):
+		inventory_open = true
 		return
 	if pos.x >= 468 and pos.y >= 276 and pos.y < 322:
 		if selected == "":
@@ -139,7 +156,7 @@ func click(pos):
 		return
 	cursor = Vector2i((pos - START) / 32)
 	var id = at(cursor)
-	if selected != "" and game.forecast(selected, id).get("attack", {}).get("legal", false):
+	if selected != "" and game.forecast(selected, id, chosen_skill).get("attack", {}).get("legal", false):
 		target = id
 	elif options.get("stops", {}).has(cursor):
 		target = ""
@@ -147,6 +164,7 @@ func click(pos):
 		await walk(selected, cursor)
 	elif id != "" and not game.movement(id).is_empty():
 		selected = id
+		chosen_skill = ""
 		target = ""
 		options = game.movement(id)
 
@@ -169,7 +187,10 @@ func walk(id, dest):
 
 func duel(a, b):
 	var pair = [unit(a), unit(b)]
-	var result = game.attack(a, b)
+	var skill_id := chosen_skill if a == selected else ""
+	var result = game.attack(a, b, skill_id)
+	if result.is_empty():
+		return
 	locked = true
 	for event in result.events:
 		var index = 0 if event.side == "attacker" else 1
@@ -189,6 +210,12 @@ func duel(a, b):
 		pair[1 - index].hp = event.target_hp
 	fight = {}
 	game.finish_animation(result.animation_id)
+	var messages: PackedStringArray = []
+	for gain in result.get("progression_events", []):
+		messages.append("%s +%d EXP%s" % [NAMES[gain.id], gain.xp_gained, " · LV %d!" % gain.level_after if gain.level_after > gain.level_before else ""])
+	if not messages.is_empty():
+		progress_notice = "   /   ".join(messages)
+		progress_until = clock + 3.0
 	locked = false
 
 
@@ -382,6 +409,8 @@ func _draw():
 			var c = p + d * (15 + sin(clock * 6))
 			draw_polyline([c - Vector2(d.x * 8, 0), c, c - Vector2(0, d.y * 8)], PAPER, 3)
 	draw_hud()
+	if inventory_open:
+		draw_inventory()
 	if banner:
 		box(90, 154, 290, 48)
 		label(133, 185, banner, 19, GOLD if game.phase == "player" else RED)
@@ -414,10 +443,17 @@ func draw_hud():
 	label(525, 149, NAMES[id], 16, GOLD)
 	label(525, 169, "HP  %d / %d" % [u.hp, u.max_hp])
 	bar(480, 180, 138, 5, u.hp / u.max_hp, u.side == "enemy")
-	label(480, 209, "Đi %d    Tầm %d    Thủ %d" % [u.move, u.min_range, u.def], 12)
+	var p: Dictionary = u.get("progression", {})
+	if not p.is_empty():
+		label(480, 193, "LV %d · EXP %d/100" % [p.level, p.xp], 11, GOLD)
+	if selected != "" and not p.is_empty():
+		box(471, 197, 156, 24, Color("31485a"))
+		label(481, 214, "Trang bị / Kỹ năng", 12)
+	elif p.is_empty():
+		label(480, 209, "Đi %d    Tầm %d    Thủ %d" % [u.move, u.min_range, u.def], 12)
 	if selected != "":
 		box(468, 232, 162, 40, Color("365671"))
-		label(503, 257, "Tấn công" if target else "Đứng chờ", 16)
+		label(480, 257, "Dùng kỹ năng" if target and chosen_skill != "" else ("Tấn công" if target else "Đứng chờ"), 14)
 	else:
 		box(468, 231, 162, 42, Color("26334b"))
 		label(480, 249, "Neri: “Đưa tôi tới")
@@ -425,8 +461,10 @@ func draw_hud():
 	box(468, 280, 162, 42)
 	label(500, 306, "Kết thúc lượt" if not selected else "Quay lại", 15, GOLD)
 	box(10, 330, 620, 25)
-	if target:
-		var f = game.forecast(selected, target)
+	if clock < progress_until and target == "":
+		label(22, 347, progress_notice, 13, GOLD)
+	elif target:
+		var f = game.forecast(selected, target, chosen_skill)
 		label(
 			22,
 			347,
@@ -445,6 +483,57 @@ func draw_hud():
 			12
 		)
 
+
+
+func inventory_click(pos: Vector2) -> void:
+	if Rect2(450, 50, 42, 28).has_point(pos):
+		inventory_open = false
+		return
+	if selected == "":
+		inventory_open = false
+		return
+	var p: Dictionary = unit(selected).get("progression", {})
+	if p.is_empty():
+		inventory_open = false
+		return
+	var ids: Array = p.weapons.keys()
+	for i in ids.size():
+		if Rect2(160, 107 + i * 36, 320, 32).has_point(pos):
+			if game.equip_item(selected, ids[i]):
+				target = ""
+			return
+	if Rect2(160, 183, 320, 32).has_point(pos):
+		if game.use_item(selected, "salve"):
+			clear_selection()
+		return
+	if Rect2(160, 222, 320, 36).has_point(pos):
+		if Progress.can_skill(unit(selected), p.skill):
+			chosen_skill = "" if chosen_skill == p.skill else p.skill
+			inventory_open = false
+
+func draw_inventory() -> void:
+	var u: Dictionary = unit(selected)
+	var p: Dictionary = u.get("progression", {})
+	if p.is_empty():
+		return
+	draw_rect(Rect2(0, 0, 640, 360), Color("080c19bb"))
+	box(145, 42, 350, 242)
+	label(160, 68, "%s · LV %d" % [NAMES[selected], p.level], 18, GOLD)
+	box(450, 50, 42, 28)
+	label(461, 70, "×", 18)
+	label(160, 94, "EXP %d / 100   ·   HP %d / %d" % [p.xp, u.hp, u.max_hp], 13)
+	var ids: Array = p.weapons.keys()
+	for i in ids.size():
+		var id: String = ids[i]
+		box(160, 107 + i * 36, 320, 32, Color("365671") if p.equipped == id else Color("26334b"))
+		label(169, 128 + i * 36, "%s%s · ATK +%d · %d lượt" % ["✓ " if p.equipped == id else "", Progress.WEAPONS[id].name, Progress.WEAPONS[id].might, p.weapons[id]], 13)
+	box(160, 183, 320, 32)
+	label(169, 204, "Thuốc hồi 10 HP ×%d · tốn hành động" % p.salves, 13)
+	box(160, 222, 320, 36, Color("365671") if chosen_skill == p.skill else Color("26334b"))
+	var skill: Dictionary = Progress.SKILLS[p.skill]
+	label(169, 237, "%s%s · %d lần" % ["✓ " if chosen_skill == p.skill else "", skill.name, p.charges], 13, GOLD)
+	label(169, 251, "Đòn kế: ATK +%d · HIT +%d" % [skill.might, skill.accuracy], 12)
+	label(160, 276, "Chọn kỹ năng rồi chọn mục tiêu để đánh.", 11)
 
 func draw_battle():
 	draw_rect(Rect2(0, 0, 640, 360), Color("101629"))

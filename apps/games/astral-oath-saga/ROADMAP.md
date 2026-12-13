@@ -26,3 +26,5 @@ Trạng thái: M0 đã soạn; project Godot chưa được chạy hoặc export
 
 - [x] Cầu Tro PROPOSED • four movement directions, class-specific duel sprites, six portraits, painted terrain, synthesized cues and Web runtime captures.
 - [ ] Confirm animation and touch targets on a physical phone before art sign-off.
+
+- [ ] M2 progression v1: source implementation of equipment, salve, active skills and XP/level, tests written but not run. Verify on Godot and browser before publishing; shops, loot, persistence and promotion later.

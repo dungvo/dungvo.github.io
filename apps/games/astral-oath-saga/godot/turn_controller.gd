@@ -4,6 +4,7 @@ extends RefCounted
 const Grid = preload("res://tactical_grid.gd")
 const Combat = preload("res://combat_rules.gd")
 const Gate = preload("res://mission_gate.gd")
+const Progress = preload("res://progression.gd")
 
 const PLAYER := "player"
 const ENEMY := "enemy"
@@ -90,29 +91,53 @@ func cancel_move(id: String) -> bool:
 	_moving_unit = ""
 	return true
 
-func forecast(id: String, target_id: String) -> Dictionary:
+func forecast(id: String, target_id: String, skill_id: String = "") -> Dictionary:
 	if not _can_act(id) or not _units.has(target_id):
 		return {}
 	var actor: Dictionary = _units[id]
 	var target: Dictionary = _units[target_id]
-	if target.side == actor.side:
+	if target.side == actor.side or (skill_id != "" and not Progress.can_skill(actor, skill_id)):
 		return {}
-	return Combat.forecast(actor, target, _distance(actor.cell, target.cell))
+	return Combat.forecast(Progress.combat_projection(actor, skill_id), target, _distance(actor.cell, target.cell))
 
-func attack(id: String, target_id: String) -> Dictionary:
-	var preview := forecast(id, target_id)
+func attack(id: String, target_id: String, skill_id: String = "") -> Dictionary:
+	var preview := forecast(id, target_id, skill_id)
 	if preview.is_empty() or not preview.attack.legal:
 		return {}
 	var actor: Dictionary = _units[id]
 	var target: Dictionary = _units[target_id]
-	var exchange := Combat.resolve(actor, target, _distance(actor.cell, target.cell), _rng)
-	_units[id] = exchange.attacker
-	_units[target_id] = exchange.defender
+	var exchange := Combat.resolve(Progress.combat_projection(actor, skill_id), target, _distance(actor.cell, target.cell), _rng)
+	# Only committed fields return from temporary skill projection.
+	actor.hp = exchange.attacker.hp
+	actor.uses = exchange.attacker.uses
+	target.hp = exchange.defender.hp
+	target.uses = exchange.defender.uses
+	Progress.sync_uses(actor)
+	Progress.sync_uses(target)
+	Progress.spend_skill(actor, skill_id)
+	var gains: Array[Dictionary] = []
+	for event in exchange.events:
+		var source_id := id if event.side == "attacker" else target_id
+		var gain := Progress.award(_units[source_id], Progress.event_xp(event))
+		if not gain.is_empty():
+			gain["id"] = source_id
+			gains.append(gain)
 	_units[id].state = UnitState.SPENT if exchange.attacker.hp > 0 else UnitState.DEFEATED
 	if exchange.defender.hp <= 0:
 		_units[target_id].state = UnitState.DEFEATED
 	_moving_unit = ""
-	return {"events": exchange.events, "animation_id": _lock_animation()}
+	return {"events": exchange.events, "progression_events": gains, "animation_id": _lock_animation()}
+
+func equip_item(id: String, item_id: String) -> bool:
+	if not _can_act(id):
+		return false
+	return Progress.equip(_units[id], item_id)
+
+func use_item(id: String, item_id: String) -> bool:
+	if item_id != "salve" or not _can_act(id) or not Progress.use_salve(_units[id]):
+		return false
+	# A consumable commits provisional movement and spends the turn.
+	return wait_unit(id)
 
 func wait_unit(id: String) -> bool:
 	if not _can_act(id):
