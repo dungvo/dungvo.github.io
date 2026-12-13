@@ -28,3 +28,5 @@ Trạng thái: M0 đã soạn; project Godot chưa được chạy hoặc export
 - [ ] Confirm animation and touch targets on a physical phone before art sign-off.
 
 - [ ] M2 progression v1: source implementation of equipment, salve, active skills and XP/level, tests written but not run. Verify on Godot and browser before publishing; shops, loot, persistence and promotion later.
+
+- [ ] Progression VFX: three event-driven overlays implemented in source, runtime and art acceptance pending. No new map.

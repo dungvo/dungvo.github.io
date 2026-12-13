@@ -136,7 +136,7 @@ func click(pos):
 	if inventory_open:
 		inventory_click(pos)
 		return
-	if selected != "" and Rect2(468, 195, 162, 29).has_point(pos):
+	if selected != "" and not unit(selected).get("progression", {}).is_empty() and Rect2(468, 195, 162, 29).has_point(pos):
 		inventory_open = true
 		return
 	if pos.x >= 468 and pos.y >= 276 and pos.y < 322:
@@ -171,6 +171,8 @@ func click(pos):
 
 func walk(id, dest):
 	var action = game.move_unit(id, dest)
+	if action.is_empty():
+		return
 	locked = true
 	moving = id
 	walking = center(action.path[0])
@@ -465,6 +467,9 @@ func draw_hud():
 		label(22, 347, progress_notice, 13, GOLD)
 	elif target:
 		var f = game.forecast(selected, target, chosen_skill)
+		if not f.get("attack", {}).get("legal", false):
+			label(22, 347, "Mục tiêu không hợp lệ — chọn lại.", 13, RED)
+			return
 		label(
 			22,
 			347,
@@ -576,6 +581,7 @@ func draw_battle():
 		bar(x + 64, 52, 182, 10, hp / u.max_hp, u.side == "enemy")
 	var hit_x = 140 + (1 - index) * 360
 	var release = smoothstep(.34, .51, beat)
+	var active_skill: String = event.get("skill_id", "")
 	var tip = Vector2(hit_x - direction * 245 * (1 - release), 182)
 	if caster and beat < .56:
 		var radius = 10 + sin(beat * PI) * 15
@@ -618,6 +624,8 @@ func draw_battle():
 				Color(1, .91, .64, impact),
 				2
 			)
+	if active_skill != "":
+		draw_skill_fx(active_skill, index, hit_x, tip, release, impact, event.hit)
 	if beat >= .5:
 		if event.hit:
 			draw_rect(Rect2(0, 0, 640, 360), Color(1, .85, .6, impact * .26))
@@ -643,6 +651,8 @@ func draw_battle():
 		}
 		. get(actor, "KIẾM KÍCH")
 	)
+	if active_skill != "":
+		skill = Progress.SKILLS[active_skill].name.to_upper()
 	label(30, 329, ("PHẢN CÔNG  •  " if index else "") + skill, 16, GOLD)
 	if beat >= .5:
 		label(
@@ -652,3 +662,37 @@ func draw_battle():
 			17,
 			RED if event.critical else PAPER
 		)
+
+# Original procedural overlays, driven only by the resolved strike event.
+# On miss, travel effects remain but impact particles are suppressed.
+func draw_skill_fx(id: String, index: int, hit_x: float, tip: Vector2, release: float, impact: float, hit: bool) -> void:
+	var direction := 1 - 2 * index
+	var alpha := clampf(sin(PI * beat), 0.0, 1.0)
+	if id == "crescent" and beat > .26 and beat < .72:
+		var origin := Vector2(hit_x - direction * (95 - 50 * release), 182)
+		var angle := (0.0 if index == 0 else PI) + (.5 - beat) * 5
+		for j in 7:
+			draw_arc(origin, 62.0 + j * 3, angle - 1.25, angle + 1.05, 40, Color(.35, .82, 1.0, alpha * (1.0 - j * .09)), 3.0, true)
+		draw_arc(origin, 72, angle - 1.2, angle + .95, 40, Color(.94, 1, 1, alpha), 2.0, true)
+	elif id == "aim" and beat > .18 and beat < .56:
+		var center_point := Vector2(hit_x, 182)
+		var radius := lerpf(42, 14, release)
+		draw_arc(center_point, radius, 0, TAU, 48, Color(1, .77, .32, alpha), 2.0, true)
+		for i in 4:
+			var ray := Vector2.RIGHT.rotated(i * PI / 2)
+			draw_line(center_point + ray * (radius + 6), center_point + ray * (radius - 6), GOLD, 2.0, true)
+		if beat > .34:
+			draw_line(tip - Vector2(direction * 105, 0), tip, Color(1, .83, .4, alpha), 4.0, true)
+	elif id == "starlight" and beat > .12 and beat < .72:
+		var center_point := tip if beat < .51 else Vector2(hit_x, 182)
+		var radius := 18.0 + 26.0 * alpha
+		draw_arc(center_point, radius, 0, TAU, 48, Color(.52, .92, 1, alpha), 2.0, true)
+		for i in 5:
+			var ray := Vector2.RIGHT.rotated(i * TAU / 5 + beat * 4)
+			var next := ray.rotated(2 * TAU / 5)
+			draw_line(center_point + ray * radius, center_point + next * radius, Color(.8, .92, 1, alpha), 2.0, true)
+	if hit and beat >= .5 and beat < .8:
+		for i in 12:
+			var ray := Vector2.RIGHT.rotated(i * TAU / 12)
+			var start := Vector2(hit_x, 182) + ray * (12 + (beat - .5) * 180)
+			draw_line(start, start + ray * (5 + impact * 14), Color(.8, .95, 1, alpha), 2.0, true)

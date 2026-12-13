@@ -117,6 +117,8 @@ func attack(id: String, target_id: String, skill_id: String = "") -> Dictionary:
 	Progress.spend_skill(actor, skill_id)
 	var gains: Array[Dictionary] = []
 	for event in exchange.events:
+		# Presentation reads committed skill identity, never UI selection.
+		event["skill_id"] = skill_id if event.side == "attacker" else ""
 		var source_id := id if event.side == "attacker" else target_id
 		var gain := Progress.award(_units[source_id], Progress.event_xp(event))
 		if not gain.is_empty():

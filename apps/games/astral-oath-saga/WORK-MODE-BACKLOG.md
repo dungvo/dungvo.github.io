@@ -18,3 +18,5 @@ AOS-W01 • Art pass 2 on 54f9835. Replaced tactical and battle art, polished te
 
 ### AOS-W01 — progression v1
 Base 255ee546a208a90c91faa18b69145182b053f578. Same task. Run Godot 4.4.1 import and all six test scripts including test_progression.gd; play through both original objective routes and Game Over/retry. Verify modal touch targets, equip durability, consumable commits movement, skill forecast/charges and level feedback, wrong-turn/animation rejection. Keep art and controller; add distinct skill animation if feasible. Export tested web and actual screenshots, update HANDOFF. Existing published Art Pass 2 must remain until verified replacement.
+
+AOS-W01 addition on 0c181d666f1fb20edcab62d7d170c053c602e875: verify three active skill overlays, skill label, miss/no-impact and counter/no-skill behavior. Run 23 progression assertions plus original suites; inspect UI invalid target and movement guards. Same export and regression acceptance; no duplicate task.

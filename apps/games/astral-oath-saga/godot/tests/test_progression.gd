@@ -44,6 +44,8 @@ func _initialize() -> void:
 	check(t.attack("aren", "guard", "aim").is_empty(), "illegal skill cannot attack")
 	var action := t.attack("aren", "guard", "crescent")
 	check(not action.is_empty() and t.unit_snapshot("aren").progression.charges == 1, "skill spent on attack")
+	check(action.events[0].skill_id == "crescent", "committed skill identity feeds animation")
+	check(action.events.size() == 2 and action.events[1].skill_id == "", "counter has no active skill overlay")
 	check(t.unit_snapshot("aren").might == 0 and t.unit_snapshot("aren").progression.xp >= 10, "no permanent bonus, XP awarded")
 	check(not t.equip_item("aren", "silver_sword") and not t.use_item("aren", "salve"), "locked during animation")
 	t.finish_animation(action.animation_id)
