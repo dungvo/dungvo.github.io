@@ -24,3 +24,5 @@ AOS-W01 addition on 0c181d666f1fb20edcab62d7d170c053c602e875: verify three activ
 AOS-W01 addition on 5e0138236d0f4d04505dce430eb81a06a5002a03: verify 34 progression assertions and original five suites; passive threshold/forecast parity, kill loot including counter, retry reset and no duplicate reward; verify gold and passive UI. Same Work task and export acceptance. Keep stable published Art Pass 2 until tested.
 
 AOS-W01 addition on 10b79d807952ffe3df35cdf32de6564abc4a1bac: include test_shop_rules.gd (15 assertions) in seven-suite runtime verification. Shop rules are independent; no in-battle UI expected. Preserve previous progression and export acceptance. Future preparation integration requires atomic wallet/unit commit and completed mission gate.
+
+AOS-W01 release-first follow-up: https://github.com/dungvo/dungvo.github.io/actions/runs/49094736923, isolated branch build/aos-rpg-7a6c97c, source 7a6c97c26e1f8b59ccc8fddf0aaf286828fb86bb. Check eight suites + Chromium + export and publish verified blobs only, see HANDOFF. Pause new RPG features until web differs from old Art Pass 2. No duplicate task.

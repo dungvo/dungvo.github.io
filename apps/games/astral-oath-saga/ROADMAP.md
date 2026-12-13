@@ -34,3 +34,5 @@ Trạng thái: M0 đã soạn; project Godot chưa được chạy hoặc export
 - [ ] Progression v1.1 source: passives and fixed drops, gold HUD; runtime pending, shops/promotion/persistence not implemented.
 
 - [ ] Shop v0.1 pure rules and 15 assertions written; runtime, preparation UI and campaign wallet integration pending.
+
+- [ ] Release gate RPG v1.1: isolated CI verification initiated, run https://github.com/dungvo/dungvo.github.io/actions/runs/49094736923; source only until verified export and Pages deployment. Pause feature expansion.
