@@ -18,12 +18,13 @@ const NAMES = {
 }
 var data = JSON.parse_string(FileAccess.get_file_as_string("res://map.json"))
 var game: Turns
-var images := {}
+
 var selected := ""
 var target := ""
 var cursor := Vector2i(2, 3)
 var options := {}
 var moving := ""
+var heading := Vector2.DOWN
 var walking := Vector2.ZERO
 var locked := false
 var banner := ""
@@ -31,12 +32,14 @@ var fight := {}
 var beat := 0.0
 var clock := 0.0
 
+var cues = preload("res://cues.gd").new()
+
 
 func _ready():
+	add_child(cues)
 	var costs = Art.landscape($Ground, data)
 	var roster := {}
 	for u in data.units:
-		images[u.id] = Characters.map_frame(u.id, false)
 		u.cell = Vector2i(u.cell[0], u.cell[1])
 		u.max_hp = u.hp
 		u.uses = 50
@@ -58,7 +61,7 @@ func unit(id):
 
 
 func at(cell):
-	for id in images:
+	for id in Characters.IDS:
 		if unit(id).hp > 0 and unit(id).cell == cell:
 			return id
 	return ""
@@ -154,8 +157,10 @@ func walk(id, dest):
 	moving = id
 	walking = center(action.path[0])
 	for cell in action.path.slice(1):
+		cues.sound("step")
+		heading = (center(cell) - walking).normalized()
 		var tween = create_tween()
-		tween.tween_property(self, "walking", center(cell), .105)
+		tween.tween_property(self, "walking", center(cell), .18)
 		await tween.finished
 	moving = ""
 	game.finish_animation(action.animation_id)
@@ -170,7 +175,17 @@ func duel(a, b):
 		var index = 0 if event.side == "attacker" else 1
 		fight = {"pair": pair, "index": index, "event": event}
 		beat = 0
-		await create_tween().tween_property(self, "beat", 1.0, 1.18).finished
+		var actor = pair[index].id
+		var cue = "bow" if actor in ["lia", "archer"] else ("spell" if actor == "neri" else "steel")
+		var animation = create_tween()
+		animation.tween_property(self, "beat", .32, .36)
+		animation.tween_callback(cues.sound.bind(cue))
+		animation.tween_property(self, "beat", .5, .2)
+		if event.hit:
+			animation.tween_callback(cues.sound.bind("hit"))
+			animation.tween_interval(.085 if event.critical else .045)
+		animation.tween_property(self, "beat", 1.0, .58)
+		await animation.finished
 		pair[1 - index].hp = event.target_hp
 	fight = {}
 	game.finish_animation(result.animation_id)
@@ -181,7 +196,7 @@ func enemy_phase():
 	if not game.end_phase("player"):
 		return
 	await announce("LƯỢT ĐỐI PHƯƠNG")
-	for id in images:
+	for id in Characters.IDS:
 		var moves = game.movement(id)
 		if moves.is_empty():
 			continue
@@ -189,7 +204,7 @@ func enemy_phase():
 		var dest = unit(id).cell
 		var victim = ""
 		for cell in moves.stops:
-			for ally in images:
+			for ally in Characters.IDS:
 				var friend = unit(ally)
 				if friend.side != "player" or friend.hp <= 0:
 					continue
@@ -215,6 +230,11 @@ func box(x, y, w, h, fill = Color("16233c")):
 	var rect = Rect2(x, y, w, h)
 	draw_rect(rect.grow(2), Color("0c1023"))
 	draw_rect(rect, fill)
+	draw_rect(Rect2(x + 4, y + 4, w - 8, 1), Color("ffffff28"))
+	for side in [-1, 1]:
+		var edge = x if side == 1 else x + w
+		draw_line(Vector2(edge + side * 2, y + 9), Vector2(edge + side * 9, y + 2), GOLD)
+		draw_line(Vector2(edge + side * 2, y + h - 9), Vector2(edge + side * 9, y + h - 2), GOLD)
 	draw_rect(rect, GOLD, false, 1)
 	draw_rect(rect.grow(-3), Color("ffffff26"), false, 1)
 	for corner in [rect.position, rect.end, Vector2(x + w, y), Vector2(x, y + h)]:
@@ -222,6 +242,17 @@ func box(x, y, w, h, fill = Color("16233c")):
 
 
 func label(x, y, message, size = 13, color = PAPER):
+	if size >= 25:
+		draw_string_outline(
+			ThemeDB.fallback_font,
+			Vector2(x, y),
+			message,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			size,
+			5,
+			Color("291d3d")
+		)
 	draw_string(
 		ThemeDB.fallback_font, Vector2(x, y), message, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color
 	)
@@ -233,24 +264,52 @@ func bar(x, y, w, h, ratio, enemy):
 	draw_rect(Rect2(x, y, w * ratio, 1), Color("ffffff88"))
 
 
-func figure(u, p, s, flip = false):
-	var direction = -1 if flip else 1
-	var walking_frame = moving == u.id and int(clock * 10) % 2 == 1
-	var tex = Characters.map_frame(u.id, walking_frame)
-	draw_set_transform(p, 0, Vector2(direction * s, s))
-	draw_texture_rect(
-		tex,
-		Rect2(-8, -17, 16, 24),
-		false,
-		Color("89899b") if u.state == Turns.UnitState.SPENT else Color.WHITE
+func pawn(u, p):
+	var active = moving == u.id
+	var step = int(clock * 15) % 4 if active else 0
+	var sideways = active and abs(heading.x) > .5
+	var row = 0
+	if sideways:
+		row = 2 + int(step >= 2)
+	elif active and heading.y < 0:
+		row = 1
+	var region = Characters.map_frame(u.id, row)
+	var tint = Color("9794a6") if u.state == Turns.UnitState.SPENT else Color.WHITE
+	draw_set_transform(p.round(), 0, Vector2(-1 if sideways and heading.x < 0 else 1, 1))
+	var stride = [0, 1, 0, -1][step]
+	var top = -23 - abs(stride)
+	if active:
+		# Alternate the planted foot, keeping the torso and cloak together.
+		for half in 2:
+			var lift = max(0, stride * (1 - 2 * half)) * 2
+			var shift = stride * 2 if sideways else 0
+			var foot = Rect2(region.position + Vector2(half * 16, 26), Vector2(16, 6))
+			draw_texture_rect_region(
+				Characters.MARCH, Rect2(half * 16 - 16 + shift, 3 - lift, 16, 6), foot, tint
+			)
+		region.size.y = 26
+	draw_texture_rect_region(
+		Characters.MARCH, Rect2(-16, top, 32, region.size.y + abs(stride)), region, tint
 	)
 	draw_set_transform(Vector2.ZERO)
 
 
-func battle_figure(u, p: Vector2, pose: int, flip: bool):
-	var tex = Characters.battle_frame(u.id, pose)
-	draw_set_transform(p, 0, Vector2(-1 if flip else 1, 1))
-	draw_texture_rect(tex, Rect2(-64, -80, 128, 160), false)
+func portrait(id, x, y, size, mirror = false):
+	draw_set_transform(Vector2(x + size if mirror else x, y), 0, Vector2(-1 if mirror else 1, 1))
+	draw_texture_rect_region(Characters.FACES, Rect2(0, 0, size, size), Characters.portrait(id))
+	draw_rect(Rect2(0, 0, size, size), GOLD, false)
+	draw_set_transform(Vector2.ZERO)
+
+
+func battle_figure(u, p, pose, flip):
+	var facing = -1 if flip else 1
+	draw_set_transform(Vector2(p.x, 270), 0, Vector2(1, .19))
+	draw_circle(Vector2.ZERO, 60, Color("1b122b94"))
+	draw_set_transform(p.round(), 0, Vector2(facing, 1))
+	var reach = 30 if pose == 2 else 0
+	draw_texture_rect_region(
+		Characters.DUEL, Rect2(-112 + reach, -72, 224, 144), Characters.pose_region(u.id, pose)
+	)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -261,8 +320,16 @@ func _draw():
 		draw_battle()
 		return
 	label(12, 24, "CẦU TRO", 18, GOLD)
-	label(296, 23, "LƯỢT   %02d / 12" % game.round_number, 14, PAPER)
+	draw_line(Vector2(115, 17), Vector2(298, 17), Color("896946"))
+	draw_colored_polygon(
+		[Vector2(200, 17), Vector2(206, 12), Vector2(212, 17), Vector2(206, 22)], GOLD
+	)
+	label(322, 23, "LƯỢT   %02d / 12" % game.round_number, 14, PAPER)
 	draw_rect(Rect2(START, Vector2(448, 288)), GOLD, false, 2)
+	for i in 6:
+		var rock = Vector2(198 + i * 7, 51 + sin(i * 2) * 3)
+		draw_rect(Rect2(rock, Vector2(7, 5)), Color("384250"))
+		draw_rect(Rect2(rock, Vector2(6, 3)), Color("e5cc95"))
 	for i in 26:
 		var y = fmod(clock * 11 + i * 19, 256) + 32
 		if int(y / 32) not in [3, 6]:
@@ -271,7 +338,16 @@ func _draw():
 		for x in 14:
 			var cell = Vector2i(x, y)
 			var rect = Rect2(center(cell) - Vector2(16, 16), Vector2(32, 32))
-			draw_rect(rect, Color("15223b38"), false)
+			draw_rect(rect, Color("15223b54"), false)
+			if data.rows[y][x] == "f":
+				var pine = preload("res://assets/pine.webp")
+				draw_texture_rect(
+					pine,
+					Rect2(rect.position + Vector2(13, 5), Vector2(19, 24)),
+					false,
+					Color("bacac0")
+				)
+				draw_texture(pine, rect.position + Vector2(0, 1))
 			if cell in options.get("stops", {}):
 				draw_rect(rect.grow(-1), Color("388aff93"))
 			if selected != "":
@@ -288,14 +364,17 @@ func _draw():
 		if points.size() > 1:
 			draw_polyline(points, Color("443240"), 5)
 			draw_polyline(points, GOLD, 3)
-	for id in images:
+	for id in Characters.IDS:
 		var u = unit(id)
 		if u.hp <= 0:
 			continue
 		var p = walking if moving == id else center(u.cell)
 		var hostile = u.side == "enemy"
-		draw_circle(p + Vector2(0, 4), 12, Color("17223c99"))
-		figure(u, p + Vector2(0, -3 + round(sin(clock * 4))), 1.75, hostile)
+		draw_set_transform(p + Vector2(0, 6), 0, Vector2(1, .42))
+		draw_circle(Vector2.ZERO, 14, Color("4a1728" if hostile else "102e68"))
+		draw_arc(Vector2.ZERO, 14, 0, TAU, 24, RED if hostile else Color("83deff"), 2)
+		draw_set_transform(Vector2.ZERO)
+		pawn(u, p)
 		bar(p.x - 12, p.y + 11, 24, 3, u.hp / u.max_hp, hostile)
 	if Rect2i(0, 0, 14, 9).has_point(cursor):
 		var p = center(cursor)
@@ -331,7 +410,7 @@ func draw_hud():
 		id = "aren"
 	var u = unit(id)
 	box(468, 124, 162, 100)
-	figure(u, Vector2(495, 154), 2.6)
+	portrait(id, 475, 130, 44)
 	label(525, 149, NAMES[id], 16, GOLD)
 	label(525, 169, "HP  %d / %d" % [u.hp, u.max_hp])
 	bar(480, 180, 138, 5, u.hp / u.max_hp, u.side == "enemy")
@@ -371,37 +450,29 @@ func draw_battle():
 	draw_rect(Rect2(0, 0, 640, 360), Color("101629"))
 	var event = fight.event
 	var index = fight.index
-	var archer = fight.pair[index].min_range == 2
+	var actor = fight.pair[index].id
+	var archer = actor in ["lia", "archer"]
+	var caster = actor == "neri"
+	var spear = actor == "guard"
 	var direction = 1 - 2 * index
 	var impact = clampf(1 - abs(beat - .5) * 6, 0, 1)
 	var travel = smoothstep(.18, .49, beat) - smoothstep(.63, .93, beat)
 	var shake = round(3 * impact * sin(beat * 120)) if event.hit else 0
-	for y in range(0, 220, 4):
-		draw_rect(Rect2(0, y, 640, 4), Color("493e71").lerp(Color("ffb673"), y / 220.0))
-	draw_circle(Vector2(330, 154), 41, Color("ffe3a1"))
-	for layer in 3:
-		for x in range(0, 640, 4):
-			var top = round(
-				151 + layer * 24 + sin(x * .026 + layer) * 14 + cos(x * .053) * 8 + sin(x * 1.3) * 4
-			)
-			draw_rect(Rect2(x, top, 4, 232 - top), Color(["986078", "593f62", "293452"][layer]))
-	draw_rect(Rect2(0, 222, 640, 60), Color("364969"))
-	for i in 88:
-		draw_rect(Rect2(fmod(i * 81 + clock * 14, 640), 223 + i % 52, 12, 2), Color("bc8e9077"))
-	for x in range(-8, 640, 32):
-		draw_rect(Rect2(x + shake, 272, 31, 16), Color("a56a53"))
-		draw_rect(Rect2(x + shake, 272, 31, 3), GOLD)
+	draw_texture(preload("res://assets/dusk.webp"), Vector2(-8 + shake + direction * travel * 5, 0))
 	for i in 2:
 		var u = fight.pair[i]
 		var p = Vector2(140 + i * 360 + shake, 198)
 		if i == index:
-			p.x += direction * (20 if archer else 246) * travel
-			p.y -= sin(travel * PI) * 24
+			var reach = {"guard": 212, "neri": 8, "archer": 6, "lia": 8, "boss": 227}.get(
+				actor, 235
+			)
+			p.x += direction * (reach * travel - 12 * sin(PI * min(1.0, beat / .22)))
+			p.y -= sin(travel * PI) * (4 if spear else 17) + (sin(beat * PI) * 11 if caster else 0)
 		else:
 			p.x += direction * impact * (10 if event.hit else 55)
 		var pose := 0
 		if i == index:
-			pose = 1 if beat < .28 else (2 if beat < .65 else 0)
+			pose = 1 if beat < .34 else (2 if beat < .69 else 0)
 		elif event.hit and beat >= .5 and beat < .78:
 			pose = 3
 		battle_figure(u, p, pose, i == 1)
@@ -410,24 +481,54 @@ func draw_battle():
 			hp -= round(event.damage * smoothstep(.5, .78, beat))
 		var x = 14 + i * 352
 		box(x, 12, 260, 63, Color("512839") if u.side == "enemy" else Color("19365a"))
-		label(x + 14, 40, NAMES[u.id], 19, GOLD)
+		portrait(u.id, x + 6, 18, 51, i == 1)
+		label(x + 64, 39, NAMES[u.id], 16, GOLD)
 		label(x + 151, 39, "HP  %d / %d" % [hp, u.max_hp], 15)
-		bar(x + 14, 52, 232, 10, hp / u.max_hp, u.side == "enemy")
+		bar(x + 64, 52, 182, 10, hp / u.max_hp, u.side == "enemy")
 	var hit_x = 140 + (1 - index) * 360
-	if archer and beat > .2 and beat < .52:
-		var tip = Vector2(hit_x - direction * 300 * (1 - travel), 198)
-		draw_line(tip, tip - Vector2(direction * 54, 0), GOLD, 3)
-		draw_circle(tip, 5, PAPER)
-	elif not archer and impact > 0:
-		draw_arc(
-			Vector2(hit_x - direction * 75, 182),
-			98,
-			-1.2 if index == 0 else 1.94,
-			1 if index == 0 else 4.14,
-			30,
-			PAPER,
-			impact * 12
+	var release = smoothstep(.34, .51, beat)
+	var tip = Vector2(hit_x - direction * 245 * (1 - release), 182)
+	if caster and beat < .56:
+		var radius = 10 + sin(beat * PI) * 15
+		draw_circle(tip, radius, Color("63cdf554"))
+		draw_arc(tip, radius, 0, TAU, 32, MINT, 2)
+		for i in 6:
+			var ray = Vector2.RIGHT.rotated(i * PI / 3 + beat * 8)
+			draw_line(tip + ray * radius, tip + ray.rotated(2 * PI / 3) * radius, PAPER, 1)
+		draw_circle(tip, 6, Color.WHITE)
+	elif archer and beat > .34 and beat < .52:
+		tip.y -= sin(PI * release) * 20
+		draw_line(tip, tip - Vector2(direction * 75, 0), Color("ffb1426a"), 6)
+		draw_line(tip, tip - Vector2(direction * 54, 0), PAPER, 2)
+		draw_colored_polygon(
+			[
+				tip + Vector2(8 * direction, 0),
+				tip + Vector2(-6 * direction, 4),
+				tip + Vector2(-6 * direction, -4)
+			],
+			GOLD
 		)
+	elif spear and beat > .36 and beat < .54:
+		for offset in [-7, 0, 7]:
+			draw_line(
+				Vector2(hit_x - direction * 120, 182 + offset),
+				Vector2(hit_x, 182),
+				PAPER,
+				impact * 3
+			)
+	elif not caster and not archer and not spear and impact > 0:
+		var arc_center = Vector2(hit_x - direction * 66, 183)
+		for j in 8:
+			var angle = (0 if index == 0 else PI) + (.5 - beat) * 6
+			draw_arc(
+				arc_center,
+				80 + j,
+				angle - 1.15 + j * .08,
+				angle + .94,
+				24,
+				Color(1, .91, .64, impact),
+				2
+			)
 	if beat >= .5:
 		if event.hit:
 			draw_rect(Rect2(0, 0, 640, 360), Color(1, .85, .6, impact * .26))
@@ -443,7 +544,17 @@ func draw_battle():
 			PAPER
 		)
 	box(12, 298, 616, 48)
-	label(40, 329, "PHẢN CÔNG" if index else ("BẮN CUNG" if archer else "XUNG KÍCH"), 18, GOLD)
+	var skill = (
+		{
+			"guard": "ĐÂM THƯƠNG",
+			"neri": "TINH QUANG",
+			"boss": "TRỌNG KIẾM",
+			"lia": "BẮN CUNG",
+			"archer": "BẮN CUNG"
+		}
+		. get(actor, "KIẾM KÍCH")
+	)
+	label(30, 329, ("PHẢN CÔNG  •  " if index else "") + skill, 16, GOLD)
 	if beat >= .5:
 		label(
 			362,

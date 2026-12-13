@@ -104,5 +104,7 @@ func run():
 			break
 	print(scene.game.mission_result())
 	check(scene.game.mission_result().objective_id == "defeat_boss", "commander")
+	# Audio playback uses wall time even with accelerated scene animation.
+	await create_timer(.55, true, false, true).timeout
 	print("Scene failures: ", failures)
 	quit(int(failures > 0))

@@ -23,3 +23,6 @@ Trạng thái: M0 đã soạn; project Godot chưa được chạy hoặc export
 - [ ] Hoàn thiện hoạt ảnh từng nhân vật và xác nhận trên điện thoại thật trước khi tính là màn chính thức.
 
 - [ ] Art polish pass: original distinct map/battle sprite frames added in source; import, visual playtest and re-export pending. User has not accepted art quality. Existing official verified 0/120; 1 proposed slice playable per previous Work report.
+
+- [x] Cầu Tro PROPOSED • four movement directions, class-specific duel sprites, six portraits, painted terrain, synthesized cues and Web runtime captures.
+- [ ] Confirm animation and touch targets on a physical phone before art sign-off.
