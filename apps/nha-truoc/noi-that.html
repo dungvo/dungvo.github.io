@@ -14,7 +14,7 @@ const rooms=[
 ['hoc','Hốc thay đồ','hoc-moi','Hốc rộng 105 cm, sâu 100 cm. Hai vách giả định dày 7,5 cm mỗi bên, lọt lòng 90 cm. Kệ và rèm là đề xuất.'],
 ['wc','Phòng tắm → WC','wc','Đi từ bếp ra sân, gặp phòng tắm trước rồi đến WC. Hai ảnh ghép theo thứ tự đi qua.'],
 ['finish','Sân sau · Giặt rửa','san','Kéo thanh so sánh hai phối cảnh. La phông chỉ che phần hiên. Giữ sân hở lấy sáng, kiểm tra chiều mở cửa xám và mưa tạt.'],
-['gac','Toàn gác','toangac','P1 ở dưới, P2 ở trên. Ngang P1 sát thang 240 cm gồm ô 80 và sàn 160 cm. Phần nở phía trước và sảnh tạm tính.'],
+['gac','Toàn gác','toangac','Trên là P1 phía quán, dưới là P2 phía sân. Thang bên trái. Ngang P1 sát thang 240 cm gồm ô 80 và sàn 160 cm. Phần nở phía trước và sảnh tạm tính.'],
 ['sanh','Sảnh cầu thang','toangac','Đèn trần gọn giữ khoảng cao trên lối lên gác. Xem toàn gác ở chế độ 3D.'],
 ['p1','P1 · Góc học','p1','Bàn bên trái, giường bên phải. Ảnh chưa thể hiện đầy đủ ô thang dưới bàn. Kiểm tra mặt cắt trước khi quyết định.'],
 ['p2','P2 · Giường đôi','p2','Đèn đầu giường tách khỏi đèn trần. Xem thêm phương án hai giường để cân nhắc lối đi.'],
@@ -26,12 +26,20 @@ function move(){let w=stage.clientWidth*(z-1)/2,h=stage.clientHeight*(z-1)/2;x=M
 function zoom(n){z=Math.min(5,Math.max(1,z*n));move()}
 function reset(){z=1;x=y=0;move()}
 function slide(){let t=Number(slider.value);pic.style.clipPath=index===3?'inset(0 '+(100-t)+'% 0 0)':'none';$('line').hidden=index!==3||!t||t===100;$('line').style.left=t+'%'}
-function show(){index=Math.max(0,rooms.findIndex(r=>r[0]===location.hash.slice(1)));let [id,label,route,desc]=rooms[index];sel.value=id;$('num').textContent='0'+(index+1)+' / 09';$('note').textContent=desc;$('link').href=route==='san'?'san.html#3d':'index.html#'+route;pic.alt=label;pic.hidden=id==='wc';$('wet').hidden=id!=='wc';$('desk').hidden=id!=='p1';
-if(id==='p1')desk(false);else if(id!=='wc')pic.src=(['hoc','gac'].includes(id)?'v26/':'v25/')+id+'.webp';$('compare').hidden=$('under').hidden=id!=='finish';slider.value=100;slide();reset()}
+function show(){index=Math.max(0,rooms.findIndex(r=>r[0]===location.hash.slice(1)));let [id,label,route,desc]=rooms[index];sel.value=id;$('num').textContent='0'+(index+1)+' / 09';$('note').textContent=desc;$('link').href=route==='san'?'san.html#3d':'index.html#'+route;pic.alt=label;pic.hidden=id==='wc';$('wet').hidden=id!=='wc';$('desk').hidden=!['p1','hoc'].includes(id);
+$('compact').textContent=id==='hoc'?'Từ bếp nhìn ra':'Thu bàn';
+$('expand').textContent=id==='hoc'?'Nhìn thẳng vào hốc':'Kéo thêm 40 cm';
+if(id==='p1'||id==='hoc')desk(false);else if(id!=='wc')pic.src=(id==='gac'?'v27/':'v25/')+id+'.webp';$('compare').hidden=$('under').hidden=id!=='finish';slider.value=100;slide();reset()}
 function desk(extended){
-pic.src='v26/'+(extended?'ke':'p1')+'.webp';$('compact').setAttribute('aria-pressed',!extended);$('expand').setAttribute('aria-pressed',extended);
+$('compact').setAttribute('aria-pressed',!extended);$('expand').setAttribute('aria-pressed',extended);
+if(index===1){
+pic.src=extended?'v27/hoc.webp':'v27/aisle.webp';
+pic.alt=extended?'Hốc nhìn từ phía thang':'Từ bếp nhìn về cửa quán';
+$('note').textContent=extended?'Nhìn từ cầu thang, phía quán ở trái, tủ lạnh ở phải. Hốc tạm tính 105 × 100 cm, hai vách 7,5 cm, lọt lòng 90 cm.':'Từ bếp nhìn về cửa quán, thang bên trái. Hốc dự kiến bên phải, sát cửa, sau tủ lạnh và máy nước. Cần đo lại khoảng này.';
+reset();return}
+pic.src='v27/'+(extended?'ke':'p1')+'.webp';
 $('link').href='index.html'+(extended?'?ban=keo':'')+'#p1';
-$('note').textContent=extended?'Bàn kéo thêm 40 × 86 cm. Ghế đặt thử chỉ còn 4 cm tới giường. Không nên chốt ray trước khi thử ghế thật.':'Ngang 240 = ô thang 80 + sàn 160 cm. Mặt bàn 216 × 80 cm trên ô thang. Ghế cách giường 34 cm trong mô hình. Vách kín cản đầu gối.';
+$('note').textContent=extended?'Từ sảnh nhìn vào P1. Bàn bên trái kéo thêm 40 × 86 cm. Ghế đặt thử chỉ còn 4 cm tới giường. Không nên chốt ray trước khi thử ghế thật.':'Từ sảnh nhìn về kính mờ, bàn bên trái, giường bên phải. Ngang 240 cm gồm ô thang 80 và sàn 160 cm. Bàn 216 × 80 cm che một phần ô thang.';
 }
 $('compact').onclick=()=>desk(false);$('expand').onclick=()=>desk(true);
 slider.oninput=slide;sel.onchange=()=>location.hash=sel.value;
