@@ -43,3 +43,6 @@ Base PR #159 10b79d807952ffe3df35cdf32de6564abc4a1bac; main 36fdf96003b0db8e74f8
 ## Shop rules v0.1 — PROPOSED
 Independent pure quote/transact module for future between-map preparation: salve 25 gold (purchase cap 5), full weapon repair 3 gold per missing use, including broken owned weapons. No sale, no combat shop, no UI or persistence yet. Returns copied unit and new wallet; caller must commit both atomically and serialize commands, no claim of replay protection for stale inputs. 15 GDScript assertions written, not executed. No change to battle controller or published export.
 Official I/II/III 0/40 each; prior playable Cầu Tro preview 1. Next: verify seven suites in existing AOS-W01; only integrate shop into preparation after campaign state is available. No canon changes.
+
+## Isolated release attempt
+RPG v1.1 label, UI regression and Web smoke. CI-only branch build/aos-rpg-7a6c97c; test/export results pending. No changes to main or PR until verified. Shop remains rules only.

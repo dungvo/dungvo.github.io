@@ -353,10 +353,7 @@ func _draw():
 		draw_battle()
 		return
 	label(12, 24, "CẦU TRO", 18, GOLD)
-	draw_line(Vector2(115, 17), Vector2(298, 17), Color("896946"))
-	draw_colored_polygon(
-		[Vector2(200, 17), Vector2(206, 12), Vector2(212, 17), Vector2(206, 22)], GOLD
-	)
+	label(140, 23, "RPG v1.1 · PREVIEW", 12, GOLD)
 	label(322, 23, "LƯỢT   %02d / 12" % game.round_number, 14, PAPER)
 	draw_rect(Rect2(START, Vector2(448, 288)), GOLD, false, 2)
 	for i in 6:

@@ -1,0 +1,74 @@
+name: Astral Oath RPG isolated verification
+on:
+  push:
+    branches: ['build/aos-rpg-7a6c97c']
+    paths: ['.github/workflows/aos-rpg-isolated.yml']
+permissions:
+  contents: write
+jobs:
+  verify-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.4.1
+          use-dotnet: false
+          include-templates: true
+      - name: Import and verify all Godot suites
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd apps/games/astral-oath-saga/godot
+          godot --headless --editor --import --quit 2>&1 | tee /tmp/aos-import.log
+          ! grep -E 'SCRIPT ERROR|Parse Error|Failed to load script|Failed to load resource' /tmp/aos-import.log
+          for suite in tests/test_*.gd; do
+            echo "Testing $suite"
+            timeout 180s godot --headless --script "res://$suite" 2>&1 | tee /tmp/aos-test.log
+            ! grep -E 'SCRIPT ERROR|Parse Error|Invalid access|Failed to load script' /tmp/aos-test.log
+          done
+      - name: Export Web
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd apps/games/astral-oath-saga/godot
+          mkdir -p ../play
+          godot --headless --export-release Web ../play/index.html 2>&1 | tee /tmp/aos-export.log
+          ! grep -E 'SCRIPT ERROR|Parse Error|Failed to load script|Failed to export' /tmp/aos-export.log
+          test -s ../play/index.html
+          test -s ../play/index.wasm
+          test -s ../play/index.pck
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Browser smoke and capture
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/aos-browser" playwright
+          "$RUNNER_TEMP/aos-browser/node_modules/.bin/playwright" install --with-deps chromium
+          cd apps/games/astral-oath-saga/
+          export AOS_PLAYWRIGHT="$RUNNER_TEMP/aos-browser/node_modules/playwright"
+          export AOS_SHOTS="$PWD/runtime"
+          mkdir -p "$AOS_SHOTS"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory play >/tmp/aos-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          node tools/rpg_web_smoke.cjs
+      - name: Commit verified export on isolated branch only
+        shell: bash
+        run: |
+          set -euo pipefail
+          export SOURCE_SHA="$(git rev-parse HEAD)"
+          python3 - <<'PY'
+          import json, os, pathlib
+          p=pathlib.Path('apps/games/astral-oath-saga/play/build-info.json')
+          p.write_text(json.dumps({'source_sha':os.environ['SOURCE_SHA'],'source_pr':159,'engine':'Godot 4.4.1','version':'RPG v1.1','channel':'preview','verification':'Godot suites and Chromium smoke passed; physical iPhone not tested','shop':'rules only, not integrated'},indent=2)+'\n')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- 'apps/games/astral-oath-saga/play' 'apps/games/astral-oath-saga/runtime/rpg-map.png' 'apps/games/astral-oath-saga/runtime/rpg-inventory.png'
+          git diff --cached --quiet && exit 0
+          git commit -m 'build(aos): verified RPG v1.1 web export'
+          git push origin HEAD:refs/heads/build/aos-rpg-7a6c97c
