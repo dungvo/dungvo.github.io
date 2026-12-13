@@ -23,3 +23,5 @@ Trạng thái: M0 đã soạn; project Godot chưa được chạy hoặc export
 - [x] RPG v1.1 Godot CI and Web export successful; artifacts published to main, Pages verification pending. Shop UI and promotion not included.
 
 - [x] Battle V1.2 CI/export passed; published artifacts to main, Pages verification and user visual review pending.
+
+- [x] Battle V1.3 verified export published; Pages and owner visual acceptance pending.
