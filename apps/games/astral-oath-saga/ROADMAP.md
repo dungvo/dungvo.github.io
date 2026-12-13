@@ -36,3 +36,5 @@ Trạng thái: M0 đã soạn; project Godot chưa được chạy hoặc export
 - [ ] Shop v0.1 pure rules and 15 assertions written; runtime, preparation UI and campaign wallet integration pending.
 
 - [ ] Battle v1.2: visible weapons, active/passive VFX and practice gallery; CI and art review pending.
+
+- [ ] Battle V1.3: texture VFX and choreography, pending CI and visual review.

@@ -4,6 +4,7 @@ const Characters = preload("res://character_art.gd")
 const Turns = preload("res://turn_controller.gd")
 const Progress = preload("res://progression.gd")
 const FX = preload("res://battle_fx.gd")
+const Cinema = preload("res://battle_cinema.gd")
 const Grid = preload("res://tactical_grid.gd")
 const GOLD = Color("f6cd7c")
 const PAPER = Color("fff1cd")
@@ -217,13 +218,13 @@ func duel(a, b):
 		var actor = pair[index].id
 		var cue = "bow" if actor in ["lia", "archer"] else ("spell" if actor == "neri" else "steel")
 		var animation = create_tween()
-		animation.tween_property(self, "beat", .32, .36)
+		animation.tween_property(self, "beat", .32, .46)
 		animation.tween_callback(cues.sound.bind(cue))
-		animation.tween_property(self, "beat", .5, .2)
+		animation.tween_property(self, "beat", .5, .18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 		if event.hit:
 			animation.tween_callback(cues.sound.bind("hit"))
 			animation.tween_interval(.085 if event.critical else .045)
-		animation.tween_property(self, "beat", 1.0, .58)
+		animation.tween_property(self, "beat", 1.0, .76)
 		await animation.finished
 		pair[1 - index].hp = event.target_hp
 	fight = {}
@@ -353,7 +354,7 @@ func battle_figure(u, p, pose, flip):
 	draw_set_transform(Vector2(p.x, 270), 0, Vector2(1, .19))
 	draw_circle(Vector2.ZERO, 60, Color("1b122b94"))
 	draw_set_transform(p.round(), 0, Vector2(facing, 1))
-	var reach = 30 if pose == 2 else 0
+	var reach = 8 if pose == 2 else 0
 	draw_texture_rect_region(
 		Characters.DUEL, Rect2(-112 + reach, -72, 224, 144), Characters.pose_region(u.id, pose)
 	)
@@ -368,7 +369,7 @@ func _draw():
 		return
 	label(12, 24, "CẦU TRO", 18, GOLD)
 	box(140, 5, 160, 26, Color("31485a"))
-	label(150, 23, "V1.2 · THỬ KỸ NĂNG", 12, GOLD)
+	label(150, 23, "V1.3 · THỬ KỸ NĂNG", 12, GOLD)
 	label(322, 23, "LƯỢT   %02d / 12" % game.round_number, 14, PAPER)
 	draw_rect(Rect2(START, Vector2(448, 288)), GOLD, false, 2)
 	for i in 6:
@@ -585,28 +586,25 @@ func draw_battle():
 	var spear = actor == "guard"
 	var direction = 1 - 2 * index
 	var impact = clampf(1 - abs(beat - .5) * 6, 0, 1)
-	var travel = smoothstep(.18, .49, beat) - smoothstep(.63, .93, beat)
-	var shake = round(3 * impact * sin(beat * 120)) if event.hit else 0
+	var travel = Cinema.travel(beat, archer or caster)
+	var shake = round(2 * impact * sin(beat * 130)) if event.hit and beat >= .5 else 0
 	draw_texture(preload("res://assets/dusk.webp"), Vector2(-8 + shake + direction * travel * 5, 0))
+	Cinema.stage(self, beat, event.get("skill_id", "") != "")
 	for i in 2:
 		var u = fight.pair[i]
 		var p = Vector2(140 + i * 360 + shake, 198)
 		if i == index:
-			var reach = {"guard": 212, "neri": 8, "archer": 6, "lia": 8, "boss": 227}.get(
-				actor, 235
-			)
+			var reach: float = {"guard": 168.0, "neri": 0.0, "archer": 0.0, "lia": 0.0, "boss": 174.0}.get(actor, 180.0)
 			p.x += direction * (reach * travel - 12 * sin(PI * min(1.0, beat / .22)))
-			p.y -= sin(travel * PI) * (4 if spear else 17) + (sin(beat * PI) * 11 if caster else 0)
+			p.y -= sin(travel * PI) * (4 if spear else 12) + (sin(beat * PI) * 5 if caster else 0)
 		else:
-			p.x += direction * impact * (10 if event.hit else 55)
+			p.x += direction * (Cinema.recoil(beat) * (22 if event.hit else 42))
 		var pose := 0
 		if i == index:
-			pose = 1 if beat < .34 else (2 if beat < .69 else 0)
+			pose = Cinema.pose(beat)
 		elif event.hit and beat >= .5 and beat < .78:
 			pose = 3
 		battle_figure(u, p, pose, i == 1)
-		if i == index:
-			FX.weapon(self, p + Vector2(direction * (47 + 24 * travel), -10), weapon_id, 1.15, direction, travel)
 		var hp = u.hp
 		if i != index:
 			hp -= round(event.damage * smoothstep(.5, .78, beat))
@@ -617,60 +615,11 @@ func draw_battle():
 		label(x + 151, 39, "HP  %d / %d" % [hp, u.max_hp], 15)
 		bar(x + 64, 52, 182, 10, hp / u.max_hp, u.side == "enemy")
 	var hit_x = 140 + (1 - index) * 360
-	var release = smoothstep(.34, .51, beat)
 	var active_skill: String = event.get("skill_id", "")
-	var tip = Vector2(hit_x - direction * 245 * (1 - release), 182)
-	if caster and beat < .56:
-		var radius = 10 + sin(beat * PI) * 15
-		draw_circle(tip, radius, Color("63cdf554"))
-		draw_arc(tip, radius, 0, TAU, 32, MINT, 2)
-		for i in 6:
-			var ray = Vector2.RIGHT.rotated(i * PI / 3 + beat * 8)
-			draw_line(tip + ray * radius, tip + ray.rotated(2 * PI / 3) * radius, PAPER, 1)
-		draw_circle(tip, 6, Color.WHITE)
-	elif archer and beat > .34 and beat < .52:
-		tip.y -= sin(PI * release) * 20
-		draw_line(tip, tip - Vector2(direction * 75, 0), Color("ffb1426a"), 6)
-		draw_line(tip, tip - Vector2(direction * 54, 0), PAPER, 2)
-		draw_colored_polygon(
-			[
-				tip + Vector2(8 * direction, 0),
-				tip + Vector2(-6 * direction, 4),
-				tip + Vector2(-6 * direction, -4)
-			],
-			GOLD
-		)
-	elif spear and beat > .36 and beat < .54:
-		for offset in [-7, 0, 7]:
-			draw_line(
-				Vector2(hit_x - direction * 120, 182 + offset),
-				Vector2(hit_x, 182),
-				PAPER,
-				impact * 3
-			)
-	elif not caster and not archer and not spear and impact > 0:
-		var arc_center = Vector2(hit_x - direction * 66, 183)
-		for j in 8:
-			var angle = (0 if index == 0 else PI) + (.5 - beat) * 6
-			draw_arc(
-				arc_center,
-				80 + j,
-				angle - 1.15 + j * .08,
-				angle + .94,
-				24,
-				Color(1, .91, .64, impact),
-				2
-			)
-	FX.strike(self, actor, active_skill, index, beat, bool(event.hit), bool(event.critical))
+	Cinema.strike(self, actor, active_skill, index, beat, bool(event.hit), bool(event.critical), weapon_id)
 	FX.passive(self, event.get("actor_passive", ""), Vector2(140 + index * 360, 104), beat)
 	FX.passive(self, event.get("target_passive", ""), Vector2(hit_x, 104), beat)
 	if beat >= .5:
-		if event.hit:
-			draw_rect(Rect2(0, 0, 640, 360), Color(1, .85, .6, impact * .26))
-			for i in 14:
-				var ray = Vector2.RIGHT.rotated(i * 2.69)
-				var spark = Vector2(hit_x, 192) + ray * (1 - impact) * 82
-				draw_line(spark, spark + ray * impact * 30, GOLD, 4)
 		label(
 			hit_x - 40,
 			126 - 30 * (beat - .5),
@@ -693,8 +642,9 @@ func draw_battle():
 	)
 	if active_skill != "":
 		skill = Progress.SKILLS[active_skill].name.to_upper()
-	label(30, 320, ("PHẢN CÔNG  •  " if index else "") + skill, 16, GOLD)
-	label(30, 338, FX.weapon_name(weapon_id), 11, PAPER)
+	FX.weapon(self, Vector2(39, 326), weapon_id, .39)
+	label(75, 320, ("PHẢN CÔNG  •  " if index else "") + skill, 16, GOLD)
+	label(75, 338, FX.weapon_name(weapon_id), 11, PAPER)
 	if beat >= .5:
 		label(
 			362,
@@ -791,7 +741,7 @@ func preview_skill(i: int) -> void:
 	var animation = create_tween()
 	animation.tween_property(self, "beat", .32, .65)
 	animation.tween_callback(cues.sound.bind("spell" if actor_id == "neri" else ("bow" if actor_id == "lia" else "steel")))
-	animation.tween_property(self, "beat", .5, .38)
+	animation.tween_property(self, "beat", .5, .28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	animation.tween_callback(cues.sound.bind("hit"))
 	animation.tween_interval(.09)
 	animation.tween_property(self, "beat", 1.0, .95)
