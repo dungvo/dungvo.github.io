@@ -351,7 +351,11 @@ if(!p&&!v){block(X(.8),.77,.8,.045,.88,.055,wood);for(let x=.05;x<.83;x+=.15)blo
 for(let y of [edge,5.2]){
 if(y>5&&max<6)continue;let x=X(y)+(y<4?.8:0),d=y<4?1.36:1.08,h=top?.12:V==1?.13:V==0?.65:2.4;
 if(v){block(x,y,d-x,.07,0,h,teal);block(d+.8,y,2.88-d-.8,.07,0,h,teal);if(!top&&V!=0&&V!=1)block(d,y,.8,.07,2, .4,teal)}
-if(m)block(d,y+.01,.8,.045,0,top||V==1?.1:V==0?.61:2,wood)
+if(m&&y<4){
+let leafH=top||V==1?.1:V==0?.61:2;
+for(let j=0;j<2;j++)block(d+.8+j*.03,y+.08+j*.043,.43,.037,.01,leafH,wood);
+if(leafH===2)block(d-.04,y+.08,1.39,.1,2.03,.082,wood)
+}else if(m)block(d,y+.01,.8,.045,0,top||V==1?.1:V==0?.61:2,wood)
 }
 if(v){let a=p?end:.8;if(!p)block(X(a)+.8,a,.055,edge+.04-a,0,top?.14:2.4,teal,true);
 if(p)block(X(.8)+.76,.8,.04,L,0,T-D,teal,true);
@@ -435,7 +439,7 @@ const hashes=['#anh-gac','#anh-p1','#anh-sanh','#anh-p2','#anh-hai-giuong','#pho
 ;['Toàn gác','P1 · Góc học','Sảnh thang','P2 · Giường đôi','P2 · Hai giường','Bếp · Thiết bị','Trệt · Lối đi','Trệt · Để xe'].forEach((name,i)=>btn('angles',name,()=>{location.hash=hashes[i]}));
 photo(0);
 let preferPhoto=true;function photoMode(active){preferPhoto=active;$('photoView').hidden=true;$('modePhoto').classList.toggle('on',active);$('mode3').classList.toggle('on',!active);$('mode2').classList.toggle('on',!active&&[2,9,13].includes(V));$('beauty').checked=active;document.body.classList.toggle('realistic',active);draw();}
-$('gallery25').onclick=()=>{let h=location.hash.slice(1);location.href='noi-that.html?v=27#'+({bep:'bep',hoc:'bep',wc:'wc',p1:'p1',p2:'p2',twin:'twin',toangac:'gac','hoc-moi':'hoc','tu-ao':'hoc','tu-tam-giac':'hoc'}[h]||(V===5||V===6?'p2':V===1||V===7?'p1':V===0?'gac':'bep'))};$('modePhoto').onclick=()=>photoMode(true);$('mode3').onclick=()=>{photoMode(false);if(V===9)V=8;else if(V===2)V=0;else if(V===13)V=12;home();photoMode(false)};$('mode2').onclick=()=>{V=V>=12?13:V>=8?9:2;home();photoMode(false)};
+$('gallery25').onclick=()=>{let h=location.hash.slice(1);location.href='noi-that.html?v=28#'+({bep:'bep',hoc:'bep',wc:'wc',p1:'p1',p2:'p2',twin:'twin',toangac:'gac','hoc-moi':'hoc','tu-ao':'hoc','tu-tam-giac':'hoc'}[h]||(V===5||V===6?'p2':V===1||V===7?'p1':V===0?'gac':'bep'))};$('modePhoto').onclick=()=>photoMode(true);$('mode3').onclick=()=>{photoMode(false);if(V===9)V=8;else if(V===2)V=0;else if(V===13)V=12;home();photoMode(false)};$('mode2').onclick=()=>{V=V>=12?13:V>=8?9:2;home();photoMode(false)};
 $('more').onclick=()=>document.body.classList.toggle('settingsOpen');$('closeMore').onclick=()=>document.body.classList.remove('settingsOpen');
 for(let b of document.querySelectorAll('[data-route]'))b.onclick=()=>{photoMode(false);if(location.hash===b.dataset.route)route();else location.hash=b.dataset.route};
 for(let [q,id] of [['qAlcove','wardPark'],['qShelf','triStore'],['qFurniture','furn']])$(q).onchange=()=>{$(id).checked=$(q).checked;if(id==='triStore'&&on(id))$('meal').checked=false;if(id==='wardPark'&&on(id))$('bikes').checked=false;photoMode(false);draw()};
