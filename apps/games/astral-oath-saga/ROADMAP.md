@@ -17,3 +17,12 @@ Trạng thái: M0 đã soạn; project Godot chưa được chạy hoặc export
 2026-12-12 lượt 03: combat forecast/resolution và 14 checks đã viết; chưa chạy Godot, chưa tích hợp. Playable/verified 0/120.
 
 2026-12-13: PR #159 reports 114 Godot checks, not merged. HTML preview deployed but rejected visually; not official map. Proposed Cầu Tro map data and Godot art direction added; M2 remains open, official playable/verified 0/120.
+
+### 2026-12-13 · P01-M001 PROPOSED
+- [x] Bản thử Cầu Tro chạy bằng Godot 4.4.1 và Web đơn luồng, hai mục tiêu, AI, dự báo, phản công và chơi lại.
+- [ ] Hoàn thiện hoạt ảnh từng nhân vật và xác nhận trên điện thoại thật trước khi tính là màn chính thức.
+
+- [ ] Art polish pass: original distinct map/battle sprite frames added in source; import, visual playtest and re-export pending. User has not accepted art quality. Existing official verified 0/120; 1 proposed slice playable per previous Work report.
+
+- [x] Cầu Tro PROPOSED • four movement directions, class-specific duel sprites, six portraits, painted terrain, synthesized cues and Web runtime captures.
+- [ ] Confirm animation and touch targets on a physical phone before art sign-off.

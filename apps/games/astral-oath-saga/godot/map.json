@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "id": "P01-M001",
+  "status": "PROPOSED",
+  "title": "Cầu Tro",
+  "width": 14,
+  "height": 9,
+  "terrain_legend": {
+    ".": "grass",
+    "f": "forest",
+    "~": "river",
+    "=": "bridge"
+  },
+  "movement_cost": {
+    "grass": 1,
+    "forest": 2,
+    "river": 0,
+    "bridge": 1
+  },
+  "rows": [
+    "..f....f......",
+    "...f..~..f....",
+    "......~.......",
+    "..f...=.......",
+    "......~..f....",
+    "......~.......",
+    "...f..=.......",
+    "......~....f..",
+    "......~......."
+  ],
+  "units": [
+    {
+      "id": "aren",
+      "side": "player",
+      "cell": [
+        2,
+        3
+      ],
+      "hp": 30,
+      "move": 4
+    },
+    {
+      "id": "lia",
+      "side": "player",
+      "cell": [
+        2,
+        5
+      ],
+      "hp": 23,
+      "move": 4
+    },
+    {
+      "id": "neri",
+      "side": "player",
+      "cell": [
+        1,
+        6
+      ],
+      "hp": 22,
+      "move": 5
+    },
+    {
+      "id": "guard",
+      "side": "enemy",
+      "cell": [
+        8,
+        3
+      ],
+      "hp": 18,
+      "move": 3
+    },
+    {
+      "id": "archer",
+      "side": "enemy",
+      "cell": [
+        9,
+        5
+      ],
+      "hp": 16,
+      "move": 3
+    },
+    {
+      "id": "boss",
+      "side": "enemy",
+      "cell": [
+        12,
+        3
+      ],
+      "hp": 26,
+      "move": 0
+    }
+  ],
+  "objectives": {
+    "boss_id": "boss",
+    "escort_id": "neri",
+    "required_ids": [
+      "aren",
+      "neri"
+    ],
+    "exit_cell": [
+      13,
+      6
+    ],
+    "last_round": 12
+  },
+  "presentation": {
+    "tile_px": 32,
+    "logical_viewport": [
+      640,
+      360
+    ],
+    "palette": "ash_bridge_dusk",
+    "battle_background": "riverbank_dusk"
+  },
+  "notes": "Proposed layout for Godot integration; not a playable map. Combat stats remain in controller roster adapter."
+}
