@@ -46,3 +46,6 @@ Official I/II/III 0/40 each; prior playable Cầu Tro preview 1. Next: verify se
 
 ## Isolated release attempt
 RPG v1.1 label, UI regression and Web smoke. CI-only branch build/aos-rpg-7a6c97c; test/export results pending. No changes to main or PR until verified. Shop remains rules only.
+
+## Battle v1.2 — PROPOSED
+User asked to improve weapon visuals, visible active/passive effects and TearRing Saga-inspired battle feel, without Work mode. From verified RPG build 00a7d83f24afe6786fd3a3098c7d4c11283fea30. New original procedural weapon silhouettes and rare color variations, layered sword/arrow/spell effects, committed passive and weapon metadata, healing feedback, seven-entry in-game practice gallery using same battle renderer without changing mission/EXP. New scene test and browser capture script. No new map, balance or canon changes. Isolated CI branch build/aos-battle-v12; runtime/export/deploy pending. Keep published v1.1 until verified. Same AOS-W01. Shop not integrated. Official 0/120, one prior playable map.

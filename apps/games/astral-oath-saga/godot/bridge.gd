@@ -3,6 +3,7 @@ const Art = preload("res://art.gd")
 const Characters = preload("res://character_art.gd")
 const Turns = preload("res://turn_controller.gd")
 const Progress = preload("res://progression.gd")
+const FX = preload("res://battle_fx.gd")
 const Grid = preload("res://tactical_grid.gd")
 const GOLD = Color("f6cd7c")
 const PAPER = Color("fff1cd")
@@ -24,6 +25,10 @@ var selected := ""
 var target := ""
 var chosen_skill := ""
 var inventory_open := false
+var gallery := false
+var preview_fight := false
+var heal_flash_until := 0.0
+var heal_flash_pos := Vector2.ZERO
 var progress_notice := ""
 var progress_until := 0.0
 var cursor := Vector2i(2, 3)
@@ -118,6 +123,9 @@ func _unhandled_input(event):
 
 
 func cancel():
+	if gallery:
+		gallery = false
+		return
 	if inventory_open:
 		inventory_open = false
 		return
@@ -134,6 +142,12 @@ func click(pos):
 	if not pending():
 		if Rect2(244, 204, 152, 36).has_point(pos):
 			get_tree().reload_current_scene()
+		return
+	if gallery:
+		gallery_click(pos)
+		return
+	if Rect2(140, 5, 160, 27).has_point(pos):
+		gallery = true
 		return
 	if inventory_open:
 		inventory_click(pos)
@@ -353,7 +367,8 @@ func _draw():
 		draw_battle()
 		return
 	label(12, 24, "CẦU TRO", 18, GOLD)
-	label(140, 23, "RPG v1.1 · PREVIEW", 12, GOLD)
+	box(140, 5, 160, 26, Color("31485a"))
+	label(150, 23, "V1.2 · THỬ KỸ NĂNG", 12, GOLD)
 	label(322, 23, "LƯỢT   %02d / 12" % game.round_number, 14, PAPER)
 	draw_rect(Rect2(START, Vector2(448, 288)), GOLD, false, 2)
 	for i in 6:
@@ -412,8 +427,12 @@ func _draw():
 			var c = p + d * (15 + sin(clock * 6))
 			draw_polyline([c - Vector2(d.x * 8, 0), c, c - Vector2(0, d.y * 8)], PAPER, 3)
 	draw_hud()
+	if clock < heal_flash_until:
+		FX.healing(self, heal_flash_pos, 1.0 - (heal_flash_until - clock) / 1.5)
 	if inventory_open:
 		draw_inventory()
+	if gallery:
+		draw_gallery()
 	if banner:
 		box(90, 154, 290, 48)
 		label(133, 185, banner, 19, GOLD if game.phase == "player" else RED)
@@ -510,7 +529,12 @@ func inventory_click(pos: Vector2) -> void:
 				target = ""
 			return
 	if Rect2(160, 183, 320, 32).has_point(pos):
+		var before: Dictionary = unit(selected)
 		if game.use_item(selected, "salve"):
+			heal_flash_pos = center(before.cell)
+			heal_flash_until = clock + 1.5
+			progress_notice = ("Dược thuật · " if before.id == "neri" and Progress.passive_active(before) else "") + "+%d HP" % (unit(selected).hp - before.hp)
+			progress_until = clock + 3.0
 			clear_selection()
 		return
 	if Rect2(160, 222, 320, 36).has_point(pos):
@@ -533,10 +557,12 @@ func draw_inventory() -> void:
 	for i in ids.size():
 		var id: String = ids[i]
 		box(160, 107 + i * 36, 320, 32, Color("365671") if p.equipped == id else Color("26334b"))
-		label(169, 128 + i * 36, "%s%s · ATK +%d · %d lượt" % ["✓ " if p.equipped == id else "", Progress.WEAPONS[id].name, Progress.WEAPONS[id].might, p.weapons[id]], 13)
+		FX.weapon(self, Vector2(174, 123 + i * 36), id, 0.65)
+		label(193, 128 + i * 36, "%s%s · ATK +%d · %d lượt" % ["✓ " if p.equipped == id else "", Progress.WEAPONS[id].name, Progress.WEAPONS[id].might, p.weapons[id]], 13)
 	box(160, 183, 320, 32)
 	label(169, 204, "Thuốc hồi %d HP ×%d · tốn hành động" % [Progress.heal_amount(u), p.salves], 13)
 	box(160, 222, 320, 36, Color("365671") if chosen_skill == p.skill else Color("26334b"))
+	FX.skill_icon(self, Vector2(462, 240), p.skill, 1.0)
 	var skill: Dictionary = Progress.SKILLS[p.skill]
 	label(169, 237, "%s%s · %d lần" % ["✓ " if chosen_skill == p.skill else "", skill.name, p.charges], 13, GOLD)
 	label(169, 251, "Đòn kế: ATK +%d · HIT +%d" % [skill.might, skill.accuracy], 12)
@@ -576,6 +602,8 @@ func draw_battle():
 		elif event.hit and beat >= .5 and beat < .78:
 			pose = 3
 		battle_figure(u, p, pose, i == 1)
+		if i == index:
+			FX.weapon(self, p + Vector2(direction * (47 + 24 * travel), -10), event.get("weapon_id", FX.default_weapon(actor)), 1.15, direction, travel)
 		var hp = u.hp
 		if i != index:
 			hp -= round(event.damage * smoothstep(.5, .78, beat))
@@ -630,8 +658,9 @@ func draw_battle():
 				Color(1, .91, .64, impact),
 				2
 			)
-	if active_skill != "":
-		draw_skill_fx(active_skill, index, hit_x, tip, release, impact, event.hit)
+	FX.strike(self, actor, active_skill, index, beat, bool(event.hit), bool(event.critical))
+	FX.passive(self, event.get("actor_passive", ""), Vector2(140 + index * 360, 104), beat)
+	FX.passive(self, event.get("target_passive", ""), Vector2(hit_x, 104), beat)
 	if beat >= .5:
 		if event.hit:
 			draw_rect(Rect2(0, 0, 640, 360), Color(1, .85, .6, impact * .26))
@@ -647,6 +676,8 @@ func draw_battle():
 			PAPER
 		)
 	box(12, 298, 616, 48)
+	if preview_fight:
+		label(254, 92, "DIỄN TẬP · KHÔNG EXP", 11, GOLD)
 	var skill = (
 		{
 			"guard": "ĐÂM THƯƠNG",
@@ -659,7 +690,8 @@ func draw_battle():
 	)
 	if active_skill != "":
 		skill = Progress.SKILLS[active_skill].name.to_upper()
-	label(30, 329, ("PHẢN CÔNG  •  " if index else "") + skill, 16, GOLD)
+	label(30, 320, ("PHẢN CÔNG  •  " if index else "") + skill, 16, GOLD)
+	label(30, 338, FX.weapon_name(event.get("weapon_id", FX.default_weapon(actor))), 11, PAPER)
 	if beat >= .5:
 		label(
 			362,
@@ -702,3 +734,65 @@ func draw_skill_fx(id: String, index: int, hit_x: float, tip: Vector2, release: 
 			var ray := Vector2.RIGHT.rotated(i * TAU / 12)
 			var start := Vector2(hit_x, 182) + ray * (12 + (beat - .5) * 180)
 			draw_line(start, start + ray * (5 + impact * 14), Color(.8, .95, 1, alpha), 2.0, true)
+
+# Explicit training showcase: uses draw_battle, never calls game.attack or awards.
+func gallery_click(pos: Vector2) -> void:
+	if Rect2(450, 40, 80, 30).has_point(pos):
+		gallery = false
+		return
+	for i in 7:
+		if Rect2(112, 78 + i * 33, 416, 30).has_point(pos):
+			preview_skill(i)
+			return
+
+func draw_gallery() -> void:
+	draw_rect(Rect2(0, 0, 640, 360), Color("070d1cdd"))
+	box(100, 34, 440, 288)
+	label(115, 59, "THƯ VIỆN CHIẾN KỸ", 18, GOLD)
+	label(460, 59, "Đóng ×", 13)
+	var names = ["Nguyệt trảm · Kiếm bạc", "Thiện xạ · Chiến cung", "Tinh quang · Trượng sao", "Kiên định · Nội tại LV2", "Mắt ưng · Nội tại LV2", "Dược thuật · Nội tại LV2", "Đâm thương · Lính gác"]
+	for i in names.size():
+		box(112, 78 + i * 33, 416, 30, Color("253d53"))
+		label(150, 98 + i * 33, names[i], 14, PAPER)
+		FX.skill_icon(self, Vector2(132, 93 + i * 33), ["crescent", "aim", "starlight", "aren", "lia", "neri", "guard"][i], .8)
+	label(115, 315, "Diễn tập tự do · không ảnh hưởng trận đang chơi", 11)
+
+func preview_skill(i: int) -> void:
+	if locked:
+		return
+	locked = true
+	var ids = ["aren", "lia", "neri", "aren", "lia", "neri", "guard"]
+	var actor_id: String = ids[i]
+	if i == 5:
+		# The healing passive is not a combat skill.
+		gallery = false
+		heal_flash_pos = center(unit("neri").cell)
+		heal_flash_until = clock + 1.5
+		progress_notice = "DIỄN TẬP · Dược thuật +14 HP"
+		progress_until = clock + 3.0
+		await get_tree().create_timer(1.6).timeout
+		gallery = true
+		locked = false
+		return
+	var a: Dictionary = unit(actor_id)
+	var foe: Dictionary = unit("aren" if actor_id == "guard" else "guard")
+	a.hp = a.max_hp
+	foe.hp = foe.max_hp
+	var skills = ["crescent", "aim", "starlight", "", "", "", ""]
+	var weapons = ["silver_sword", "war_bow", "star_staff", "iron_sword", "hunter_bow", "ash_staff", "guard_spear"]
+	var event = {"skill_id": skills[i], "weapon_id": weapons[i], "actor_passive": actor_id if i in [3, 4] else "", "target_passive": "", "damage": 9, "hit": true, "critical": false}
+	# Preview uses the same renderer, but synthetic damage is clearly labelled.
+	preview_fight = true
+	fight = {"pair": [a, foe], "index": 0, "event": event}
+	beat = 0.0
+	var animation = create_tween()
+	animation.tween_property(self, "beat", .32, .65)
+	animation.tween_callback(cues.sound.bind("spell" if actor_id == "neri" else ("bow" if actor_id == "lia" else "steel")))
+	animation.tween_property(self, "beat", .5, .38)
+	animation.tween_callback(cues.sound.bind("hit"))
+	animation.tween_interval(.09)
+	animation.tween_property(self, "beat", 1.0, .95)
+	await animation.finished
+	fight = {}
+	preview_fight = false
+	locked = false

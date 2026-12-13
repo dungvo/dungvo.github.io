@@ -110,6 +110,10 @@ func attack(id: String, target_id: String, skill_id: String = "") -> Dictionary:
 		return {}
 	var actor: Dictionary = _units[id]
 	var target: Dictionary = _units[target_id]
+	var passive_a := Progress.battle_passive(actor)
+	var passive_b := Progress.battle_passive(target)
+	var weapon_a: String = actor.get("progression", {}).get("equipped", "")
+	var weapon_b: String = target.get("progression", {}).get("equipped", "")
 	var exchange := Combat.resolve(Progress.combat_projection(actor, skill_id), Progress.combat_projection(target, ""), _distance(actor.cell, target.cell), _rng)
 	# Only committed fields return from temporary skill projection.
 	actor.hp = exchange.attacker.hp
@@ -124,6 +128,9 @@ func attack(id: String, target_id: String, skill_id: String = "") -> Dictionary:
 	for event in exchange.events:
 		# Presentation reads committed skill identity, never UI selection.
 		event["skill_id"] = skill_id if event.side == "attacker" else ""
+		event["actor_passive"] = passive_a if event.side == "attacker" else passive_b
+		event["target_passive"] = passive_b if event.side == "attacker" else passive_a
+		event["weapon_id"] = weapon_a if event.side == "attacker" else weapon_b
 		var source_id := id if event.side == "attacker" else target_id
 		if bool(event.hit) and int(event.target_hp) == 0:
 			var defeated_id := target_id if event.side == "attacker" else id

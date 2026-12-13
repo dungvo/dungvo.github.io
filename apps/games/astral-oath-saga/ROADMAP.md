@@ -34,3 +34,5 @@ Trạng thái: M0 đã soạn; project Godot chưa được chạy hoặc export
 - [ ] Progression v1.1 source: passives and fixed drops, gold HUD; runtime pending, shops/promotion/persistence not implemented.
 
 - [ ] Shop v0.1 pure rules and 15 assertions written; runtime, preparation UI and campaign wallet integration pending.
+
+- [ ] Battle v1.2: visible weapons, active/passive VFX and practice gallery; CI and art review pending.

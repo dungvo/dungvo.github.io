@@ -134,3 +134,12 @@ static func grant_loot(killer: Dictionary, defeated: Dictionary) -> Dictionary:
 	var reward: Dictionary = LOOT[loot_id].duplicate(true)
 	p.salves += int(reward.salves)
 	return reward
+
+static func battle_passive(unit: Dictionary) -> String:
+	if not passive_active(unit):
+		return ""
+	if unit.id == "aren" and int(unit.hp) * 2 <= int(unit.get("max_hp", unit.hp)):
+		return "aren"
+	if unit.id == "lia":
+		return "lia"
+	return ""
