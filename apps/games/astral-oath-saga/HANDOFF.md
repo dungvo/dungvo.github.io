@@ -33,3 +33,8 @@ Base PR #159 255ee546a208a90c91faa18b69145182b053f578. User approved prior gamep
 
 ## Progression VFX pass — PROPOSED
 Base PR #159 0c181d666f1fb20edcab62d7d170c053c602e875; main 97975a66139c6c307961a1aabff673b921c9a500. Added three original procedural skill overlays (crescent arc, aim reticle, rotating star), skill identity carried by committed combat event; counters do not inherit active skill and misses suppress impact particles. Guarded invalid move and forecast UI. Two additional assertions written (23 progression checks total). Static patch-anchor checks only, no Godot runtime/visual test. Existing published build unchanged. Official playable/verified I 0/40, II 0/40, III 0/40; one prior proposed playable slice. Next AOS-W01 run all six suites and export only after visual/scene regression; capture each skill hit/miss. No new Work task.
+
+Base PR #159 5e0138236d0f4d04505dce430eb81a06a5002a03. 
+## Progression v1.1 — PROPOSED
+Three automatic passives unlock at level 2: Aren +2 defense at half HP or below (evaluated at exchange start), Lia +10 accuracy, Neri salve heals 14 HP. Forecast and resolve project both units, never permanently mutate passive stats. Fixed map opt-in loot: guard 30 gold +1 salve; archer 40 gold; commander 100 gold. Reward is granted to living player killer (including counterattacks), entitlement cleared on commit; team gold and loot notification shown. Retry resets economy. No shopping or persistence yet. 11 extra assertions written (34 progression total); no Godot runtime here. Art and published preview unchanged.
+Next AOS-W01: run all six suites and test passive unlock/loot via UI, both objectives, defeat/retry; export verified progression build. Official 0/120; one earlier playable preview. No new map or canon changes.

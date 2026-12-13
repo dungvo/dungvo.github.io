@@ -55,6 +55,8 @@ func _ready():
 		u.min_range = 2 if u.id in ["lia", "archer"] else 1
 		u.max_range = u.min_range
 		Progress.initialize(u)
+		if u.side == "enemy" and Progress.LOOT.has(u.id):
+			u["loot_id"] = u.id
 		roster[u.id] = u
 	var goal = data.objectives
 	goal.exit_cell = Vector2i(goal.exit_cell[0], goal.exit_cell[1])
@@ -215,6 +217,8 @@ func duel(a, b):
 	var messages: PackedStringArray = []
 	for gain in result.get("progression_events", []):
 		messages.append("%s +%d EXP%s" % [NAMES[gain.id], gain.xp_gained, " · LV %d!" % gain.level_after if gain.level_after > gain.level_before else ""])
+	for reward in result.get("loot_events", []):
+		messages.append("+%d vàng%s" % [reward.gold, " · thuốc +%d" % reward.salves if reward.salves > 0 else ""])
 	if not messages.is_empty():
 		progress_notice = "   /   ".join(messages)
 		progress_until = clock + 3.0
@@ -435,7 +439,8 @@ func draw_hud():
 	label(480, 33, "MỤC TIÊU", 14, GOLD)
 	label(480, 54, "Hạ chỉ huy địch")
 	label(480, 73, "hoặc hộ tống Neri")
-	label(480, 99, "Bảo vệ Aren và Neri", 12, MINT)
+	label(480, 91, "Bảo vệ Aren và Neri", 12, MINT)
+	label(480, 107, "Vàng: %d" % game.gold(), 11, GOLD)
 	var id = selected if selected != "" else at(cursor)
 	if id == "":
 		id = "aren"
@@ -522,7 +527,7 @@ func draw_inventory() -> void:
 	if p.is_empty():
 		return
 	draw_rect(Rect2(0, 0, 640, 360), Color("080c19bb"))
-	box(145, 42, 350, 242)
+	box(145, 42, 350, 276)
 	label(160, 68, "%s · LV %d" % [NAMES[selected], p.level], 18, GOLD)
 	box(450, 50, 42, 28)
 	label(461, 70, "×", 18)
@@ -533,12 +538,16 @@ func draw_inventory() -> void:
 		box(160, 107 + i * 36, 320, 32, Color("365671") if p.equipped == id else Color("26334b"))
 		label(169, 128 + i * 36, "%s%s · ATK +%d · %d lượt" % ["✓ " if p.equipped == id else "", Progress.WEAPONS[id].name, Progress.WEAPONS[id].might, p.weapons[id]], 13)
 	box(160, 183, 320, 32)
-	label(169, 204, "Thuốc hồi 10 HP ×%d · tốn hành động" % p.salves, 13)
+	label(169, 204, "Thuốc hồi %d HP ×%d · tốn hành động" % [Progress.heal_amount(u), p.salves], 13)
 	box(160, 222, 320, 36, Color("365671") if chosen_skill == p.skill else Color("26334b"))
 	var skill: Dictionary = Progress.SKILLS[p.skill]
 	label(169, 237, "%s%s · %d lần" % ["✓ " if chosen_skill == p.skill else "", skill.name, p.charges], 13, GOLD)
 	label(169, 251, "Đòn kế: ATK +%d · HIT +%d" % [skill.might, skill.accuracy], 12)
-	label(160, 276, "Chọn kỹ năng rồi chọn mục tiêu để đánh.", 11)
+	var passive: Dictionary = Progress.PASSIVES.get(selected, {})
+	if not passive.is_empty():
+		label(160, 279, "%s · %s" % [passive.name, "Đã mở" if Progress.passive_active(u) else "Mở ở LV 2"], 13, GOLD)
+		label(160, 295, passive.description, 12)
+	label(160, 309, "Chọn kỹ năng rồi chọn mục tiêu để đánh.", 11)
 
 func draw_battle():
 	draw_rect(Rect2(0, 0, 640, 360), Color("101629"))

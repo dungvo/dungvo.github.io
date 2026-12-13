@@ -18,6 +18,16 @@ const PROFILES := {
 	"lia": ["hunter_bow", "war_bow", "aim"],
 	"neri": ["ash_staff", "star_staff", "starlight"]
 }
+const PASSIVES := {
+	"aren": {"name": "Kiên định", "description": "HP còn ≤50%: Thủ +2"},
+	"lia": {"name": "Mắt ưng", "description": "Tỷ lệ trúng +10"},
+	"neri": {"name": "Dược thuật", "description": "Thuốc hồi thêm 4 HP"}
+}
+const LOOT := {
+	"guard": {"gold": 30, "salves": 1},
+	"archer": {"gold": 40, "salves": 0},
+	"boss": {"gold": 100, "salves": 0}
+}
 const LEVEL_CAP := 20
 const XP_STEP := 100
 const HEAL := 10
@@ -52,8 +62,20 @@ static func can_skill(unit: Dictionary, id: String) -> bool:
 	var p: Dictionary = unit.get("progression", {})
 	return not p.is_empty() and SKILLS.has(id) and p.skill == id and int(p.charges) > 0
 
+static func passive_active(unit: Dictionary) -> bool:
+	var p: Dictionary = unit.get("progression", {})
+	return int(p.get("level", 0)) >= 2 and PASSIVES.has(unit.get("id", "")) and int(unit.get("hp", 0)) > 0
+
 static func combat_projection(unit: Dictionary, id: String) -> Dictionary:
 	var copy := unit.duplicate(true)
+	# Evaluate passive at exchange start, identically for preview and resolve.
+	if passive_active(unit):
+		match unit.id:
+			"aren":
+				if int(unit.hp) * 2 <= int(unit.get("max_hp", unit.hp)):
+					copy["def"] = int(copy.get("def", 0)) + 2
+			"lia":
+				copy["accuracy"] = int(copy.get("accuracy", 0)) + 10
 	if can_skill(unit, id):
 		var s: Dictionary = SKILLS[id]
 		copy["might"] = int(copy.get("might", 0)) + int(s.might)
@@ -70,7 +92,7 @@ static func use_salve(unit: Dictionary) -> bool:
 	if p.is_empty() or int(p.salves) <= 0 or int(unit.hp) <= 0 or int(unit.hp) >= int(unit.get("max_hp", unit.hp)):
 		return false
 	p.salves -= 1
-	unit.hp = mini(int(unit.max_hp), int(unit.hp) + HEAL)
+	unit.hp = mini(int(unit.max_hp), int(unit.hp) + heal_amount(unit))
 	return true
 
 static func award(unit: Dictionary, amount: int) -> Dictionary:
@@ -95,3 +117,20 @@ static func event_xp(event: Dictionary) -> int:
 	if not bool(event.hit):
 		return 10
 	return 20 + (45 if int(event.target_hp) == 0 else 0)
+
+static func heal_amount(unit: Dictionary) -> int:
+	return HEAL + (4 if passive_active(unit) and unit.get("id") == "neri" else 0)
+
+static func grant_loot(killer: Dictionary, defeated: Dictionary) -> Dictionary:
+	var p: Dictionary = killer.get("progression", {})
+	if p.is_empty() or killer.get("side") != "player" or int(killer.hp) <= 0:
+		return {}
+	if defeated.get("side") != "enemy" or int(defeated.hp) > 0:
+		return {}
+	# Map adapter explicitly enables these drops; generic battles opt out.
+	var loot_id: String = defeated.get("loot_id", "")
+	if not LOOT.has(loot_id):
+		return {}
+	var reward: Dictionary = LOOT[loot_id].duplicate(true)
+	p.salves += int(reward.salves)
+	return reward

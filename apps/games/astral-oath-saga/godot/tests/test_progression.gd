@@ -58,5 +58,36 @@ func _initialize() -> void:
 	check(t.use_item("aren", "salve") and t.unit_snapshot("aren").hp == 20, "item after movement")
 	check(not t.cancel_move("aren") and t.end_phase("player"), "item commits move and action")
 	check(actor.hp == 10 and actor.progression.salves == 1, "retry input unmodified")
+	var veteran := make_unit()
+	check(not P.passive_active(veteran), "passive locked at level one")
+	P.award(veteran, 100)
+	veteran.hp = 10
+	check(P.passive_active(veteran) and P.combat_projection(veteran, "").def == veteran.def + 2, "Aren low HP passive")
+	check(veteran.def == 3, "passive does not mutate permanent defense")
+	veteran.hp = 12
+	check(P.combat_projection(veteran, "").def == veteran.def, "Aren threshold not active at high HP")
+	var scout := make_unit()
+	scout.id = "lia"
+	P.initialize(scout)
+	P.award(scout, 100)
+	check(P.combat_projection(scout, "").accuracy == 110, "Lia accuracy passive")
+	var healer := make_unit()
+	healer.id = "neri"
+	P.initialize(healer)
+	P.award(healer, 100)
+	healer.hp = 5
+	check(P.heal_amount(healer) == 14 and P.use_salve(healer) and healer.hp == 19, "Neri enhanced medicine")
+	actor = make_unit()
+	foe.hp = 1
+	foe["loot_id"] = "guard"
+	t = T.new(Vector2i(4, 2), {}, {"aren": actor, "guard": foe}, {}, 42)
+	action = t.attack("aren", "guard")
+	check(action.loot_events.size() == 1 and t.gold() == 30, "enemy defeat grants gold")
+	check(t.unit_snapshot("aren").progression.salves == 2, "enemy drop granted to killer")
+	t.finish_animation(action.animation_id)
+	check(not t.finish_animation(action.animation_id) and t.gold() == 30, "stale callback cannot duplicate loot")
+	check(t.attack("aren", "guard").is_empty() and t.gold() == 30, "defeated target cannot grant loot twice")
+	t = T.new(Vector2i(4, 2), {}, {"aren": actor, "guard": foe}, {}, 42)
+	check(t.gold() == 0 and t.unit_snapshot("aren").progression.salves == 1, "retry resets attempt economy")
 	print("Progression checks: ", count, "; failures: ", failures)
 	quit(int(failures > 0))

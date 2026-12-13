@@ -12,6 +12,7 @@ enum UnitState { READY, MOVED, SPENT, DEFEATED }
 
 var phase := PLAYER
 var round_number := 1
+var _gold := 0
 var _size: Vector2i
 var _terrain: Dictionary
 var _units: Dictionary
@@ -38,6 +39,9 @@ func _init(size: Vector2i, terrain: Dictionary, roster: Dictionary, objectives: 
 
 func unit_snapshot(id: String) -> Dictionary:
 	return _units.get(id, {}).duplicate(true)
+
+func gold() -> int:
+	return _gold
 
 func mission_result() -> Dictionary:
 	return _result.duplicate(true)
@@ -98,7 +102,7 @@ func forecast(id: String, target_id: String, skill_id: String = "") -> Dictionar
 	var target: Dictionary = _units[target_id]
 	if target.side == actor.side or (skill_id != "" and not Progress.can_skill(actor, skill_id)):
 		return {}
-	return Combat.forecast(Progress.combat_projection(actor, skill_id), target, _distance(actor.cell, target.cell))
+	return Combat.forecast(Progress.combat_projection(actor, skill_id), Progress.combat_projection(target, ""), _distance(actor.cell, target.cell))
 
 func attack(id: String, target_id: String, skill_id: String = "") -> Dictionary:
 	var preview := forecast(id, target_id, skill_id)
@@ -106,7 +110,7 @@ func attack(id: String, target_id: String, skill_id: String = "") -> Dictionary:
 		return {}
 	var actor: Dictionary = _units[id]
 	var target: Dictionary = _units[target_id]
-	var exchange := Combat.resolve(Progress.combat_projection(actor, skill_id), target, _distance(actor.cell, target.cell), _rng)
+	var exchange := Combat.resolve(Progress.combat_projection(actor, skill_id), Progress.combat_projection(target, ""), _distance(actor.cell, target.cell), _rng)
 	# Only committed fields return from temporary skill projection.
 	actor.hp = exchange.attacker.hp
 	actor.uses = exchange.attacker.uses
@@ -116,10 +120,21 @@ func attack(id: String, target_id: String, skill_id: String = "") -> Dictionary:
 	Progress.sync_uses(target)
 	Progress.spend_skill(actor, skill_id)
 	var gains: Array[Dictionary] = []
+	var rewards: Array[Dictionary] = []
 	for event in exchange.events:
 		# Presentation reads committed skill identity, never UI selection.
 		event["skill_id"] = skill_id if event.side == "attacker" else ""
 		var source_id := id if event.side == "attacker" else target_id
+		if bool(event.hit) and int(event.target_hp) == 0:
+			var defeated_id := target_id if event.side == "attacker" else id
+			var defeated: Dictionary = _units[defeated_id]
+			var reward := Progress.grant_loot(_units[source_id], defeated)
+			if not reward.is_empty():
+				# Clear entitlement immediately; repeated callbacks cannot regrant.
+				defeated.erase("loot_id")
+				_gold += int(reward.gold)
+				reward["id"] = source_id
+				rewards.append(reward)
 		var gain := Progress.award(_units[source_id], Progress.event_xp(event))
 		if not gain.is_empty():
 			gain["id"] = source_id
@@ -128,7 +143,7 @@ func attack(id: String, target_id: String, skill_id: String = "") -> Dictionary:
 	if exchange.defender.hp <= 0:
 		_units[target_id].state = UnitState.DEFEATED
 	_moving_unit = ""
-	return {"events": exchange.events, "progression_events": gains, "animation_id": _lock_animation()}
+	return {"events": exchange.events, "progression_events": gains, "loot_events": rewards, "animation_id": _lock_animation()}
 
 func equip_item(id: String, item_id: String) -> bool:
 	if not _can_act(id):
