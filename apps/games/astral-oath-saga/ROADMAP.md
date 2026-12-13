@@ -25,3 +25,6 @@ Trạng thái: M0 đã soạn; project Godot chưa được chạy hoặc export
 - [x] Battle V1.2 CI/export passed; published artifacts to main, Pages verification and user visual review pending.
 
 - [x] Battle V1.3 verified export published; Pages and owner visual acceptance pending.
+
+## Ưu tiên trình diễn • 14/12/2026
+Theo [kế hoạch sáu đợt](VISUAL-ROADMAP.md). Xưởng 01 thử ba kỹ năng, sáu đơn vị, tám món đồ và hai lần truyền thừa trên Cầu Tro. Bản thử độc lập, chưa tính thêm màn nghiệm thu.
