@@ -1,7 +1,9 @@
 {
-  "source_sha": "255ee546a208a90c91faa18b69145182b053f578",
+  "source_sha": "b056e86edabf2c15a4892a615381535f8c321514",
   "source_pr": 159,
   "engine": "Godot 4.4.1",
+  "version": "RPG v1.1",
   "channel": "preview",
-  "notes": "Art pass 2; build copied without source merge. Physical iPhone test pending."
+  "verification": "Godot suites and Chromium smoke passed; physical iPhone not tested",
+  "shop": "rules only, not integrated"
 }
