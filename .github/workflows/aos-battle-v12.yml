@@ -1,4 +1,5 @@
 name: Astral Oath Battle V1.2 verification
+# Revision 2: enemy weapon fallback and non-overlapping crescent vertices
 on:
   push:
     branches: ['build/aos-battle-v12']

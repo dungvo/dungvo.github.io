@@ -577,6 +577,9 @@ func draw_battle():
 	var event = fight.event
 	var index = fight.index
 	var actor = fight.pair[index].id
+	var weapon_id: String = event.get("weapon_id", "")
+	if weapon_id == "":
+		weapon_id = FX.default_weapon(actor)
 	var archer = actor in ["lia", "archer"]
 	var caster = actor == "neri"
 	var spear = actor == "guard"
@@ -603,7 +606,7 @@ func draw_battle():
 			pose = 3
 		battle_figure(u, p, pose, i == 1)
 		if i == index:
-			FX.weapon(self, p + Vector2(direction * (47 + 24 * travel), -10), event.get("weapon_id", FX.default_weapon(actor)), 1.15, direction, travel)
+			FX.weapon(self, p + Vector2(direction * (47 + 24 * travel), -10), weapon_id, 1.15, direction, travel)
 		var hp = u.hp
 		if i != index:
 			hp -= round(event.damage * smoothstep(.5, .78, beat))
@@ -691,7 +694,7 @@ func draw_battle():
 	if active_skill != "":
 		skill = Progress.SKILLS[active_skill].name.to_upper()
 	label(30, 320, ("PHẢN CÔNG  •  " if index else "") + skill, 16, GOLD)
-	label(30, 338, FX.weapon_name(event.get("weapon_id", FX.default_weapon(actor))), 11, PAPER)
+	label(30, 338, FX.weapon_name(weapon_id), 11, PAPER)
 	if beat >= .5:
 		label(
 			362,

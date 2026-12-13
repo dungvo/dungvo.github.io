@@ -59,7 +59,7 @@ static func crescent(c: Node2D, p: Vector2, radius: float, direction: int, angle
 		var t := float(i)/36.0
 		var a := angle + lerpf(-1.35,1.35,t)
 		points.append(p + Vector2(cos(a)*direction,sin(a))*radius)
-	for i in range(36,-1,-1):
+	for i in range(35,0,-1):
 		var t := float(i)/36.0
 		var a := angle + lerpf(-1.35,1.35,t)
 		points.append(p + Vector2(cos(a)*direction,sin(a))*(radius-25*sin(PI*t)))
