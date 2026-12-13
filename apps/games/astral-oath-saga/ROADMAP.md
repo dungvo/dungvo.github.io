@@ -21,3 +21,5 @@ Trạng thái: M0 đã soạn; project Godot chưa được chạy hoặc export
 2026-12-13: Godot Web Art Pass 2 preview copied from PR #159 255ee546a208a90c91faa18b69145182b053f578 to main 7714d228726d22f1d147422000c3e8f63a45cb46. Root portal updated with playable link, real runtime screenshots and controls. M2 remains open for owner art review, physical iPhone, dialogue/save, and final verification. One proposed playable slice; 0/120 official maps accepted.
 
 - [x] RPG v1.1 Godot CI and Web export successful; artifacts published to main, Pages verification pending. Shop UI and promotion not included.
+
+- [x] Battle V1.2 CI/export passed; published artifacts to main, Pages verification and user visual review pending.

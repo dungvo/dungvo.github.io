@@ -13,3 +13,5 @@ Lượt 05 — cùng AOS-W01, ưu tiên theo phản hồi chủ dự án: dùng 
 Main 7714d228726d22f1d147422000c3e8f63a45cb46 contains tested build artifacts from PR #159 255ee546a208a90c91faa18b69145182b053f578, source PR remains open. Portal uses these actual screenshots. Next Work prompt: review latest main and PR #159 before edits, validate published preview on physical iPhone and desktop; improve intermediate walk/attack frames and input UX, preserve objectives and event timing. Run all five Godot scripts, capture real before/after, export versioned build, update HANDOFF. Do not overwrite newer play/ or merge red. No additional Work task.
 
 AOS-W01: isolated CI passed, RPG v1.1 artifacts copied to main; verify Pages, physical iPhone, owner review. Same task, no duplicate.
+
+AOS-W01: Battle V1.2 verified build from build/aos-battle-v12 published to main. Review source and captures, physical phone and user feedback before next art pass. Same task.
