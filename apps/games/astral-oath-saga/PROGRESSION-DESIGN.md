@@ -8,3 +8,6 @@ Player requested items, skills and levels after approving current gameplay. Keep
 
 ## Progression v1.1 — PROPOSED
 Three automatic passives unlock at level 2: Aren +2 defense at half HP or below (evaluated at exchange start), Lia +10 accuracy, Neri salve heals 14 HP. Forecast and resolve project both units, never permanently mutate passive stats. Fixed map opt-in loot: guard 30 gold +1 salve; archer 40 gold; commander 100 gold. Reward is granted to living player killer (including counterattacks), entitlement cleared on commit; team gold and loot notification shown. Retry resets economy. No shopping or persistence yet. 11 extra assertions written (34 progression total); no Godot runtime here. Art and published preview unchanged.
+
+## Shop rules v0.1 — PROPOSED
+Independent pure quote/transact module for future between-map preparation: salve 25 gold (purchase cap 5), full weapon repair 3 gold per missing use, including broken owned weapons. No sale, no combat shop, no UI or persistence yet. Returns copied unit and new wallet; caller must commit both atomically and serialize commands, no claim of replay protection for stale inputs. 15 GDScript assertions written, not executed. No change to battle controller or published export.

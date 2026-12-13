@@ -32,3 +32,5 @@ Trạng thái: M0 đã soạn; project Godot chưa được chạy hoặc export
 - [ ] Progression VFX: three event-driven overlays implemented in source, runtime and art acceptance pending. No new map.
 
 - [ ] Progression v1.1 source: passives and fixed drops, gold HUD; runtime pending, shops/promotion/persistence not implemented.
+
+- [ ] Shop v0.1 pure rules and 15 assertions written; runtime, preparation UI and campaign wallet integration pending.

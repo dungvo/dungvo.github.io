@@ -22,3 +22,5 @@ Base 255ee546a208a90c91faa18b69145182b053f578. Same task. Run Godot 4.4.1 import
 AOS-W01 addition on 0c181d666f1fb20edcab62d7d170c053c602e875: verify three active skill overlays, skill label, miss/no-impact and counter/no-skill behavior. Run 23 progression assertions plus original suites; inspect UI invalid target and movement guards. Same export and regression acceptance; no duplicate task.
 
 AOS-W01 addition on 5e0138236d0f4d04505dce430eb81a06a5002a03: verify 34 progression assertions and original five suites; passive threshold/forecast parity, kill loot including counter, retry reset and no duplicate reward; verify gold and passive UI. Same Work task and export acceptance. Keep stable published Art Pass 2 until tested.
+
+AOS-W01 addition on 10b79d807952ffe3df35cdf32de6564abc4a1bac: include test_shop_rules.gd (15 assertions) in seven-suite runtime verification. Shop rules are independent; no in-battle UI expected. Preserve previous progression and export acceptance. Future preparation integration requires atomic wallet/unit commit and completed mission gate.
