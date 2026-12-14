@@ -24,3 +24,5 @@ AOS-W01 • 2026-12-14 • Visual review 01. See VISUAL-ROADMAP.md for staged ac
 AOS-W01 • Skill Lab 01. Check main, atelier/skill_definition.gd, moon.tres, skill_fx.gd and test_skill.gd before extending. Record actual runtime evidence at windup, impact and recovery. Reuse 3 forms × 6 elements. Validate distinct silhouettes before scaling.
 
 AOS-W01 • Lab 02. Review runtime/lab-02/compare.mp4. Next draw intermediate swing poses between raised blade and thrust, check cape and shoulder continuity. Use the same contact clock for Lia’s bow release and Neri’s seal. Keep tactical rules untouched during visual review.
+
+AOS-W01 • Lab 03. Mở releases/lab-03/ và xem runtime/lab-03/duel.mp4. Đánh giá nhịp bắn, khoảng né và độ rõ khi xem ngang điện thoại. Tiếp theo vẽ tư thế nhảy/tiếp đất của Lia và động tác phát phép của Vệ binh. Khi đưa vào campaign, lấy kết quả hit/miss từ combat_rules, không áp thời gian bấm Né lên lượt chiến thuật. Kiểm tra lại hai điều kiện thắng Cầu Tro trước khi nối.

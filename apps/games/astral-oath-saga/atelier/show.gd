@@ -1,4 +1,4 @@
-extends "res://skill_fx.gd"
+extends "res://volley.gd"
 const Definition = preload("res://skill_definition.gd")
 var lab = preload("res://moon.tres").duplicate()
 var preview = Definition.new()
@@ -38,7 +38,7 @@ const INFO = [
 ]
 const TABS = ["Kỹ năng", "Địa hình", "Kho đồ", "Truyền thừa"]
 var hero = 0
-var tab = 0
+var tab = 4
 
 var playing = true
 var legacy = Legacy.new()
@@ -52,6 +52,8 @@ var stamp = 0.0
 
 func _process(delta):
 	stamp += delta
+	if tab == 4:
+		fight.tick(delta)
 	if playing and tab == 0:
 		elapsed += delta * (3600.0 / lab.duration_ms if lab_open else 1.0)
 		if elapsed >= 3.6:
@@ -84,6 +86,20 @@ func _input(event):
 
 
 func choose(id):
+	if id == 4:
+		tab = 4
+		lab_open = false
+		return
+	if id >= 80:
+		if id <= 82:
+			fight.select(id - 80)
+		elif id <= 84:
+			fight.start(id - 83)
+		elif id == 85:
+			fight.evade()
+		elif id == 86:
+			fight = Battle.new()
+		return
 	if id >= 50:
 		edit(id)
 		return
@@ -142,6 +158,8 @@ func _draw():
 	buttons.clear()
 	draw_rect(Rect2(0, 0, 1280, 720), INK)
 	match tab:
+		4:
+			arena()
 		0:
 			duel()
 		1:
@@ -150,7 +168,7 @@ func _draw():
 			inventory()
 		3:
 			shrine()
-	title(20, 47, "ASTRAL OATH", 25)
+	button(14, 9, 202, "Đấu thử", 4, tab == 4)
 	button(230, 9, 216, "Skill & VFX Lab", 50, lab_open)
 	for i in 4:
 		button(464 + i * 202, 9, 192, TABS[i], i, i == tab and not lab_open)
@@ -413,3 +431,132 @@ func controls():
 		button(
 			386 + i * 222, 526, 214, ["Lưu mẫu", "Nạp mẫu", "Xuất JSON", "Xuất 6 mẫu"][i], 60 + i
 		)
+
+
+func arena():
+	var b = fight
+	var t = b.clock
+	var h = b.active
+	var id = b.move_id
+	var c = Color(Battle.KIT[id if id >= 0 else h * 2][2])
+	var danger = Color("ff594e")
+	var impact_time = t - Battle.HIT
+	var shift = recoil(impact_time + HIT)
+	var enemy = Vector2(1080 + shift, 510)
+	var pos = Vector2(443, 510)
+	var action = smoothstep(.22, .89, t) - smoothstep(1.71, 2.04, t)
+	var dodge = (smoothstep(2.64, 3.13, t) - smoothstep(3.29, 3.76, t)) if b.avoided else 0.0
+	var stagger = recoil(t - Battle.RETURN + HIT) if not b.avoided else 0.0
+	var pose = 0
+	if action > .02:
+		pose = 1 if t < .61 else (2 if t < .9 else 3)
+		if h == 0:
+			pos.x += 198 * action
+			pos.y -= sin(PI * smoothstep(.29, .92, t)) * 63
+			pose = 1 if t < .86 else (2 if t < 1.69 else 3)
+	if dodge > 0:
+		if h == 0:
+			pose = 3
+			pos.x += 62 * dodge
+			pos.y += 16 * dodge
+		elif h == 1:
+			pose = 1
+			pos += Vector2(-125, -148) * dodge
+		else:
+			pose = 2
+			pos += Vector2(220, -28) * smoothstep(.42, .72, dodge)
+	pos.x -= stagger
+	var shake = sin(t * 112) * (stagger + shift) * .09
+	draw_texture(preload("res://bridge.webp"), Vector2(-8 + shake, 86))
+	draw_rect(Rect2(0, 86, 1280, 510), Color("120c34", .26 * action))
+	for p in [enemy, pos]:
+		draw_set_transform(Vector2(p.x, 508), 0, Vector2(1, .145))
+		draw_circle(Vector2.ZERO, 92, Color("180f2b88"))
+	draw_set_transform(Vector2.ZERO)
+	var guard = 0 if t < .36 or t > 3.41 else (1 if t < 1.62 else (2 if t < 1.91 else 3))
+	draw_texture_rect_region(
+		ACTORS, Rect2(enemy.x - 125, 281, 248, 248), Rect2(248 * guard, 744, 248, 248)
+	)
+	if h == 2 and dodge > .02:
+		for x in [443, 663]:
+			crown(Vector2(x, 400), 94 * dodge, VIOLET, t * 3, 6)
+	var fade = 1.0 - .92 * dodge if h == 2 else 1.0
+	var sheet = ACTORS
+	var cell = Vector2(pose, h)
+	if h == 0 and t > .59 and t < .86:
+		sheet = preload("res://follow.webp")
+		cell = Vector2(0, 1)
+	draw_texture_rect_region(
+		sheet,
+		Rect2(pos - Vector2(124, 225 if h == 0 else 232), Vector2(248, 248)),
+		Rect2(cell * 248, Vector2(248, 248)),
+		Color(1, 1 - stagger * .014, 1 - stagger * .016, fade)
+	)
+	if id >= 0:
+		var origin = pos + [Vector2(121, -58), Vector2(72, -142), Vector2(84, -148)][h]
+		volley(id, t, origin, Vector2(1028, 397), c)
+		if t >= Battle.HIT and t < 2.02:
+			title(1030, 248 - 80 * impact_time, "−%d" % Battle.KIT[id][1], 48)
+		if t >= Battle.WARN and t < 3.85 and b.enemy > 0:
+			var src = Vector2(994, 369)
+			var dest = Vector2(443, 369)
+			var f = (t - 2.57) / .63
+			crown(src, 56 * (1 - smoothstep(2.56, 2.98, t)), danger, -t * 2, 6)
+			if f < 1:
+				missile(src, dest, Vector2.ZERO, f, danger, 1.32, 2)
+			elif b.avoided:
+				missile(dest, Vector2(40, 369), Vector2.ZERO, (t - 3.2) / .42, danger, 1.32, 2)
+				title(396, 242, "NÉ THÀNH CÔNG", 28, ICE)
+			else:
+				burst(dest, t - 3.2, danger)
+				title(411, 250, "−1", 45, danger)
+	var slide = smoothstep(2.36, 2.72, t) - smoothstep(3.62, 4.0, t)
+	draw_set_transform(Vector2(-308 * slide, 0), 0)
+	panel(Rect2(16, 188, 280, 277))
+	draw_texture_rect_region(CAST, Rect2(19, 191, 274, 208), Rect2(400 * h + 1, 0, 398, 308))
+	title(32, 435, NAMES[h], 27)
+	title(196, 435, "%d / 2" % b.hp[h], 24, Color("96ffca"))
+	draw_rect(Rect2(28, 447, 256 * b.hp[h] / 2, 6), Color("8df8ae"))
+	for corner in [Vector2(16, 188), Vector2(296, 188), Vector2(16, 465), Vector2(296, 465)]:
+		star(corner, 11, GOLD)
+	draw_set_transform(Vector2(-909 if id in [3, 4, 5] else 0, 0), 0)
+	panel(Rect2(925, 99, 335, 68))
+	title(941, 130, "Vệ binh Tro    %d / %d" % [b.enemy, Battle.MAX_HP], 23)
+	draw_rect(Rect2(941, 144, 300, 8), INK)
+	draw_rect(Rect2(941, 144, 300.0 * b.enemy / Battle.MAX_HP, 8), danger)
+	draw_set_transform(Vector2.ZERO)
+	var hint = "Chọn chiêu  •  Khi báo đỏ, chạm Né"
+	if id >= 0:
+		hint = Battle.KIT[id][0].to_upper()
+		if b.can_evade():
+			hint = "PHẢN ĐÒN   •   CHẠM NÉ"
+			c = danger
+			draw_rect(
+				Rect2(0, 526, 1280 * (Battle.RETURN - t) / (Battle.RETURN - Battle.WARN), 7), danger
+			)
+		elif b.avoided:
+			hint = Battle.EVADE[h].to_upper()
+		elif t >= Battle.RETURN:
+			hint = "Trúng đòn"
+	if b.done():
+		hint = ("CHIẾN THẮNG" if b.enemy == 0 else "THẤT BẠI") + "   •   %d lượt" % b.rounds
+	draw_rect(Rect2(0, 535, 1280, 61), Color("0e1028e8"))
+	var width = ThemeDB.fallback_font.get_string_size(hint, 0, -1, 28).x
+	for side in [-1, 1]:
+		var x = 640 + side * (width * .5 + 38)
+		draw_line(Vector2(x, 565), Vector2(640 + side * 563, 565), Color(GOLD, .55), 1.5, true)
+		star(Vector2(x, 565), 13, GOLD)
+		star(Vector2(x + side * 19, 565), 5, c)
+	title(640 - width * .5, 576, hint, 28, c)
+	if id < 0 and b.done():
+		button(860, 612, 394, "Đấu lại", 86, true)
+		return
+	for i in 3:
+		button(12 + i * 135, 621, 128, NAMES[i] if b.hp[i] > 0 else "Gục", 80 + i, i == h)
+	for j in 2:
+		var k = Battle.KIT[h * 2 + j]
+		var label = k[0] + "  ·  " + str(k[1])
+		if j == 1 and b.cooldown[h] and id < 0:
+			label = "Dùng chiêu 1 để hồi"
+		button(432 + 275 * j, 621, 265, label, 83 + j, id == h * 2 + j)
+	button(992, 621, 275, "Né  ·  " + Battle.EVADE[h], 85, b.can_evade())

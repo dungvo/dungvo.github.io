@@ -37,3 +37,7 @@ Next AOS-W01: review blade-to-trail attachment in motion, validate at phone scal
 
 ## Skill & VFX Lab 02 • PROPOSED
 Base 650d8b2. Blade sockets use atlas cell coordinates relative to the feet. The shared strike uses 1.94s on the 3.6s reference clock, 80ms hold then recoil. Lab duration scales both. See runtime/lab-02/compare.mp4 (Godot Web fixed 20 fps, 1.5× duration, top 01, bottom 02). Small star/ice fragments culled to avoid degenerate polygons. Godot 4.4.1 test_skill.gd, test_legacy.gd and Chromium touch at 812×375 with all three impact buttons checked. No campaign integration or acceptance claimed.
+
+## Lab 03 • PROPOSED • base a040d88
+Open atelier/project.godot (4.4.1) or releases/lab-03/. Đấu thử starts with Lia. Pick any conscious hero between exchanges. Button 2 locks until that hero uses button 1. Every surviving enemy launches a shard. Press Né during the red countdown (2.05 to <3.20 s). Each hero has two HP. Zero enemy HP wins, three KOs lose. Đấu lại resets only the duel. Switching tabs pauses it. Hero stats and names are prototype values.
+bout.gd owns the kit, clock and state. volley.gd renders curved shots, glyphs and bursts, extending the existing Lab renderer. show.gd draws poses and input. The duel uses existing sprites, with separate movement paths. Independent from tactical saves, mission gates, combat RNG and Lab preset JSON. Test via Godot --headless --path atelier --script res://test_bout.gd and repeat for test_skill.gd and test_legacy.gd. Web footage uses a fixed 15 fps clock and button inputs. No new campaign map.

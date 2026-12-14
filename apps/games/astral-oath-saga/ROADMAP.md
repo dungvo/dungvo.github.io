@@ -32,3 +32,6 @@ Theo [kế hoạch sáu đợt](VISUAL-ROADMAP.md). Xưởng 01 thử ba kỹ n�
 Skill & VFX Lab 01 • Nguyệt Trảm đang chờ duyệt. Ba biến thể Kiếm Lửa, Băng và Lôi dùng chung SkillDefinition và trình vẽ. Xem video so sánh trong runtime/lab-01. Tiếp theo kiểm tra đường nối giữa lưỡi kiếm và vệt sáng, rồi nâng cấp cung và phép.
 
 Lab 02 • Vệt Nguyệt Trảm bám theo kiếm. Lính giữ khiên đến lúc trúng đòn rồi mới lùi. Tiếp theo bổ sung tư thế chuyển động vai và áo choàng của Aren trước khi duyệt mẫu. Chưa thêm bản đồ.
+
+## Lab 03 • Đấu thử trên Cầu Tro (PROPOSED)
+Bộ sáu chiêu và ba kiểu né có thể chơi trong Godot. Trận thử độc lập, không ghi tiến độ chiến dịch. Kế tiếp cần thêm tư thế bật lùi, tiếp đất và phản công cho đối phương trước khi áp dụng vào diễn hoạt theo lượt. Chưa mở map mới.
