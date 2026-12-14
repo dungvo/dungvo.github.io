@@ -19,3 +19,14 @@ func _initialize():
 	assert(not Definition.new().restore({"version": 2}))
 	print("PASS: ", count, " skill combinations and invalid configurations")
 	quit()
+
+
+func _init():
+	const FX = preload("res://skill_fx.gd")
+	for frame in 194:
+		assert(FX.hit_strength(frame * .01) == 0 and FX.recoil(frame * .01) == 0)
+	assert(FX.hit_strength(FX.HIT) == 1)
+	assert(is_zero_approx(FX.recoil(2.02)))
+	assert(FX.recoil(2.18) > 47)
+	assert(is_zero_approx(FX.recoil(3.0)))
+	print("PASS: guard, freeze, recoil and recovery")

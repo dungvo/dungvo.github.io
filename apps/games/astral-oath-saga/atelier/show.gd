@@ -162,12 +162,12 @@ func duel():
 	var tint = Definition.COLORS[skill.element]
 	var radius = skill.size_pct * .01
 	var gain = skill.intensity * .01
-	var contact = clampf(1 - abs(t - 1.94) * 2.4, 0, 1)
+	var contact = hit_strength(t)
 	var dash = smoothstep(.94, 1.63, t) - smoothstep(2.48, 3.2, t)
-	var shake = round(sin(t * 100) * contact * 4)
+	var shake = round(sin(maxf(0, t - HIT - FREEZE) * 100) * contact * 4)
 	draw_texture(preload("res://bridge.webp"), Vector2(-8 + shake, 86))
 	draw_rect(Rect2(0, 86, 1280, 510), Color("191447", .23 * dash))
-	var target = Vector2(1080 + 34 * contact, 402)
+	var target = Vector2(1080 + recoil(t), 402)
 	var pos = Vector2(502 + [224, 35, 20][hero] * dash, 510)
 	if hero == 0:
 		pos.y -= sin(PI * smoothstep(.89, 1.58, t)) * 55
@@ -180,11 +180,11 @@ func duel():
 		seal(pos, 211 * dash * radius, .21, tint)
 		seal(Vector2(674, 196), 202 * dash * radius, .32, tint)
 		star(Vector2(674, 196), 56 * dash, GOLD)
-	for foot in [pos, Vector2(target.x, 510)]:
+	for foot in [Vector2(pos.x, 510), Vector2(target.x, 510)]:
 		draw_set_transform(foot, 0, Vector2(1, .16))
 		draw_circle(Vector2.ZERO, 97, Color("180f2b88"))
 	draw_set_transform(Vector2.ZERO)
-	var guard = 0 if t < 1.1 or t > 2.96 else (1 if t < 1.84 else (2 if t < 2.1 else 3))
+	var guard = 0 if t < 1.1 or t > 2.96 else (1 if t < HIT + FREEZE else (2 if t < 2.32 else 3))
 	draw_texture_rect_region(
 		ACTORS, Rect2(target.x - 125, 281, 248, 248), Rect2(248 * guard, 744, 248, 248)
 	)
@@ -205,9 +205,9 @@ func duel():
 		Rect2(pos.x - 124, pos.y - [225, 232, 232][hero], 248, 248),
 		Rect2(cell * 248, Vector2(248, 248))
 	)
-	var flight = smoothstep(1.36, 1.87, t)
-	if hero == 0 and t > 1.17 and t < 2.45:
-		slash(skill, target, t)
+	var flight = smoothstep(1.36, HIT, t)
+	if hero == 0 and t > .65 and t < 2.56:
+		sword_trail(skill, pos, target, t, pose if extra < 0 else extra + 4)
 	if hero == 1 and dash > .02:
 		var bow = pos + Vector2(88, -142)
 		seal(bow, 72 * dash * radius, 1, tint)
@@ -223,8 +223,8 @@ func duel():
 			beam(start, start.lerp(end, flight), tint if i % 2 == 0 else GOLD, 4 * dash * gain)
 	if contact > 0:
 		impact(skill, target - Vector2(52, 0), contact)
-	if t >= 1.88 and t < 2.88:
-		title(1032, 260 - 40 * (t - 1.88), ["−2867", "−1943", "−3249"][hero], 46, Color("ffdf9b"))
+	if t >= HIT and t < 2.88:
+		title(1032, 260 - 40 * (t - HIT), ["−2867", "−1943", "−3249"][hero], 46, Color("ffdf9b"))
 	if lab_open:
 		controls()
 		return

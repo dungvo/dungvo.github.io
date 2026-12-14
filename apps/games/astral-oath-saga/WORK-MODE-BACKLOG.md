@@ -22,3 +22,5 @@ Base main 38e425db23fe5657b3223e8bf60b323bc47b9505; source 854e26d7c916c129babe9
 AOS-W01 • 2026-12-14 • Visual review 01. See VISUAL-ROADMAP.md for staged acceptance. Collect hero, enemy, boss, skill, terrain, weapon and item evidence per pass. Demonstration levels and projected damage are illustrative. Prioritize motion review before expansion.
 
 AOS-W01 • Skill Lab 01. Check main, atelier/skill_definition.gd, moon.tres, skill_fx.gd and test_skill.gd before extending. Record actual runtime evidence at windup, impact and recovery. Reuse 3 forms × 6 elements. Validate distinct silhouettes before scaling.
+
+AOS-W01 • Lab 02. Review runtime/lab-02/compare.mp4. Next draw intermediate swing poses between raised blade and thrust, check cape and shoulder continuity. Use the same contact clock for Lia’s bow release and Neri’s seal. Keep tactical rules untouched during visual review.

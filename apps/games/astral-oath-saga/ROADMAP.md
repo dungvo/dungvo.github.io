@@ -30,3 +30,5 @@ Trạng thái: M0 đã soạn; project Godot chưa được chạy hoặc export
 Theo [kế hoạch sáu đợt](VISUAL-ROADMAP.md). Xưởng 01 thử ba kỹ năng, sáu đơn vị, tám món đồ và hai lần truyền thừa trên Cầu Tro. Bản thử độc lập, chưa tính thêm màn nghiệm thu.
 
 Skill & VFX Lab 01 • Nguyệt Trảm đang chờ duyệt. Ba biến thể Kiếm Lửa, Băng và Lôi dùng chung SkillDefinition và trình vẽ. Xem video so sánh trong runtime/lab-01. Tiếp theo kiểm tra đường nối giữa lưỡi kiếm và vệt sáng, rồi nâng cấp cung và phép.
+
+Lab 02 • Vệt Nguyệt Trảm bám theo kiếm. Lính giữ khiên đến lúc trúng đòn rồi mới lùi. Tiếp theo bổ sung tư thế chuyển động vai và áo choàng của Aren trước khi duyệt mẫu. Chưa thêm bản đồ.
