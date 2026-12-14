@@ -177,3 +177,75 @@ func burst(p, t, c):
 			true
 		)
 		star(q, 5 * (1 - u), Color.WHITE)
+
+
+const FRAMES = [
+	[
+		Rect2(18, 115, 265, 162),
+		Rect2(340, 20, 259, 250),
+		Rect2(631, 54, 321, 184),
+		Rect2(958, 55, 259, 226)
+	],
+	[
+		Rect2(23, 360, 234, 240),
+		Rect2(340, 312, 246, 227),
+		Rect2(624, 315, 296, 279),
+		Rect2(961, 372, 255, 231)
+	],
+	[
+		Rect2(20, 660, 278, 262),
+		Rect2(360, 618, 240, 250),
+		Rect2(649, 619, 274, 284),
+		Rect2(945, 671, 282, 238)
+	],
+	[
+		Rect2(40, 971, 264, 245),
+		Rect2(341, 934, 255, 292),
+		Rect2(596, 981, 336, 230),
+		Rect2(942, 1022, 306, 190)
+	]
+]
+
+
+func acrobat(row, phase, foot, alpha = 1.0):
+	var box = FRAMES[row][phase]
+	var size = box.size * [.91, .84, .8, .85][row]
+	draw_texture_rect_region(
+		preload("res://riposte.png"),
+		Rect2(foot - Vector2(size.x * .5, size.y - 4), size),
+		box,
+		Color(Color.WHITE, alpha)
+	)
+
+
+func answer(h, t, pos):
+	var u = (t - 3.34) / .49
+	var target = Vector2(1028, 395)
+	var color = [Color("85deff"), Color("ffe688"), Color("eb96ff")][h]
+	if u >= 0 and u < 1:
+		if h == 0:
+			var edge = pos + Vector2(122, -64)
+			for j in 3:
+				var tail = pos + Vector2(-235 - j * 48, -38 - j * 18)
+				beam(tail, edge, color, 2 + j)
+			draw_texture_rect_region(
+				ATLAS, Rect2(edge - Vector2(390, 212), Vector2(444, 245)), Rect2(3, 4, 594, 392)
+			)
+		elif h == 1:
+			for i in range(-1, 2):
+				missile(
+					Vector2(397, 252),
+					target + Vector2(0, i * 15),
+					Vector2(24, i * 117),
+					u,
+					color,
+					1.22,
+					0
+				)
+		else:
+			crown(Vector2(890, 294), 90, color, t * 3, 8)
+			for i in 6:
+				var p = Vector2(890, 294) + Vector2.from_angle(i * TAU / 6 + t * 3) * 105
+				missile(p, target, Vector2(0, -115), u, color, .8, 1)
+	if t >= Battle.COUNTER and t < 4.24:
+		burst(target, t - Battle.COUNTER, color)

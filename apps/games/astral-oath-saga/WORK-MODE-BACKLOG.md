@@ -26,3 +26,5 @@ AOS-W01 • Skill Lab 01. Check main, atelier/skill_definition.gd, moon.tres, sk
 AOS-W01 • Lab 02. Review runtime/lab-02/compare.mp4. Next draw intermediate swing poses between raised blade and thrust, check cape and shoulder continuity. Use the same contact clock for Lia’s bow release and Neri’s seal. Keep tactical rules untouched during visual review.
 
 AOS-W01 • Lab 03. Mở releases/lab-03/ và xem runtime/lab-03/duel.mp4. Đánh giá nhịp bắn, khoảng né và độ rõ khi xem ngang điện thoại. Tiếp theo vẽ tư thế nhảy/tiếp đất của Lia và động tác phát phép của Vệ binh. Khi đưa vào campaign, lấy kết quả hit/miss từ combat_rules, không áp thời gian bấm Né lên lượt chiến thuật. Kiểm tra lại hai điều kiện thắng Cầu Tro trước khi nối.
+
+AOS-W01 • Lab 04. Review runtime/lab-04/counter.mp4. Next isolate the reply animation from the duel timer and replay tactical hit/miss events without changing combat math. Test left and right facing plus no damage on miss. Keep the timing challenge exclusive to the lab.

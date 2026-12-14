@@ -41,3 +41,21 @@ func _initialize():
 	assert(b.move_id == -1)
 	print("PASS six moves, selection lock, cooldown, early/late dodge, KO, win and loss")
 	quit()
+
+
+func _init():
+	for h in 3:
+		for when in [2.69, 2.70, 3.19, 3.20]:
+			var game = Battle.new()
+			game.select(h)
+			game.start(0)
+			game.tick(when)
+			game.evade()
+			var should = when >= 2.7 and when < 3.2
+			assert(game.perfect == should)
+			var old = game.enemy
+			game.tick(1.0)
+			game.tick(2)
+			assert(game.enemy == old - (Battle.BONUS[h] if should else 0))
+			assert(game.hp[h] == (1 if when >= 3.2 else 2))
+	print("PASS 12 counter timing cases")

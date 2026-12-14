@@ -442,6 +442,9 @@ func arena():
 	var danger = Color("ff594e")
 	var impact_time = t - Battle.HIT
 	var shift = recoil(impact_time + HIT)
+	var counter = b.perfect and id >= 0
+	if counter:
+		shift += recoil(t - Battle.COUNTER + HIT)
 	var enemy = Vector2(1080 + shift, 510)
 	var pos = Vector2(443, 510)
 	var action = smoothstep(.22, .89, t) - smoothstep(1.71, 2.04, t)
@@ -454,6 +457,8 @@ func arena():
 			pos.x += 198 * action
 			pos.y -= sin(PI * smoothstep(.29, .92, t)) * 63
 			pose = 1 if t < .86 else (2 if t < 1.69 else 3)
+	if counter:
+		dodge = smoothstep(2.71, 3.17, t) - smoothstep(3.68, 4.18, t)
 	if dodge > 0:
 		if h == 0:
 			pose = 3
@@ -465,6 +470,9 @@ func arena():
 		else:
 			pose = 2
 			pos += Vector2(220, -28) * smoothstep(.42, .72, dodge)
+	if counter and h == 0:
+		pos.x += 490 * (smoothstep(3.26, 3.83, t) - smoothstep(3.98, 4.48, t))
+		pos.y -= 115 * sin(PI * smoothstep(3.22, 4.0, t))
 	pos.x -= stagger
 	var shake = sin(t * 112) * (stagger + shift) * .09
 	draw_texture(preload("res://bridge.webp"), Vector2(-8 + shake, 86))
@@ -474,9 +482,16 @@ func arena():
 		draw_circle(Vector2.ZERO, 92, Color("180f2b88"))
 	draw_set_transform(Vector2.ZERO)
 	var guard = 0 if t < .36 or t > 3.41 else (1 if t < 1.62 else (2 if t < 1.91 else 3))
-	draw_texture_rect_region(
-		ACTORS, Rect2(enemy.x - 125, 281, 248, 248), Rect2(248 * guard, 744, 248, 248)
-	)
+	if b.enemy == 0:
+		acrobat(3, 3, enemy)
+	elif t >= 1.99 and t < 3.4:
+		acrobat(3, 0 if t < 2.28 else (1 if t < 2.57 else 2), enemy)
+	else:
+		if shift > 10:
+			guard = 2
+		draw_texture_rect_region(
+			ACTORS, Rect2(enemy.x - 125, 281, 248, 248), Rect2(248 * guard, 744, 248, 248)
+		)
 	if h == 2 and dodge > .02:
 		for x in [443, 663]:
 			crown(Vector2(x, 400), 94 * dodge, VIOLET, t * 3, 6)
@@ -486,12 +501,26 @@ func arena():
 	if h == 0 and t > .59 and t < .86:
 		sheet = preload("res://follow.webp")
 		cell = Vector2(0, 1)
-	draw_texture_rect_region(
-		sheet,
-		Rect2(pos - Vector2(124, 225 if h == 0 else 232), Vector2(248, 248)),
-		Rect2(cell * 248, Vector2(248, 248)),
-		Color(1, 1 - stagger * .014, 1 - stagger * .016, fade)
-	)
+	if b.avoided and t >= 2.7 and t < (4.43 if counter else 3.92):
+		var phase = (
+			0 if t < 2.93 else (1 if t < 3.34 else (2 if t < (3.99 if counter else 3.59) else 3))
+		)
+		if h == 0 and t < 3.23:
+			phase = 0
+		if h == 0 and not counter:
+			phase = 0 if t < 3.6 else 3
+		acrobat(h, phase, pos, 1.0 if h != 2 or t > 3.25 else fade)
+	else:
+		draw_texture_rect_region(
+			sheet,
+			Rect2(pos - Vector2(124, 225 if h == 0 else 232), Vector2(248, 248)),
+			Rect2(cell * 248, Vector2(248, 248)),
+			Color(1, 1 - stagger * .014, 1 - stagger * .016, fade)
+		)
+	if counter:
+		answer(h, t, pos)
+		if t >= Battle.COUNTER:
+			title(1010, 242, "−%d" % Battle.BONUS[h], 40, GOLD)
 	if id >= 0:
 		var origin = pos + [Vector2(121, -58), Vector2(72, -142), Vector2(84, -148)][h]
 		volley(id, t, origin, Vector2(1028, 397), c)
@@ -506,11 +535,14 @@ func arena():
 				missile(src, dest, Vector2.ZERO, f, danger, 1.32, 2)
 			elif b.avoided:
 				missile(dest, Vector2(40, 369), Vector2.ZERO, (t - 3.2) / .42, danger, 1.32, 2)
-				title(396, 242, "NÉ THÀNH CÔNG", 28, ICE)
+				if not counter:
+					title(396, 242, "NÉ THÀNH CÔNG", 28, ICE)
 			else:
 				burst(dest, t - 3.2, danger)
 				title(411, 250, "−1", 45, danger)
 	var slide = smoothstep(2.36, 2.72, t) - smoothstep(3.62, 4.0, t)
+	if counter:
+		slide = smoothstep(2.36, 2.72, t) - smoothstep(4.13, 4.6, t)
 	draw_set_transform(Vector2(-308 * slide, 0), 0)
 	panel(Rect2(16, 188, 280, 277))
 	draw_texture_rect_region(CAST, Rect2(19, 191, 274, 208), Rect2(400 * h + 1, 0, 398, 308))
@@ -519,23 +551,30 @@ func arena():
 	draw_rect(Rect2(28, 447, 256 * b.hp[h] / 2, 6), Color("8df8ae"))
 	for corner in [Vector2(16, 188), Vector2(296, 188), Vector2(16, 465), Vector2(296, 465)]:
 		star(corner, 11, GOLD)
-	draw_set_transform(Vector2(-909 if id in [3, 4, 5] else 0, 0), 0)
+	draw_set_transform(Vector2(-909 if id in [3, 4, 5] and t < 2.05 else 0, 0), 0)
 	panel(Rect2(925, 99, 335, 68))
 	title(941, 130, "Vệ binh Tro    %d / %d" % [b.enemy, Battle.MAX_HP], 23)
 	draw_rect(Rect2(941, 144, 300, 8), INK)
 	draw_rect(Rect2(941, 144, 300.0 * b.enemy / Battle.MAX_HP, 8), danger)
 	draw_set_transform(Vector2.ZERO)
-	var hint = "Chọn chiêu  •  Khi báo đỏ, chạm Né"
+	var hint = "Chọn chiêu   •   Đỏ để né   •   Vàng để phản kích"
 	if id >= 0:
 		hint = Battle.KIT[id][0].to_upper()
 		if b.can_evade():
 			hint = "PHẢN ĐÒN   •   CHẠM NÉ"
 			c = danger
+			if t >= Battle.PERFECT:
+				c = GOLD
+				hint = "CHẠM NÉ   •   PHẢN KÍCH"
 			draw_rect(
-				Rect2(0, 526, 1280 * (Battle.RETURN - t) / (Battle.RETURN - Battle.WARN), 7), danger
+				Rect2(0, 526, 1280 * (Battle.RETURN - t) / (Battle.RETURN - Battle.WARN), 7), c
 			)
 		elif b.avoided:
-			hint = Battle.EVADE[h].to_upper()
+			hint = (
+				("PHẢN KÍCH   •   " + Battle.REPLY[h].to_upper())
+				if counter
+				else Battle.EVADE[h].to_upper()
+			)
 		elif t >= Battle.RETURN:
 			hint = "Trúng đòn"
 	if b.done():

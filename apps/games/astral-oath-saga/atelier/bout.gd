@@ -12,6 +12,11 @@ const EVADE = ["Hạ thấp", "Bật lùi", "Dịch ảnh"]
 const HIT = 1.55
 const WARN = 2.05
 const RETURN = 3.2
+const PERFECT = 2.7
+const COUNTER = 3.83
+const BONUS = [14, 12, 13]
+const REPLY = ["Ảnh Bộ", "Hồi Phong", "Tinh Hoàn"]
+var perfect = false
 const END = 4.05
 const MAX_HP = 150
 var hp = [2, 2, 2]
@@ -40,6 +45,7 @@ func start(slot):
 	cooldown[active] = slot == 1
 	clock = 0
 	avoided = false
+	perfect = false
 	rounds += 1
 
 
@@ -50,6 +56,7 @@ func can_evade():
 func evade():
 	if can_evade():
 		avoided = true
+		perfect = clock >= PERFECT
 
 
 func tick(dt):
@@ -61,7 +68,9 @@ func tick(dt):
 		enemy = maxi(0, enemy - KIT[move_id][1])
 	if before < RETURN and clock >= RETURN and enemy > 0 and not avoided:
 		hp[active] -= 1
-	if clock >= END or (enemy == 0 and clock >= WARN):
+	if perfect and before < COUNTER and clock >= COUNTER:
+		enemy = maxi(0, enemy - BONUS[active])
+	if clock >= (4.65 if perfect else END) or (enemy == 0 and clock >= WARN and not perfect):
 		move_id = -1
 		clock = 0
 		if hp[active] == 0 and not done():

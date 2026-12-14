@@ -35,3 +35,5 @@ Lab 02 • Vệt Nguyệt Trảm bám theo kiếm. Lính giữ khiên đến lú
 
 ## Lab 03 • Đấu thử trên Cầu Tro (PROPOSED)
 Bộ sáu chiêu và ba kiểu né có thể chơi trong Godot. Trận thử độc lập, không ghi tiến độ chiến dịch. Kế tiếp cần thêm tư thế bật lùi, tiếp đất và phản công cho đối phương trước khi áp dụng vào diễn hoạt theo lượt. Chưa mở map mới.
+
+Lab 04 • Né đúng nhịp mở Ảnh Bộ, Hồi Phong hoặc Tinh Hoàn. Có 16 tư thế bổ sung và video hoàn thành thử thách bốn lượt. Mốc tiếp theo là tái sử dụng diễn hoạt trên Cầu Tro theo sự kiện chiến đấu. Chưa thêm map.
