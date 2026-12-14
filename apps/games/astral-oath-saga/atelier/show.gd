@@ -1,9 +1,16 @@
-extends Node2D
+extends "res://skill_fx.gd"
+const Definition = preload("res://skill_definition.gd")
+var lab = preload("res://moon.tres").duplicate()
+var preview = Definition.new()
+var note = "Chọn mẫu để thử."
+var drag = -1
+var lab_open = false
+
 const Legacy = preload("res://legacy.gd")
 const CAST = preload("res://cast.webp")
 const ACTORS = preload("res://actors.webp")
 const GEAR = preload("res://gear.webp")
-const GOLD = Color("f6d796")
+
 const INK = Color("10152b")
 const ICE = Color("83e9ff")
 const VIOLET = Color("dfa2ff")
@@ -32,7 +39,7 @@ const INFO = [
 const TABS = ["Kỹ năng", "Địa hình", "Kho đồ", "Truyền thừa"]
 var hero = 0
 var tab = 0
-var elapsed = 0.0
+
 var playing = true
 var legacy = Legacy.new()
 var message = "Chọn di tích để mở trần cấp."
@@ -46,14 +53,29 @@ var stamp = 0.0
 func _process(delta):
 	stamp += delta
 	if playing and tab == 0:
-		elapsed += delta
+		elapsed += delta * (3600.0 / lab.duration_ms if lab_open else 1.0)
 		if elapsed >= 3.6:
 			elapsed -= 3.6
-			hero = (hero + 1) % 3
+			if not lab_open:
+				hero = (hero + 1) % 3
 	queue_redraw()
 
 
 func _input(event):
+	if event is InputEventMouseButton and not event.pressed:
+		drag = -1
+	if event is InputEventMouseMotion and drag >= 0:
+		adjust(event.position.x)
+	if (
+		lab_open
+		and event is InputEventMouseButton
+		and event.pressed
+		and event.button_index == MOUSE_BUTTON_LEFT
+		and Rect2(16, 264, 344, 244).has_point(event.position)
+	):
+		drag = int((event.position.y - 264) / 61)
+		adjust(event.position.x)
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		for action in buttons:
 			if action[0].has_point(event.position):
@@ -62,7 +84,12 @@ func _input(event):
 
 
 func choose(id):
+	if id >= 50:
+		edit(id)
+		return
 	if id < 4:
+		lab_open = false
+		drag = -1
 		tab = id
 	elif id < 13:
 		hero = id - 10
@@ -123,79 +150,18 @@ func _draw():
 			inventory()
 		3:
 			shrine()
-	title(30, 47, "ASTRAL OATH  /  CẦU TRO", 26)
+	title(20, 47, "ASTRAL OATH", 25)
+	button(230, 9, 216, "Skill & VFX Lab", 50, lab_open)
 	for i in 4:
-		button(464 + i * 202, 9, 192, TABS[i], i, i == tab)
-
-
-func star(p, r, c):
-	var pts = PackedVector2Array()
-	for i in 8:
-		pts.append(p + Vector2.RIGHT.rotated(i * PI / 4) * r * (1 if i % 2 == 0 else .22))
-	draw_colored_polygon(pts, c)
-
-
-func beam(a, b, c, size):
-	for k in [6, 3, 1]:
-		draw_line(a, b, Color(c, .08 if k == 6 else .3 if k == 3 else 1.0), size * k, true)
-	draw_line(a, b, Color.WHITE, size * .45, true)
-
-
-func seal(p, r, tilt, color):
-	draw_set_transform(p, 0, Vector2(1, tilt))
-	for scale_factor in [1, .94, .77, .47]:
-		draw_arc(Vector2.ZERO, r * scale_factor, 0, TAU, 100, Color(color, .27), 10, true)
-		draw_arc(Vector2.ZERO, r * scale_factor, 0, TAU, 100, Color.WHITE, 2, true)
-	for i in 24:
-		var ray = Vector2.RIGHT.rotated(i * TAU / 24 + elapsed)
-		draw_line(ray * r * .79, ray * r * .92, color, 3)
-		if i % 3 == 0:
-			draw_line(ray * r * .77, ray.rotated(PI * .75) * r * .77, GOLD, 2, true)
-			star(ray * r, 12, Color.WHITE)
-	draw_set_transform(Vector2.ZERO)
-
-
-func crescent(strength):
-	var origin = Vector2(665, 455)
-	for layer in 8:
-		var points = PackedVector2Array()
-		var inner = PackedVector2Array()
-		for j in 85:
-			var t = j / 84.0
-			var a = lerp(-2.48, 0.21, t) + .25 * (elapsed - 1.94)
-			var radius = Vector2(cos(a) * 377, sin(a) * 270)
-			var p = origin + radius + Vector2(-layer * 7, layer * 3) * sin(PI * t)
-			points.append(p)
-			if j > 0 and j < 84:
-				var thickness = [95, 76, 48, 28, 14, 9, 5, 3][layer]
-				inner.append(p - radius.normalized() * thickness * sin(PI * t))
-		inner.reverse()
-		var color = [
-			Color("5742ff"),
-			Color("418aff"),
-			ICE,
-			Color.WHITE,
-			Color.WHITE,
-			ICE,
-			VIOLET,
-			Color.WHITE
-		][layer]
-		var shape = points.duplicate()
-		shape.append_array(inner)
-		draw_colored_polygon(
-			shape, Color(color, strength * [.32, .48, .75, .93, .85, .85, .5, .8][layer])
-		)
-		draw_polyline(points, Color(color, strength * .78), 2.5, true)
-		for j in range(3, 83, 7):
-			star(
-				points[j] + Vector2(sin(j * 3.2 + layer) * 37, cos(j + layer) * 27),
-				3 + j % 8,
-				Color(color, strength)
-			)
+		button(464 + i * 202, 9, 192, TABS[i], i, i == tab and not lab_open)
 
 
 func duel():
 	var t = elapsed
+	var skill = lab if lab_open else preview.configure(hero, [0, 4, 0][hero])
+	var tint = Definition.COLORS[skill.element]
+	var radius = skill.size_pct * .01
+	var gain = skill.intensity * .01
 	var contact = clampf(1 - abs(t - 1.94) * 2.4, 0, 1)
 	var dash = smoothstep(.94, 1.63, t) - smoothstep(2.48, 3.2, t)
 	var shake = round(sin(t * 100) * contact * 4)
@@ -203,14 +169,16 @@ func duel():
 	draw_rect(Rect2(0, 86, 1280, 510), Color("191447", .23 * dash))
 	var target = Vector2(1080 + 34 * contact, 402)
 	var pos = Vector2(502 + [224, 35, 20][hero] * dash, 510)
+	if hero == 0:
+		pos.y -= sin(PI * smoothstep(.89, 1.58, t)) * 55
 	var pose = 0
 	if t > .48 and t < 3:
 		pose = 1 if t < 1.25 else (2 if t < 2.2 else 3)
 	if hero == 2 and t > 1.57 and t < 2.5:
 		pose = 3
 	if hero == 2 and dash > .01:
-		seal(pos, 211 * dash, .21, VIOLET)
-		seal(Vector2(674, 196), 202 * dash, .32, VIOLET)
+		seal(pos, 211 * dash * radius, .21, tint)
+		seal(Vector2(674, 196), 202 * dash * radius, .32, tint)
 		star(Vector2(674, 196), 56 * dash, GOLD)
 	for foot in [pos, Vector2(target.x, 510)]:
 		draw_set_transform(foot, 0, Vector2(1, .16))
@@ -220,35 +188,46 @@ func duel():
 	draw_texture_rect_region(
 		ACTORS, Rect2(target.x - 125, 281, 248, 248), Rect2(248 * guard, 744, 248, 248)
 	)
+	var extra = -1
+	if hero == 0:
+		if t > .25 and t < .63:
+			extra = 0
+		elif t >= .91 and t < 1.22:
+			extra = 1
+		elif t >= 1.22 and t < 1.52:
+			extra = 2
+		elif t >= 2.70 and t < 3.14:
+			extra = 3
+	var sheet = ACTORS if extra < 0 else preload("res://follow.webp")
+	var cell = Vector2(pose, hero) if extra < 0 else Vector2(extra % 2, floor(extra / 2.0))
 	draw_texture_rect_region(
-		ACTORS,
+		sheet,
 		Rect2(pos.x - 124, pos.y - [225, 232, 232][hero], 248, 248),
-		Rect2(pose * 248, hero * 248, 248, 248)
+		Rect2(cell * 248, Vector2(248, 248))
 	)
 	var flight = smoothstep(1.36, 1.87, t)
 	if hero == 0 and t > 1.17 and t < 2.45:
-		crescent(smoothstep(1.17, 1.7, t) * (1 - smoothstep(2.05, 2.45, t)))
+		slash(skill, target, t)
 	if hero == 1 and dash > .02:
 		var bow = pos + Vector2(88, -142)
-		seal(bow, 72 * dash, 1, GOLD)
+		seal(bow, 72 * dash * radius, 1, tint)
 		var point = bow.lerp(target, flight)
-		beam(bow, point, GOLD, 6 * dash)
+		beam(bow, point, tint, 6 * dash * gain)
 		star(point, 39 * dash, Color.WHITE)
 		if flight > .8:
-			seal(target, 96 * dash, 1, GOLD)
+			seal(target, 96 * dash * radius, 1, tint)
 	if hero == 2 and flight > 0 and dash > .01:
 		for i in 5:
 			var start = Vector2(674, 196) + Vector2(-i * 54, 19 * i)
 			var end = target + Vector2(0, 11 * (i - 2))
-			beam(start, start.lerp(end, flight), VIOLET if i % 2 == 0 else GOLD, 4 * dash)
+			beam(start, start.lerp(end, flight), tint if i % 2 == 0 else GOLD, 4 * dash * gain)
 	if contact > 0:
-		for i in 38:
-			var ray = Vector2.RIGHT.rotated(i * 2.4)
-			var spark = target + ray * (1 - contact) * (70 + i % 6 * 21)
-			beam(spark, spark + ray * (10 + i % 7 * 12) * contact, [ICE, GOLD, VIOLET][hero], 2)
-		star(target, 111 * contact, Color.WHITE)
+		impact(skill, target - Vector2(52, 0), contact)
 	if t >= 1.88 and t < 2.88:
 		title(1032, 260 - 40 * (t - 1.88), ["−2867", "−1943", "−3249"][hero], 46, Color("ffdf9b"))
+	if lab_open:
+		controls()
+		return
 	var x = -360 * (1 - smoothstep(0, .43, t))
 	draw_texture_rect_region(CAST, Rect2(x, 195, 340, 262), Rect2(hero * 400 + 1, 0, 398, 308))
 	panel(Rect2(x, 448, 340, 65))
@@ -365,4 +344,72 @@ func shrine():
 			["Di tích I • 45", "Di tích II • 50", "Đấu Lv. 39", "Đấu Lv. 40", "Đặt lại"][i],
 			40 + i,
 			i == 0 and legacy.cap == 40
+		)
+
+
+func adjust(x):
+	var key = Definition.LIMITS.keys()[drag]
+	var limits = Definition.LIMITS[key]
+	lab.set(key, roundi(lerpf(limits[0], limits[1], clampf((x - 34) / 300.0, 0, 1))))
+	note = "Đã chỉnh • Lưu để dùng lại"
+
+
+func edit(id):
+	note = ""
+	match id:
+		50:
+			lab_open = true
+			tab = 0
+		51, 52, 53:
+			lab.configure(id - 51, lab.element)
+		54, 55, 56, 57, 58, 59:
+			lab.configure(lab.form, id - 54)
+		60:
+			note = "Đã lưu trên máy" if lab.save_slot() else "Lỗi lưu"
+			return
+		61:
+			note = "Đã nạp" if lab.load_slot() else "Chưa có bản lưu"
+		62, 63:
+			var raw = JSON.stringify(lab.config() if id == 62 else lab.variants(), "  ")
+			if OS.has_feature("web"):
+				JavaScriptBridge.download_buffer(
+					raw.to_utf8_buffer(), "skills.json", "application/json"
+				)
+				note = "Đã yêu cầu tải JSON"
+			else:
+				DisplayServer.clipboard_set(raw)
+				note = "Đã sao chép JSON"
+			return
+		64:
+			playing = true
+			elapsed = 0
+			return
+	hero = lab.form
+	playing = false
+	elapsed = 1.94
+
+
+func controls():
+	panel(Rect2(12, 98, 352, 484))
+	for i in 3:
+		button(20 + i * 114, 106, 110, ["Kiếm", "Cung", "Phép"][i], 51 + i, lab.form == i)
+	for i in 6:
+		button(15 + i * 208, 625, 200, Definition.ELEMENTS[i], 54 + i, lab.element == i)
+	button(21, 184, 161, "Phát lại", 64)
+	button(187, 184, 162, "Điểm chạm", 14)
+	for i in 4:
+		var y = 290 + i * 61
+		var key = Definition.LIMITS.keys()[i]
+		var limits = Definition.LIMITS[key]
+		var value = lab.get(key)
+		title(30, y, ["Cường độ", "Kích thước", "Mật độ hạt", "Thời gian"][i], 20)
+		title(249, y, "%.2f s" % (value * .001) if i == 3 else "%d%%" % value, 20, Color.WHITE)
+		draw_rect(Rect2(34, y + 13, 300, 6), Color("506080"))
+		var width = 300 * inverse_lerp(limits[0], limits[1], value)
+		draw_rect(Rect2(34, y + 13, width, 6), ICE)
+		draw_circle(Vector2(34 + width, y + 16), 10, GOLD)
+	title(25, 554, note, 19, ICE)
+	for i in 4:
+		button(
+			386 + i * 222, 526, 214, ["Lưu mẫu", "Nạp mẫu", "Xuất JSON", "Xuất 6 mẫu"][i], 60 + i
 		)
