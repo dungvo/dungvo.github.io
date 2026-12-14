@@ -22,6 +22,8 @@ const LIMITS = {
 
 
 func configure(shape: int, kind: int):
+	if shape < 0 or shape >= FORMS.size() or kind < 0 or kind >= ELEMENTS.size():
+		return self
 	form = shape
 	element = kind
 	duration_ms = [3600, 2500, 4200, 1800, 3800, 3300][kind]
@@ -36,7 +38,10 @@ func config():
 
 
 func restore(data):
-	if not data is Dictionary or data.get("version") != VERSION:
+	if not data is Dictionary:
+		return false
+	var version = data.get("version")
+	if not (version is int or version is float) or version != VERSION:
 		return false
 	var bounds = LIMITS.duplicate()
 	bounds.form = [0, FORMS.size() - 1]
@@ -46,9 +51,9 @@ func restore(data):
 		if (
 			not (v is float or v is int)
 			or not is_finite(v)
-			or int(v) != v
 			or v < bounds[key][0]
 			or v > bounds[key][1]
+			or int(v) != v
 		):
 			return false
 	for key in bounds:
