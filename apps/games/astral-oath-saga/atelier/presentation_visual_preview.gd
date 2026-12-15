@@ -24,6 +24,7 @@ func _ready() -> void:
 
 func _reduce(enabled: bool) -> void:
 	reduced_motion = enabled
+	queue_redraw()
 
 func _play(id: String) -> void:
 	if clock.select(id):
@@ -51,8 +52,6 @@ func _draw() -> void:
 	for i in range(phase):
 		start += values[i]
 	var t := clampf((clock.elapsed - start) / maxf(values[phase], 0.001), 0.0, 1.0)
-	if reduced_motion:
-		t = 0.5
 	var tint := Color("#f5d28b")
 	if kind == "blade":
 		if phase == 1 or phase == 3:
@@ -71,14 +70,15 @@ func _draw() -> void:
 			var tip := origin.lerp(target, t) + Vector2(0, -100 * sin(t * PI))
 			var direction := Vector2(target.x - origin.x, -100.0 * PI * cos(t * PI)).normalized()
 			var normal := direction.orthogonal()
-			for i in range(3):
+			for i in range(1 if reduced_motion else 3):
 				var width := 12.0 - i * 4.0
 				draw_line(tip - direction * (120.0 - i * 15.0), tip, Color(1.0, 0.76, 0.32, 0.18 + i * 0.22), width, true)
 			draw_colored_polygon(PackedVector2Array([tip + direction * 14.0, tip - direction * 8.0 - normal * 8.0, tip - direction * 8.0 + normal * 8.0]), tint)
 	else:
 		if phase <= 2:
-			for i in range(6):
-				var angle := i * TAU / 6.0 + t
+			var orbit_count := 3 if reduced_motion else 6
+			for i in range(orbit_count):
+				var angle := i * TAU / orbit_count + (0.0 if reduced_motion else t)
 				var point := target + Vector2.from_angle(angle) * (110.0 - 40.0 * t)
 				draw_line(point, target, Color("#9d83ed"), 3, true)
 				draw_circle(point, 7, Color("#e5caff"))
