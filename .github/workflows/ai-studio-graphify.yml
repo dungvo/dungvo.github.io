@@ -5,6 +5,11 @@ on:
     paths:
       - 'apps/ai-studio/**'
       - '.github/workflows/ai-studio-graphify.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/ai-studio/**'
+      - '.github/workflows/ai-studio-graphify.yml'
   workflow_dispatch:
 permissions:
   contents: read
