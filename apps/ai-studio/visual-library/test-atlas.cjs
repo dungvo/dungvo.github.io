@@ -1,0 +1,1 @@
+const assert=require("node:assert/strict"),A=require("./atlas-core.js");assert.equal(A.frameAt(0,320,4),0);assert.equal(A.frameAt(80,320,4),1);assert.equal(A.frameAt(320,320,4),0);assert.equal(A.frameAt(320,320,4,false),3);assert.deepEqual(A.cell(1024,1024,4,4,2,1),{x:512,y:256,w:256,h:256});assert.throws(()=>A.cell(1,1,4,4,5,0));console.log("Atlas checks passed");

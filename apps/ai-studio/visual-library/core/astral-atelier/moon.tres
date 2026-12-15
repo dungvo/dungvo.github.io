@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://skill_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+form = 0
+element = 0
+intensity = 100
+size_pct = 100
+density = 85
+duration_ms = 3600
