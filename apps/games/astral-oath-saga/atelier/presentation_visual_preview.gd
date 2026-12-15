@@ -60,10 +60,14 @@ func _draw() -> void:
 				var radius := 90.0 + i * 8.0
 				draw_arc(center, radius, -1.5 + t, 0.9 + t, 32, Color(0.8, 0.92, 1.0, 0.85 - i * 0.14), 7.0, true)
 	elif kind == "bow":
-		if phase == 1 or phase == 2:
+		if phase == 2:
 			var tip := origin.lerp(target, t) + Vector2(0, -100 * sin(t * PI))
-			draw_line(tip - Vector2(95, 0), tip, tint, 5, true)
-			draw_colored_polygon(PackedVector2Array([tip + Vector2(14, 0), tip + Vector2(-8, -8), tip + Vector2(-8, 8)]), tint)
+			var direction := Vector2(target.x - origin.x, -100.0 * PI * cos(t * PI)).normalized()
+			var normal := direction.orthogonal()
+			for i in range(3):
+				var width := 12.0 - i * 4.0
+				draw_line(tip - direction * (120.0 - i * 15.0), tip, Color(1.0, 0.76, 0.32, 0.18 + i * 0.22), width, true)
+			draw_colored_polygon(PackedVector2Array([tip + direction * 14.0, tip - direction * 8.0 - normal * 8.0, tip - direction * 8.0 + normal * 8.0]), tint)
 	else:
 		if phase <= 2:
 			for i in range(6):
