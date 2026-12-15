@@ -1,0 +1,81 @@
+extends Node2D
+## PROPOSED standalone visual preview. No combat state or damage.
+const Clock = preload("presentation_preview_clock.gd")
+var clock = Clock.new()
+var kind: String = "blade"
+var reduced_motion: bool = false
+
+func _ready() -> void:
+	var bar := HBoxContainer.new()
+	bar.position = Vector2(32, 24)
+	add_child(bar)
+	for id in ["blade", "bow", "spell"]:
+		var button := Button.new()
+		button.text = id.capitalize()
+		button.custom_minimum_size = Vector2(140, 56)
+		button.pressed.connect(_play.bind(id))
+		bar.add_child(button)
+	var toggle := CheckButton.new()
+	toggle.text = "Reduced motion"
+	toggle.toggled.connect(_reduce)
+	bar.add_child(toggle)
+	_play(kind)
+
+func _reduce(enabled: bool) -> void:
+	reduced_motion = enabled
+
+func _play(id: String) -> void:
+	if clock.select(id):
+		kind = id
+		queue_redraw()
+
+func _process(delta: float) -> void:
+	if not clock.finished():
+		clock.advance(delta)
+		queue_redraw()
+
+func _draw() -> void:
+	draw_rect(Rect2(0, 0, 1280, 720), Color("#142033"))
+	var origin := Vector2(350, 390)
+	var target := Vector2(930, 390)
+	draw_line(Vector2(80, 470), Vector2(1200, 470), Color("#536478"), 3)
+	draw_circle(origin, 35, Color("#8199b0"))
+	draw_circle(target, 35, Color("#a87777"))
+	var phase: int = clock.phase()
+	draw_string(ThemeDB.fallback_font, Vector2(32, 120), "%s | phase %d" % [kind, phase], HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
+	if phase < 0:
+		return
+	var values: Array[float] = clock.timeline.durations()
+	var start := 0.0
+	for i in range(phase):
+		start += values[i]
+	var t := clampf((clock.elapsed - start) / maxf(values[phase], 0.001), 0.0, 1.0)
+	if reduced_motion:
+		t = 0.5
+	var tint := Color("#f5d28b")
+	if kind == "blade":
+		if phase == 1 or phase == 3:
+			var center := origin.lerp(target, 0.8)
+			for i in range(5):
+				var radius := 90.0 + i * 8.0
+				draw_arc(center, radius, -1.5 + t, 0.9 + t, 32, Color(0.8, 0.92, 1.0, 0.85 - i * 0.14), 7.0, true)
+	elif kind == "bow":
+		if phase == 1 or phase == 2:
+			var tip := origin.lerp(target, t) + Vector2(0, -100 * sin(t * PI))
+			draw_line(tip - Vector2(95, 0), tip, tint, 5, true)
+			draw_colored_polygon(PackedVector2Array([tip + Vector2(14, 0), tip + Vector2(-8, -8), tip + Vector2(-8, 8)]), tint)
+	else:
+		if phase <= 2:
+			for i in range(6):
+				var angle := i * TAU / 6.0 + t
+				var point := target + Vector2.from_angle(angle) * (110.0 - 40.0 * t)
+				draw_line(point, target, Color("#9d83ed"), 3, true)
+				draw_circle(point, 7, Color("#e5caff"))
+		elif phase == 3:
+			draw_line(target - Vector2(0, 280), target, Color("#d7baff"), 20.0 * (1.0 - t) + 3.0, true)
+	if phase == 3:
+		var count := 6 if reduced_motion else 18
+		for i in range(count):
+			var angle := i * TAU / count
+			var point := target + Vector2.from_angle(angle) * (20.0 + 90.0 * t)
+			draw_line(point, point + Vector2.from_angle(angle) * 14.0, Color(1, 0.85, 0.6, 1.0 - t), 3, true)
