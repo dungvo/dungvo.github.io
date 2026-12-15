@@ -35,7 +35,9 @@ jobs:
         run: python -m pip install 'graphifyy==0.9.130'
       - name: Build AST knowledge graph
         working-directory: apps/ai-studio
-        run: graphify extract . --code-only
+        run: |
+          graphify extract . --code-only
+          graphify cluster-only .
       - name: Validate and package public snapshot
         working-directory: apps/ai-studio
         run: |
