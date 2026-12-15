@@ -1,0 +1,22 @@
+# AI Studio first-party code only. Do not index dependencies, assets or outputs.
+graphify-out/
+vendor/
+vendors/
+node_modules/
+dist/
+build/
+assets/
+*.min.js
+*.min.css
+*.map
+*.zip
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.svg
+.env*
+*.pem
+*.key
