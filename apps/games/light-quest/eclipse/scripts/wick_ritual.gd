@@ -10,6 +10,8 @@ const PAIRS := [3,5,6]
 const NAMES := ["Kiếm Rẽ Con Nước","Bàn Tay Giữ Bờ","Mưa Đèn Qua Bãi"]
 const TALES := ["Cha bổ mái chèo gãy xuống dòng xiết, chừa một lối cho ghe mẹ qua.","Dấu tay mẹ còn in trên mạn ghe. Đêm nước dâng, một mình mẹ ghì cả con thuyền.","Linh đếm đèn để ru Tín ngủ. Đến ngọn thứ năm, mưa lửa phủ kín bãi bồi."]
 const USES := ["Một nhát kiếm từ trời, 7 sát thương dọc cột sáng.","Chưởng ấn quét ngang, gây 5 sát thương. Hỏa tức lóe ở nơi đạn địch bị đốt.","Năm đợt lửa dội qua màn chơi, 3 sát thương mỗi đợt trúng."]
+# Shared visual preset: no gameplay timing or damage dependencies.
+const RAIN_BLOOM := {"duration":0.34,"radius":78.0,"sparks":5,"rim":Color(0.85,0.90,1.0),"ember":Color(1,0.78,0.43)}
 const RECOVERY := [10.0,12.0,13.0]
 var dusk := Polygon2D.new()
 var game: Node2D
@@ -290,24 +292,7 @@ func _draw() -> void:
             var fall:=1-ease(drop,1.8)
             var opacity:=clampf(1.0-(elapsed-impact_time(i))/0.34,0,1)
             _stamp(2,end+Vector2(fall*165+32,-fall*h*0.86-75),Vector2(145,230),0.12,opacity)
-            # Each falling flame has a ground marker and a distinct impact bloom.
-            # Visual only: timing and damage still come from impact_time/_strike.
-            var age := elapsed-impact_time(i)
-            var ground := end+Vector2(0,20)
-            var glow := Color(0.74,0.78,1.0,0.55*opacity)
-            if age < 0.0:
-                draw_set_transform(ground,0,Vector2(1,0.24))
-                draw_arc(Vector2.ZERO,18+26*drop,0,TAU,28,glow,2,true)
-                draw_set_transform(Vector2.ZERO)
-            elif age < 0.34:
-                var bloom := clampf(age/0.34,0,1)
-                draw_set_transform(ground,0,Vector2(1,0.24))
-                draw_arc(Vector2.ZERO,18+78*bloom,0,TAU,32,Color(0.85,0.90,1.0,(1-bloom)*0.85),3,true)
-                draw_set_transform(Vector2.ZERO)
-                for spark in 5:
-                    var angle := float(spark)*TAU/5.0+float(i)*0.7
-                    var ray := Vector2(cos(angle)*52,-absf(sin(angle))*48-12)
-                    draw_line(ground+ray*bloom,ground+ray*(bloom+0.18),Color(1,0.78,0.43,1-bloom),2,true)
+            _draw_impact_bloom(end+Vector2(0,20),elapsed-impact_time(i),drop,i,RAIN_BLOOM)
     if equipped!=2 and elapsed>=0.44:
         var swell:=(elapsed-0.44)/0.5
         draw_set_transform(focus+Vector2(0,20),0,Vector2(1,0.24))
@@ -316,3 +301,32 @@ func _draw() -> void:
         if equipped==0:
             draw_arc(Vector2.ZERO,24+swell*207,0.15,PI*0.98,22,rim,5,true)
         draw_set_transform(Vector2.ZERO)
+
+# A textured impact core and tapered embers give each wave a layered silhouette.
+# Presets can vary palette, lifetime, radius and particle count independently.
+func _draw_impact_bloom(ground: Vector2, age: float, charge: float, seed_index: int, preset: Dictionary) -> void:
+    var duration: float=maxf(0.01,float(preset["duration"]))
+    var radius: float=float(preset["radius"])
+    var rim: Color=preset["rim"]
+    var ember: Color=preset["ember"]
+    if age < 0.0:
+        draw_set_transform(ground,0,Vector2(1,0.24))
+        draw_arc(Vector2.ZERO,18+26*charge,0,TAU,28,Color(rim,0.55),2,true)
+        draw_set_transform(Vector2.ZERO)
+        return
+    if age >= duration: return
+    var bloom:=clampf(age/duration,0,1)
+    var fade:=1.0-bloom
+    var spread:=ease(bloom,0.55)
+    _stamp(2,ground+Vector2(0,-28-20*bloom),Vector2(80,100)*(0.7+spread*0.6),0.0,fade*0.65)
+    draw_set_transform(ground,0,Vector2(1,0.24))
+    draw_arc(Vector2.ZERO,18+radius*spread,0,TAU,32,Color(rim,fade*0.85),3,true)
+    draw_set_transform(Vector2.ZERO)
+    var count:=clampi(int(preset["sparks"]),1,12)
+    for spark in count:
+        var angle:=float(spark)*TAU/float(count)+float(seed_index)*0.7
+        var ray:=Vector2(cos(angle)*52,-absf(sin(angle))*48-12)
+        var tip:=ground+ray*spread+Vector2(0,18*bloom*bloom)
+        var tail:=tip-ray.normalized()*(7+12*fade)
+        var side:=ray.normalized().orthogonal()*2.5*fade
+        draw_colored_polygon(PackedVector2Array([tip,tail+side,tail-side]),Color(ember,fade))
