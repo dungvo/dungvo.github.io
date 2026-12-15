@@ -290,6 +290,24 @@ func _draw() -> void:
             var fall:=1-ease(drop,1.8)
             var opacity:=clampf(1.0-(elapsed-impact_time(i))/0.34,0,1)
             _stamp(2,end+Vector2(fall*165+32,-fall*h*0.86-75),Vector2(145,230),0.12,opacity)
+            # Each falling flame has a ground marker and a distinct impact bloom.
+            # Visual only: timing and damage still come from impact_time/_strike.
+            var age := elapsed-impact_time(i)
+            var ground := end+Vector2(0,20)
+            var glow := Color(0.74,0.78,1.0,0.55*opacity)
+            if age < 0.0:
+                draw_set_transform(ground,0,Vector2(1,0.24))
+                draw_arc(Vector2.ZERO,18+26*drop,0,TAU,28,glow,2,true)
+                draw_set_transform(Vector2.ZERO)
+            elif age < 0.34:
+                var bloom := clampf(age/0.34,0,1)
+                draw_set_transform(ground,0,Vector2(1,0.24))
+                draw_arc(Vector2.ZERO,18+78*bloom,0,TAU,32,Color(0.85,0.90,1.0,(1-bloom)*0.85),3,true)
+                draw_set_transform(Vector2.ZERO)
+                for spark in 5:
+                    var angle := float(spark)*TAU/5.0+float(i)*0.7
+                    var ray := Vector2(cos(angle)*52,-absf(sin(angle))*48-12)
+                    draw_line(ground+ray*bloom,ground+ray*(bloom+0.18),Color(1,0.78,0.43,1-bloom),2,true)
     if equipped!=2 and elapsed>=0.44:
         var swell:=(elapsed-0.44)/0.5
         draw_set_transform(focus+Vector2(0,20),0,Vector2(1,0.24))
