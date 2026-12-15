@@ -12,6 +12,8 @@ const TALES := ["Cha bổ mái chèo gãy xuống dòng xiết, chừa một l�
 const USES := ["Một nhát kiếm từ trời, 7 sát thương dọc cột sáng.","Chưởng ấn quét ngang, gây 5 sát thương. Hỏa tức lóe ở nơi đạn địch bị đốt.","Năm đợt lửa dội qua màn chơi, 3 sát thương mỗi đợt trúng."]
 # Shared visual preset: no gameplay timing or damage dependencies.
 const RAIN_BLOOM := {"duration":0.34,"radius":78.0,"sparks":5,"rim":Color(0.85,0.90,1.0),"ember":Color(1,0.78,0.43)}
+const TIDE_BLOOM := {"duration":0.42,"radius":128.0,"sparks":8,"rim":Color(0.48,0.94,1.0),"ember":Color(0.66,0.96,1.0),"texture":0}
+const BREATH_BLOOM := {"duration":0.30,"radius":54.0,"sparks":4,"rim":Color(1,0.65,0.30),"ember":Color(1,0.86,0.53),"texture":2}
 const RECOVERY := [10.0,12.0,13.0]
 var dusk := Polygon2D.new()
 var game: Node2D
@@ -266,6 +268,7 @@ func _draw() -> void:
                     coils.append(pivot+Vector2(sin(u*TAU*1.5+elapsed*11+strand*PI)*29,(u-0.5)*h*0.68))
                 draw_polyline(coils,Color(TINTS[strand],1-pace),3,true)
         _stamp(0,pivot,Vector2(h*0.72,h*0.99),orientation*lerpf(0.64,0.025,ease(pace,2.4)),fade)
+        _draw_impact_bloom(tip,elapsed-impact_time(0),pace,0,TIDE_BLOOM)
     elif equipped==1:
         var x:=lerpf(focus.x-orientation*cast_area.size.x*0.48,focus.x+orientation*55,ease(pace,2.1))
         var center:=Vector2(x,focus.y-h*0.21)
@@ -277,6 +280,7 @@ func _draw() -> void:
             var base:=point-Vector2(orientation*10,0)
             draw_colored_polygon(PackedVector2Array([base+Vector2(0,-6),tip,base+Vector2(0,7)]),Color(1,0.46,0.21,1-age))
             draw_line(base,tip,Color(1,0.86,0.53,1-age),2,true)
+            _draw_impact_bloom(point,elapsed-impact_time(0),1.0,0,BREATH_BLOOM)
         # Streamers point back to the caster as the flame front advances.
         for j in 4:
             var plume := center+Vector2(-orientation*39,(j-1.5)*20)
@@ -318,7 +322,7 @@ func _draw_impact_bloom(ground: Vector2, age: float, charge: float, seed_index: 
     var bloom:=clampf(age/duration,0,1)
     var fade:=1.0-bloom
     var spread:=ease(bloom,0.55)
-    _stamp(2,ground+Vector2(0,-28-20*bloom),Vector2(80,100)*(0.7+spread*0.6),0.0,fade*0.65)
+    _stamp(int(preset.get("texture",2)),ground+Vector2(0,-28-20*bloom),Vector2(80,100)*(0.7+spread*0.6),0.0,fade*0.65)
     draw_set_transform(ground,0,Vector2(1,0.24))
     draw_arc(Vector2.ZERO,18+radius*spread,0,TAU,32,Color(rim,fade*0.85),3,true)
     draw_set_transform(Vector2.ZERO)
