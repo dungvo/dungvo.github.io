@@ -1,24 +1,13 @@
-# AI Studio — Local edition
+# AI Studio — Local edition (offline)
 
-## Quick start
-1. Unzip AI Studio into a folder.
-2. Open index.html in Chrome, Edge or Safari for the basic HTML/CSS demos.
-3. For all interactive modules, especially WebGL, run a local HTTP server in the extracted ai-studio folder:
-   - macOS / Linux: python3 -m http.server 8000 --bind 127.0.0.1
-   - Windows: py -m http.server 8000 --bind 127.0.0.1
-   - Alternative if Node.js and a local server are installed: npx http-server -a 127.0.0.1 -p 8000
-4. Visit http://127.0.0.1:8000/ in the browser.
+1. Download Full Studio ZIP from the AI Studio home page.
+2. Extract the entire ai-studio folder. Keep vendor/ and customer-insight/ intact.
+3. macOS: open Terminal in ai-studio, run `bash START-LOCAL.command`. Windows: double-click START-LOCAL.bat.
+   Launchers require installed Python 3, used only as a static web server. Alternatively use VS Code Live Server.
+4. Open http://127.0.0.1:8000/ (launcher opens browser). Keep terminal open while presenting.
+5. Disconnect Internet if desired; the three known WebGL demos use included Three.js r170 files (MIT license).
 
-Python is only an optional static file server, not an application dependency.
-The full ZIP includes all tracked files under apps/ai-studio from a single Git commit.
-The downloader also vendors Three.js 0.170.0 and the referenced addon dependency graph for the three known 3D modules, rewrites their CDN paths locally, and includes the license. External resource links still require Internet; newly introduced external libraries are not automatically mirrored.
-The original GitHub source remains unchanged by ZIP-local URL rewriting.
-ZIP creation needs Internet and may be subject to GitHub public API limits. No credentials are requested.
-Use only synthetic or approved public data.
-
-## Labs
-- Design Lab: UI Atlas, Motion Lab, Neon Observatory, Human Universe
-- AI Lab: Galaxy & Skills, Skill Academy, Skill Workbench
-- Data Lab: Lineage, Feature Store
-- Business Lab: Customer Insight, 360, Insurance Universe, Intelligence Pro, Intelligence Loop, presentation gallery
-- Knowledge Lab: curated links, Markdown and reusable capture template
+Opening index.html via file:// works for basic pages, but browsers may block ES module imports and fetches, including 3D. Do not disable browser security; use local HTTP.
+No npm install, external CDN, or API is needed to run included 3D demos via HTTP. Internet is needed for external reference links and downloading a new ZIP.
+Single-HTML Customer Insight export is not equivalent to Full Studio and cannot include all 3D dependencies.
+Maintain download-manifest.json whenever adding/removing Studio files: run `python3 refresh-download-manifest.py` before committing.
