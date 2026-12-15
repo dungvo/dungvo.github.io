@@ -339,4 +339,10 @@ func _draw_impact_bloom(ground: Vector2, age: float, charge: float, seed_index: 
         var tip:=ground+ray*spread+Vector2(0,radius*0.23*bloom*bloom)
         var tail:=tip-ray.normalized()*(7+12*fade)
         var side:=ray.normalized().orthogonal()*2.5*fade
-        draw_colored_polygon(PackedVector2Array([tip,tail+side,tail-side]),Color(ember,fade))
+        # A dim, wider wake and a hot tapered core follow the same ballistic path.
+        # Keep the outer wake short so overlapping impacts remain readable.
+        var wake_tail:=tail-ray.normalized()*radius*0.10*fade
+        draw_colored_polygon(PackedVector2Array([tip,tail+side*2.0,wake_tail,tail-side*2.0]),Color(ember,fade*0.24))
+        draw_colored_polygon(PackedVector2Array([tip,tail+side,tail-side]),Color(ember,fade*0.82))
+        var hot:=ember.lerp(Color.WHITE,0.65)
+        draw_colored_polygon(PackedVector2Array([tip,tip.lerp(tail,0.55)+side*0.35,tip.lerp(tail,0.55)-side*0.35]),Color(hot,fade*fade))
