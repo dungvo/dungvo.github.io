@@ -21,3 +21,25 @@ Open graphify.html and choose graphify-out/graph.json. The original graph.html a
 3. Look for existing modules and test coverage; plan small changes.
 4. Run tests and review diffs. Never infer correctness from graph topology.
 5. Rebuild after relevant changes; record architecture decisions separately.
+
+## Architecture Intelligence Center
+Open `architecture-intelligence.html` from AI Lab. It includes six working views:
+- Explorer: source-backed symbol search, communities and direct relationships.
+- Impact: bounded incoming/outgoing/bidirectional graph traversal, up to five hops.
+- Debt: relative high-connectivity and cross-file coupling signals, not confirmed defects.
+- Refactoring: rank files for manual review, with a source/test checklist.
+- Evolution: compare current and previous published snapshots, or import a baseline JSON.
+- Agent Context: generate a commit-tagged Markdown context for the selected symbol.
+
+The cloud pipeline stages tracked first-party JS/Python/etc. and extracts inline JS from HTML without executing it. A manifest maps virtual JS files back to HTML. This improves coverage but may miss dynamic calls and cross-script resolution. The source mirror excludes vendor/assets/build folders, and only graph artifacts are published. On each new source commit, the publication branch retains the preceding snapshot in previous.json and historical commits. The first snapshot has no baseline.
+
+### Reproduce the enhanced graph locally
+From apps/ai-studio, in a Git checkout:
+```sh
+python tools/prepare_graphify.py --test
+node tools/test-architecture-graph.cjs
+TEMP_DIR="$(mktemp -d)"
+python tools/prepare_graphify.py --source . --target "$TEMP_DIR/graphify-stage" --manifest "$TEMP_DIR/source-manifest.json"
+(cd "$TEMP_DIR/graphify-stage" && GRAPHIFY_BACKEND=none graphify extract . --code-only && GRAPHIFY_BACKEND=none graphify cluster-only .)
+```
+Import "$TEMP_DIR/graphify-stage/graphify-out/graph.json" into the Center. Remote snapshots include the source manifest automatically. A raw local graph import does not include commit metadata or a historical baseline unless provided separately.
