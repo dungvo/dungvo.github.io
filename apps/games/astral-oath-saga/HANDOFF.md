@@ -44,3 +44,7 @@ bout.gd owns the kit, clock and state. volley.gd renders curved shots, glyphs an
 
 ## Lab 04 • PROPOSED • c8ab5a0
 Open atelier/project.godot or releases/lab-04/. One Né input from 2.05 to <2.70 evades. From 2.70 to <3.20 it also triggers one reply at 3.83. Red and gold have separate text cues. Actions unlock at 4.65 for a reply. riposte.png is an original 16-pose atlas made with the project’s own characters. FRAMES in volley.gd maps each region to an actor. No campaign state or RNG changes. Godot 4.4.1 test_bout (12 boundary cases and duel regressions), test_skill and test_legacy passed. Chromium web fixed 15 fps video shows a four-round win with Lia, Neri, Aren, Lia. No physical phone validation.
+
+## Cầu Tro 1.4 • 2026-12-15 • PROPOSED
+Main ee166293 contained the tactical shell and published 1.3. Restored only godot/ from verified export 12ab60c4417884b492e39909c9bbb9fc3e881288. Combat, grid and gate scripts match main. Open godot/project.godot with 4.4.1 and import before running tests/*.gd via --headless --script. Web preset targets releases/battle-v1.4. Map input video in runtime/battle-v1.4. No new map, progression rule or timed input. Lab 04 remains independent.
+The presentation consumes actual hit, critical, target HP and event side. Counter_stage reuses Lab poses, handles facing, dodge and landing. The bow and magic tween gives flight 360ms. Gallery test lets audio finish at real time before exit. Web capture clicks Aren to (6,3), Lia to (5,4), waits both, ends turn, then Lia to (5,3) and attacks the guard. No physical phone test.
