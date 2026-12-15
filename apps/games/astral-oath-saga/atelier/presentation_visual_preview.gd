@@ -1,6 +1,7 @@
 extends Node2D
 ## PROPOSED standalone visual preview. No combat state or damage.
 const Clock = preload("presentation_preview_clock.gd")
+const SLASH_ATLAS = preload("res://arcs.webp")
 var clock = Clock.new()
 var kind: String = "blade"
 var reduced_motion: bool = false
@@ -56,9 +57,15 @@ func _draw() -> void:
 	if kind == "blade":
 		if phase == 1 or phase == 3:
 			var center := origin.lerp(target, 0.8)
-			for i in range(5):
-				var radius := 90.0 + i * 8.0
-				draw_arc(center, radius, -1.5 + t, 0.9 + t, 32, Color(0.8, 0.92, 1.0, 0.85 - i * 0.14), 7.0, true)
+			# Reuse the Lab moon arc atlas; impact fades rather than restarting.
+			var progress := t if phase == 1 else 1.0
+			var opacity := smoothstep(0.0, 0.35, t) if phase == 1 else 1.0 - t
+			var layers := 1 if reduced_motion else 3
+			for i in range(layers - 1, -1, -1):
+				var scale_factor := (0.55 + 0.45 * progress) * (1.0 + i * 0.12)
+				draw_set_transform(center, (progress - 1.0) * 0.56 - i * 0.08, Vector2.ONE * scale_factor)
+				draw_texture_rect_region(SLASH_ATLAS, Rect2(-340, -180, 440, 230), Rect2(3, 4, 594, 392), Color(1.0, 1.0, 1.0, opacity / (1.0 + i * 3.0)))
+			draw_set_transform(Vector2.ZERO)
 	elif kind == "bow":
 		if phase == 2:
 			var tip := origin.lerp(target, t) + Vector2(0, -100 * sin(t * PI))
