@@ -296,7 +296,16 @@ func _draw() -> void:
             var fall:=1-ease(drop,1.8)
             var opacity:=clampf(1.0-(elapsed-impact_time(i))/0.34,0,1)
             _stamp(2,end+Vector2(fall*165+32,-fall*h*0.86-75),Vector2(145,230),0.12,opacity)
-            _draw_impact_bloom(end+Vector2(0,20),elapsed-impact_time(i),drop,i,RAIN_BLOOM)
+            # Preview the landing point before the falling texture obscures it.
+            var warning_age:=elapsed-impact_time(i)
+            if warning_age<0.0:
+                var warning:=smoothstep(0.0,1.0,drop)
+                var landing:=end+Vector2(0,20)
+                draw_set_transform(landing,0,Vector2(1,0.24))
+                draw_arc(Vector2.ZERO,112.0,0,TAU,48,Color(1,0.68,0.32,0.18+0.42*warning),2,true)
+                draw_set_transform(Vector2.ZERO)
+                _stamp(2,landing+Vector2(0,-12),Vector2(32,48),0.0,warning*0.65)
+            _draw_impact_bloom(end+Vector2(0,20),warning_age,drop,i,RAIN_BLOOM)
     if equipped!=2 and elapsed>=0.44:
         var swell:=(elapsed-0.44)/0.5
         draw_set_transform(focus+Vector2(0,20),0,Vector2(1,0.24))
