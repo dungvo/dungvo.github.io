@@ -1,0 +1,112 @@
+{
+  "commit": "a5bcf978147e78577b5b4ac081d50572247b9a4b",
+  "generated_at": "2026-12-15T15:17:26.365616+00:00",
+  "engine": "graphifyy 0.9.130",
+  "mode": "code-only",
+  "nodes": 371,
+  "edges": 576,
+  "source_files": [
+    "architecture-graph.js",
+    "customer-insight/download.js",
+    "download-manifest.json",
+    "refresh-download-manifest.py",
+    "studio-download.js",
+    "tools/prepare_graphify.py",
+    "tools/publish_graphify.py",
+    "tools/test-architecture-graph.cjs",
+    "visual-library/atlas-core.js",
+    "visual-library/catalog.js",
+    "visual-library/test-atlas.cjs"
+  ],
+  "inline_scripts": {
+    "__inline__/architecture-intelligence.html.script-1.js": {
+      "source": "architecture-intelligence.html",
+      "start_line": 14
+    },
+    "__inline__/customer-360.html.script-1.js": {
+      "source": "customer-360.html",
+      "start_line": 3
+    },
+    "__inline__/customer-insight/index.html.script-1.js": {
+      "source": "customer-insight/index.html",
+      "start_line": 19
+    },
+    "__inline__/customer-insight/index.html.script-2.js": {
+      "source": "customer-insight/index.html",
+      "start_line": 19
+    },
+    "__inline__/customer-insight/index.html.script-3.js": {
+      "source": "customer-insight/index.html",
+      "start_line": 97
+    },
+    "__inline__/customer-insight/intelligence.html.script-1.js": {
+      "source": "customer-insight/intelligence.html",
+      "start_line": 81
+    },
+    "__inline__/customer-insight/intelligence.html.script-2.js": {
+      "source": "customer-insight/intelligence.html",
+      "start_line": 81
+    },
+    "__inline__/customer-insight/loop.html.script-1.js": {
+      "source": "customer-insight/loop.html",
+      "start_line": 3
+    },
+    "__inline__/customer-insight/presentation-gallery.html.script-1.js": {
+      "source": "customer-insight/presentation-gallery.html",
+      "start_line": 1
+    },
+    "__inline__/customer-insight/presentation-preview.html.script-1.js": {
+      "source": "customer-insight/presentation-preview.html",
+      "start_line": 3
+    },
+    "__inline__/galaxy.html.script-1.js": {
+      "source": "galaxy.html",
+      "start_line": 3
+    },
+    "__inline__/gallery.html.script-1.js": {
+      "source": "gallery.html",
+      "start_line": 3
+    },
+    "__inline__/graphify.html.script-1.js": {
+      "source": "graphify.html",
+      "start_line": 11
+    },
+    "__inline__/human-universe.html.script-1.js": {
+      "source": "human-universe.html",
+      "start_line": 1
+    },
+    "__inline__/human-universe.html.script-2.js": {
+      "source": "human-universe.html",
+      "start_line": 1
+    },
+    "__inline__/human-universe.html.script-3.js": {
+      "source": "human-universe.html",
+      "start_line": 1
+    },
+    "__inline__/insurance-pro.html.script-1.js": {
+      "source": "insurance-pro.html",
+      "start_line": 3
+    },
+    "__inline__/insurance-universe.html.script-1.js": {
+      "source": "insurance-universe.html",
+      "start_line": 3
+    },
+    "__inline__/insurance-universe.html.script-2.js": {
+      "source": "insurance-universe.html",
+      "start_line": 3
+    },
+    "__inline__/motion-lab.html.script-1.js": {
+      "source": "motion-lab.html",
+      "start_line": 3
+    },
+    "__inline__/neon.html.script-1.js": {
+      "source": "neon.html",
+      "start_line": 1
+    },
+    "__inline__/visual-library/index.html.script-1.js": {
+      "source": "visual-library/index.html",
+      "start_line": 9
+    }
+  },
+  "html_files": 19
+}
