@@ -26,6 +26,20 @@ func _draw() -> void:
         draw_rect(Rect2(x, 0, section, minf(depth, 6)), Color("#3d4b3c"))
         var overhang := minf(depth * 0.14, 9.0)
         draw_texture_rect(stone, Rect2(x, -overhang, section, depth + overhang), false, Color("#b0b9c9"))
+    # Broken sediment seams add depth below the walkable lip, without changing collision.
+    if not masonry and depth >= 18.0:
+        var seams := PackedVector2Array()
+        var highlights := PackedVector2Array()
+        for i in range(17, int(width) - 16, 37):
+            var x := float(i)
+            var y := minf(depth * 0.48, 11.0 + float(i * 7 % 13))
+            var end_x := minf(width, x + 12.0)
+            var bottom := minf(depth * 0.82, y + 7.0)
+            seams.append_array(PackedVector2Array([Vector2(x - 6.0, y), Vector2(x + 2.0, bottom), Vector2(x + 2.0, bottom), Vector2(end_x, y + 2.0)]))
+            highlights.append(Vector2(x - 6.0, y - 1.0))
+            highlights.append(Vector2(x + 2.0, bottom - 1.0))
+        if not seams.is_empty(): draw_multiline(seams, Color("#142a3277"), 3.0, true)
+        if not highlights.is_empty(): draw_multiline(highlights, Color("#81917a55"), 1.0, true)
     # Layered moss and irregular roots soften the repeated stone silhouettes.
     # Deterministic local geometry: no per-frame animation or collision changes.
     if not masonry:
