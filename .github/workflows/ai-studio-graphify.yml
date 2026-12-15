@@ -33,9 +33,19 @@ jobs:
           python-version: '3.12'
       - name: Install Graphify
         run: python -m pip install 'graphifyy==0.9.130'
-      - name: Build AST knowledge graph
+      - name: Test architecture analysis
         working-directory: apps/ai-studio
         run: |
+          python tools/prepare_graphify.py --test
+          node tools/test-architecture-graph.cjs
+          node --check architecture-graph.js
+      - name: Prepare first-party code including inline scripts
+        working-directory: apps/ai-studio
+        run: |
+          python tools/prepare_graphify.py --source . --target "$RUNNER_TEMP/graphify-stage" --manifest "$RUNNER_TEMP/source-manifest.json"
+      - name: Build AST knowledge graph
+        run: |
+          cd "$RUNNER_TEMP/graphify-stage"
           graphify extract . --code-only
           graphify cluster-only .
       - name: Validate and package public snapshot
@@ -43,7 +53,7 @@ jobs:
         run: |
           python - <<'PY'
           import json, pathlib, os, datetime, shutil
-          source = pathlib.Path('graphify-out')
+          source = pathlib.Path(os.environ['RUNNER_TEMP']) / 'graphify-stage' / 'graphify-out'
           target = pathlib.Path(os.environ['RUNNER_TEMP']) / 'graphify-public'
           target.mkdir(exist_ok=True)
           data = json.loads((source / 'graph.json').read_text())
@@ -59,7 +69,8 @@ jobs:
               'commit': os.environ['GITHUB_SHA'],
               'generated_at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
               'engine': 'graphifyy 0.9.130', 'mode': 'code-only',
-              'nodes': len(nodes), 'edges': len(edges)
+              'nodes': len(nodes), 'edges': len(edges),
+              **json.loads((pathlib.Path(os.environ['RUNNER_TEMP']) / 'source-manifest.json').read_text())
           }, indent=2))
           print(f'{len(nodes)} nodes; {len(edges)} edges')
           PY
@@ -85,18 +96,6 @@ jobs:
       - name: Publish snapshot to dedicated data branch
         run: |
           set -euo pipefail
-          git sparse-checkout disable
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if git ls-remote --exit-code --heads origin graphify-data >/dev/null; then
-            git fetch origin refs/heads/graphify-data
-            git switch -C graphify-data FETCH_HEAD
-          else
-            git switch --orphan graphify-data
-          fi
-          cp "$RUNNER_TEMP"/graphify-public/* .
-          git add -- graph.json GRAPH_REPORT.md metadata.json
-          if [ -f graph.html ]; then git add -- graph.html; fi
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Publish AI Studio code graph"
-          git push origin HEAD:refs/heads/graphify-data
+          python apps/ai-studio/tools/publish_graphify.py "$RUNNER_TEMP/graphify-public"
