@@ -322,7 +322,13 @@ func _draw_impact_bloom(ground: Vector2, age: float, charge: float, seed_index: 
     var bloom:=clampf(age/duration,0,1)
     var fade:=1.0-bloom
     var spread:=ease(bloom,0.55)
-    _stamp(int(preset.get("texture",2)),ground+Vector2(0,-28-20*bloom),Vector2(80,100)*(0.7+spread*0.6),0.0,fade*0.65)
+    # Layer the existing painted atlas: broad afterglow behind a compact bright core.
+    var texture_index:=int(preset.get("texture",2))
+    var scale_factor:=clampf(radius/78.0,0.65,1.65)
+    var core:=ground+Vector2(0,-(28+20*bloom)*scale_factor)
+    _stamp(texture_index,core,Vector2(120,76)*scale_factor*(0.8+spread*0.7),0.0,fade*fade*0.22)
+    _stamp(texture_index,core,Vector2(80,100)*scale_factor*(0.7+spread*0.6),0.0,fade*0.65)
+    _stamp(texture_index,core+Vector2(0,12*scale_factor),Vector2(42,58)*scale_factor,0.0,fade*fade*0.48)
     draw_set_transform(ground,0,Vector2(1,0.24))
     draw_arc(Vector2.ZERO,18+radius*spread,0,TAU,32,Color(rim,fade*0.85),3,true)
     draw_set_transform(Vector2.ZERO)
