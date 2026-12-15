@@ -329,8 +329,8 @@ func _draw_impact_bloom(ground: Vector2, age: float, charge: float, seed_index: 
     var count:=clampi(int(preset["sparks"]),1,12)
     for spark in count:
         var angle:=float(spark)*TAU/float(count)+float(seed_index)*0.7
-        var ray:=Vector2(cos(angle)*52,-absf(sin(angle))*48-12)
-        var tip:=ground+ray*spread+Vector2(0,18*bloom*bloom)
+        var ray:=Vector2(cos(angle)*radius*0.67,-absf(sin(angle))*radius*0.62-radius*0.15)
+        var tip:=ground+ray*spread+Vector2(0,radius*0.23*bloom*bloom)
         var tail:=tip-ray.normalized()*(7+12*fade)
         var side:=ray.normalized().orthogonal()*2.5*fade
         draw_colored_polygon(PackedVector2Array([tip,tail+side,tail-side]),Color(ember,fade))
