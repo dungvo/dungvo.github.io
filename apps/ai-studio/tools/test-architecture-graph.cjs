@@ -1,0 +1,15 @@
+const assert=require("node:assert/strict");
+const A=require("../architecture-graph.js");
+const raw={nodes:[{id:"a",label:"A",source_file:"a.js"},{id:"b",label:"B",source_file:"b.js"},{id:"c",label:"C",source_file:"__inline__/index.html.script-1.js"}],links:[{source:"a",target:"b",relation:"calls"},{source:"b",target:"c",relation:"calls"},{source:"c",target:"a",relation:"calls"},{source:"missing",target:"a"}]};
+const g=A.graph(raw,{commit:"abc",inline_scripts:{"__inline__/index.html.script-1.js":{source:"index.html"}}});
+assert.equal(g.edges.length,3);assert.equal(g.nodes.get("c").file,"index.html");
+assert.deepEqual(A.traverse(g,"b","incoming",2).map(x=>x.id),["a","c"]);
+assert.deepEqual(A.traverse(g,"b","outgoing",2).map(x=>x.id),["c","a"]);
+assert.equal(A.traverse(g,"b","both",5).length,2);
+assert.equal(A.traverse(g,"b","both",5,1).length,1);
+assert.equal(A.diff(g,g).added.length,0);
+const h=A.graph({nodes:raw.nodes.slice(0,2),edges:raw.links.slice(0,1)},g.meta);
+assert.equal(A.diff(g,h).removed.length,1);assert.equal(A.diff(g,h).removedEdges,2);
+assert.match(A.context(g,"b"),/Snapshot: abc/);assert.match(A.context(g,"b"),/index.html/);
+assert.equal(A.debt(g).isolated,0);assert.throws(()=>A.graph({nodes:[],edges:[]}));
+console.log("Architecture graph checks passed");
