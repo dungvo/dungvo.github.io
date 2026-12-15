@@ -75,15 +75,22 @@ func _draw() -> void:
 				draw_line(tip - direction * (120.0 - i * 15.0), tip, Color(1.0, 0.76, 0.32, 0.18 + i * 0.22), width, true)
 			draw_colored_polygon(PackedVector2Array([tip + direction * 14.0, tip - direction * 8.0 - normal * 8.0, tip - direction * 8.0 + normal * 8.0]), tint)
 	else:
+		# Continuous charge across anticipation/cast/travel; no phase-local reset.
+		var charge_duration := maxf(values[0] + values[1] + values[2], 0.001)
+		var charge := clampf(clock.elapsed / charge_duration, 0.0, 1.0)
 		if phase <= 2:
 			var orbit_count := 3 if reduced_motion else 6
 			for i in range(orbit_count):
-				var angle := i * TAU / orbit_count + (0.0 if reduced_motion else t)
-				var point := target + Vector2.from_angle(angle) * (110.0 - 40.0 * t)
-				draw_line(point, target, Color("#9d83ed"), 3, true)
-				draw_circle(point, 7, Color("#e5caff"))
+				var angle := i * TAU / orbit_count + (0.0 if reduced_motion else charge * TAU)
+				var point := target + Vector2.from_angle(angle) * lerpf(140.0, 28.0, charge)
+				for layer in range(1 if reduced_motion else 4, 0, -1):
+					draw_circle(point, 5.0 + layer * 5.0, Color(0.55, 0.35, 1.0, 0.08))
+				draw_circle(point, 5.0, Color("#e5caff"))
 		elif phase == 3:
-			draw_line(target - Vector2(0, 280), target, Color("#d7baff"), 20.0 * (1.0 - t) + 3.0, true)
+			var fade := 1.0 - t
+			for layer in range(1 if reduced_motion else 4, 0, -1):
+				draw_line(target - Vector2(0, 280), target, Color(0.65, 0.42, 1.0, fade * 0.12), (12.0 + layer * 18.0) * fade + 1.0, true)
+			draw_line(target - Vector2(0, 280), target, Color(0.95, 0.9, 1.0, fade), 8.0 * fade + 1.0, true)
 	if phase == 3:
 		var count := 6 if reduced_motion else 18
 		for i in range(count):
