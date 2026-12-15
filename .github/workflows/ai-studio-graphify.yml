@@ -1,0 +1,95 @@
+name: AI Studio Graphify
+on:
+  push:
+    branches: [main, feature/ai-studio-graphify]
+    paths:
+      - 'apps/ai-studio/**'
+      - '.github/workflows/ai-studio-graphify.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ai-studio-graphify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GRAPHIFY_BACKEND: none
+      GRAPHIFY_QUERY_LOG_DISABLE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/ai-studio
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Graphify
+        run: python -m pip install 'graphifyy==0.9.130'
+      - name: Build AST knowledge graph
+        working-directory: apps/ai-studio
+        run: graphify extract . --code-only
+      - name: Validate and package public snapshot
+        working-directory: apps/ai-studio
+        run: |
+          python - <<'PY'
+          import json, pathlib, os, datetime, shutil
+          source = pathlib.Path('graphify-out')
+          target = pathlib.Path(os.environ['RUNNER_TEMP']) / 'graphify-public'
+          target.mkdir(exist_ok=True)
+          data = json.loads((source / 'graph.json').read_text())
+          nodes = data.get('nodes', [])
+          edges = data.get('links', data.get('edges', []))
+          if not isinstance(nodes, list) or not nodes or not isinstance(edges, list):
+              raise SystemExit('Invalid or empty Graphify output')
+          for name in ('graph.json', 'GRAPH_REPORT.md'):
+              shutil.copyfile(source / name, target / name)
+          if (source / 'graph.html').is_file():
+              shutil.copyfile(source / 'graph.html', target / 'graph.html')
+          (target / 'metadata.json').write_text(json.dumps({
+              'commit': os.environ['GITHUB_SHA'],
+              'generated_at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              'engine': 'graphifyy 0.9.130', 'mode': 'code-only',
+              'nodes': len(nodes), 'edges': len(edges)
+          }, indent=2))
+          print(f'{len(nodes)} nodes; {len(edges)} edges')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-studio-graphify
+          path: ${{ runner.temp }}/graphify-public/
+          if-no-files-found: error
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: apps/ai-studio
+      - uses: actions/download-artifact@v4
+        with:
+          name: ai-studio-graphify
+          path: ${{ runner.temp }}/graphify-public
+      - name: Publish snapshot to dedicated data branch
+        run: |
+          set -euo pipefail
+          git sparse-checkout disable
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git ls-remote --exit-code --heads origin graphify-data >/dev/null; then
+            git fetch origin refs/heads/graphify-data
+            git switch -C graphify-data FETCH_HEAD
+          else
+            git switch --orphan graphify-data
+          fi
+          cp "$RUNNER_TEMP"/graphify-public/* .
+          git add -- graph.json GRAPH_REPORT.md metadata.json
+          if [ -f graph.html ]; then git add -- graph.html; fi
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish AI Studio code graph"
+          git push origin HEAD:refs/heads/graphify-data
