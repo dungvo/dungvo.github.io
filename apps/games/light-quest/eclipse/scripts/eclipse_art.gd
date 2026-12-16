@@ -81,7 +81,11 @@ static func actor_frames(is_kha: bool) -> SpriteFrames:
     else:
         for step in range(3):
             _add(result, "attack_%d" % (step + 1), AN_COMBO, Vector2i(256, 168), [step, step + 3], 12, false)
-            result.add_frame("attack_%d" % (step + 1), cell(HEROES, 0, HERO_CELL))
+            # Recover in the matching wide atlas cell before returning to idle.
+            # Keep the three-frame duration and avoid a 64px canvas-width jump.
+            var recovery := cell(HEROES, 0, HERO_CELL)
+            recovery.margin = Rect2(32, 0, 64, 0)
+            result.add_frame("attack_%d" % (step + 1), recovery)
     return result
 
 static func bell_sprite(index: int) -> AtlasTexture:
