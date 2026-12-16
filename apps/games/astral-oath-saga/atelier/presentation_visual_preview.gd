@@ -2,6 +2,8 @@ extends Node2D
 ## PROPOSED standalone visual preview. No combat state or damage.
 const Clock = preload("presentation_preview_clock.gd")
 const SLASH_ATLAS = preload("res://arcs.webp")
+const Presets = preload("projectile_visual_presets.gd")
+var projectile_id: String = ""
 var clock = Clock.new()
 var kind: String = "blade"
 var reduced_motion: bool = false
@@ -20,14 +22,30 @@ func _ready() -> void:
 	toggle.text = "Reduced motion"
 	toggle.toggled.connect(_reduce)
 	bar.add_child(toggle)
+	var variants := HBoxContainer.new()
+	variants.position = Vector2(32, 145)
+	add_child(variants)
+	for id in ["fire", "ice", "piercing"]:
+		var button := Button.new()
+		button.text = id.capitalize()
+		button.custom_minimum_size = Vector2(140, 56)
+		button.pressed.connect(_play_projectile.bind(id))
+		variants.add_child(button)
 	_play(kind)
 
 func _reduce(enabled: bool) -> void:
 	reduced_motion = enabled
 	queue_redraw()
 
+func _play_projectile(id: String) -> void:
+	if Presets.validate(Presets.get_preset(id)) and clock.select("bow"):
+		projectile_id = id
+		kind = "bow"
+		queue_redraw()
+
 func _play(id: String) -> void:
 	if clock.select(id):
+		projectile_id = ""
 		kind = id
 		queue_redraw()
 
@@ -67,16 +85,19 @@ func _draw() -> void:
 			draw_set_transform(Vector2.ZERO)
 	elif kind == "bow":
 		if phase == 2:
-			var tip := origin.lerp(target, t) + Vector2(0, -100 * sin(t * PI))
-			var direction := Vector2(target.x - origin.x, -100.0 * PI * cos(t * PI)).normalized()
+			var preset := Presets.get_preset(projectile_id)
+			var arc: float = preset.get("arc_height", 100.0)
+			var tip := origin.lerp(target, t) + Vector2(0, -arc * sin(t * PI))
+			var direction := Vector2(target.x - origin.x, -arc * PI * cos(t * PI)).normalized()
 			var normal := direction.orthogonal()
 			# Sample the actual flight path: no straight trail or overshoot before launch.
-			var trail := sample_projectile_trail(origin, target, t, 100.0, 0.18, 9)
+			var trail := sample_projectile_trail(origin, target, t, arc, preset.get("window", 0.18), preset.get("samples", 9))
 			if t > 0.0:
 				for i in range(1 if reduced_motion else 3):
-					var width := 4.0 if reduced_motion else 12.0 - i * 4.0
-					draw_polyline(trail, Color(1.0, 0.76, 0.32, 0.18 + i * 0.22), width, true)
-			draw_colored_polygon(PackedVector2Array([tip + direction * 14.0, tip - direction * 8.0 - normal * 8.0, tip - direction * 8.0 + normal * 8.0]), tint)
+					var base_width: float = preset.get("width", 12.0)
+					var width := base_width / 3.0 if reduced_motion else base_width * (3 - i) / 3.0
+					draw_polyline(trail, Color(preset.get("tint", Color(1.0, 0.76, 0.32)), 0.18 + i * 0.22), width, true)
+			draw_colored_polygon(PackedVector2Array([tip + direction * 14.0, tip - direction * 8.0 - normal * 8.0, tip - direction * 8.0 + normal * 8.0]), preset.get("tint", tint))
 	else:
 		# Continuous charge across anticipation/cast/travel; no phase-local reset.
 		var charge_duration := maxf(values[0] + values[1] + values[2], 0.001)
@@ -101,6 +122,9 @@ func _draw_impact(target: Vector2, t: float) -> void:
 	# Presentation-only silhouettes: blade fan, arrow cone, spell radial burst.
 	var count := 6 if reduced_motion else 18
 	var spread := TAU if kind == "spell" else (PI * 0.8 if kind == "blade" else PI * 0.3)
+	var preset := Presets.get_preset(projectile_id)
+	if kind == "bow":
+		spread = preset.get("impact_spread", spread)
 	var distance := 90.0 if kind == "spell" else (120.0 if kind == "blade" else 160.0)
 	var fade := 1.0 - t
 	for i in range(count):
@@ -108,7 +132,7 @@ func _draw_impact(target: Vector2, t: float) -> void:
 		var direction := Vector2.from_angle(angle)
 		var point := target + direction * (20.0 + distance * t)
 		var length := (8.0 if reduced_motion else 22.0) * fade
-		draw_line(point, point + direction * length, Color(1, 0.85, 0.6, fade), 2.0 if reduced_motion else 3.0, true)
+		draw_line(point, point + direction * length, Color(preset.get("tint", Color(1, 0.85, 0.6)), fade), 2.0 if reduced_motion else 3.0, true)
 
 ## Pure presentation helper: reusable for arrows and spell projectiles.
 static func sample_projectile_trail(origin: Vector2, target: Vector2, progress: float, arc_height: float, window: float, samples: int) -> PackedVector2Array:
