@@ -133,18 +133,24 @@ func _draw_impact(target: Vector2, t: float) -> void:
 		var point := target + direction * (20.0 + distance * t)
 		var length := (8.0 if reduced_motion else 22.0) * fade
 		var tint: Color = preset.get("tint", Color(1, 0.85, 0.6))
-		if not reduced_motion and projectile_id == "ice":
-			# Tapered crystal shards, rotating deterministically with impact progress.
+		var primitive := "line" if reduced_motion else str(preset.get("impact_primitive", "crystal" if projectile_id == "ice" else ("ember" if projectile_id == "fire" else "line")))
+		_draw_impact_primitive(primitive, point, direction, length, tint, fade, t, i)
+
+## Shared presentation primitive; independent of weapon and skill identity.
+func _draw_impact_primitive(primitive: String, point: Vector2, direction: Vector2, length: float, tint: Color, fade: float, t: float, index: int) -> void:
+	if fade <= 0.0:
+		return
+	match primitive:
+		"crystal":
 			var axis := direction.rotated(t * 0.7)
 			var side := axis.orthogonal() * 5.0 * fade
 			draw_colored_polygon(PackedVector2Array([point + axis * length, point + side, point - axis * length * 0.35, point - side]), Color(tint, fade))
-		elif not reduced_motion and projectile_id == "fire":
-			# Rising embers with alternating sizes and a luminous core.
+		"ember":
 			point.y -= 48.0 * t * t
-			var radius := (3.0 + float(i % 3) * 2.0) * fade
+			var radius := (3.0 + float(index % 3) * 2.0) * fade
 			draw_circle(point, radius * 2.0, Color(tint, fade * 0.16))
 			draw_circle(point, radius, Color(tint.lerp(Color.WHITE, 0.45), fade))
-		else:
+		_:
 			draw_line(point, point + direction * length, Color(tint, fade), 2.0 if reduced_motion else 3.0, true)
 
 ## Pure presentation helper: reusable for arrows and spell projectiles.
