@@ -117,6 +117,10 @@ static func attach_enemy(enemy: CharacterBody2D) -> AnimatedSprite2D:
         for state in ["tell", "attack", "recover"]:
             var offset := {"tell":0, "attack":1, "recover":2}
             _add(result, state, MONSTER_ACTIONS, Vector2i(256, 192), [bank + offset[state]], 5, false)
+        # Match the wide action canvas while idle so the sprite anchor stays consistent.
+        var idle_pose := cell(CREATURES, frames[0], ENEMY_CELL)
+        idle_pose.margin = Rect2(32, 0, 64, 0)
+        result.set_frame("idle", 0, idle_pose)
     else:
         _add(result, "attack", CREATURES, ENEMY_CELL, [frames[1]], 5)
         _add(result, "tell", CREATURES, ENEMY_CELL, [frames[0]], 5)
