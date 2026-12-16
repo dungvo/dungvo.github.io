@@ -71,10 +71,7 @@ func _draw() -> void:
 			var direction := Vector2(target.x - origin.x, -100.0 * PI * cos(t * PI)).normalized()
 			var normal := direction.orthogonal()
 			# Sample the actual flight path: no straight trail or overshoot before launch.
-			var trail := PackedVector2Array()
-			for sample in range(9):
-				var u := lerpf(maxf(0.0, t - 0.18), t, float(sample) / 8.0)
-				trail.append(origin.lerp(target, u) + Vector2(0, -100.0 * sin(u * PI)))
+			var trail := sample_projectile_trail(origin, target, t, 100.0, 0.18, 9)
 			if t > 0.0:
 				for i in range(1 if reduced_motion else 3):
 					var width := 4.0 if reduced_motion else 12.0 - i * 4.0
@@ -112,3 +109,14 @@ func _draw_impact(target: Vector2, t: float) -> void:
 		var point := target + direction * (20.0 + distance * t)
 		var length := (8.0 if reduced_motion else 22.0) * fade
 		draw_line(point, point + direction * length, Color(1, 0.85, 0.6, fade), 2.0 if reduced_motion else 3.0, true)
+
+## Pure presentation helper: reusable for arrows and spell projectiles.
+static func sample_projectile_trail(origin: Vector2, target: Vector2, progress: float, arc_height: float, window: float, samples: int) -> PackedVector2Array:
+	var trail := PackedVector2Array()
+	var t := clampf(progress, 0.0, 1.0)
+	var count := clampi(samples, 2, 64)
+	var start := maxf(0.0, t - clampf(window, 0.0, 1.0))
+	for i in range(count):
+		var u := lerpf(start, t, float(i) / float(count - 1))
+		trail.append(origin.lerp(target, u) + Vector2(0, -arc_height * sin(u * PI)))
+	return trail
