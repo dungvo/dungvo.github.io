@@ -132,7 +132,20 @@ func _draw_impact(target: Vector2, t: float) -> void:
 		var direction := Vector2.from_angle(angle)
 		var point := target + direction * (20.0 + distance * t)
 		var length := (8.0 if reduced_motion else 22.0) * fade
-		draw_line(point, point + direction * length, Color(preset.get("tint", Color(1, 0.85, 0.6)), fade), 2.0 if reduced_motion else 3.0, true)
+		var tint: Color = preset.get("tint", Color(1, 0.85, 0.6))
+		if not reduced_motion and projectile_id == "ice":
+			# Tapered crystal shards, rotating deterministically with impact progress.
+			var axis := direction.rotated(t * 0.7)
+			var side := axis.orthogonal() * 5.0 * fade
+			draw_colored_polygon(PackedVector2Array([point + axis * length, point + side, point - axis * length * 0.35, point - side]), Color(tint, fade))
+		elif not reduced_motion and projectile_id == "fire":
+			# Rising embers with alternating sizes and a luminous core.
+			point.y -= 48.0 * t * t
+			var radius := (3.0 + float(i % 3) * 2.0) * fade
+			draw_circle(point, radius * 2.0, Color(tint, fade * 0.16))
+			draw_circle(point, radius, Color(tint.lerp(Color.WHITE, 0.45), fade))
+		else:
+			draw_line(point, point + direction * length, Color(tint, fade), 2.0 if reduced_motion else 3.0, true)
 
 ## Pure presentation helper: reusable for arrows and spell projectiles.
 static func sample_projectile_trail(origin: Vector2, target: Vector2, progress: float, arc_height: float, window: float, samples: int) -> PackedVector2Array:
