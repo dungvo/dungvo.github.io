@@ -70,9 +70,15 @@ func _draw() -> void:
 			var tip := origin.lerp(target, t) + Vector2(0, -100 * sin(t * PI))
 			var direction := Vector2(target.x - origin.x, -100.0 * PI * cos(t * PI)).normalized()
 			var normal := direction.orthogonal()
-			for i in range(1 if reduced_motion else 3):
-				var width := 12.0 - i * 4.0
-				draw_line(tip - direction * (120.0 - i * 15.0), tip, Color(1.0, 0.76, 0.32, 0.18 + i * 0.22), width, true)
+			# Sample the actual flight path: no straight trail or overshoot before launch.
+			var trail := PackedVector2Array()
+			for sample in range(9):
+				var u := maxf(0.0, t - 0.18 * (1.0 - sample / 8.0))
+				trail.append(origin.lerp(target, u) + Vector2(0, -100.0 * sin(u * PI)))
+			if t > 0.0:
+				for i in range(1 if reduced_motion else 3):
+					var width := 4.0 if reduced_motion else 12.0 - i * 4.0
+					draw_polyline(trail, Color(1.0, 0.76, 0.32, 0.18 + i * 0.22), width, true)
 			draw_colored_polygon(PackedVector2Array([tip + direction * 14.0, tip - direction * 8.0 - normal * 8.0, tip - direction * 8.0 + normal * 8.0]), tint)
 	else:
 		# Continuous charge across anticipation/cast/travel; no phase-local reset.
