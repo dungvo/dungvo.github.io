@@ -98,8 +98,17 @@ func _draw() -> void:
 				draw_line(target - Vector2(0, 280), target, Color(0.65, 0.42, 1.0, fade * 0.12), (12.0 + layer * 18.0) * fade + 1.0, true)
 			draw_line(target - Vector2(0, 280), target, Color(0.95, 0.9, 1.0, fade), 8.0 * fade + 1.0, true)
 	if phase == 3:
-		var count := 6 if reduced_motion else 18
-		for i in range(count):
-			var angle := i * TAU / count
-			var point := target + Vector2.from_angle(angle) * (20.0 + 90.0 * t)
-			draw_line(point, point + Vector2.from_angle(angle) * 14.0, Color(1, 0.85, 0.6, 1.0 - t), 3, true)
+		_draw_impact(target, t)
+
+func _draw_impact(target: Vector2, t: float) -> void:
+	# Presentation-only silhouettes: blade fan, arrow cone, spell radial burst.
+	var count := 6 if reduced_motion else 18
+	var spread := TAU if kind == "spell" else (PI * 0.8 if kind == "blade" else PI * 0.3)
+	var distance := 90.0 if kind == "spell" else (120.0 if kind == "blade" else 160.0)
+	var fade := 1.0 - t
+	for i in range(count):
+		var angle := TAU * i / count if kind == "spell" else lerpf(-spread * 0.5, spread * 0.5, float(i) / (count - 1))
+		var direction := Vector2.from_angle(angle)
+		var point := target + direction * (20.0 + distance * t)
+		var length := (8.0 if reduced_motion else 22.0) * fade
+		draw_line(point, point + direction * length, Color(1, 0.85, 0.6, fade), 2.0 if reduced_motion else 3.0, true)
