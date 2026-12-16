@@ -73,7 +73,7 @@ func _draw() -> void:
 			# Sample the actual flight path: no straight trail or overshoot before launch.
 			var trail := PackedVector2Array()
 			for sample in range(9):
-				var u := maxf(0.0, t - 0.18 * (1.0 - sample / 8.0))
+				var u := lerpf(maxf(0.0, t - 0.18), t, float(sample) / 8.0)
 				trail.append(origin.lerp(target, u) + Vector2(0, -100.0 * sin(u * PI)))
 			if t > 0.0:
 				for i in range(1 if reduced_motion else 3):
