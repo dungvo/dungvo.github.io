@@ -1,0 +1,19 @@
+extends RefCounted
+## PROPOSED presentation-only presets; no combat rules.
+const SCHEMA_VERSION := 1
+
+static func get_preset(id: String) -> Dictionary:
+	match id:
+		"fire":
+			return {"arc_height": 135.0, "window": 0.28, "samples": 16, "width": 12.0, "tint": Color("#ff8844"), "impact_spread": PI * 0.7}
+		"ice":
+			return {"arc_height": 65.0, "window": 0.12, "samples": 8, "width": 5.0, "tint": Color("#9eeeff"), "impact_spread": PI * 0.45}
+		"piercing":
+			return {"arc_height": 15.0, "window": 0.35, "samples": 12, "width": 3.0, "tint": Color("#ffe3a1"), "impact_spread": PI * 0.12}
+	return {}
+
+static func validate(preset: Dictionary) -> bool:
+	for key in ["arc_height", "window", "samples", "width", "tint", "impact_spread"]:
+		if not preset.has(key):
+			return false
+	return preset.arc_height >= 0.0 and preset.window > 0.0 and preset.window <= 1.0 and preset.samples >= 2 and preset.samples <= 64 and preset.width > 0.0 and preset.impact_spread > 0.0 and preset.impact_spread <= TAU
