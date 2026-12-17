@@ -136,8 +136,12 @@ func _draw_impact(target: Vector2, t: float) -> void:
 		var primitive := "line" if reduced_motion else str(preset.get("impact_primitive", "crystal" if projectile_id == "ice" else ("ember" if projectile_id == "fire" else "line")))
 		_draw_impact_primitive(primitive, point, direction, length, tint, fade, t, i)
 		# Secondary streaks share the same clock and are disabled in reduced motion.
-		if not reduced_motion and primitive != "line" and i % 3 == 0:
-			_draw_impact_primitive("line", point, direction, length * 0.65, tint, fade * 0.45, t, i)
+		var stride := clampi(int(preset.get("secondary_stride", 3)), 1, 18)
+		if not reduced_motion and primitive != "line" and i % stride == 0:
+			var scale_factor := clampf(float(preset.get("secondary_scale", 0.65)), 0.0, 1.0)
+			var opacity := clampf(float(preset.get("secondary_opacity", 0.45)), 0.0, 1.0)
+			if scale_factor > 0.0 and opacity > 0.0:
+				_draw_impact_primitive("line", point, direction, length * scale_factor, tint, fade * opacity, t, i)
 
 ## Shared presentation primitive; independent of weapon and skill identity.
 func _draw_impact_primitive(primitive: String, point: Vector2, direction: Vector2, length: float, tint: Color, fade: float, t: float, index: int) -> void:
