@@ -5,9 +5,9 @@ const SCHEMA_VERSION := 1
 static func get_preset(id: String) -> Dictionary:
 	match id:
 		"fire":
-			return {"arc_height": 135.0, "window": 0.28, "samples": 16, "width": 12.0, "tint": Color("#ff8844"), "impact_spread": PI * 0.7, "impact_primitive": "ember"}
+			return {"arc_height": 135.0, "window": 0.28, "samples": 16, "width": 12.0, "tint": Color("#ff8844"), "impact_spread": PI * 0.7, "impact_primitive": "ember", "secondary_stride": 3, "secondary_scale": 0.65, "secondary_opacity": 0.45}
 		"ice":
-			return {"arc_height": 65.0, "window": 0.12, "samples": 8, "width": 5.0, "tint": Color("#9eeeff"), "impact_spread": PI * 0.45, "impact_primitive": "crystal"}
+			return {"arc_height": 65.0, "window": 0.12, "samples": 8, "width": 5.0, "tint": Color("#9eeeff"), "impact_spread": PI * 0.45, "impact_primitive": "crystal", "secondary_stride": 4, "secondary_scale": 0.8, "secondary_opacity": 0.3}
 		"piercing":
 			return {"arc_height": 15.0, "window": 0.35, "samples": 12, "width": 3.0, "tint": Color("#ffe3a1"), "impact_spread": PI * 0.12, "impact_primitive": "line"}
 	return {}
