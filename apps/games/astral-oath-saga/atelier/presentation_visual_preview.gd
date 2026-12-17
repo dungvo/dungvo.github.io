@@ -160,8 +160,13 @@ func _draw_impact_primitive(primitive: String, point: Vector2, direction: Vector
 		"ember":
 			point.y -= 48.0 * t * t
 			var radius := (3.0 + float(index % 3) * 2.0) * fade
-			draw_circle(point, radius * 2.0, Color(tint, fade * 0.16))
+			# Hot core and tapered wake follow the rising ember, without extra particles.
+			var wake := Vector2(direction.x * length * 0.55, -radius * 2.0)
+			var side := wake.normalized().orthogonal() * radius * 0.65
+			draw_circle(point, radius * 2.4, Color(tint, fade * 0.12))
+			draw_colored_polygon(PackedVector2Array([point + side, point - wake, point - side]), Color(tint, fade * 0.65))
 			draw_circle(point, radius, Color(tint.lerp(Color.WHITE, 0.45), fade))
+			draw_circle(point + wake.normalized() * radius * 0.25, radius * 0.42, Color(tint.lerp(Color.WHITE, 0.85), fade))
 		_:
 			draw_line(point, point + direction * length, Color(tint, fade), 2.0 if reduced_motion else 3.0, true)
 
