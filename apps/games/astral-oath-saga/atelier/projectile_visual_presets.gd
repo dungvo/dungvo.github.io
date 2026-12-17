@@ -18,4 +18,14 @@ static func validate(preset: Dictionary) -> bool:
 			return false
 	if not preset.get("impact_primitive", "line") in ["line", "ember", "crystal"]:
 		return false
+	# Optional composite layer parameters must be safe before rendering.
+	var stride = preset.get("secondary_stride", 3)
+	if typeof(stride) != TYPE_INT or stride < 1 or stride > 18:
+		return false
+	for key in ["secondary_scale", "secondary_opacity"]:
+		var value = preset.get(key, 0.65 if key == "secondary_scale" else 0.45)
+		if typeof(value) != TYPE_FLOAT and typeof(value) != TYPE_INT:
+			return false
+		if not is_finite(float(value)) or value < 0.0 or value > 1.0:
+			return false
 	return preset.arc_height >= 0.0 and preset.window > 0.0 and preset.window <= 1.0 and preset.samples >= 2 and preset.samples <= 64 and preset.width > 0.0 and preset.impact_spread > 0.0 and preset.impact_spread <= TAU
