@@ -48,5 +48,18 @@ func _initialize() -> void:
 	for key in ["secondary_stride", "secondary_scale", "secondary_opacity"]:
 		legacy.erase(key)
 	check(Presets.validate(legacy), "legacy composite defaults")
+	for key in ["arc_height", "window", "width", "impact_spread"]:
+		for value in [NAN, INF, -INF, null, true, "1"]:
+			var invalid: Dictionary = Presets.get_preset("fire")
+			invalid[key] = value
+			check(not Presets.validate(invalid), key + ": rejects malformed primary value")
+	for value in [2.0, "8", true, null]:
+		var invalid: Dictionary = Presets.get_preset("ice")
+		invalid.samples = value
+		check(not Presets.validate(invalid), "samples requires integer")
+	for value in ["red", null, 1]:
+		var invalid: Dictionary = Presets.get_preset("ice")
+		invalid.tint = value
+		check(not Presets.validate(invalid), "tint requires Color")
 	print("Projectile preset failures: ", failures)
 	quit(1 if failures else 0)
