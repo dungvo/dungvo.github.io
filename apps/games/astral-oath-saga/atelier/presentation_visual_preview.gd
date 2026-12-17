@@ -79,8 +79,11 @@ func _draw() -> void:
 			var opacity := smoothstep(0.0, 0.35, t) if phase == 1 else 1.0 - t
 			var layers := 1 if reduced_motion else 3
 			for i in range(layers - 1, -1, -1):
-				var scale_factor := (0.55 + 0.45 * progress) * (1.0 + i * 0.12)
-				draw_set_transform(center, (progress - 1.0) * 0.56 - i * 0.08, Vector2.ONE * scale_factor)
+				# Sample earlier poses for trailing silhouettes; reduced motion keeps one stable arc.
+				var pose := clampf(progress - float(i) * 0.12, 0.0, 1.0)
+				var scale_factor := 1.0 if reduced_motion else lerpf(0.55, 1.0, smoothstep(0.0, 1.0, pose))
+				var rotation := 0.0 if reduced_motion else (pose - 1.0) * 0.56
+				draw_set_transform(center, rotation, Vector2.ONE * scale_factor)
 				draw_texture_rect_region(SLASH_ATLAS, Rect2(-340, -180, 440, 230), Rect2(3, 4, 594, 392), Color(1.0, 1.0, 1.0, opacity / (1.0 + i * 3.0)))
 			draw_set_transform(Vector2.ZERO)
 	elif kind == "bow":
