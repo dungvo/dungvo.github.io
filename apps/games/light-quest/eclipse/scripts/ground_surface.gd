@@ -41,6 +41,14 @@ func _draw() -> void:
                 tile_rect.position.x += section
                 tile_rect.size.x = -section
         draw_texture_rect(stone, tile_rect, false, tint)
+    # Moonlit rim: a soft, tapered band makes the safe platform edge readable.
+    # Batched polygon, entirely below the collider top; no per-frame work.
+    if not masonry and width > 0.0 and depth >= 12.0:
+        var rim_depth := minf(8.0, depth * 0.24)
+        draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(width, 0),
+            Vector2(width, rim_depth), Vector2(0, rim_depth)]),
+            PackedColorArray([Color("#b6d5b34d"), Color("#b6d5b34d"),
+                Color("#b6d5b300"), Color("#b6d5b300")]))
     # Broken sediment seams add depth below the walkable lip, without changing collision.
     if not masonry and depth >= 18.0:
         var seams := PackedVector2Array()
