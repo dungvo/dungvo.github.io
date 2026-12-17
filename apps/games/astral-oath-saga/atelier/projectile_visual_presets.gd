@@ -16,6 +16,14 @@ static func validate(preset: Dictionary) -> bool:
 	for key in ["arc_height", "window", "samples", "width", "tint", "impact_spread"]:
 		if not preset.has(key):
 			return false
+	for key in ["arc_height", "window", "width", "impact_spread"]:
+		var number = preset[key]
+		if typeof(number) != TYPE_FLOAT and typeof(number) != TYPE_INT:
+			return false
+		if not is_finite(float(number)):
+			return false
+	if typeof(preset.samples) != TYPE_INT or typeof(preset.tint) != TYPE_COLOR:
+		return false
 	if not preset.get("impact_primitive", "line") in ["line", "ember", "crystal"]:
 		return false
 	# Optional composite layer parameters must be safe before rendering.
