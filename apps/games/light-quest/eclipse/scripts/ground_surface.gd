@@ -87,6 +87,18 @@ func _draw() -> void:
         if not glints.is_empty(): draw_multiline(glints, Color("#a6b77a99"), 1.0, true)
     else:
         draw_line(Vector2(0, 0.5), Vector2(width, 0.5), Color("#a7b99d53"), 1.0)
+    # Small hanging root forks give deep natural ledges a distinct silhouette.
+    # Keep them inside the stone body and batch both branches in one draw.
+    if not masonry and depth >= 28.0:
+        var forks := PackedVector2Array()
+        for i in range(23, int(width) - 12, 53):
+            var x := float(i)
+            var y := minf(depth * 0.42, 16.0)
+            var tip := minf(depth * 0.68, y + 11.0)
+            forks.append_array(PackedVector2Array([Vector2(x, y), Vector2(x - 4.0, tip),
+                Vector2(x, y), Vector2(x + 7.0, tip - 3.0)]))
+        if not forks.is_empty():
+            draw_multiline(forks, Color("#263c3299"), 1.5, true)
     var flecks := PackedVector2Array()
     for i in range(0, int(width), 11):
         var phase := (i * 13) % 7
