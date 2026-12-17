@@ -299,9 +299,7 @@ func _draw() -> void:
             for angle in ([-0.3, 0, 0.3] if phase_two else [-0.18, 0.18]):
                 draw_dashed_line(goal_direction.rotated(angle) * 30, goal_direction.rotated(angle) * 250, tint, 2, 8)
         draw_set_transform(Vector2.ZERO)
-    if state == "recover" and trial == 0:
-        draw_arc(Vector2(0,-36), 10, 0, PI, 14, Color("#9eeac9"), 2.5, true)
-    if state == "recover" and (trial == 1 or title == "Kẻ Dệt Bóng"):
+    if state == "recover" and (trial in [0, 1] or title == "Kẻ Dệt Bóng"):
         # A shrinking ring signals the actual remaining punish window, not a new hitbox.
         var remaining := clampf(clock / (0.72 if phase_two else 0.95), 0.0, 1.0)
         draw_set_transform(Vector2.ZERO, 0, Vector2.ONE / scale)
