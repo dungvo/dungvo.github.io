@@ -25,7 +25,22 @@ func _draw() -> void:
         # A shadowed cap fills gaps in the picture. The moss leaves may extend above it.
         draw_rect(Rect2(x, 0, section, minf(depth, 6)), Color("#3d4b3c"))
         var overhang := minf(depth * 0.14, 9.0)
-        draw_texture_rect(stone, Rect2(x, -overhang, section, depth + overhang), false, Color("#b0b9c9"))
+        # Alternate mirrored silhouettes and muted tints to break obvious tiling.
+        # Keep the same draw-call count and exact walkable lip.
+        var tile_rect := Rect2(x, -overhang, section, depth + overhang)
+        var tint := Color("#b0b9c9")
+        if not masonry:
+            var variant := posmod(i + floori(global_position.x / 189.0), 4)
+            if variant == 1:
+                tint = Color("#a4b6b8")
+            elif variant == 2:
+                tint = Color("#bac0ca")
+            elif variant == 3:
+                tint = Color("#a9b5c3")
+            if variant % 2 == 1:
+                tile_rect.position.x += section
+                tile_rect.size.x = -section
+        draw_texture_rect(stone, tile_rect, false, tint)
     # Broken sediment seams add depth below the walkable lip, without changing collision.
     if not masonry and depth >= 18.0:
         var seams := PackedVector2Array()
