@@ -151,7 +151,12 @@ func _draw_impact_primitive(primitive: String, point: Vector2, direction: Vector
 		"crystal":
 			var axis := direction.rotated(t * 0.7)
 			var side := axis.orthogonal() * 5.0 * fade
-			draw_colored_polygon(PackedVector2Array([point + axis * length, point + side, point - axis * length * 0.35, point - side]), Color(tint, fade))
+			var tip := point + axis * length
+			var tail := point - axis * length * 0.35
+			draw_colored_polygon(PackedVector2Array([tip, point + side, tail, point - side]), Color(tint.darkened(0.45), fade))
+			# Two facets share an edge: directional lighting, not another outline.
+			draw_colored_polygon(PackedVector2Array([tip, point + side, tail]), Color(tint.lerp(Color.WHITE, 0.55), fade))
+			draw_line(tip, tail, Color(tint.lerp(Color.WHITE, 0.8), fade * 0.7), 1.0, true)
 		"ember":
 			point.y -= 48.0 * t * t
 			var radius := (3.0 + float(index % 3) * 2.0) * fade
