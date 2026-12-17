@@ -26,5 +26,27 @@ func _initialize() -> void:
 		var invalid: Dictionary = Presets.get_preset("fire")
 		invalid.samples = count
 		check(not Presets.validate(invalid), "sample budget rejected")
+	# Composite layer boundary and malformed input regression.
+	for key in ["secondary_scale", "secondary_opacity"]:
+		for value in [-0.01, 1.01, NAN, INF, -INF, "0.5", true, null]:
+			var invalid: Dictionary = Presets.get_preset("fire")
+			invalid[key] = value
+			check(not Presets.validate(invalid), key + ": rejects " + str(value))
+		for value in [0, 0.0, 1, 1.0]:
+			var valid: Dictionary = Presets.get_preset("ice")
+			valid[key] = value
+			check(Presets.validate(valid), key + ": accepts boundary")
+	for value in [0, 19, 3.0, "3", true, null]:
+		var invalid: Dictionary = Presets.get_preset("fire")
+		invalid["secondary_stride"] = value
+		check(not Presets.validate(invalid), "stride rejects " + str(value))
+	for value in [1, 18]:
+		var valid: Dictionary = Presets.get_preset("fire")
+		valid["secondary_stride"] = value
+		check(Presets.validate(valid), "stride accepts boundary")
+	var legacy: Dictionary = Presets.get_preset("fire")
+	for key in ["secondary_stride", "secondary_scale", "secondary_opacity"]:
+		legacy.erase(key)
+	check(Presets.validate(legacy), "legacy composite defaults")
 	print("Projectile preset failures: ", failures)
 	quit(1 if failures else 0)
