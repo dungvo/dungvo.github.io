@@ -18,3 +18,7 @@ Mỗi phiên phát triển phải đọc [.agents/skills/aos-production/SKILL.md
 ## Nghiệm thu từng phiên
 
 Đọc [DEFINITION-OF-DONE.md](DEFINITION-OF-DONE.md) trước khi sửa. Áp dụng cả tiêu chí phiên và tiêu chí thẻ. Nếu chưa đạt, sửa và thử lại trong phiên. Chạy production.py --check với báo cáo thật trước khi báo đạt. Thiếu chứng cứ thì giữ doing hoặc blocked.
+
+## Quy tắc lịch phát triển game dùng chung
+
+Các phiên schedule áp dụng [GAME-SCHEDULE-PRINCIPLES.md](../GAME-SCHEDULE-PRINCIPLES.md) (GS-01–06) cùng Definition of Done riêng. Bắt đầu bằng thao tác công cụ và triển khai thật; khi bị chặn phải thử đường khác và công việc độc lập đủ điều kiện trong cùng phiên, nếu khả thi. Đọc source trước khi sửa, không hạ chuẩn nghiệm thu và không coi completed của lịch là ĐẠT PHIÊN. Không tạo lịch trùng.
