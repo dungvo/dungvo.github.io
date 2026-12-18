@@ -1,0 +1,55 @@
+=== test_battle_cinema.log ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS sprite bounds, hit/evade and landing
+Battle cinema timing: 8 checks
+=== test_battle_gallery.log ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Battle gallery failures: 0
+=== test_bridge.log ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+{ "mission_result": "completed", "objective_id": "alternate", "story_outcome": "alternate" }
+{ "mission_result": "completed", "objective_id": "defeat_boss", "story_outcome": "victory" }
+Scene failures: 0
+=== test_combat_rules.log ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Combat checks: 14; failures: 0
+=== test_mission_gate.log ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Mission gate: 32 combinations; failures=0
+=== test_progression.log ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Progression checks: 34; failures: 0
+=== test_rpg_ui.log ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+RPG UI failures: 0
+=== test_shop_rules.log ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Shop checks: 15; failures: 0
+=== test_tactical_grid.log ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Tactical grid: 12 checks; failures=0
+=== test_turn_controller.log ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Turn controller: 56 checks; failures=0
+=== Capture ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Captured 24 real game frames
+=== Gate ===
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+Traceback (most recent call last):
+  File "/workspace/scratch/dec76c5b896e/aos-test/production.py", line 74, in <module>

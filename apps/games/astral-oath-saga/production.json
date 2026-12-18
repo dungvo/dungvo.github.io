@@ -4,18 +4,23 @@
     "needs": [],
     "goal": "Xuất Web 4.4.1 từ main, kiểm tra đường dẫn tài nguyên",
     "accept": "Bản thử vào được Cầu Tro, chọn quân, chờ, kết thúc lượt, AI trả lượt. Lưu log và video.",
-    "status": "ready",
+    "status": "blocked",
     "evidence": [],
-    "next": ""
+    "next": "Godot --version = 4.8.stable; thiếu 4.4.1 và Web templates. Thử CI runner phù hợp; giữ Web hiện có. Git HTTPS proxy sửa CA nhưng đòi tài khoản; khôi phục source qua connector."
   },
   {
     "id": "G1",
     "needs": [],
     "goal": "Cầu Tro có nước chảy, bóng cầu, bờ đá, cây và tro bay",
     "accept": "Ảnh cùng góc trước/sau và clip trong trận, ô di chuyển cùng mục tiêu vẫn rõ.",
-    "status": "ready",
-    "evidence": [],
-    "next": ""
+    "status": "doing",
+    "evidence": [
+      "runtime/20261219-0628-G1/before.jpg",
+      "runtime/20261219-0628-G1/after.jpg",
+      "runtime/20261219-0628-G1/before-after.mp4",
+      "runtime/20261219-0628-G1/session.json"
+    ],
+    "next": "work/aos-production f667e0a9b0bf3635aa3a00ac40c7373c5f42704e: kiểm tra G1 trên Godot 4.4.1, xác minh gate với git checkout đầy đủ; thêm tro bay nhẹ nếu chưa đạt mục tiêu, clip chọn/đi qua cầu và AI trả lượt; review và export nếu có templates. Không làm lại texture/bóng đã có."
   },
   {
     "id": "G2",

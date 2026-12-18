@@ -39,3 +39,5 @@ Bộ sáu chiêu và ba kiểu né có thể chơi trong Godot. Trận thử đ�
 Lab 04 • Né đúng nhịp mở Ảnh Bộ, Hồi Phong hoặc Tinh Hoàn. Có 16 tư thế bổ sung và video hoàn thành thử thách bốn lượt. Mốc tiếp theo là tái sử dụng diễn hoạt trên Cầu Tro theo sự kiện chiến đấu. Chưa thêm map.
 
 Cầu Tro 1.4 • Hoạt ảnh Lab 04 đã nối vào giao chiến theo lượt. Kết quả né và phản công do luật chiến đấu quyết định. Tiếp theo kiểm tra các đòn trượt bằng video và bổ sung động tác riêng cho cung thủ địch.
+
+- 2026-12-19 G1 (work/aos-production): implemented water movement and bridge shadows in live Cầu Tro; Godot 4.8 compatibility, 10 test scripts pass, comparison captured; pending 4.4.1, full gate, card acceptance and web. M2 remains open; official map count unchanged.
