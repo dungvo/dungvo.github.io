@@ -51,6 +51,9 @@ func _draw() -> void:
         if row == CONTACT:
             width *= lerpf(0.72, 1.12, smoothstep(0.0, 0.28, time))
             width *= lerpf(1.0, 0.88, smoothstep(0.28, 1.0, time))
+        if row == WIND:
+            # Wind ribbons stretch along the strike as their painted ink disperses.
+            width *= lerpf(0.85, 1.25, smoothstep(0.0, 0.75, time))
         var height: float = width * [0.64, 0.90, 1.0, 0.48][row]
         var rect := Rect2(-width * 0.5, -height * 0.5, width, height)
         draw_set_transform(at, event.tilt * event.direction, Vector2(event.direction, 1))
