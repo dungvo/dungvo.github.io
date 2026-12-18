@@ -38,7 +38,7 @@ func _draw() -> void:
             elif variant == 3:
                 tint = Color("#a9b5c3")
             if variant % 2 == 1:
-                tile_rect.position.x += section
+                # Godot mirrors a texture with a negative size without moving its origin.
                 tile_rect.size.x = -section
         draw_texture_rect(stone, tile_rect, false, tint)
     # Moonlit rim: a soft, tapered band makes the safe platform edge readable.
