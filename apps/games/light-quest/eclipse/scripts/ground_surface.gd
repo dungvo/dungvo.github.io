@@ -99,6 +99,17 @@ func _draw() -> void:
                 Vector2(x, y), Vector2(x + 7.0, tip - 3.0)]))
         if not forks.is_empty():
             draw_multiline(forks, Color("#263c3299"), 1.5, true)
+    # Break the straight stone edge with small, deterministic moss silhouettes.
+    # Keep the walkable lip visible and avoid extra draw calls on tiny platforms.
+    if not masonry and width >= 48.0 and depth >= 18.0:
+        var leaves := PackedVector2Array()
+        for i in range(19, int(width) - 9, 43):
+            var x := float(i)
+            var h := 3.0 + float(i % 5)
+            leaves.append_array(PackedVector2Array([Vector2(x, 0), Vector2(x - 3, -h),
+                Vector2(x, 0), Vector2(x + 4, -h * 0.7)]))
+        if not leaves.is_empty():
+            draw_multiline(leaves, Color("#8b9e69"), 1.5, true)
     var flecks := PackedVector2Array()
     for i in range(0, int(width), 11):
         var phase := (i * 13) % 7
