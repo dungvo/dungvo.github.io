@@ -365,6 +365,59 @@ func battle_figure(u, p, pose, flip):
 	draw_set_transform(Vector2.ZERO)
 
 
+# Map-space environmental layer. Terrain symbols drive the clipping; turns and
+# overlays are deliberately unchanged. Flow travels downstream (+Y).
+func draw_river_surface() -> void:
+	for y in int(data.height):
+		for x in int(data.width):
+			var tile: String = data.rows[y][x]
+			if tile not in ["~", "="]:
+				continue
+			var origin := START + Vector2(x, y) * 32.0
+			if tile == "=":
+				# The wooden deck is in the top portion of this atlas cell.
+				# Cast a soft, downstream shadow only on the river below it.
+				for strip in range(10):
+					var shade := 0.60 * (1.0 - float(strip) / 10.0)
+					draw_rect(Rect2(origin + Vector2(2, 20 + strip), Vector2(28, 1)), Color(0.015, 0.08, 0.12, shade))
+				continue
+			# Scroll the existing water texture in the channel core, leaving
+			# the hand-painted banks untouched. The offset is shared across rows.
+			var offset := int(fposmod(clock * 14.0, 32.0))
+			for segment in range(2):
+				var height := 32 - offset if segment == 0 else offset
+				if height <= 0:
+					continue
+				var dest_y := offset if segment == 0 else 0
+				var src_y := 0 if segment == 0 else 32 - offset
+				draw_texture_rect_region(Art.VALLEY,
+					Rect2(origin + Vector2(6, dest_y), Vector2(20, height)),
+					Rect2(Vector2(6 * 32 + 6, 2 * 32 + src_y), Vector2(20, height)),
+					Color(1, 1, 1, 0.38))
+			# Separate fast midstream glints and slower foam near the banks.
+			# Each streak fades at cell edges; no water is drawn on land/deck.
+			for lane in range(5):
+				var speed := 19.0 + float(lane % 3) * 5.0
+				var phase := fposmod(clock * speed + float(y * 23 + lane * 9 + x * 7), 32.0)
+				var local_x := 5.0 + float(lane) * 5.0 + sin(clock * 1.5 + lane + y) * 1.5
+				var alpha := smoothstep(1.0, 7.0, phase) * (1.0 - smoothstep(24.0, 31.0, phase))
+				var top := origin + Vector2(local_x, phase)
+				var tail := minf(6.0 + (lane % 3) * 2.0, 31.0 - phase)
+				draw_line(top, top + Vector2(-1.0, tail), Color(0.03, 0.22, 0.28, alpha * 0.30), 2.0)
+				draw_line(top + Vector2(1.0, 0), top + Vector2(0.0, tail), Color(0.68, 0.98, 0.96, alpha * 0.48), 1.0)
+				if lane == 1 or lane == 3:
+					draw_line(top + Vector2(-2, 1), top + Vector2(2, 1), Color(0.90, 1.0, 0.98, alpha * 0.45), 1.0)
+			# Soft continuation of a bridge shadow into its downstream cell.
+			if y > 0 and data.rows[y - 1][x] == "=":
+				for strip in range(8):
+					var shade := 0.35 * (1.0 - float(strip) / 8.0)
+					draw_rect(Rect2(origin + Vector2(2, strip), Vector2(28, 1)), Color(0.015, 0.08, 0.12, shade))
+				# Small broken foam at the shadow's outer edge.
+				for n in range(3):
+					var foam_y := 9.0 + sin(clock * 3.0 + n * 1.7) * 2.0
+					draw_line(origin + Vector2(5 + n * 8, foam_y), origin + Vector2(9 + n * 8, foam_y + 1), Color(0.83, 0.98, 0.94, 0.65), 1.0)
+
+
 func _draw():
 	if not game:
 		return
@@ -380,10 +433,7 @@ func _draw():
 		var rock = Vector2(198 + i * 7, 51 + sin(i * 2) * 3)
 		draw_rect(Rect2(rock, Vector2(7, 5)), Color("384250"))
 		draw_rect(Rect2(rock, Vector2(6, 3)), Color("e5cc95"))
-	for i in 26:
-		var y = fmod(clock * 11 + i * 19, 256) + 32
-		if int(y / 32) not in [3, 6]:
-			draw_rect(Rect2(206 + (i * 7) % 19, 36 + y, 3 + i % 5, 1), Color("c5f5f4a0"))
+	draw_river_surface()
 	for y in 9:
 		for x in 14:
 			var cell = Vector2i(x, y)
