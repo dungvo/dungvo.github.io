@@ -1,0 +1,26 @@
+{
+  "card": "G1",
+  "base": "7f7b7b8ab38cfac41ed0e87e12a1680f2578f256",
+  "result": "f667e0a9b0bf3635aa3a00ac40c7373c5f42704e",
+  "kind": "visual",
+  "before": "Nước có các vệt sáng ngắn rơi, cầu chưa có bóng chuyển tiếp phía hạ lưu.",
+  "after": "Texture nước cuộn xuôi dòng trong lòng sông và các gợn chuyển động; cả hai cầu có bóng chuyển tiếp tối dần về hạ lưu.",
+  "steps": "Mở main.tscn, chờ banner, chọn Aren ở (2,3), xem nước và hai cầu. Đi Aren tới (6,3), Neri tới (4,6), đứng chờ và kết thúc lượt; kiểm tra AI trả lượt. Clip 2 giây, 12 fps, trước trái/sau phải, cùng trạng thái chọn Aren; đồng hồ cảnh được lấy mẫu cố định.",
+  "engine": "Godot 4.8 stable Compatibility, Linux OpenGL Mesa llvmpipe; chạy thử tương thích, không phải export 4.4.1.",
+  "entry": "git checkout f667e0a9b0bf3635aa3a00ac40c7373c5f42704e; godot --path apps/games/astral-oath-saga/godot (dùng engine 4.4.1 khi có; phiên này 4.8).",
+  "effects": [
+    "Texture lòng sông cuộn theo thời gian cùng gợn nước, giới hạn theo ký hiệu địa hình.",
+    "Bóng dưới hai cầu chuyển từ đậm dưới mép ván sang nhạt trên nước, bọt nhỏ ở phía hạ lưu."
+  ],
+  "test": "Godot 4.8 import, mở main.tscn render 24 frame trước và 24 sau. Test_bridge thực hiện chọn, di chuyển, chờ, lượt AI, hộ tống, thắng boss và retry sau thua; Scene failures: 0.",
+  "regression": "10 scripts test_battle_cinema, test_battle_gallery, test_bridge, test_combat_rules, test_mission_gate, test_progression, test_rpg_ui, test_shop_rules, test_tactical_grid, test_turn_controller exit 0, không SCRIPT ERROR/ERROR. 2 vòng sửa visual; vòng 2 thêm texture cuộn, giảm vệt cứng; chạy lại 10 scripts.",
+  "main_scene": true,
+  "runtime_pass": true,
+  "regression_pass": true,
+  "reviewed": true,
+  "old_media": "runtime/20261219-0628-G1/before.jpg",
+  "new_media": "runtime/20261219-0628-G1/after.jpg",
+  "card_acceptance": "",
+  "status": "CHƯA ĐẠT — runtime 4.8 kiểm chứng tương thích; chưa chạy gate với checkout có lịch sử Git; chưa nghiệm thu toàn thẻ G1 (tro bay và review 4.4.1), chưa export Web.",
+  "clip": "runtime/20261219-0628-G1/before-after.mp4"
+}
