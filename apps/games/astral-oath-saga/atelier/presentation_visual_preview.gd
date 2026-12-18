@@ -106,6 +106,7 @@ func _draw() -> void:
 		var charge_duration := maxf(values[0] + values[1] + values[2], 0.001)
 		var charge := clampf(clock.elapsed / charge_duration, 0.0, 1.0)
 		if phase <= 2:
+			_draw_spell_seal(target, charge, 1.0)
 			var orbit_count := 3 if reduced_motion else 6
 			for i in range(orbit_count):
 				var angle := i * TAU / orbit_count + (0.0 if reduced_motion else charge * TAU)
@@ -115,6 +116,7 @@ func _draw() -> void:
 				draw_circle(point, 5.0, Color("#e5caff"))
 		elif phase == 3:
 			var fade := 1.0 - t
+			_draw_spell_seal(target, 1.0, fade)
 			for layer in range(1 if reduced_motion else 4, 0, -1):
 				draw_line(target - Vector2(0, 280), target, Color(0.65, 0.42, 1.0, fade * 0.12), (12.0 + layer * 18.0) * fade + 1.0, true)
 			draw_line(target - Vector2(0, 280), target, Color(0.95, 0.9, 1.0, fade), 8.0 * fade + 1.0, true)
@@ -145,6 +147,24 @@ func _draw_impact(target: Vector2, t: float) -> void:
 			var opacity := clampf(float(preset.get("secondary_opacity", 0.45)), 0.0, 1.0)
 			if scale_factor > 0.0 and opacity > 0.0:
 				_draw_impact_primitive("line", point, direction, length * scale_factor, tint, fade * opacity, t, i)
+
+
+## Reusable charge seal: bounded draw cost, no gameplay state.
+func _draw_spell_seal(center: Vector2, charge: float, opacity: float) -> void:
+	if opacity <= 0.0:
+		return
+	var radius := 72.0 if reduced_motion else lerpf(110.0, 72.0, smoothstep(0.0, 1.0, charge))
+	var tint := Color(0.72, 0.54, 1.0, opacity * 0.65)
+	draw_arc(center, radius, 0.0, TAU, 48, tint, 2.0, true)
+	if reduced_motion:
+		return
+	draw_arc(center, radius * 0.78, 0.0, TAU, 48, Color(tint, opacity * 0.3), 1.0, true)
+	for i in range(8):
+		var axis := Vector2.from_angle(float(i) * TAU / 8.0 + charge * 0.4)
+		var side := axis.orthogonal() * 4.0
+		var tip := center + axis * (radius + 7.0)
+		var root := center + axis * (radius - 7.0)
+		draw_colored_polygon(PackedVector2Array([tip, center + axis * radius + side, root, center + axis * radius - side]), tint)
 
 ## Shared presentation primitive; independent of weapon and skill identity.
 func _draw_impact_primitive(primitive: String, point: Vector2, direction: Vector2, length: float, tint: Color, fade: float, t: float, index: int) -> void:
