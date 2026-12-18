@@ -10,6 +10,7 @@ func _run() -> void:
 	root.add_child(preview)
 	preview.set_process(false)
 	var cases := 0
+	var configurations := 0
 	for reduced in [false, true]:
 		preview._reduce(reduced)
 		for id in ["blade", "bow", "spell", "fire", "ice", "piercing"]:
@@ -23,10 +24,20 @@ func _run() -> void:
 				push_error("Selection failed: " + id)
 				quit(1)
 				return
+			if preview.reduced_motion != reduced:
+				push_error("Reduced motion mismatch: " + id)
+				quit(1)
+				return
+			configurations += 1
 			var durations: Array[float] = preview.clock.timeline.durations()
-			for duration in durations:
+			for phase_index in range(durations.size()):
+				var duration: float = durations[phase_index]
 				if duration > 0.0:
 					preview.clock.advance(duration * 0.5)
+					if preview.clock.phase() != phase_index:
+						push_error("Unexpected phase: %s expected %d got %d" % [id, phase_index, preview.clock.phase()])
+						quit(1)
+						return
 					preview.queue_redraw()
 					await process_frame
 					await process_frame
@@ -34,6 +45,10 @@ func _run() -> void:
 					preview.clock.advance(duration * 0.5)
 			preview.queue_redraw()
 			await process_frame
+	if configurations != 12 or cases < configurations:
+		push_error("Incomplete smoke coverage")
+		quit(1)
+		return
 	preview.queue_free()
 	print("Visual preview phase samples: ", cases)
 	quit(0)
