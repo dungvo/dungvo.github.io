@@ -41,7 +41,10 @@ func _draw() -> void:
             draw_polyline(ribbon, Color(0.86, 1.0, 0.95, 1-time), 1.4, true)
             draw_arc(start, 3 + 7 * time, 0, TAU, 16, Color(0.75, 1, 0.93, 1-time), 1.6, true)
             continue
-        if row == ASH: at.y -= 30 * time
+        if row == ASH:
+            # Embers drift with the strike and decelerate as they cool.
+            var drift := 1.0 - pow(1.0 - time, 2.0)
+            at += Vector2(18.0 * event.direction * drift, -30.0 * drift)
         # Painted contact ink blooms briefly, then settles into the impact point.
         # World anchor stays fixed; no extra texture or draw call.
         var width: float = event.width
