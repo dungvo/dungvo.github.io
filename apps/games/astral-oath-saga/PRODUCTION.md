@@ -21,3 +21,7 @@ Phân bổ công sức mục tiêu mỗi tuần gồm 35% hình ảnh, 30% chi�
 - Khi B1 bị chặn, chuyển ngay G1 trong cùng lượt. Nếu đã có thay đổi, làm tiếp phần còn thiếu. Không tạo chuỗi công cụ kiểm thử mới. Không tự động nhập PR #159 hay nhánh timeline. Đối chiếu từng phần với code trong godot/ trước khi dùng lại.
 - Nếu không còn thẻ khả thi, xử lý nguyên nhân chặn hoặc chia nhỏ phần chưa hoàn thiện. Sau WEB, lập nhóm màn tiếp của phần I dựa trên kết quả chơi thử, giữ quy tắc canon.
 - Chạy `python3 production.py --build` với GODOT trỏ tới executable 4.4.1 có Web templates. Lệnh tạo bản sao và xuất tạm. Kiểm tra log, mở qua HTTP hỗ trợ WebGL2, chơi thử, sau đó mới đưa vào releases/ với tên phiên bản mới và cập nhật trang chính. Bản build thành công chưa chứng minh chơi được.
+
+## Nghiệm thu từng phiên
+
+Đọc [DEFINITION-OF-DONE.md](DEFINITION-OF-DONE.md) trước khi sửa. Áp dụng cả tiêu chí phiên và tiêu chí thẻ. Nếu chưa đạt, sửa và thử lại trong phiên. Chạy production.py --check với báo cáo thật trước khi báo đạt. Thiếu chứng cứ thì giữ doing hoặc blocked.

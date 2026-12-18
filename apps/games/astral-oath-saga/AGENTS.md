@@ -14,3 +14,7 @@ Mục tiêu không phải nhiều map đơn thuần: từng map phải có bản
 ## Sản xuất theo kế hoạch 30 ngày
 
 Mỗi phiên phát triển phải đọc [.agents/skills/aos-production/SKILL.md](.agents/skills/aos-production/SKILL.md), [PRODUCTION.md](PRODUCTION.md) và [production.json](production.json). Dùng python3 production.py hoặc đọc bảng trực tiếp. Ưu tiên thẻ đang thực hiện và game chính khi các prompt cũ trỏ đến Lab hoặc commit lịch sử. Tuân thủ canon và quy trình kiểm chứng ở trên.
+
+## Nghiệm thu từng phiên
+
+Đọc [DEFINITION-OF-DONE.md](DEFINITION-OF-DONE.md) trước khi sửa. Áp dụng cả tiêu chí phiên và tiêu chí thẻ. Nếu chưa đạt, sửa và thử lại trong phiên. Chạy production.py --check với báo cáo thật trước khi báo đạt. Thiếu chứng cứ thì giữ doing hoặc blocked.

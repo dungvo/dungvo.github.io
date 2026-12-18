@@ -1,4 +1,5 @@
 """Read the production board and optionally stage a clean Godot Web build."""
+from session_gate import receipt, verify
 import json
 import os
 from pathlib import Path
@@ -27,6 +28,7 @@ def choose(cards):
             proof = card["evidence"]
             if not isinstance(proof, list) or not any(p.strip() for p in proof):
                 raise ValueError(f"{key}: missing evidence")
+            receipt(card)
             done.add(key)
         elif state == "doing":
             active.append(card)
@@ -63,9 +65,17 @@ def build():
 
 
 if __name__ == "__main__":
-    print(json.dumps(choose(json.loads((ROOT / "production.json").read_text(encoding="utf8"))),
+    cards = json.loads((ROOT / "production.json").read_text(encoding="utf8"))
+    if len(sys.argv) == 3 and sys.argv[1] == "--check":
+        active = choose(cards)
+        if not isinstance(active, dict):
+            raise SystemExit("No eligible card")
+        data = json.loads(Path(sys.argv[2]).read_text(encoding="utf8"))
+        print("Evidence checks passed:", verify(data, active["id"], current=True))
+        raise SystemExit(0)
+    print(json.dumps(choose(cards),
                      ensure_ascii=False, indent=2), flush=True)
     if sys.argv[1:] == ["--build"]:
         build()
     elif sys.argv[1:]:
-        raise SystemExit("Usage: python3 production.py [--build]")
+        raise SystemExit("Usage: python3 production.py [--build | --check REPORT.json]")
