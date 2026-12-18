@@ -17,8 +17,9 @@ func _run() -> void:
 				preview._play_projectile(id)
 			else:
 				preview._play(id)
+			preview.clock.advance(0.0)
 			var expected: String = "bow" if id in ["fire", "ice", "piercing"] else id
-			if preview.kind != expected or preview.clock.phase() < 0:
+			if preview.kind != expected or preview.clock.phase() < 0 or (expected == "bow" and id != "bow" and preview.projectile_id != id):
 				push_error("Selection failed: " + id)
 				quit(1)
 				return
