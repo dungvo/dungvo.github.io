@@ -10,3 +10,7 @@ Mục tiêu không phải nhiều map đơn thuần: từng map phải có bản
 
 ## Vòng lặp phát triển tự chủ
 Đọc DEVELOPMENT-LOOP.md và BRANCHING-NARRATIVE.md trước mỗi lượt. Giữ canon và quy tắc mission complete khác story defeat. Mỗi lượt chọn lát cắt có thể hoàn thành, triển khai/test trong khả năng, lưu handoff và prompt lượt sau; nếu cần Work mode, tạo prompt cụ thể có HEAD, phạm vi, acceptance criteria, blocker, không giả vờ đã chạy Godot/CI. Không khóa toàn bộ tiến độ vì một blocker; làm việc độc lập an toàn khác nếu có. Nội dung sáng tạo chưa được chủ dự án chốt ghi PROPOSED, triển khai thử có thể đảo ngược.
+
+## Sản xuất theo kế hoạch 30 ngày
+
+Mỗi phiên phát triển phải đọc [.agents/skills/aos-production/SKILL.md](.agents/skills/aos-production/SKILL.md), [PRODUCTION.md](PRODUCTION.md) và [production.json](production.json). Dùng python3 production.py hoặc đọc bảng trực tiếp. Ưu tiên thẻ đang thực hiện và game chính khi các prompt cũ trỏ đến Lab hoặc commit lịch sử. Tuân thủ canon và quy trình kiểm chứng ở trên.

@@ -1,0 +1,164 @@
+[
+  {
+    "id": "B1",
+    "needs": [],
+    "goal": "Xuất Web 4.4.1 từ main, kiểm tra đường dẫn tài nguyên",
+    "accept": "Bản thử vào được Cầu Tro, chọn quân, chờ, kết thúc lượt, AI trả lượt. Lưu log và video.",
+    "status": "ready",
+    "evidence": [],
+    "next": ""
+  },
+  {
+    "id": "G1",
+    "needs": [],
+    "goal": "Cầu Tro có nước chảy, bóng cầu, bờ đá, cây và tro bay",
+    "accept": "Ảnh cùng góc trước/sau và clip trong trận, ô di chuyển cùng mục tiêu vẫn rõ.",
+    "status": "ready",
+    "evidence": [],
+    "next": ""
+  },
+  {
+    "id": "G2",
+    "needs": [],
+    "goal": "Aren có dáng đứng, bước, rút kiếm, né, trúng đòn và gục",
+    "accept": "Clip trong trận cho thấy trọng tâm và chân chạm đất, không trượt sprite.",
+    "status": "ready",
+    "evidence": [],
+    "next": ""
+  },
+  {
+    "id": "G3",
+    "needs": [
+      "G2"
+    ],
+    "goal": "Lia và Neri có dáng riêng, portrait biểu cảm và bảng lệnh gọn",
+    "accept": "Ba nhân vật phân biệt khi thu nhỏ, chọn lệnh bằng chạm và bàn phím.",
+    "status": "ready",
+    "evidence": [],
+    "next": ""
+  },
+  {
+    "id": "C1",
+    "needs": [
+      "G2"
+    ],
+    "goal": "Nguyệt Trảm trong giao chiến, dùng lại tài nguyên Lab phù hợp",
+    "accept": "Trúng, trượt và phản kích khớp HP, không hành động hai lần.",
+    "status": "ready",
+    "evidence": [],
+    "next": ""
+  },
+  {
+    "id": "C2",
+    "needs": [
+      "C1",
+      "G3"
+    ],
+    "goal": "Lia bật lùi bắn, Neri dùng phép và hồi phục",
+    "accept": "Hai bộ chuyển động, âm thanh và điểm chạm khác nhau dùng chung timeline, có giảm chuyển động.",
+    "status": "ready",
+    "evidence": [],
+    "next": ""
+  },
+  {
+    "id": "C3",
+    "needs": [
+      "C1"
+    ],
+    "goal": "Kỵ sĩ xung phong, sát thủ đánh sườn và boss đổi pha",
+    "accept": "Có báo trước, cách tránh, AI không kẹt khi bị chặn.",
+    "status": "ready",
+    "evidence": [],
+    "next": ""
+  },
+  {
+    "id": "R1",
+    "needs": [],
+    "goal": "EXP, cấp, nghề và trang bị theo dữ liệu",
+    "accept": "Đổi đồ làm thay đổi dự báo, lên cấp một lần, tải lại đúng chỉ số.",
+    "status": "ready",
+    "evidence": [],
+    "next": ""
+  },
+  {
+    "id": "R2",
+    "needs": [
+      "R1"
+    ],
+    "goal": "Lưu chiến dịch có phiên bản và kết quả từng nhân vật",
+    "accept": "Thắng và hộ tống lưu riêng, thua và retry không mở màn hoặc nhân đôi thưởng.",
+    "status": "ready",
+    "evidence": [],
+    "next": ""
+  },
+  {
+    "id": "M1",
+    "needs": [
+      "B1",
+      "G1",
+      "C2",
+      "R2"
+    ],
+    "goal": "01 Cầu Tro",
+    "accept": "Chơi trọn hai đường thắng, thua và thử lại, giữ kết quả qua tải trang.",
+    "status": "ready",
+    "evidence": [],
+    "next": ""
+  },
+  {
+    "id": "M2",
+    "needs": [
+      "M1"
+    ],
+    "goal": "02 Rừng Câm",
+    "accept": "Sương mù và phục kích có manh mối, đội hình kế thừa từ 01.",
+    "status": "ready",
+    "evidence": [],
+    "next": ""
+  },
+  {
+    "id": "M3",
+    "needs": [
+      "M2"
+    ],
+    "goal": "03 Thành Thất Thủ",
+    "accept": "Phòng thủ, cứu dân, lưu số người cứu và nối tiếp từ 02.",
+    "status": "ready",
+    "evidence": [],
+    "next": ""
+  },
+  {
+    "id": "M4",
+    "needs": [
+      "M3"
+    ],
+    "goal": "04 Hai Ngọn Cờ",
+    "accept": "Hai lựa chọn phe thay đổi tuyển quân và được lưu qua màn.",
+    "status": "ready",
+    "evidence": [],
+    "next": ""
+  },
+  {
+    "id": "M5",
+    "needs": [
+      "M4",
+      "C3"
+    ],
+    "goal": "05 Đêm Phản Bội",
+    "accept": "Biến cố đồng minh theo lịch sử, boss hai pha và kết quả hợp lệ.",
+    "status": "ready",
+    "evidence": [],
+    "next": ""
+  },
+  {
+    "id": "WEB",
+    "needs": [
+      "M5"
+    ],
+    "goal": "Chơi liền 01–05 trên web",
+    "accept": "Video, lưu/tải, chơi lại, kiểm tra touch và bàn phím, ghi rõ thiết bị và lỗi còn lại.",
+    "status": "ready",
+    "evidence": [],
+    "next": ""
+  }
+]
