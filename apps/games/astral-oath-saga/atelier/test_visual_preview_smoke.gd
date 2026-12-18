@@ -18,9 +18,13 @@ func _run() -> void:
 				preview._play_projectile(id)
 			else:
 				preview._play(id)
+			if preview.clock.elapsed != -1.0 or preview.clock.finished():
+				push_error("Replay did not reset clock: " + id)
+				quit(1)
+				return
 			preview.clock.advance(0.0)
 			var expected: String = "bow" if id in ["fire", "ice", "piercing"] else id
-			if preview.kind != expected or preview.clock.phase() < 0 or (expected == "bow" and id != "bow" and preview.projectile_id != id):
+			if preview.kind != expected or preview.clock.phase() < 0 or preview.projectile_id != (id if id in ["fire", "ice", "piercing"] else ""):
 				push_error("Selection failed: " + id)
 				quit(1)
 				return
@@ -43,6 +47,16 @@ func _run() -> void:
 					await process_frame
 					cases += 1
 					preview.clock.advance(duration * 0.5)
+			# Overshoot intentionally to avoid floating-point boundary ambiguity.
+			preview.clock.advance(1.0)
+			if not preview.clock.finished() or preview.clock.elapsed != preview.clock.timeline.total():
+				push_error("Clock did not finish: " + id)
+				quit(1)
+				return
+			if not preview.clock.advance(1.0).is_empty():
+				push_error("Duplicate events after finish: " + id)
+				quit(1)
+				return
 			preview.queue_redraw()
 			await process_frame
 	if configurations != 12 or cases < configurations:
