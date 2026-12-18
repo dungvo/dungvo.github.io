@@ -3,6 +3,22 @@ extends Node2D
 const SHEET := preload("res://assets/eclipse/combat-ink.webp")
 enum { SWEEP, CONTACT, ASH, WIND, CAST }
 const LIFETIMES := [0.32, 0.22, 0.62, 0.38, 0.15]
+# Atlas presets: aspect, width start/peak/end, expansion time, height end,
+# drift in world pixels. CAST uses its separate staff ribbon.
+const PRESETS := [
+    [0.64, 0.88, 1.16, 1.16, 0.42, 0.72, Vector2.ZERO],
+    [0.90, 0.72, 1.12, 0.9856, 0.28, 1.0, Vector2.ZERO],
+    [1.0, 1.0, 1.0, 1.0, 0.5, 1.0, Vector2(18, -30)],
+    [0.48, 0.85, 1.25, 1.25, 0.75, 1.0, Vector2.ZERO],
+]
+
+static func sample_preset(row: int, progress: float) -> Vector2:
+    var p: Array = PRESETS[row]
+    var t := clampf(progress, 0.0, 1.0)
+    var grow := smoothstep(0.0, p[4], t)
+    var settle := smoothstep(p[4], 1.0, t)
+    return Vector2(lerpf(lerpf(p[1], p[2], grow), p[3], settle), p[0] * lerpf(1.0, p[5], settle))
+
 var events: Array[Dictionary] = []
 var small_screen := false
 
@@ -41,24 +57,13 @@ func _draw() -> void:
             draw_polyline(ribbon, Color(0.86, 1.0, 0.95, 1-time), 1.4, true)
             draw_arc(start, 3 + 7 * time, 0, TAU, 16, Color(0.75, 1, 0.93, 1-time), 1.6, true)
             continue
-        if row == ASH:
-            # Embers drift with the strike and decelerate as they cool.
-            var drift := 1.0 - pow(1.0 - time, 2.0)
-            at += Vector2(18.0 * event.direction * drift, -30.0 * drift)
-        # Painted contact ink blooms briefly, then settles into the impact point.
-        # World anchor stays fixed; no extra texture or draw call.
-        var width: float = event.width
-        if row == CONTACT:
-            width *= lerpf(0.72, 1.12, smoothstep(0.0, 0.28, time))
-            width *= lerpf(1.0, 0.88, smoothstep(0.28, 1.0, time))
-        if row == WIND:
-            # Wind ribbons stretch along the strike as their painted ink disperses.
-            width *= lerpf(0.85, 1.25, smoothstep(0.0, 0.75, time))
-        var height: float = width * [0.64, 0.90, 1.0, 0.48][row]
-        if row == SWEEP:
-            # Stretch the painted slash along its travel, then thin the trailing ink.
-            width *= lerpf(0.88, 1.16, smoothstep(0.0, 0.42, time))
-            height *= lerpf(1.0, 0.72, smoothstep(0.42, 1.0, time))
+        var preset: Array = PRESETS[row]
+        var drift: Vector2 = preset[6]
+        at += Vector2(drift.x * event.direction, drift.y) * (1.0 - pow(1.0 - time, 2.0))
+        var shape := sample_preset(row, time)
+        var width: float = event.width * shape.x
+        # Preserve the original sweep's independent vertical animation.
+        var height: float = event.width * shape.y if row == SWEEP else width * shape.y
         var rect := Rect2(-width * 0.5, -height * 0.5, width, height)
         draw_set_transform(at, event.tilt * event.direction, Vector2(event.direction, 1))
         var fade := 1.0 - smoothstep(0.70, 1.0, time)
