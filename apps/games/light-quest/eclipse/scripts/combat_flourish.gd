@@ -7,12 +7,13 @@ var events: Array[Dictionary] = []
 var small_screen := false
 
 func play(row: int, at: Vector2, direction: int, width: float, tilt := 0.0) -> void:
+    if row < SWEEP or row > CAST or width <= 0.0: return
     if events.size() >= (9 if small_screen else 16): events.pop_front()
     events.append({"row":row, "at":at, "direction":direction, "width":width, "tilt":tilt, "age":0.0})
     queue_redraw()
 
 func tick(delta: float) -> void:
-    if events.is_empty(): return
+    if events.is_empty() or delta <= 0.0: return
     for i in range(events.size() - 1, -1, -1):
         events[i].age += delta
         if events[i].age >= LIFETIMES[events[i].row]: events.remove_at(i)
@@ -41,7 +42,12 @@ func _draw() -> void:
             draw_arc(start, 3 + 7 * time, 0, TAU, 16, Color(0.75, 1, 0.93, 1-time), 1.6, true)
             continue
         if row == ASH: at.y -= 30 * time
+        # Painted contact ink blooms briefly, then settles into the impact point.
+        # World anchor stays fixed; no extra texture or draw call.
         var width: float = event.width
+        if row == CONTACT:
+            width *= lerpf(0.72, 1.12, smoothstep(0.0, 0.28, time))
+            width *= lerpf(1.0, 0.88, smoothstep(0.28, 1.0, time))
         var height: float = width * [0.64, 0.90, 1.0, 0.48][row]
         var rect := Rect2(-width * 0.5, -height * 0.5, width, height)
         draw_set_transform(at, event.tilt * event.direction, Vector2(event.direction, 1))
