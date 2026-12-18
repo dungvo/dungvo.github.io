@@ -110,7 +110,9 @@ func _draw() -> void:
 			var orbit_count := 3 if reduced_motion else 6
 			for i in range(orbit_count):
 				var angle := i * TAU / orbit_count + (0.0 if reduced_motion else charge * TAU)
-				var point := target + Vector2.from_angle(angle) * lerpf(140.0, 28.0, charge)
+				# Reduced motion keeps charge particles stationary; normal motion eases into the seal.
+			var orbit_radius := 72.0 if reduced_motion else lerpf(140.0, 28.0, smoothstep(0.0, 1.0, charge))
+			var point := target + Vector2.from_angle(angle) * orbit_radius
 				for layer in range(1 if reduced_motion else 4, 0, -1):
 					draw_circle(point, 5.0 + layer * 5.0, Color(0.55, 0.35, 1.0, 0.08))
 				draw_circle(point, 5.0, Color("#e5caff"))
