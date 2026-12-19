@@ -47,6 +47,7 @@ var options := {}
 var moving := ""
 var heading := Vector2.DOWN
 var walking := Vector2.ZERO
+var walk_phase := 0.0
 var locked := false
 var banner := ""
 var fight := {}
@@ -280,8 +281,10 @@ func walk(id, dest):
 	for cell in action.path.slice(1):
 		cues.sound("step")
 		heading = (center(cell) - walking).normalized()
-		var tween = create_tween()
+		walk_phase = 0.0
+		var tween = create_tween().set_parallel(true)
 		tween.tween_property(self, "walking", center(cell), .18)
+		tween.tween_property(self, "walk_phase", 1.0, .18)
 		await tween.finished
 	moving = ""
 	game.finish_animation(action.animation_id)
@@ -426,7 +429,7 @@ func pawn(u, p):
 		var shade := Color("9495a9") if u.state == Turns.UnitState.SPENT else Color.WHITE
 		draw_texture_rect_region(Ascension.Art,Rect2(p-Vector2(extent.x*.5,25),extent),Ascension.region(src),shade)
 		return
-	var step = int(clock * 15) % 4 if active else 0
+	var step = mini(3, int(walk_phase * 4.0)) if active else 0
 	var sideways = active and abs(heading.x) > .5
 	var row = 0
 	if sideways:
@@ -438,18 +441,20 @@ func pawn(u, p):
 	draw_set_transform(p.round(), 0, Vector2(-1 if sideways and heading.x < 0 else 1, 1))
 	var stride = [0, 1, 0, -1][step]
 	var top = -23 - abs(stride)
+	# Keep the planted foot at the ground anchor; lean into the next cell.
+	var lean = stride if active and sideways else 0
 	if active:
 		# Alternate the planted foot, keeping the torso and cloak together.
 		for half in 2:
 			var lift = max(0, stride * (1 - 2 * half)) * 2
-			var shift = stride * 2 if sideways else 0
+			var shift = stride * (1 - 2 * half) * 2 if sideways else 0
 			var foot = Rect2(region.position + Vector2(half * 16, 26), Vector2(16, 6))
 			draw_texture_rect_region(
 				Characters.MARCH, Rect2(half * 16 - 16 + shift, 3 - lift, 16, 6), foot, tint
 			)
 		region.size.y = 26
 	draw_texture_rect_region(
-		Characters.MARCH, Rect2(-16, top, 32, region.size.y + abs(stride)), region, tint
+		Characters.MARCH, Rect2(-16 + lean, top, 32, region.size.y + abs(stride)), region, tint
 	)
 	draw_set_transform(Vector2.ZERO)
 
