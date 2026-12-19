@@ -55,6 +55,34 @@ jobs:
             ! grep -Eq 'SCRIPT ERROR|Parse Error|^ERROR:' "$RUNNER_TEMP/aos-evidence/$name.log"
             printf '%s PASS\n' "$name" | tee -a "$RUNNER_TEMP/aos-evidence/summary.txt"
           done
+      - name: Capture real gameplay frames on virtual display
+        run: |
+          set -euo pipefail
+          command -v xvfb-run
+          command -v ffmpeg
+          capture() {
+            local project="$1" label="$2"
+            local out="$RUNNER_TEMP/aos-evidence/$label"
+            mkdir -p "$out"
+            AOS_CAPTURE_DIR="$out" timeout 120s xvfb-run -a godot --path "$project" --audio-driver Dummy --fixed-fps 24 --script res://tests/capture_sprint.gd 2>&1 | tee "$out/capture.log"
+            grep -q 'CAPTURE_OK' "$out/capture.log"
+            ! grep -Eq 'SCRIPT ERROR|Parse Error|^ERROR:' "$out/capture.log"
+            test -s "$out/selected.png"
+            test -s "$out/arrived.png"
+            ffmpeg -hide_banner -loglevel error -framerate 24 -i "$out/move-%03d.png" -c:v libx264 -pix_fmt yuv420p -movflags +faststart "$out/move.mp4"
+            test -s "$out/move.mp4"
+          }
+          capture "$GAME" candidate
+          if [[ "$GITHUB_REF" == refs/heads/work/aos-sprint/* ]]; then
+            base="$(git merge-base HEAD origin/main)"
+            git worktree add --detach "$RUNNER_TEMP/aos-baseline" "$base"
+            baseline="$RUNNER_TEMP/aos-baseline/$GAME"
+            cp "$GAME/tests/capture_sprint.gd" "$baseline/tests/capture_sprint.gd"
+            godot --headless --path "$baseline" --import 2>&1 | tee "$RUNNER_TEMP/aos-evidence/baseline-import.log"
+            printf '%s\n' "$base" > "$RUNNER_TEMP/aos-evidence/baseline-sha.txt"
+            capture "$baseline" baseline
+            ffmpeg -hide_banner -loglevel error -i "$RUNNER_TEMP/aos-evidence/baseline/move.mp4" -i "$RUNNER_TEMP/aos-evidence/candidate/move.mp4" -filter_complex 'hstack=inputs=2' -c:v libx264 -pix_fmt yuv420p -movflags +faststart "$RUNNER_TEMP/aos-evidence/before-after.mp4"
+          fi
       - name: Export candidate Web build without deployment
         run: |
           set -euo pipefail
