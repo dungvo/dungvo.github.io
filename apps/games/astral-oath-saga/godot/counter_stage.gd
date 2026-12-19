@@ -91,7 +91,14 @@ static func figure(c, u, i, actor, t, event, p):
 		feet.y += 14
 	c.draw_set_transform(Vector2(feet.x, 271), 0, Vector2(1, .15))
 	c.draw_circle(Vector2.ZERO, 56, Color("160e2e99"))
-	c.draw_set_transform(feet.round(), 0, Vector2(face, 1))
+	# Keep the boot anchor fixed while the upper silhouette reacts.
+	var lean := 0.0
+	if not striking:
+		if evade:
+			lean = -float(face) * .24 * (smoothstep(.32, .49, t) - smoothstep(.58, .84, t))
+		elif event.hit:
+			lean = -float(face) * .18 * (smoothstep(.49, .56, t) - smoothstep(.66, .82, t))
+	c.draw_set_transform(feet.round(), lean, Vector2(face, 1))
 	var tint = (
 		Color(1, .62, .62, alpha)
 		if not striking and event.hit and t >= .5 and t < .57
