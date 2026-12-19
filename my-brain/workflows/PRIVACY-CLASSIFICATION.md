@@ -16,6 +16,6 @@ Mỗi lần SAVE, LEARN, REFLECT, UPDATE hoặc publish, phân loại trước k
 5. Kiểm tra diff, catalog, embedded JSON, links và generated outputs trước commit. Lưu public docs/skill như source of truth; private chỉ tham chiếu phiên bản public cần thiết, không đồng bộ ngược tự động.
 6. Khi cần gỡ thông tin đã public, sửa phiên bản hiện tại và portal; Git history, fork và clone có thể vẫn tồn tại. Nếu lộ secret, thu hồi/rotate theo quy trình được phép. Không rewrite history hoặc force-push tự động; đánh giá tác động và được duyệt riêng.
 
-Repo riêng dự kiến: `dungvo/my-brain-private`. Chỉ coi migration hoàn tất khi đã xác minh đúng visibility, dữ liệu và commit ở đích. Không công bố nội dung cá nhân để giải thích việc phân loại.
+Kho riêng ban đầu đã được xác minh ở thời điểm migration. Không ghi địa chỉ/kết quả riêng vào public. Mỗi lần ghi phải xác minh lại visibility và permission. General knowledge có một canonical source public; private chỉ lưu phần riêng/khác biệt kèm reference đến đường dẫn và phiên bản, tuyệt đối không mirror hoặc tự sync ngược. Không công bố nội dung cá nhân để giải thích việc phân loại.
 
 Nguồn tham khảo: [GitHub — removing sensitive data](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository), [repository visibility](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility).
