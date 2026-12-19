@@ -13,6 +13,7 @@ const PRESETS := [
 ]
 
 static func sample_preset(row: int, progress: float) -> Vector2:
+    if row < SWEEP or row >= PRESETS.size(): return Vector2.ONE
     var p: Array = PRESETS[row]
     var t := clampf(progress, 0.0, 1.0)
     var grow := smoothstep(0.0, p[4], t)
@@ -69,7 +70,10 @@ func _draw() -> void:
         var fade := 1.0 - smoothstep(0.70, 1.0, time)
         # The last atlas frame has no successor; preserve its opacity until fade-out.
         var blend := smoothstep(0.35, 1.0, frame - index) if index < 3 else 0.0
-        draw_texture_rect_region(SHEET, rect, Rect2(Vector2(index,row)*cell,cell), Color(Color.WHITE, fade*(1-blend)))
+        # Source-over blending dims overlapping painted frames at mid-transition.
+        # Keep the outgoing frame underneath until the incoming frame covers it.
+        var outgoing_alpha := fade * (1.0 - blend) / maxf(0.001, 1.0 - fade * blend)
+        draw_texture_rect_region(SHEET, rect, Rect2(Vector2(index,row)*cell,cell), Color(Color.WHITE, outgoing_alpha))
         if blend > 0 and index < 3:
             draw_texture_rect_region(SHEET, rect, Rect2(Vector2(index+1,row)*cell,cell), Color(Color.WHITE, fade*blend))
     draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
