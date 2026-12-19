@@ -1,27 +1,22 @@
-# MyBrain — Personal Learning Brain
-Version 0.8 · 2026-12-05 · Public-safe knowledge layer.
-This folder is a portable knowledge pack, not a trained model or autonomous service. Its primary purpose is a public-safe working agreement for AI to act consistently, continue tasks across sessions and reduce repeated instructions. Cognitive models, domains and projects are supporting modules. It is not a private profile or employer data.
-Start with [AGENTS.md](AGENTS.md), then [brain.json](brain.json). Use LEARN, WORK, REFLECT, REVIEW, UPDATE. Keep personal context and authorized company context in separate private storage; never commit them here. Git is the source of truth for approved records. A compatible agent with repository access must perform updates explicitly.
+# MyBrain — Public Knowledge Hub
+Version 0.8.1 · 2026-12-19 · Public-safe knowledge layer.
 
-> **TODO — Private First:** Create a separate private `dungvo/my-brain` repository and migrate the main Brain when access is granted. Until then, this public folder is only for shareable knowledge. Every knowledge update must include a reminder to create the private repository (see AGENTS.md).
+MyBrain là bộ tài liệu kỹ thuật, tiêu chuẩn, skill, phương pháp làm việc và ví dụ có thể chia sẻ. Đây không phải hồ sơ cá nhân, mô hình AI được train, dịch vụ tự học hoặc kho dữ liệu của tổ chức. Bắt đầu với [AGENTS.md](AGENTS.md), [START.md](START.md) và [brain.json](brain.json).
+
+## Public / Private
+Đọc [Privacy Classification](workflows/PRIVACY-CLASSIFICATION.md) trước khi lưu hoặc xuất bản. Public chỉ chứa nội dung được phép chia sẻ, gồm kiến thức, mẫu, ví dụ synthetic, phương pháp engineering và danh mục demo đã công bố. Hồ sơ cá nhân, nhật ký, ưu tiên phát triển, phản hồi và ý tưởng chưa công bố thuộc kho riêng đã xác minh. Dữ liệu/secret nội bộ chưa có quyền không lưu cả ở repo cá nhân private.
+
+Kho riêng dự kiến: `dungvo/my-brain-private`. Chưa xác minh migration; không fallback sang Public nếu thiếu quyền. Không chuyển toàn bộ website thành private. Git history và bản sao trước đây có thể vẫn tồn tại.
 
 ## Knowledge Portal
-Read the public Brain at https://dungvo.github.io/my-brain/. The portal contains a curated snapshot of public-safe documents and links to their canonical GitHub files. It is not an automatic learning engine. When adding or editing knowledge, refresh the portal catalog and embedded snapshot in index.html in the same commit.
+Đọc tại https://dungvo.github.io/my-brain/. Markdown/JSON canonical là nguồn chính; portal có embedded snapshot public. Cập nhật catalog và snapshot cùng commit tài liệu, kiểm tra cả nội dung được ẩn bằng UI; UI ẩn không đồng nghĩa private.
 
-## Review of projects and thinking
-The public project inventory, candidate thinking methods, cross-project lessons and knowledge gaps are documented in the portal. This review is selective; it does not reproduce all conversations or private records.
+## Tài liệu
+- [Tiêu chuẩn AI–engineering](core/WORKING-AGREEMENT.md), [handoff](workflows/SESSION-HANDOFF.md), [feedback](learning/FEEDBACK-RULES.md).
+- [Phương pháp tư duy](core/cognitive-model.md), [decision playbook](core/decision-playbook.md), [mẫu phát triển năng lực](core/growth-map.md), [ví dụ synthetic](core/review-examples.json).
+- [Mẫu audit rule](learning/RULE-AUDIT.md) và [working-style evaluation](evaluations/WORKING-STYLE.md). Chưa có benchmark.
+- [Public project portfolio](projects/README.md), [bài học sản phẩm](projects/product-lessons.md), domain modules và skills.
 
-## Cognitive Brain — start here
-For THINK/GROW, read core/cognitive-model.md after the working agreement. See core/worldview.md (questions and working hypotheses), core/decision-playbook.md (decisions), core/growth-map.md (proposed development), learning/COGNITIVE-RECORD.md (belief changes). Project inventory is supporting evidence, not the brain itself. Use GROW to choose the next capability and test it. No automatic learning or measured personal capability scores.
+## Public Library
+[My Library](https://dungvo.github.io/my-brain/library/) chỉ dành cho nội dung được cấp phép công khai. Lệnh SAVE không mặc định là publish; nếu thiếu đối đích private hoặc quyền, báo chưa lưu. Nội dung yêu thích không tự trở thành rule, niềm tin hay nội dung release.
 
-## Read in everyday language
-Optional: review examples in core/review-examples.json. Each contains a concrete situation, a proposed interpretation, what cannot be inferred, and a next experiment. Owner review is separate from factual verification. The public page can prepare feedback locally for copying; it does not submit, persist or publish responses.
-
-## Start working
-Read START.md, then core/WORKING-AGREEMENT.md. The main product is actionable AI behavior, not a personality profile. Use workflows/SESSION-HANDOFF.md for continuity and learning/FEEDBACK-RULES.md for durable corrections. Evaluate how often the user must repeat instructions; no measured baseline yet.
-
-## Verify understanding
-See learning/RULE-AUDIT.md for seven initial traceable rules: basis, scope, AI action and acceptance test. Actual behavior remains unmeasured. Correct a rule by ID instead of repeating the entire context.
-
-## My Library — separate from the Brain
-Open https://dungvo.github.io/my-brain/library/ to read saved ideas, stories, articles, Selflo drafts and interesting knowledge. Read library/README.md for the SAVE workflow. The collection does not represent beliefs, rules or verified knowledge. Public-safe only pending private migration.

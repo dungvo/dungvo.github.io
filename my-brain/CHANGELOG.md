@@ -16,3 +16,5 @@
 2026-12-05 — v0.7: initial seven-rule audit, explicit vs proposed scope, rule correction and change reporting. No owner confirmations or measured behavior invented.
 
 2026-12-05 — v0.8: independent My Library collection, category/status/search reader, canonical JSON and SAVE/FIND/EDIT workflow. Empty initial collection; no fabricated saved content. Public-safe only, private migration pending.
+
+2026-12-19 — v0.8.1: privacy-first public knowledge cleanup. Replaced personalized inferences and preference provenance with generic examples and templates; public catalog/snapshot refreshed; default private unless public sharing is authorized. Private repository and migration still pending. Historical public copies are not erased by this commit.

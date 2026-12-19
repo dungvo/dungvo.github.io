@@ -1,5 +1,5 @@
 # Quan điểm về tri thức, học tập và AI
-Các luận điểm dưới đây là chủ đề tư duy nghề nghiệp có thể chia sẻ. Ghi nhãn câu hỏi mở; không coi giả thuyết là niềm tin cá nhân cố định hoặc chân lý khoa học. Chi tiết nhật ký, đời tư và trao đổi riêng không thuộc bản public.
+Các chủ đề chung dưới đây là câu hỏi mở để thảo luận về tri thức, học tập và AI. Không đại diện cho niềm tin của cá nhân, không phải chân lý khoa học. Nhật ký và quan điểm cá nhân không thuộc bản public.
 
 ## Tri thức thay đổi giá trị như thế nào?
 Giả thuyết làm việc: khi thông tin dễ tiếp cận hơn và AI giảm chi phí tạo câu trả lời/code, lợi thế có thể dịch chuyển sang khả năng đặt đúng vấn đề, phân biệt bằng chứng, phán đoán, hiểu ngữ cảnh, thực thi và kiểm tra kết quả.
