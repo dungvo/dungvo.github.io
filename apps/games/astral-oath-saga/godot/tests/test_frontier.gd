@@ -69,6 +69,7 @@ func run():
 	check(scene.unit("aren").progression.has("job"),"class")
 	check(scene.Progress.skill_stats(scene.unit("aren"),"crescent").might==6,"rank II")
 	scene.click(Vector2(180,320))
+	scene.click(Vector2(180,320))
 	scene.click(Vector2(530,250))
 	scene.click(Vector2(66,16))
 	for x in [14,19,21]:

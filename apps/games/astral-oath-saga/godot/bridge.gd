@@ -61,11 +61,14 @@ var record := Chapter.read_record()
 var saved := false
 var camp := false
 
+const Ascension = preload("res://ascension.gd")
+var ritual = Ascension.new()
 var cues = preload("res://cues.gd").new()
 
 
 func _ready():
 	add_child(cues)
+	ritual.init(self)
 	setup(true)
 
 func setup(expanded: bool):
@@ -118,6 +121,8 @@ func pending():
 
 func _process(delta):
 	clock += delta
+	if ritual.id != "":
+		ritual.time += delta
 	if game and not locked and not pending() and not ended:
 		finish_chapter()
 	queue_redraw()
@@ -153,6 +158,9 @@ func _unhandled_input(event):
 
 
 func cancel():
+	if ritual.id or ritual.menu:
+		ritual.click(Vector2(560,30))
+		return
 	if lines or camp or not pending():
 		return
 	if gallery:
@@ -170,6 +178,17 @@ func cancel():
 
 func click(pos):
 	if locked:
+		return
+	if ritual.id or ritual.menu:
+		var was_real:bool = ritual.id!="" and not ritual.preview
+		ritual.click(pos)
+		if was_real and ritual.id=="":
+			heal_flash_pos = center(unit(selected).cell)
+			heal_flash_until = clock + 1.5
+			progress_until = clock + 4
+		return
+	if opening and not camp and Rect2(232,12,162,42).has_point(pos):
+		ritual.menu = true
 		return
 	if camp:
 		if Rect2(210, 280, 220, 44).has_point(pos):
@@ -401,6 +420,12 @@ func bar(x, y, w, h, ratio, enemy):
 
 func pawn(u, p):
 	var active = moving == u.id
+	if not active and u.get("progression",{}).has("job"):
+		var src: Rect2 = Ascension.Full[Ascension.Order.find(u.id)]
+		var extent := src.size*34/src.size.y
+		var shade := Color("9495a9") if u.state == Turns.UnitState.SPENT else Color.WHITE
+		draw_texture_rect_region(Ascension.Art,Rect2(p-Vector2(extent.x*.5,25),extent),Ascension.region(src),shade)
+		return
 	var step = int(clock * 15) % 4 if active else 0
 	var sideways = active and abs(heading.x) > .5
 	var row = 0
@@ -431,7 +456,11 @@ func pawn(u, p):
 
 func portrait(id, x, y, size, mirror = false):
 	draw_set_transform(Vector2(x + size if mirror else x, y), 0, Vector2(-1 if mirror else 1, 1))
-	draw_texture_rect_region(Characters.FACES, Rect2(0, 0, size, size), Characters.portrait(Front.family(id)),Front.tint(id))
+	var u = record.team.get(id,{}) if camp else unit(id)
+	if u.get("progression",{}).has("job") and id in Ascension.Order:
+		Ascension.face(self,id,Rect2(0,0,size,size))
+	else:
+		draw_texture_rect_region(Characters.FACES, Rect2(0, 0, size, size), Characters.portrait(Front.family(id)),Front.tint(id))
 	draw_rect(Rect2(0, 0, size, size), GOLD, false)
 	draw_set_transform(Vector2.ZERO)
 
@@ -451,6 +480,9 @@ func battle_figure(u, p, pose, flip):
 func _draw():
 	if not game:
 		return
+	if ritual.id or ritual.menu:
+		ritual.draw(self)
+		return
 	if fight:
 		draw_battle()
 		return
@@ -460,7 +492,7 @@ func _draw():
 	else:
 		label(12, 24, "CẦU TRO", 18, GOLD)
 	box(140, 5, 160, 26, Color("31485a"))
-	label(150, 23, "V1.6 · THỬ KỸ NĂNG", 12, GOLD)
+	label(150, 23, "V1.7 · THƯ VIỆN", 12, GOLD)
 	label(322, 23, "LƯỢT   %02d / 12" % game.round_number, 14, PAPER)
 	draw_rect(Rect2(START, Vector2(448, 288)), GOLD, false, 2)
 	draw_stream(6 if offset==0 else 20)
@@ -508,12 +540,14 @@ func _draw():
 		draw_circle(Vector2.ZERO, 14, Color("4a1728" if hostile else "102e68"))
 		draw_arc(Vector2.ZERO, 14, 0, TAU, 24, RED if hostile else Color("83deff"), 2)
 		draw_set_transform(Vector2.ZERO)
+		if u.get("progression",{}).has("job"):
+			ritual.light(self,p,Vector2(42,40),Color(Ascension.Palette[Ascension.Order.find(id)]),.58)
 		pawn(u, p)
 		if wide and id in Front.CHIEFS:
 			draw_rect(Rect2(p.x-17,p.y-34,34,14),Color("4c1528ed"))
 			label(p.x-13, p.y-23, NAMES[id], 11, GOLD)
 		if u.get("progression", {}).has("job"):
-			draw_colored_polygon(PackedVector2Array([p+Vector2(-5,-24),p+Vector2(0,-30),p+Vector2(5,-24),p+Vector2(0,-20)]), GOLD)
+			draw_colored_polygon(PackedVector2Array([p+Vector2(8,-18),p+Vector2(11,-23),p+Vector2(14,-18),p+Vector2(11,-14)]), GOLD)
 		elif id == "archer" and talk_available():
 			label(p.x+8, p.y-14, "!", 19, GOLD)
 		bar(p.x - 12, p.y + 11, 24, 3, u.hp / u.max_hp, hostile)
@@ -637,15 +671,10 @@ func inventory_click(pos: Vector2) -> void:
 		return
 	if Rect2(160, 282, 320, 33).has_point(pos):
 		if game.promote(selected):
-			cues.sound("spell")
+			ritual.start(selected,false)
 			target = ""
-			heal_flash_pos = center(unit(selected).cell)
-			heal_flash_until = clock + 1.5
 			progress_notice = "%s › %s  •  Tăng công, thủ, HP và thêm 1 lần dùng kỹ năng" % [NAMES[selected], p_job(selected)]
 			progress_until = clock + 5
-			lines = [[selected, "Chuyển nghề thành %s!" % p_job(selected), "Kỹ năng bậc II: thêm 2 công và 10% trúng."]]
-			if not wide:
-				lines.clear()
 			inventory_open = false
 		return
 	var ids: Array = p.weapons.keys()
@@ -825,6 +854,9 @@ func draw_skill_fx(id: String, index: int, hit_x: float, tip: Vector2, release: 
 
 # Explicit training showcase: uses draw_battle, never calls game.attack or awards.
 func gallery_click(pos: Vector2) -> void:
+	if Rect2(309,38,132,34).has_point(pos):
+		ritual.menu = true
+		return
 	if Rect2(450, 40, 80, 30).has_point(pos):
 		gallery = false
 		return
@@ -836,7 +868,9 @@ func gallery_click(pos: Vector2) -> void:
 func draw_gallery() -> void:
 	draw_rect(Rect2(0, 0, 640, 360), Color("070d1cdd"))
 	box(100, 34, 440, 288)
-	label(115, 59, "THƯ VIỆN CHIẾN KỸ", 18, GOLD)
+	label(115, 59, "CHIẾN KỸ", 17, GOLD)
+	box(309,38,132,34,Color("235365"))
+	label(316,60,"Chuyển nghề  ›",14,MINT)
 	label(460, 59, "Đóng ×", 13)
 	var names = ["Nguyệt trảm · Kiếm bạc", "Thiện xạ · Chiến cung", "Tinh quang · Trượng sao", "Kiên định · Nội tại LV2", "Mắt ưng · Nội tại LV2", "Dược thuật · Nội tại LV2", "Đâm thương · Lính gác"]
 	for i in names.size():
@@ -912,6 +946,8 @@ func draw_dialogue():
 		if wide:
 			box(14,144,612,42)
 			label(31,171,"Bản lớn 22 × 9   •   Hạ Korr, Sera và Vark hoặc đưa Neri đến bờ đông",15,GOLD)
+		box(232,12,162,42,Color("644224"))
+		label(244,38,"Xem chuyển nghề",15,GOLD)
 		box(14,12,211,42,Color("245566"))
 		label(26,38,"Đổi sang bản nhỏ 14 × 9" if wide else "Đổi sang bản lớn 22 × 9",14,MINT)
 	if opening and record:

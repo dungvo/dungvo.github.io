@@ -69,6 +69,8 @@ func run():
 	scene.click(Vector2(200,300))
 	check(scene.unit("aren").power == before.power+3 and t.seals==0, "promotion")
 	check(not t.promote("aren"), "no repeat")
+	scene.click(Vector2(180,320))
+	scene.click(Vector2(180,320))
 	scene.click(Vector2(530,250))
 	await act("neri",13,6)
 	await process_frame
