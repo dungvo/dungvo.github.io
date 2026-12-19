@@ -1,0 +1,26 @@
+{
+  "card": "G1",
+  "base": "7cbbcaab4426552506871db8f0134d335fb8dfc8",
+  "result": "66b0b9bc417a06318f9d71ea52f9e17b4dc79a42",
+  "kind": "gameplay",
+  "before": "14x9, one commander, no moving XP bar.",
+  "after": "22x9, two river crossings. Six party slots and three commander encounters. Recruit Rin and gain a class II skill.",
+  "steps": "Start wide mode. Toggle east then west. Move Aren to (6,3), Neri to (4,6), wait and end phase. Follow HANDOFF 1.6. See runtime/frontier/before.mp4 and escort.mp4, silent capture at fixed 16 fps for escort.",
+  "engine": "Godot 4.4.1 49a5bc7b6 on Linux, Chromium",
+  "entry": "play/?v=frontier16",
+  "effects": [
+    "flow and bridge shadows on each river",
+    "floating ash",
+    "EXP rollover and rank II skill",
+    "three commanders or escort"
+  ],
+  "test": "test_frontier.gd and Chromium. Escort round 5, camp persists on reload. Assault round 7 headless. Three seals.",
+  "regression": "12 headless suites including classic retry, non-recruitment, promotion checks and gallery. See checks.txt.",
+  "main_scene": true,
+  "runtime_pass": true,
+  "regression_pass": true,
+  "reviewed": true,
+  "old_media": "runtime/frontier/before.jpg",
+  "new_media": "runtime/frontier/west.jpg",
+  "card_acceptance": "Ảnh cùng góc trước/sau và clip trong trận, ô di chuyển cùng mục tiêu vẫn rõ."
+}
