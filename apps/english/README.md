@@ -173,3 +173,8 @@ Levels 1 and 2 serve up to ten distinct questions per round. A topic or review q
 ## Career Path
 
 The home screen leads through six sequential stages, each with three lessons and a speaking challenge. Every lesson includes spaced review when due, a model phrase, a listening question, and an aloud response. Learners rate their own speaking practice. The path records completed lessons, challenges, in-progress steps and phrase review dates in the current browser, using a separate progress record from existing standalone practice. Reviews recur at 1, 3, 7, 14 and 30 days. A review needing help returns the next day. Audio uses the browser’s English speech synthesis.
+
+
+## English Knowledge Studio (2026-12-19)
+
+Open `knowledge/` from Career Path, Learn or History. Seven original visual topics contain 35 web slides with learning outcomes, examples, bilingual speaker notes, browser audio, active recall and a teach-back challenge. The reader, outline and distraction-free presentation mode adapt to mobile screens. Completion is self-reported and stored separately as `chunkLabKnowledgeTeachbackV1`. Existing chunks, learning modes and progress records stay unchanged. See [authoring and testing](knowledge/README.md) to grow the collection and connect it to the existing practice tools.
