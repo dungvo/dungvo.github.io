@@ -1,0 +1,81 @@
+name: Astral Oath Saga CI
+on:
+  push:
+    branches:
+      - main
+      - 'work/aos-sprint/**'
+    paths:
+      - 'apps/games/astral-oath-saga/godot/**'
+      - '.github/workflows/astral-oath-saga-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aos-ci-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    env:
+      GAME: apps/games/astral-oath-saga/godot
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install Godot 4.4.1 and export templates
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.4.1
+          use-dotnet: false
+          include-templates: true
+      - name: Import real game and run existing regression suites
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/aos-evidence"
+          godot --version | tee "$RUNNER_TEMP/aos-evidence/engine-version.txt"
+          grep -q '^4\.4\.1\.stable' "$RUNNER_TEMP/aos-evidence/engine-version.txt"
+          git rev-parse HEAD | tee "$RUNNER_TEMP/aos-evidence/source-sha.txt"
+          godot --headless --path "$GAME" --import 2>&1 | tee "$RUNNER_TEMP/aos-evidence/import.log"
+          ! grep -Eq 'SCRIPT ERROR|Parse Error|ERROR: Failed to load script|ERROR: Failed to load resource' "$RUNNER_TEMP/aos-evidence/import.log"
+          shopt -s nullglob
+          tests=("$GAME"/tests/test_*.gd)
+          test "${#tests[@]}" -gt 0
+          for test in "${tests[@]}"; do
+            name="$(basename "$test" .gd)"
+            timeout 180s godot --headless --path "$GAME" --script "res://tests/$name.gd" 2>&1 | tee "$RUNNER_TEMP/aos-evidence/$name.log"
+            ! grep -Eq 'SCRIPT ERROR|Parse Error|^ERROR:' "$RUNNER_TEMP/aos-evidence/$name.log"
+            printf '%s PASS\n' "$name" | tee -a "$RUNNER_TEMP/aos-evidence/summary.txt"
+          done
+      - name: Export candidate Web build without deployment
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/aos-web"
+          godot --headless --path "$GAME" --export-release Web "$RUNNER_TEMP/aos-web/index.html" 2>&1 | tee "$RUNNER_TEMP/aos-evidence/export.log"
+          ! grep -Eq 'SCRIPT ERROR|Parse Error|ERROR: Failed to load resource|Export failed' "$RUNNER_TEMP/aos-evidence/export.log"
+          for ext in html js pck wasm; do test -s "$RUNNER_TEMP/aos-web/index.$ext"; done
+          sha256sum "$RUNNER_TEMP"/aos-web/* > "$RUNNER_TEMP/aos-evidence/web-checksums.txt"
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aos-test-evidence
+          path: ${{ runner.temp }}/aos-evidence
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload Web candidate
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aos-web-candidate
+          path: ${{ runner.temp }}/aos-web
+          if-no-files-found: error
+          retention-days: 14
