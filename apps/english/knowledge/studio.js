@@ -8,60 +8,91 @@
   try { const saved = JSON.parse(localStorage.getItem(key) || "[]"); if (Array.isArray(saved)) completed = new Set(saved.filter(id => decks.some(deck => deck.id === id))); } catch {}
   let deck = decks[0], slideIndex = 0, category = "All", showNotes = true, presenting = false;
   const categories = ["All", ...new Set(decks.map(item=>item.category))];
-  const art = {
-    "think-in-chunks":"Intent → Chunk → Speech",
-    "to-for":"TO →  /  FOR ♥",
-    "discover-solve":"Discover → Understand → Fix",
-    "time-and-experience":"Then  ·····→  Now",
-    "ed-endings":"/t/  ·  /d/  ·  /ɪd/",
-    "clarify-meetings":"Ask → Check → Act",
-    "structured-interview":"Context → Action → Result"
-  };
-  const labels = {compare:"Compare",flow:"Understand the process",build:"Build the message",dialogue:"In conversation",recall:"Teach it back",timeline:"Connect time and meaning"};
+  const scenes = window.STUDIO_SCENES;
+  const scene = () => scenes[deck.id][slideIndex];
+  const imagePath = id => "scenes/" + String(id).padStart(2, "0") + ".webp";
+  const clean = text => text.replace(/[*]/g,"").replaceAll(" / ", " ").replace(/[→·]/g, ", ");
+  const highlight = text => esc(text).replace(/[*][*]([^*]+)[*][*]/g, '<mark class="contrast">$1</mark>').replace(/[*]([^*]+)[*]/g, '<mark>$1</mark>');
+  let recalling = false, playing = null;
   const pad = n => String(n).padStart(2,"0");
   function persist() {
     try { localStorage.setItem(key, JSON.stringify([...completed])); return true; } catch { return false; }
   }
   function renderLibrary() {
     const total = decks.reduce((sum,d)=>sum+d.slides.length,0);
-    $("catalogSummary").textContent = decks.length + " chủ đề chuyên sâu · " + total + " slides · luyện nói & lời dẫn song ngữ";
+    $("catalogSummary").textContent = decks.length + " chủ đề · " + total + " tranh tình huống";
     $("libraryProgress").textContent = completed.size + " / " + decks.length;
     $("libraryMeter").style.width = (completed.size/decks.length*100) + "%";
     $("filters").innerHTML = categories.map(item=>'<button class="filter" data-filter="'+esc(item)+'" aria-pressed="'+(category===item)+'">'+esc(item)+'</button>').join("");
-    $("deckGrid").innerHTML = decks.filter(item=>category==="All"||item.category===category).map(item=>'<button class="deck-card" data-deck="'+esc(item.id)+'" data-accent="'+esc(item.accent)+'"><span class="deck-art"><span class="art-label">'+esc(item.category)+'</span><span class="art-main">'+esc(art[item.id] || item.title)+'</span></span><span class="deck-body"><span class="deck-meta"><span>'+esc(item.level)+' · '+item.slides.length+' slides</span><span>'+(completed.has(item.id)?'✓ Teach-back done':'')+'</span></span><span class="deck-title">'+esc(item.title)+'</span><span class="deck-vi">'+esc(item.vi)+'</span><span class="benefit">'+esc(item.benefit)+'</span><span class="deck-cta"><span>Open lesson</span><span aria-hidden="true">→</span></span></span></button>').join("");
+    $("deckGrid").innerHTML = decks.filter(item=>category==="All"||item.category===category).map(item=>{
+      const cover = scenes[item.id][0];
+      return `<button class="deck-card" data-deck="${esc(item.id)}">
+        <img width="362" height="362" src="${imagePath(cover[0])}" alt="">
+        <span class="deck-body">
+          <small>${esc(item.category)} · ${esc(item.level)} ${completed.has(item.id)?" · ✓ Đã giảng":""}</small>
+          <strong lang="en">${esc(item.title)}</strong>
+          <span>${esc(item.benefit)}</span>
+        </span></button>`;
+    }).join("");
   }
   function stopAudio() {
+    playing = null;
     if ("speechSynthesis" in window) speechSynthesis.cancel();
     $("audioStatus").textContent = "";
+    $("stopAudio").hidden=true;
   }
-  function speak(rate) {
+  function speak(rate,script=false) {
     stopAudio();
-    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
-      $("audioStatus").textContent = "Thiết bị này không hỗ trợ đọc văn bản. Bạn vẫn có thể đọc to ví dụ."; return;
-    }
-    const text = deck.slides[slideIndex].audio;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "en-US"; utterance.rate = rate;
-    const voices = speechSynthesis.getVoices().filter(voice=>voice.lang.toLowerCase().startsWith("en"));
-    const voice = voices.find(v=>v.lang.toLowerCase()==="en-us") || voices[0];
-    if (voice) utterance.voice = voice;
-    utterance.onstart = ()=>{$("audioStatus").textContent = rate<1?"Đang đọc chậm…":"Đang đọc ví dụ…";};
-    utterance.onend = ()=>{$("audioStatus").textContent = "";};
-    utterance.onerror = event=>{if (!["canceled","interrupted"].includes(event.error)) $("audioStatus").textContent="Không phát được âm thanh. Hãy kiểm tra giọng đọc và âm lượng của thiết bị.";};
-    speechSynthesis.speak(utterance);
+    const fail=()=>{ $("audioStatus").textContent="Không phát được âm thanh. Kiểm tra giọng tiếng Anh trên thiết bị."; };
+    if (!("speechSynthesis" in window && "SpeechSynthesisUtterance" in window)) return fail();
+    const text = script ? scene()[5] : clean(scene()[3]);
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang="en-US"; u.rate=rate;
+    const voices = speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+    const voice = voices.find(v=>/^en-US$/i.test(v.lang)) || voices[0];
+    if(voice) u.voice=voice;
+    playing = u;
+    $("stopAudio").hidden=false;
+    u.onend = u.onerror = event=>{
+      if (playing!==u) return;
+      playing=null; $("stopAudio").hidden=true;
+      if(event.type==="error") fail();
+    };
+    speechSynthesis.speak(u);
+  }
+  function syncStudy() {
+    $("study").hidden = recalling || !showNotes || presenting;
+    $("toggleNotes").disabled=recalling;
+    $("toggleNotes").setAttribute("aria-pressed",String(!showNotes));
+    $("toggleNotes").textContent=showNotes?"Ẩn ghi chú":"Hiện ghi chú";
+    $("memory").setAttribute("aria-pressed",String(recalling));
+    $("memory").textContent=recalling?"Xem câu mẫu":"Nhìn tranh tự nói";
+    $("viewer").classList.toggle("recalling",recalling);
+    $("listen").hidden=$("slow").hidden=recalling;
+    $("slideSelect").replaceChildren(...deck.slides.map((s,i)=>{
+      const name=recalling ? "Cảnh "+(i+1) : pad(i+1)+" · "+scenes[deck.id][i][2];
+      return new Option(name,String(i),false,i===slideIndex);
+    }));
+    document.title = (recalling?"Nhìn tranh tự nói":scene()[2]) + " · English Knowledge Studio";
+  }
+  function drawPicture() {
+    const [id,alt,idea,example,cue] = scene();
+    const picture = document.createElement("img");
+    picture.alt=alt; picture.width=362; picture.height=362;
+    picture.onerror=()=>{picture.replaceWith(Object.assign(document.createElement("p"),{textContent:alt}));};
+    picture.src=imagePath(id);
+    const text = document.createElement("div");
+    text.className="idea";
+    text.innerHTML = recalling ?
+      `<h2 id="slideTitle" lang="vi">${esc(cue)}</h2>` :
+      `<h2 id="slideTitle">${esc(idea)}</h2><p>${highlight(example)}</p>`;
+    $("slide").replaceChildren(picture,text);
+    syncStudy();
   }
   function renderSlide() {
     const s = deck.slides[slideIndex];
     stopAudio();
-    $("slide").dataset.type = s.type;
-    $("slide").dataset.accent = deck.accent;
-    const arrows = ["flow","build","timeline"].includes(s.type);
-    const cards = s.items.map((item,i)=>{
-      const card='<div class="slide-card"><span class="slide-label">'+esc(item[0])+'</span><strong class="slide-value" lang="en">'+esc(item[1])+'</strong><span class="slide-detail" lang="en">'+esc(item[2])+'</span></div>';
-      return (arrows&&i>0?'<span class="arrow" aria-hidden="true">'+(s.type==="build"?"+":"→")+'</span>':"")+card;
-    }).join("");
-    $("slide").innerHTML = '<p class="slide-kicker">'+esc(labels[s.type])+'</p><h2 id="slideTitle" lang="en">'+esc(s.title)+'</h2><p class="slide-sub" lang="en">'+esc(s.sub)+'</p><div class="slide-art">'+cards+'</div><p class="takeaway"><span>Remember</span><strong lang="en">'+esc(s.takeaway)+'</strong></p><div class="slide-footer"><span>ENGLISH KNOWLEDGE STUDIO · '+esc(deck.category.toUpperCase())+'</span><span>'+pad(slideIndex+1)+' / '+pad(deck.slides.length)+'</span></div>';
-    $("slideSelect").value = String(slideIndex);
+    drawPicture();
     $("prevSlide").disabled = slideIndex===0;
     $("nextSlide").disabled = slideIndex===deck.slides.length-1;
     $("slideMeter").style.width = ((slideIndex+1)/deck.slides.length*100)+"%";
@@ -70,15 +101,18 @@
       if (i===slideIndex) button.setAttribute("aria-current","step");
       else button.removeAttribute("aria-current");
     });
-    $("noteEn").textContent = s.en; $("noteVi").textContent = s.vi;
+    $("noteEn").textContent = scene()[5]; $("noteVi").textContent = scene()[6];
+    $("more").open=false;
+    $("examples").innerHTML = `<h3 lang="en">${esc(s.title)}</h3><p>${esc(s.vi)}</p>
+      <dl>${s.items.map(([label,value,detail])=>`<dt>${esc(label)}</dt><dd><b lang="en">${esc(value)}</b> <span>${esc(detail)}</span></dd>`).join("")}</dl>
+      <p lang="en">${esc(s.en)}</p><strong lang="en">${esc(s.takeaway)}</strong>`;
     $("recallPrompt").textContent = s.prompt; $("recallAnswer").textContent = s.answer;
     $("recallAnswer").hidden = true;
     $("reveal").textContent = "Hiện câu gợi ý"; $("reveal").setAttribute("aria-expanded","false");
-    $("copyNotes").textContent = "Copy";
+    $("copyNotes").textContent = "Sao chép";
     $("teachBack").hidden = slideIndex!==deck.slides.length-1;
     $("markComplete").setAttribute("aria-pressed",String(completed.has(deck.id)));
     $("markComplete").textContent = completed.has(deck.id)?"✓ Đã trình bày":"Tôi đã trình bày";
-    document.title = s.title + " · English Knowledge Studio";
   }
   function showDeck(selected,index) {
     const first = $("viewer").hidden;
@@ -92,16 +126,17 @@
       $("practiceLink").textContent="Luyện tiếp · "+deck.practiceLabel+" →";
       $("practiceLinkBottom").href=$("practiceLink").href;
       $("practiceLinkBottom").textContent=$("practiceLink").textContent;
-      $("slideOutline").innerHTML=deck.slides.map((s,i)=>'<li><button class="outline-btn" data-slide="'+i+'"><span>'+pad(i+1)+'</span>'+esc(s.title)+'</button></li>').join("");
-      $("slideSelect").innerHTML=deck.slides.map((s,i)=>'<option value="'+i+'">'+pad(i+1)+' · '+esc(s.title)+'</option>').join("");
+      $("slideOutline").innerHTML=scenes[deck.id].map(([id,,idea],i)=>
+        `<li><button class="outline-btn" aria-label="Cảnh ${i+1}" data-slide="${i}"><img src="${imagePath(id)}" width="54" height="54" alt=""><span>${esc(idea)}</span></button></li>`).join("");
     }
     slideIndex=Math.max(0,Math.min(deck.slides.length-1,index));
     $("library").hidden=true; $("viewer").hidden=false;
     renderSlide();
-    if (first) window.scrollTo(0,0);
+    if (first) window.scrollTo({top:0,behavior:"instant"});
+    else if ($("slide").getBoundingClientRect().top < -2) $("slide").scrollIntoView({block:"start",behavior:"instant"});
   }
   function showLibrary() {
-    stopAudio(); setPresentation(false); $("viewer").hidden=true; $("library").hidden=false;
+    stopAudio(); recalling=false; setPresentation(false); $("viewer").hidden=true; $("library").hidden=false;
     renderLibrary(); document.title="English Knowledge Studio · Chunk Lab"; window.scrollTo(0,0);
   }
   function route() {
@@ -125,7 +160,8 @@
   function setPresentation(on) {
     presenting=on; document.body.classList.toggle("presentation-mode",on);
     $("present").setAttribute("aria-pressed",String(on)); $("exitPresent").hidden=!on;
-    if (on) {window.scrollTo(0,0); $("exitPresent").focus();}
+    if (!$("viewer").hidden) syncStudy();
+    if (on) {window.scrollTo(0,0); $("exitPresent").focus({preventScroll:true});}
   }
   $("filters").addEventListener("click",event=>{
     const button=event.target.closest("[data-filter]"); if (!button) return; category=button.dataset.filter; renderLibrary();
@@ -143,18 +179,21 @@
   $("prevSlide").addEventListener("click",()=>move(slideIndex-1));
   $("nextSlide").addEventListener("click",()=>move(slideIndex+1));
   $("toggleNotes").addEventListener("click",()=>{
-    showNotes=!showNotes; $("study").hidden=!showNotes;
+    showNotes=!showNotes;
     if (!showNotes) stopAudio();
-    $("toggleNotes").setAttribute("aria-pressed",String(!showNotes));
-    $("toggleNotes").textContent=showNotes?"Ẩn ghi chú":"Hiện ghi chú";
+    syncStudy();
   });
+  $("memory").addEventListener("click",()=>{
+    stopAudio(); recalling=!recalling; drawPicture();
+  });
+  $("readNotes").addEventListener("click",()=>speak(.86,true));
   $("present").addEventListener("click",()=>{stopAudio();setPresentation(true);});
   $("exitPresent").addEventListener("click",()=>{setPresentation(false); $("present").focus();});
   $("listen").addEventListener("click",()=>speak(.96));
   $("slow").addEventListener("click",()=>speak(.72));
   $("stopAudio").addEventListener("click",stopAudio);
   $("copyNotes").addEventListener("click",async()=>{
-    try {await navigator.clipboard.writeText(deck.slides[slideIndex].en);$("copyNotes").textContent="Copied";}
+    try {await navigator.clipboard.writeText(scene()[5]);$("copyNotes").textContent="Copied";}
     catch {const range=document.createRange();range.selectNodeContents($("noteEn"));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);$("copyNotes").textContent="Select & copy";}
   });
   $("reveal").addEventListener("click",()=>{
