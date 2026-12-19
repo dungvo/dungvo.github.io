@@ -33,7 +33,7 @@ function hardware(){
  float x=dot(p.xz,trig.xy);float f=dot(p.xz,vec2(trig.y,-trig.x));
  float y=p.y*trig.z+f*trig.w;float z=f*trig.z-p.y*trig.w;
  gl_Position=vec4(x*lens.x,y*lens.y,z*1.0026-.26,z);
- hue=mix(tone,vec3(177.,217.,195.),min(.985,1.22*z*z/(1400.+z*z)))/255.;
+ hue=mix(tone,vec3(193.,220.,205.),min(.985,1.12*z*z/(2100.+z*z)))/255.;
  }`);
  shader(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 hue;void main(){gl_FragColor=vec4(hue,1.);}`);
  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
@@ -43,7 +43,7 @@ function hardware(){
  surface.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=null;surface.remove();W=0});
  return {start(){
  if(surface.width!==W||surface.height!==H){surface.width=W;surface.height=H;gl.viewport(0,0,W,H)}
- gl.clearColor(.51,.81,.91,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform4f(trig,cy,sy,cp,sp);gl.uniform2f(lens,2*F/W,2*F/H);
+ gl.clearColor(.64,.83,.89,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform4f(trig,cy,sy,cp,sp);gl.uniform2f(lens,2*F/W,2*F/H);
  ctx.clearRect(0,0,W,H)
  },send(m,x,y,z,rot,scale){
  if(!m.length)return; if(!m.buf){
@@ -108,8 +108,8 @@ function draw(m,x=0,y=0,z=0,rot=0,scale=1){
  let g=ox+l*m[i+6]+r*m[i+8],h=wy+m[i+7]*scale,j=oz+r*m[i+6]-l*m[i+8],w=h*cp+j*sp;j=j*cp-h*sp;
  let far=max(c,f,j);if(far<.13||min(c,f,j)>86)continue;
  let rx=W*.505*far/F,ry=H*.505*far/F;if(min(a,d,g)>rx||max(a,d,g)<-rx||min(u,v,w)>ry||max(u,v,w)<-ry)continue;
- let dist=(c+f+j)/3,t=min(.985,dist*dist/(1400+dist*dist)*1.22),q=1-t;
- let k=color(m[i+9]*q+177*t,m[i+10]*q+217*t,m[i+11]*q+195*t);
+ let dist=(c+f+j)/3,t=min(.985,dist*dist/(2100+dist*dist)*1.12),q=1-t;
+ let k=color(m[i+9]*q+193*t,m[i+10]*q+220*t,m[i+11]*q+205*t);
  if(min(c,f,j)<.13)clipped(a,u,c,d,v,f,g,w,j,k);else raster(a,u,c,d,v,f,g,w,j,k);
  }}
 function project(x,y,z){
@@ -136,9 +136,9 @@ function path(x,z){return abs(x-sin(z*.51)*.58)<1.8||abs(z-15-.27*x)<1.25&&x<0||
 for(let xx=-56;xx<56;xx+=8)for(let zz=-56;zz<56;zz+=8){
 for(let x=xx;x<xx+8;x+=.5)for(let z=zz;z<zz+8;z+=.5){ let a=x+.25,b=z+.25,wet=water(a,b),road=path(a,b);
  let h=wet?-.4:0,s=.95+.11*sin(a*1.6+b)*sin(b*1.4)+.08*cos(a*.73-b*1.8)+rr(-.045,.045);
- let k=wet?rgb('27a6a5'):road?rgb('d9ac69'):rgb('74a33b');if(!wet)for(let t of trees)if((a-t.x-1)**2+(b-t.z-1)**2<(t.r+2.3)**2)s*=.72;
+ let k=wet?rgb('329b9d'):road?rgb('d9ac69'):rgb('65953d');if(!wet)for(let t of trees)if((a-t.x-1)**2+(b-t.z-1)**2<(t.r+2.3)**2)s*=.72;
  if(abs(zz+4)<=22)world.quad([x,h,z],[x+.5,h,z],[x+.5,h,z+.5],[x,h,z+.5],tint(k,s),[0,.87,0]);
- if(wet){if(rand()<.11)world.tri([x,h+.02,z],[x+rr(.1,.6),h+.02,z],[x+.11,h+.02,z+.048],rgb('b2fff2'),[0,1,0]);continue}
+ if(wet){if(rand()<.19)world.tri([x,h+.02,z],[x+rr(.1,.6),h+.02,z],[x+.11,h+.02,z+.048],rgb('b2fff2'),[0,1,0]);continue}
  if(water(a+.5,b)||water(a-.5,b)||water(a,b+.5)||water(a,b-.5))ball([a,-.25,b],[.51,.38,.47],pick(['638647','818c60','638947']),5,3);
  if(rand()<(road?.06:.18)&&abs(a)<40&&abs(b)<40){
  let u=rr(.035,.15);world.tri([a-u,.006,b],[a+u,.006,b-.04],[a,.006,b+u],rgb(road?pick(['a57845','ebcc8e']):'a6bf4c'),[0,1,0]);
