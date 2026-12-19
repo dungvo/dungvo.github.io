@@ -1,5 +1,5 @@
 {
-  "version": "0.8.0",
+  "version": "0.9.0",
   "visibility": "public-safe",
   "entrypoint": "AGENTS.md",
   "retrieval_budget_tokens": 2000,
@@ -70,6 +70,25 @@
         "knowledge debt"
       ],
       "path": "domains/software-ai.md"
+    },
+    {
+      "topics": [
+        "agent skills",
+        "ai engineering",
+        "skill integration",
+        "engineering workflow",
+        "slide highlights"
+      ],
+      "path": "engineering/README.md"
+    },
+    {
+      "topics": [
+        "agent setup",
+        "install skills",
+        "sync skills",
+        "project template"
+      ],
+      "path": "engineering/INTEGRATION.md"
     },
     {
       "topics": [

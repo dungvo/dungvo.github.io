@@ -16,3 +16,5 @@
 2026-12-05 — v0.7: initial seven-rule audit, explicit vs proposed scope, rule correction and change reporting. No owner confirmations or measured behavior invented.
 
 2026-12-05 — v0.8: independent My Library collection, category/status/search reader, canonical JSON and SAVE/FIND/EDIT workflow. Empty initial collection; no fabricated saved content. Public-safe only, private migration pending.
+
+2026-12-19 — v0.9: public-safe Agent Skills / AI Engineering resource group, pinned MIT upstream pack (10 skills), five local extensions, profile-based sync/verify helper, beginner guide, reusable session template and 10-slide outline. Existing project gates stay authoritative; no measured productivity claims or automatic learning. Private migration pending.

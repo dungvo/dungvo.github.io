@@ -1,2 +1,8 @@
 # Repository working instructions
 For tasks in this repository, read my-brain/AGENTS.md and my-brain/core/WORKING-AGREEMENT.md as shared owner working defaults. Follow more specific project AGENTS.md and current task instructions for project details. Before continuing, inspect project handoff, current branch/source and constraints; do not ask again for already recorded information. Preserve existing approved work and report only verified results. Do not publish private or restricted context. Load only relevant modules, not the entire Brain.
+
+## Agent Skills — workflow hỗ trợ
+
+Khi triển khai thay đổi, đọc [dungvo-continuous-improvement](.agents/skills/dungvo-continuous-improvement/SKILL.md) rồi chọn skill thích hợp trong `.agents/skills/`. Bộ upstream được pin tại `57d90c8b288b6d87787e6451f24af6e095ef4488` trong `.agents/agent-skills.lock.json`; đọc skill theo task, không tải toàn bộ. Project AGENTS/constitution, quyết định owner, contract, DoD, workflow và quyền hiện hành luôn ưu tiên hơn skill upstream. Không tạo workflow/spec/constraint song song, không hạ quality gate, tự cài tool, merge hay deploy. Báo kết quả kiểm chứng thật; nếu chưa chạy thì ghi chưa kiểm chứng. Với yêu cầu review-only, giữ read-only.
+
+Hướng dẫn và profile tái sử dụng: [MyBrain — Agent Skills](my-brain/engineering/README.md), [Integration](my-brain/engineering/INTEGRATION.md). Với game, `apps/games/GAME-SCHEDULE-PRINCIPLES.md` và DoD riêng giữ nguyên; chọn các skill game/art/visual theo task. Với Selflo Content, tuân thủ content workflow, shared contracts và mọi rights/knowledge/owner/Release gate. Với AI Studio, giữ Graphify và kiểm tra source thật.
