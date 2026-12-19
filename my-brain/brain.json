@@ -249,7 +249,7 @@
       "path": "library/README.md"
     }
   ],
-  "private_context": "verified private storage only; no public fallback",
+  "private_context": "verified private storage per write; no public fallback or automatic sync",
   "automatic_learning": false,
   "core_model": "core/cognitive-model.md",
   "default_read_order": [
@@ -261,5 +261,10 @@
     "independent_of_brain_rules": true,
     "auto_promote": false
   },
-  "public_write_policy": "explicit permission to share the specific content"
+  "public_write_policy": "explicit permission to share the specific content",
+  "canonical_ownership": {
+    "public_knowledge": "this repository's my-brain folder",
+    "product_state": "respective project repository",
+    "private_context": "owner-configured verified private repository; reference public paths only"
+  }
 }

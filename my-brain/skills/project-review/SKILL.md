@@ -9,4 +9,4 @@ description: Review projects and extract reusable learning without inventing com
 4. Rút ra nguyên tắc có thể tái sử dụng; lưu nguồn, phạm vi, hạn chế và trạng thái candidate/verified.
 5. Kiểm tra trùng lặp với Brain. Không chép nguyên nhật ký chat, thông tin cá nhân hay công ty vào Public.
 6. Cập nhật catalog, canonical docs, portal snapshot và changelog cùng commit; báo cáo link và giới hạn QA.
-7. Nhắc Private First trong mỗi lần cập nhật, kể cả chưa có thay đổi.
+7. Phân loại nội dung trước khi cập nhật; chỉ ghi private context vào kho riêng đã xác minh, không nhân bản kiến thức chuẩn.
