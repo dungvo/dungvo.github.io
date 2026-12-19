@@ -456,9 +456,13 @@ func pawn(u, p):
 			draw_texture_rect_region(
 				Characters.MARCH, Rect2(half * 16 - 16 + shift, 3 - lift, 16, 6), foot, tint
 			)
-		region.size.y = 26
+	else:
+		# Keep both boots planted while the upper body breathes.
+		var boots = Rect2(region.position + Vector2(0, 26), Vector2(32, 6))
+		draw_texture_rect_region(Characters.MARCH, Rect2(-16, 3, 32, 6), boots, tint)
+	region.size.y = 26
 	draw_texture_rect_region(
-		Characters.MARCH, Rect2(-16 + lean, top, 32, region.size.y + abs(stride)), region, tint
+		Characters.MARCH, Rect2(-16 + lean, top, 32, 3 - top), region, tint
 	)
 	draw_set_transform(Vector2.ZERO)
 
