@@ -14,6 +14,8 @@ const SKILLS := {
 	"starlight": {"name": "Tinh quang", "might": 3, "accuracy": 5, "crit": 0}
 }
 const PROFILES := {
+	"ilyra": ["ash_staff","star_staff","starlight"],
+	"maerin": ["iron_sword","silver_sword","crescent"],
 	"taro": ["iron_sword","silver_sword","crescent"],
 	"mira": ["ash_staff","star_staff","starlight"],
 	"archer": ["hunter_bow", "war_bow", "aim"],

@@ -6,6 +6,13 @@ const Combat = preload("res://combat_rules.gd")
 const Gate = preload("res://mission_gate.gd")
 const Progress = preload("res://progression.gd")
 
+const Arc = preload("res://campaign.gd")
+var stage := 1
+var visited := {}
+var second_phase := false
+var breach := false
+var bell_rung := false
+
 const PLAYER := "player"
 const ENEMY := "enemy"
 enum UnitState { READY, MOVED, SPENT, DEFEATED }
@@ -32,6 +39,9 @@ func _init(size: Vector2i, terrain: Dictionary, roster: Dictionary, objectives: 
 	_terrain = terrain.duplicate(true)
 	_units = roster.duplicate(true)
 	_objectives = objectives.duplicate(true)
+	stage = int(objectives.get("stage",1))
+	seals = int(objectives.get("seals",0))
+	_gold = int(objectives.get("gold",0))
 	_rng.seed = battle_seed
 	for unit in _units.values():
 		unit.state = UnitState.READY if unit.hp > 0 else UnitState.DEFEATED
@@ -100,6 +110,8 @@ func forecast(id: String, target_id: String, skill_id: String = "") -> Dictionar
 		return {}
 	var actor: Dictionary = _units[id]
 	var target: Dictionary = _units[target_id]
+	if target.get("hidden",false) or actor.get("hidden",false):
+		return {}
 	if target.side == actor.side or (skill_id != "" and not Progress.can_skill(actor, skill_id)):
 		return {}
 	return Combat.forecast(Progress.combat_projection(actor, skill_id), Progress.combat_projection(target, ""), _distance(actor.cell, target.cell))
@@ -120,6 +132,13 @@ func attack(id: String, target_id: String, skill_id: String = "") -> Dictionary:
 	actor.uses = exchange.attacker.uses
 	target.hp = exchange.defender.hp
 	target.uses = exchange.defender.uses
+	if stage==5 and not second_phase and _units.doan.hp<=18:
+		var commander: Dictionary = _units.doan
+		commander.erase("ward")
+		commander.min_range=2
+		commander.max_range=2
+		commander.power+=2
+		second_phase=true
 	Progress.sync_uses(actor)
 	Progress.sync_uses(target)
 	Progress.spend_skill(actor, skill_id)
@@ -171,6 +190,8 @@ func use_item(id: String, item_id: String) -> bool:
 func wait_unit(id: String) -> bool:
 	if not _can_act(id):
 		return false
+	if stage==5 and second_phase and id=="neri" and _units[id].cell==Arc.BELL:
+		bell_rung=true
 	_units[id].state = UnitState.SPENT
 	_moving_unit = ""
 	_evaluate_mission(false)
@@ -193,12 +214,22 @@ func end_phase(expected_side: String) -> bool:
 	if not _accepts_commands() or phase != expected_side or _moving_unit != "":
 		return false
 	var last_round := int(_objectives.get("last_round", 0))
+	if phase==ENEMY and stage==3:
+		for u in _units.values():
+			if u.side==ENEMY and u.hp>0 and u.cell==Arc.KEEP:
+				breach=true
+		if breach:
+			_evaluate_mission(true)
+			return true
 	if phase == ENEMY and last_round > 0 and round_number >= last_round:
 		_evaluate_mission(true)
 		return true
 	if phase == ENEMY:
 		round_number += 1
 	phase = ENEMY if phase == PLAYER else PLAYER
+	if stage==2 and round_number>=2:
+		for unit in _units.values():
+			unit.erase("hidden")
 	for unit in _units.values():
 		if unit.side == phase and unit.state != UnitState.DEFEATED:
 			unit.state = UnitState.READY
@@ -215,6 +246,9 @@ func _evaluate_mission(deadline: bool) -> void:
 		if int(_units.get(id, {}).get("hp", 0)) <= 0:
 			required_alive = false
 			break
+	if stage>1:
+		_resolve_arc(required_alive,team_wiped,deadline)
+		return
 	var boss: Dictionary = _units.get(_objectives.get("boss_id", ""), {})
 	var escort: Dictionary = _units.get(_objectives.get("escort_id", ""), {})
 	var boss_defeated: bool = not boss.is_empty() and boss.hp <= 0
@@ -230,7 +264,7 @@ static func _distance(a: Vector2i, b: Vector2i) -> int:
 var seals := 0
 
 func can_recruit() -> bool:
-	return _accepts_commands() and phase == PLAYER and _moving_unit == "" \
+	return stage==1 and _accepts_commands() and phase == PLAYER and _moving_unit == "" \
 		and _units.has("guard") and _units.guard.hp <= 0 and _units.has("archer") \
 		and _units.archer.hp > 0 and _units.archer.side == ENEMY \
 		and _units.has("aren") and _units.aren.hp > 0
@@ -262,4 +296,35 @@ func chapter_record() -> Dictionary:
 		if u.side == PLAYER:
 			team[id] = u.duplicate(true)
 	return {"version": 1, "objective": _result.objective_id, "team": team,
-		"round": round_number, "gold": _gold, "seals": seals, "next": "P01-M002"}
+		"round": round_number, "gold": _gold, "seals": seals, "next": Arc.IDS[stage+1] if stage+1<Arc.IDS.size() else ""}
+
+func saved_houses() -> int:
+	var count := 0
+	for cell in Arc.SHELTERS:
+		count+=int(visited.has(cell))
+	return count
+
+func _resolve_arc(alive: bool, wiped: bool, deadline: bool):
+	# Only evaluated on a committed action, never on cursor preview or a provisional move.
+	var done := false
+	var defeated := false
+	if alive and not wiped:
+		for u in _units.values():
+			if u.side!=PLAYER or u.hp<=0:
+				continue
+			if stage==2:
+				if u.cell==Arc.CACHE:
+					visited[u.cell]=true
+				for foe in _units.values():
+					if foe.get("hidden",false) and _distance(foe.cell,u.cell)<=3:
+						foe.erase("hidden")
+			if stage==3 and u.cell in Arc.SHELTERS:
+				visited[u.cell]=true
+		match stage:
+			2: done = _units.neri.cell==Arc.COTTAGE
+			3: done = deadline and saved_houses()>=2 and not breach
+			4: done = _units.aren.cell in Arc.FLAGS
+			5:
+				defeated = _units.doan.hp<=0
+				done = bell_rung
+	_result=Gate.resolve(defeated,done,alive,wiped,deadline)

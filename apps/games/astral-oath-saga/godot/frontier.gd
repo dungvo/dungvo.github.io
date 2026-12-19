@@ -1,7 +1,7 @@
 extends RefCounted
 # PROPOSED: The second ford. Identity is separate from animation family.
-const FAMILIES = {"taro":"guard", "mira":"neri", "sera":"lia", "vark":"boss", "sentinel":"guard"}
-const COLORS = {"taro":Color("8afff1"), "mira":Color("ffb7de"), "sera":Color("ff9977"), "vark":Color("dba2ff"), "sentinel":Color("add3ff")}
+const FAMILIES = {"doan":"boss","scout":"guard","sentry":"archer","warden":"boss","ilyra":"neri","maerin":"aren","taro":"guard", "mira":"neri", "sera":"lia", "vark":"boss", "sentinel":"guard"}
+const COLORS = {"doan":Color("96bcff"),"warden":Color("e5ac84"),"scout":Color("f6a38f"),"sentry":Color("b4d591"),"ilyra":Color("83faff"),"maerin":Color("ff846d"),"taro":Color("8afff1"), "mira":Color("ffb7de"), "sera":Color("ff9977"), "vark":Color("dba2ff"), "sentinel":Color("add3ff")}
 const CHIEFS = ["boss","sera","vark"]
 const INTRO = {
 	"boss":["boss", "Người cuối cùng qua cầu sẽ phải châm lửa.", "Aren, anh còn dám nhận mình là lính biên phòng?"],

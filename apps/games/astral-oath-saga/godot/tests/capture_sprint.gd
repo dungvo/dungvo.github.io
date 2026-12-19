@@ -29,6 +29,9 @@ func run():
 	await process_frame
 	await process_frame
 	scene = current_scene
+	if not await capture("intro.png"):
+		fail("Intro capture failed")
+		return
 	for i in range(3):
 		scene.click(Vector2(180, 320))
 	for i in range(48):
@@ -59,5 +62,39 @@ func run():
 		return
 	scene.click(Vector2(530, 252))
 	await process_frame
+	scene.click(scene.center(scene.unit("neri").cell))
+	scene.click(scene.center(Vector2i(4,6)))
+	await process_frame
+	while scene.locked:
+		await process_frame
+	scene.click(Vector2(528,250))
+	scene.click(Vector2(526,298))
+	var frames=0
+	for frame in 360:
+		await process_frame
+		if scene.fight:
+			await RenderingServer.frame_post_draw
+			var img=root.get_texture().get_image()
+			if img.save_jpg(output_dir.path_join("duel-%03d.jpg"%frames),.92)!=OK:
+				fail("Duel frame failed")
+				return
+			frames+=1
+		elif frames>0:
+			break
+	if frames<24:
+		fail("Missing real encounter")
+		return
+	if FileAccess.file_exists("res://tests/arc_driver.gd"):
+		while scene.locked or scene.game.phase=="enemy":
+			await process_frame
+		change_scene_to_file("res://main.tscn")
+		await process_frame
+		await process_frame
+		var d=load("res://tests/arc_driver.gd").new()
+		if not await d.play(current_scene,output_dir):
+			fail("Story capture failed")
+			return
+		Engine.time_scale=1
+		await create_timer(.6).timeout
 	print("CAPTURE_OK: actual Aren selection and bridge movement; 36 frames at 24 fps")
 	quit(0)
