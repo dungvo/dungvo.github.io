@@ -46,6 +46,7 @@ func restart():
 	await process_frame
 	await process_frame
 	scene = current_scene
+	scene.click(Vector2(110,32))
 	while scene.lines:
 		scene.click(Vector2(170,320))
 	await settle()
@@ -57,6 +58,7 @@ func run():
 	await process_frame
 	await process_frame
 	scene = current_scene
+	scene.click(Vector2(110,32))
 	while scene.lines:
 		scene.click(Vector2(170,320))
 	await settle()

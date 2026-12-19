@@ -14,6 +14,8 @@ const SKILLS := {
 	"starlight": {"name": "Tinh quang", "might": 3, "accuracy": 5, "crit": 0}
 }
 const PROFILES := {
+	"taro": ["iron_sword","silver_sword","crescent"],
+	"mira": ["ash_staff","star_staff","starlight"],
 	"archer": ["hunter_bow", "war_bow", "aim"],
 	"aren": ["iron_sword", "silver_sword", "crescent"],
 	"lia": ["hunter_bow", "war_bow", "aim"],
@@ -25,6 +27,9 @@ const PASSIVES := {
 	"neri": {"name": "Dược thuật", "description": "Thuốc hồi thêm 4 HP"}
 }
 const LOOT := {
+	"sera": {"gold": 80, "salves": 1},
+	"vark": {"gold": 150, "salves": 1},
+	"sentinel": {"gold": 25, "salves": 0},
 	"guard": {"gold": 30, "salves": 1},
 	"archer": {"gold": 40, "salves": 0},
 	"boss": {"gold": 100, "salves": 0}
@@ -78,7 +83,7 @@ static func combat_projection(unit: Dictionary, id: String) -> Dictionary:
 			"lia":
 				copy["accuracy"] = int(copy.get("accuracy", 0)) + 10
 	if can_skill(unit, id):
-		var s: Dictionary = SKILLS[id]
+		var s: Dictionary = skill_stats(unit,id)
 		copy["might"] = int(copy.get("might", 0)) + int(s.might)
 		copy["accuracy"] = int(copy.get("accuracy", 0)) + int(s.accuracy)
 		copy["crit"] = int(copy.get("crit", 0)) + int(s.crit)
@@ -147,6 +152,8 @@ static func battle_passive(unit: Dictionary) -> String:
 
 # PROPOSED, one shared seal for the rescue in chapter one.
 const CLASSES := {
+	"taro": ["Thiết Vệ", 2, 4, 7],
+	"mira": ["Nguyệt Sư", 5, 1, 4],
 	"aren": ["Tinh Kiếm Sĩ", 3, 2, 5],
 	"lia": ["Ưng Kỵ", 3, 1, 4],
 	"neri": ["Tinh Sứ", 4, 1, 6],
@@ -165,3 +172,11 @@ static func promote(u: Dictionary) -> bool:
 	u.hp += job[3]
 	p.charges += 1
 	return true
+
+static func skill_stats(unit: Dictionary, id: String) -> Dictionary:
+	var s: Dictionary = SKILLS[id].duplicate()
+	if unit.get("progression",{}).has("job"):
+		s.name += " II"
+		s.might += 2
+		s.accuracy += 10
+	return s

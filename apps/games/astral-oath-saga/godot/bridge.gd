@@ -12,13 +12,22 @@ const PAPER = Color("fff1cd")
 const MINT = Color("85efbe")
 const RED = Color("ff8972")
 const START = Vector2(10, 36)
+const Front = preload("res://frontier.gd")
+var roster_ids := []
+var wide := true
+var offset := 0
+var introductions := {}
+var award := {}
+var meter := 0.0
+var opening := true
 const NAMES = {
+	"taro":"Taro", "mira":"Mira", "sera":"Sera", "vark":"Vark", "sentinel":"Vệ binh",
 	"aren": "Aren",
 	"lia": "Lia",
 	"neri": "Neri",
 	"guard": "Lính gác",
 	"archer": "Rin",
-	"boss": "Chỉ huy"
+	"boss": "Korr"
 }
 var data = JSON.parse_string(FileAccess.get_file_as_string("res://map.json"))
 var game: Turns
@@ -57,17 +66,26 @@ var cues = preload("res://cues.gd").new()
 
 func _ready():
 	add_child(cues)
+	setup(true)
+
+func setup(expanded: bool):
+	wide = expanded
+	roster_ids.clear()
+	data = JSON.parse_string(FileAccess.get_file_as_string("res://map.json"))
+	if wide:
+		Front.expand(data)
 	var costs = Art.landscape($Ground, data)
 	var roster := {}
 	for u in data.units:
+		roster_ids.append(u.id)
 		u.cell = Vector2i(u.cell[0], u.cell[1])
 		u.max_hp = u.hp
 		u.uses = 50
-		u.power = {"aren": 12, "lia": 10, "neri": 5, "boss": 9}.get(u.id, 7)
-		u.def = 3 if u.id in ["aren", "boss"] else 1
+		u.power = u.get("power", {"aren": 12, "lia": 10, "neri": 5, "boss": 9}.get(u.id, 7))
+		u.def = u.get("def", 3 if u.id in ["aren", "boss"] else 1)
 		u.accuracy = 96 if u.side == "player" else 86
 		u.crit = 5
-		u.min_range = 2 if u.id in ["lia", "archer"] else 1
+		u.min_range = u.get("reach", 2 if u.id in ["lia", "archer"] else 1)
 		u.max_range = u.min_range
 		Progress.initialize(u)
 		if u.side == "enemy" and Progress.LOOT.has(u.id):
@@ -84,14 +102,14 @@ func unit(id):
 
 
 func at(cell):
-	for id in Characters.IDS:
+	for id in roster_ids:
 		if unit(id).hp > 0 and unit(id).cell == cell:
 			return id
 	return ""
 
 
 func center(cell):
-	return START + Vector2(cell) * 32 + Vector2(16, 16)
+	return START + Vector2(cell - Vector2i(offset,0)) * 32 + Vector2(16, 16)
 
 
 func pending():
@@ -126,7 +144,7 @@ func _unhandled_input(event):
 		return
 	if event is InputEventMouseMotion:
 		if event.position.x < 458:
-			cursor = Vector2i(((event.position - START) / 32).floor())
+			cursor = Vector2i(((event.position - START) / 32).floor()) + Vector2i(offset,0)
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			click(event.position)
@@ -158,18 +176,25 @@ func click(pos):
 			get_tree().reload_current_scene()
 		return
 	if lines:
-		if not ended and not parley and record and Rect2(402, 12, 222, 44).has_point(pos):
+		if opening and Rect2(14, 12, 211, 42).has_point(pos):
+			setup(not wide)
+			return
+		if opening and record and Rect2(402, 12, 222, 44).has_point(pos):
 			camp = true
 			return
 		if parley and lines.size() == 1:
 			if Rect2(125, 298, 200, 48).has_point(pos):
+				var prev = unit("aren")
 				if game.recruit():
+					show_gain(prev, 100)
 					progress_notice = "Rin gia nhập  •  Aren +100 EXP  •  Ấn Sao ×1  •  Mở Trang bị để chuyển nghề"
 					progress_until = clock + 6
 			elif not Rect2(338, 298, 250, 48).has_point(pos):
 				return
 			parley = false
 		lines.pop_front()
+		if lines.is_empty():
+			opening = false
 		if not lines and ended and game.can_advance():
 			camp = true
 		return
@@ -180,6 +205,9 @@ func click(pos):
 	if talk_available() and Rect2(468, 231, 162, 43).has_point(pos):
 		lines = Chapter.PARLEY.duplicate()
 		parley = true
+		return
+	if wide and not gallery and not inventory_open and Rect2(6,2,130,32).has_point(pos):
+		set_view(8-offset)
 		return
 	if gallery:
 		gallery_click(pos)
@@ -208,7 +236,7 @@ func click(pos):
 		return
 	if not Rect2(START, Vector2(448, 288)).has_point(pos):
 		return
-	cursor = Vector2i((pos - START) / 32)
+	cursor = Vector2i((pos - START) / 32) + Vector2i(offset,0)
 	var id = at(cursor)
 	if selected != "" and game.forecast(selected, id, chosen_skill).get("attack", {}).get("legal", false):
 		target = id
@@ -243,6 +271,14 @@ func walk(id, dest):
 
 func duel(a, b):
 	var pair = [unit(a), unit(b)]
+	var chief = a if a in Front.CHIEFS else b
+	if wide and chief in Front.CHIEFS and not introductions.has(chief):
+		introductions[chief] = true
+		lines = [Front.INTRO[chief]]
+		locked = true
+		await get_tree().create_timer(2.7).timeout
+		lines.clear()
+		locked = false
 	var skill_id := chosen_skill if a == selected else ""
 	var result = game.attack(a, b, skill_id)
 	if result.is_empty():
@@ -252,7 +288,7 @@ func duel(a, b):
 		var index = 0 if event.side == "attacker" else 1
 		fight = {"pair": pair, "index": index, "event": event}
 		beat = 0
-		var actor = pair[index].id
+		var actor = Front.family(pair[index].id)
 		var cue = "bow" if actor in ["lia", "archer"] else ("spell" if actor == "neri" else "steel")
 		var animation = create_tween()
 		animation.tween_property(self, "beat", .32, .46)
@@ -271,8 +307,11 @@ func duel(a, b):
 	game.finish_animation(result.animation_id)
 	var messages: PackedStringArray = []
 	for gain in result.get("progression_events", []):
+		await show_gain(pair[0] if pair[0].id == gain.id else pair[1], gain.xp_gained)
 		messages.append("%s +%d EXP%s" % [NAMES[gain.id], gain.xp_gained, " · LV %d!" % gain.level_after if gain.level_after > gain.level_before else ""])
 	for reward in result.get("loot_events", []):
+		if reward.get("seal", false):
+			messages.append("Ấn Sao +1")
 		messages.append("+%d vàng%s" % [reward.gold, " · thuốc +%d" % reward.salves if reward.salves > 0 else ""])
 	if not messages.is_empty():
 		progress_notice = "   /   ".join(messages)
@@ -284,7 +323,7 @@ func enemy_phase():
 	if not game.end_phase("player"):
 		return
 	await announce("LƯỢT ĐỐI PHƯƠNG")
-	for id in Characters.IDS:
+	for id in roster_ids:
 		var moves = game.movement(id)
 		if moves.is_empty():
 			continue
@@ -292,7 +331,7 @@ func enemy_phase():
 		var dest = unit(id).cell
 		var victim = ""
 		for cell in moves.stops:
-			for ally in Characters.IDS:
+			for ally in roster_ids:
 				var friend = unit(ally)
 				if friend.side != "player" or friend.hp <= 0:
 					continue
@@ -302,6 +341,13 @@ func enemy_phase():
 					best = score
 					dest = cell
 					victim = ally
+		if dest == unit(id).cell and not game.forecast(id,victim).get("attack",{}).get("legal",false):
+			game.wait_unit(id)
+			continue
+		if wide and (unit(id).cell.x >= 14 or dest.x >= 14 or (victim and unit(victim).cell.x >= 14)):
+			set_view(8)
+		elif wide and (unit(id).cell.x < 8 or dest.x < 8 or (victim and unit(victim).cell.x < 8)):
+			set_view(0)
 		await walk(id, dest)
 		if game.forecast(id, victim).attack.legal:
 			await duel(id, victim)
@@ -311,6 +357,7 @@ func enemy_phase():
 			return
 	game.end_phase("enemy")
 	if pending():
+		set_view(8 if wide and unit("neri").cell.x>=10 else 0)
 		await announce("LƯỢT ĐỒNG MINH")
 
 
@@ -361,8 +408,8 @@ func pawn(u, p):
 		row = 2 + int(step >= 2)
 	elif active and heading.y < 0:
 		row = 1
-	var region = Characters.map_frame(u.id, row)
-	var tint = Color("9794a6") if u.state == Turns.UnitState.SPENT else Color.WHITE
+	var region = Characters.map_frame(Front.family(u.id), row)
+	var tint = Front.tint(u.id) * (Color("9794a6") if u.state == Turns.UnitState.SPENT else Color.WHITE)
 	draw_set_transform(p.round(), 0, Vector2(-1 if sideways and heading.x < 0 else 1, 1))
 	var stride = [0, 1, 0, -1][step]
 	var top = -23 - abs(stride)
@@ -384,7 +431,7 @@ func pawn(u, p):
 
 func portrait(id, x, y, size, mirror = false):
 	draw_set_transform(Vector2(x + size if mirror else x, y), 0, Vector2(-1 if mirror else 1, 1))
-	draw_texture_rect_region(Characters.FACES, Rect2(0, 0, size, size), Characters.portrait(id))
+	draw_texture_rect_region(Characters.FACES, Rect2(0, 0, size, size), Characters.portrait(Front.family(id)),Front.tint(id))
 	draw_rect(Rect2(0, 0, size, size), GOLD, false)
 	draw_set_transform(Vector2.ZERO)
 
@@ -396,7 +443,7 @@ func battle_figure(u, p, pose, flip):
 	draw_set_transform(p.round(), 0, Vector2(facing, 1))
 	var reach = 8 if pose == 2 else 0
 	draw_texture_rect_region(
-		Characters.DUEL, Rect2(-112 + reach, -72, 224, 144), Characters.pose_region(u.id, pose)
+		Characters.DUEL, Rect2(-112 + reach, -72, 224, 144), Characters.pose_region(Front.family(u.id), pose), Front.tint(u.id)
 	)
 	draw_set_transform(Vector2.ZERO)
 
@@ -407,21 +454,18 @@ func _draw():
 	if fight:
 		draw_battle()
 		return
-	label(12, 24, "CẦU TRO", 18, GOLD)
+	if wide:
+		box(8, 4, 126, 28, Color("245566"))
+		label(17, 23, "Bờ đông  ››" if offset==0 else "‹‹  Bờ tây", 15, MINT)
+	else:
+		label(12, 24, "CẦU TRO", 18, GOLD)
 	box(140, 5, 160, 26, Color("31485a"))
-	label(150, 23, "V1.5 · THỬ KỸ NĂNG", 12, GOLD)
+	label(150, 23, "V1.6 · THỬ KỸ NĂNG", 12, GOLD)
 	label(322, 23, "LƯỢT   %02d / 12" % game.round_number, 14, PAPER)
 	draw_rect(Rect2(START, Vector2(448, 288)), GOLD, false, 2)
-	for i in 6:
-		var rock = Vector2(198 + i * 7, 51 + sin(i * 2) * 3)
-		draw_rect(Rect2(rock, Vector2(7, 5)), Color("384250"))
-		draw_rect(Rect2(rock, Vector2(6, 3)), Color("e5cc95"))
-	for i in 26:
-		var y = fmod(clock * 11 + i * 19, 256) + 32
-		if int(y / 32) not in [3, 6]:
-			draw_rect(Rect2(206 + (i * 7) % 19, 36 + y, 3 + i % 5, 1), Color("c5f5f4a0"))
+	draw_stream(6 if offset==0 else 20)
 	for y in 9:
-		for x in 14:
+		for x in range(offset,offset+14):
 			var cell = Vector2i(x, y)
 			var rect = Rect2(center(cell) - Vector2(16, 16), Vector2(32, 32))
 			draw_rect(rect, Color("15223b54"), false)
@@ -441,18 +485,22 @@ func _draw():
 				if distance.x + distance.y == unit(selected).min_range and data.rows[y][x] != "~":
 					draw_rect(rect.grow(-2), Color("ff513a94"))
 					draw_rect(rect.grow(-2), RED, false)
-	var exit = center(data.objectives.exit_cell)
-	draw_circle(exit, 13, Color("173a39"))
-	draw_line(exit - Vector2(9, 0), exit + Vector2(8, 0), MINT, 3)
-	draw_polyline([exit + Vector2(1, -7), exit + Vector2(8, 0), exit + Vector2(1, 7)], MINT, 3)
+	for i in 25:
+		var fleck = Vector2(12+fposmod(31*i+clock*(4+i%4)-offset*32,442),40+fposmod(39*i-clock*(3+i%6)+sin(clock+i)*3,278))
+		draw_circle(fleck,1.1,Color(1,.83,.57,.5+.3*sin(i+clock)))
+	if visible_cell(data.objectives.exit_cell):
+		var exit = center(data.objectives.exit_cell)
+		draw_circle(exit, 13, Color("173a39"))
+		draw_line(exit - Vector2(9, 0), exit + Vector2(8, 0), MINT, 3)
+		draw_polyline([exit + Vector2(1, -7), exit + Vector2(8, 0), exit + Vector2(1, 7)], MINT, 3)
 	if options:
-		var points = Grid.path(options, unit(selected).cell, cursor).map(center)
+		var points = Grid.path(options, unit(selected).cell, cursor).filter(visible_cell).map(center)
 		if points.size() > 1:
 			draw_polyline(points, Color("443240"), 5)
 			draw_polyline(points, GOLD, 3)
-	for id in Characters.IDS:
+	for id in roster_ids:
 		var u = unit(id)
-		if u.hp <= 0:
+		if u.hp <= 0 or not visible_cell(u.cell):
 			continue
 		var p = walking if moving == id else center(u.cell)
 		var hostile = u.side == "enemy"
@@ -461,17 +509,23 @@ func _draw():
 		draw_arc(Vector2.ZERO, 14, 0, TAU, 24, RED if hostile else Color("83deff"), 2)
 		draw_set_transform(Vector2.ZERO)
 		pawn(u, p)
+		if wide and id in Front.CHIEFS:
+			draw_rect(Rect2(p.x-17,p.y-34,34,14),Color("4c1528ed"))
+			label(p.x-13, p.y-23, NAMES[id], 11, GOLD)
 		if u.get("progression", {}).has("job"):
 			draw_colored_polygon(PackedVector2Array([p+Vector2(-5,-24),p+Vector2(0,-30),p+Vector2(5,-24),p+Vector2(0,-20)]), GOLD)
 		elif id == "archer" and talk_available():
 			label(p.x+8, p.y-14, "!", 19, GOLD)
 		bar(p.x - 12, p.y + 11, 24, 3, u.hp / u.max_hp, hostile)
-	if Rect2i(0, 0, 14, 9).has_point(cursor):
+	if Rect2i(offset, 0, 14, 9).has_point(cursor):
 		var p = center(cursor)
 		for d in [Vector2(-1, -1), Vector2(-1, 1), Vector2(1, -1), Vector2(1, 1)]:
 			var c = p + d * (15 + sin(clock * 6))
 			draw_polyline([c - Vector2(d.x * 8, 0), c, c - Vector2(0, d.y * 8)], PAPER, 3)
 	draw_hud()
+	if award:
+		draw_gain()
+		return
 	if clock < heal_flash_until:
 		FX.healing(self, heal_flash_pos, 1.0 - (heal_flash_until - clock) / 1.5)
 	if inventory_open:
@@ -504,10 +558,14 @@ func _draw():
 func draw_hud():
 	box(468, 12, 162, 104)
 	label(480, 33, "MỤC TIÊU", 14, GOLD)
-	label(480, 54, "Hạ chỉ huy địch")
+	var fallen := 0
+	if wide:
+		for boss in Front.CHIEFS:
+			fallen += int(unit(boss).hp<=0)
+	label(480, 54, "Hạ 3 tướng  %d/3" % fallen if wide else "Hạ chỉ huy địch")
 	label(480, 73, "hoặc hộ tống Neri")
 	label(480, 91, "Bảo vệ Aren và Neri", 12, MINT)
-	label(480, 107, "Vàng: %d" % game.gold(), 11, GOLD)
+	label(480, 107, "Vàng %d   •   Ấn Sao %d" % [game.gold(),game.seals], 11, GOLD)
 	var id = selected if selected != "" else at(cursor)
 	if id == "":
 		id = "aren"
@@ -516,13 +574,14 @@ func draw_hud():
 	portrait(id, 475, 130, 44)
 	label(525, 149, u.get("progression", {}).get("job", NAMES[id]), 14, GOLD)
 	label(525, 169, "HP  %d / %d" % [u.hp, u.max_hp])
-	bar(480, 180, 138, 5, u.hp / u.max_hp, u.side == "enemy")
+	bar(480, 174, 138, 4, u.hp / u.max_hp, u.side == "enemy")
 	var p: Dictionary = u.get("progression", {})
 	if not p.is_empty():
-		label(480, 193, "LV %d · EXP %d/100" % [p.level, p.xp], 11, GOLD)
+		label(477, 192, "LV%d  EXP %d" % [p.level, p.xp], 10, GOLD)
+		exp_bar(550,183,68,8,p.xp)
 	if selected != "" and not p.is_empty():
 		box(471, 197, 156, 24, Color("31485a"))
-		label(481, 214, "Trang bị / Kỹ năng", 12)
+		label(481, 214, "Chuyển nghề / Đồ" if game.seals>0 and p.level>=2 and not p.has("job") else "Trang bị / Kỹ năng", 12)
 	elif p.is_empty():
 		label(480, 209, "Đi %d    Tầm %d    Thủ %d" % [u.move, u.min_range, u.def], 12)
 	if selected != "":
@@ -533,8 +592,8 @@ func draw_hud():
 		label(478, 257, "Nói chuyện • Rin", 15, GOLD)
 	else:
 		box(468, 231, 162, 42, Color("26334b"))
-		label(480, 249, "Neri: “Đưa tôi tới")
-		label(480, 269, "mũi tên xanh nhé!”")
+		label(480, 249, "Qua cầu thứ hai" if wide else "Neri: “Đưa tôi tới")
+		label(480, 269, "tới mũi tên xanh" if wide else "mũi tên xanh nhé!”")
 	box(468, 280, 162, 42)
 	label(500, 306, "Kết thúc lượt" if not selected else "Quay lại", 15, GOLD)
 	box(10, 330, 620, 25)
@@ -578,11 +637,15 @@ func inventory_click(pos: Vector2) -> void:
 		return
 	if Rect2(160, 282, 320, 33).has_point(pos):
 		if game.promote(selected):
+			cues.sound("spell")
 			target = ""
 			heal_flash_pos = center(unit(selected).cell)
 			heal_flash_until = clock + 1.5
 			progress_notice = "%s › %s  •  Tăng công, thủ, HP và thêm 1 lần dùng kỹ năng" % [NAMES[selected], p_job(selected)]
 			progress_until = clock + 5
+			lines = [[selected, "Chuyển nghề thành %s!" % p_job(selected), "Kỹ năng bậc II: thêm 2 công và 10% trúng."]]
+			if not wide:
+				lines.clear()
 			inventory_open = false
 		return
 	var ids: Array = p.weapons.keys()
@@ -615,6 +678,7 @@ func draw_inventory() -> void:
 	label(160, 68, "%s · LV %d" % [NAMES[selected], p.level], 18, GOLD)
 	box(450, 50, 42, 28)
 	label(461, 70, "×", 18)
+	exp_bar(350,85,123,8,p.xp)
 	label(160, 94, "EXP %d / 100   ·   HP %d / %d" % [p.xp, u.hp, u.max_hp], 13)
 	var ids: Array = p.weapons.keys()
 	for i in ids.size():
@@ -626,7 +690,7 @@ func draw_inventory() -> void:
 	label(169, 204, "Thuốc hồi %d HP ×%d · tốn hành động" % [Progress.heal_amount(u), p.salves], 13)
 	box(160, 222, 320, 36, Color("365671") if chosen_skill == p.skill else Color("26334b"))
 	FX.skill_icon(self, Vector2(462, 240), p.skill, 1.0)
-	var skill: Dictionary = Progress.SKILLS[p.skill]
+	var skill: Dictionary = Progress.skill_stats(u,p.skill)
 	label(169, 237, "%s%s · %d lần" % ["• " if chosen_skill == p.skill else "", skill.name, p.charges], 13, GOLD)
 	label(169, 251, "Đòn kế: ATK +%d · HIT +%d" % [skill.might, skill.accuracy], 12)
 	var passive: Dictionary = Progress.PASSIVES.get(selected, {})
@@ -646,7 +710,7 @@ func draw_battle():
 	draw_rect(Rect2(0, 0, 640, 360), Color("101629"))
 	var event = fight.event
 	var index = fight.index
-	var actor = fight.pair[index].id
+	var actor = Front.family(fight.pair[index].id)
 	var weapon_id: String = event.get("weapon_id", "")
 	if weapon_id == "":
 		weapon_id = FX.default_weapon(actor)
@@ -712,7 +776,7 @@ func draw_battle():
 		. get(actor, "KIẾM KÍCH")
 	)
 	if active_skill != "":
-		skill = Progress.SKILLS[active_skill].name.to_upper()
+		skill = Progress.skill_stats(fight.pair[index],active_skill).name.to_upper()
 	FX.weapon(self, Vector2(39, 326), weapon_id, .39)
 	label(75, 320, ("PHẢN CÔNG  •  " if index else "") + skill, 16, GOLD)
 	label(75, 338, FX.weapon_name(weapon_id), 11, PAPER)
@@ -835,7 +899,7 @@ func finish_chapter():
 	record = game.chapter_record()
 	saved = Chapter.save_record(record)
 	lines = [["neri", "Trạm gác đã treo đèn. Họ nhận được quân lệnh giả.", "Chiếc xe cuối cùng vừa qua cầu."] if record.objective == "alternate" else
-		["aren", "Chỉ huy đã gục. Trong túi hắn có một con dấu.", "Neri, đây là tên cha cô… khắc ngược."]]
+		["aren", "Ba tướng đã gục. Vark giấu một con dấu." if wide else "Chỉ huy đã gục. Trong túi hắn có một con dấu.", "Neri, đây là tên cha cô… khắc ngược."]]
 	if record.team.has("archer") and record.team.archer.hp > 0:
 		lines.append(["archer", "Tôi biết người khắc dấu. Ông ấy ở Rừng Câm.", "Đi theo lối mòn của thợ săn. Tôi dẫn đường."])
 	else:
@@ -844,7 +908,13 @@ func finish_chapter():
 func draw_dialogue():
 	var line: Array = lines[0]
 	draw_rect(Rect2(0,0,640,360), Color("09132b83"))
-	if not ended and not parley and record:
+	if opening:
+		if wide:
+			box(14,144,612,42)
+			label(31,171,"Bản lớn 22 × 9   •   Hạ Korr, Sera và Vark hoặc đưa Neri đến bờ đông",15,GOLD)
+		box(14,12,211,42,Color("245566"))
+		label(26,38,"Đổi sang bản nhỏ 14 × 9" if wide else "Đổi sang bản lớn 22 × 9",14,MINT)
+	if opening and record:
 		box(402, 12, 222, 44)
 		label(419, 40, "Xem kết quả đã lưu", 16, GOLD)
 	box(14, 197, 612, 151, Color("101e35"))
@@ -859,7 +929,7 @@ func draw_dialogue():
 		box(338, 298, 250, 40)
 		label(367, 324, "Để sau • Rin vẫn địch", 15)
 	else:
-		label(128, 326, "Chạm để tiếp tục   ›" if lines.size()>1 else ("Đến trại   ›" if ended else "Vào trận   ›"), 15, MINT)
+		label(128, 326, "Chạm để tiếp tục   ›" if lines.size()>1 else ("Đến trại   ›" if ended else ("Vào trận   ›" if opening else ("Hãy chuẩn bị…" if locked else "Tiếp tục   ›"))), 15, MINT)
 
 func draw_camp():
 	draw_rect(Rect2(0,0,640,360), Color("081226dc"))
@@ -867,15 +937,85 @@ func draw_camp():
 	label(65, 56, "ĐÃ QUA MÀN   /   CẦU TRO", 21, GOLD)
 	label(65, 82, "%s   •   %d lượt   •   %d vàng   •   Ấn Sao ×%d" % ["Hộ tống Neri" if record.objective == "alternate" else "Hạ chỉ huy", record.round, record.gold, record.seals], 14)
 	var y := 93
-	for id in ["aren", "lia", "neri", "archer"]:
+	for id in ["aren", "lia", "neri", "archer", "taro", "mira"]:
 		if not record.team.has(id):
 			continue
 		var u: Dictionary = record.team[id]
-		portrait(id, 68, y, 30)
-		label(110, y+21, "%s   ·   %s" % [NAMES[id], u.progression.get("job", "Tân binh")], 14, GOLD)
-		label(312, y+21, "LV %d   EXP %d   HP %d/%d" % [u.progression.level, u.progression.xp, u.hp, u.max_hp], 14)
-		y += 36
+		portrait(id, 68, y, 24)
+		label(110, y+17, "%s   ·   %s" % [NAMES[id], u.progression.get("job", "Tân binh")], 14, GOLD)
+		label(312, y+17, "LV %d   EXP %d   HP %d/%d" % [u.progression.level, u.progression.xp, u.hp, u.max_hp], 14)
+		y += 26
 	label(66, 261, "Tiếp theo • Rừng Câm (đang phát triển)", 14, MINT)
 	label(460, 261, "Chưa lưu" if ended and not saved else "Đã lưu", 13, GOLD)
 	box(210, 280, 220, 44)
 	label(244, 308, "Chơi lại Cầu Tro", 16)
+
+func visible_cell(cell: Vector2i) -> bool:
+	return cell.x >= offset and cell.x < offset+14
+
+func set_view(left: int):
+	offset = left
+	Art.viewport($Ground,offset)
+	cursor = Vector2i(offset+6,4)
+
+func exp_bar(x,y,w,h,value):
+	draw_rect(Rect2(x,y,w,h),Color("071326"))
+	var width: float = w * clampf(value/100.0,0,1)
+	draw_rect(Rect2(x,y,width,h),Color("c49140"))
+	draw_rect(Rect2(x,y,width,h*0.45),GOLD)
+	for n in range(1,10):
+		draw_line(Vector2(x+w*n/10.0,y),Vector2(x+w*n/10.0,y+h),Color("10223e88"))
+
+func show_gain(before: Dictionary, amount: int):
+	var p = before.progression
+	var after = unit(before.id).progression
+	var leveled: bool = after.level>p.level
+	locked = true
+	award = {"id":before.id,"amount":amount,"level":p.level,"up":false}
+	meter = p.xp
+	var t = create_tween()
+	t.tween_property(self,"meter",100.0 if leveled else float(after.xp),.56)
+	if leveled:
+		t.tween_interval(.14)
+		t.tween_callback(func():
+			award.level = after.level
+			award.up = true
+			meter = 0
+			cues.sound("spell"))
+		t.tween_property(self,"meter",float(after.xp),.50)
+	t.tween_interval(.94 if leveled else .35)
+	await t.finished
+	award = {}
+	locked = false
+
+func draw_gain():
+	draw_rect(Rect2(0,0,640,360), Color("09132b73"))
+	box(98,108,444,144,Color("101e35"))
+	portrait(award.id,114,129,78)
+	label(206,139,"%s   •   LV %d" % [NAMES[award.id],award.level],18,GOLD)
+	label(386,139,"LÊN CẤP!" if award.up else "+%d EXP" % award.amount,18,MINT)
+	exp_bar(207,155,300,15,meter)
+	label(206,192,"KINH NGHIỆM",12,PAPER)
+	label(420,192,"%d / 100" % roundi(meter),14,GOLD)
+	var note = "Cần 100 EXP để lên cấp."
+	if award.up:
+		note = "HP +2    Công +1" + ("    Thủ +1" if award.level%2==0 else "")
+		if game.seals>0 and not unit(award.id).progression.has("job"):
+			note += "    •    Có thể chuyển nghề"
+	label(116,232,note,14,MINT)
+
+func draw_stream(col:int):
+	var origin = center(Vector2i(col,0))-Vector2(16,16)
+	for i in 42:
+		var y = fmod(clock*(17+i%5)+i*37,247)+32
+		if int(y/32) in [3,6]:
+			continue
+		var q = origin+Vector2(5+i*7%21+sin(clock*2+i)*2,y)
+		draw_line(q,q+Vector2(sin(clock+i),4+i%6),Color("a2f4ff78"),1.2,true)
+	for row in [3,6]:
+		var edge = origin + Vector2(-6,32*(row+1))
+		for j in 7:
+			draw_rect(Rect2(edge+Vector2(j*.4,j),Vector2(45-j,1)),Color(.03,.10,.18,.55-j*.065))
+		for j in 9:
+			var p = edge+Vector2(4+j*4,8+sin(clock*3+j)*1.8)
+			draw_line(p,p+Vector2(3,1),Color("caffff95"),1.3)

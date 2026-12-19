@@ -41,6 +41,7 @@ func run():
 	await process_frame
 	await process_frame
 	scene = current_scene
+	scene.click(Vector2(110,32))
 	var t = scene.game
 	check(not t.recruit(), "guard blocks recruitment")
 	for i in 3:
@@ -57,6 +58,7 @@ func run():
 		scene.click(Vector2(180 if accept else 400,320))
 		check((scene.unit("archer").side=="player")==accept, "side")
 		check(t.seals == int(accept), "single reward")
+		await settle()
 	check(not t.recruit() and not t.movement("archer").is_empty(), "Rin controllable once")
 	check(not t.promote("lia") and not t.promote("aren"), "level and spent gates")
 	await act("neri",9,6)
@@ -74,5 +76,6 @@ func run():
 	var r = scene.Chapter.read_record()
 	check(r.team.aren.progression.job=="Tinh Kiếm Sĩ" and r.team.has("archer") and r.seals==0, "record")
 	check(r.team.aren.max_hp==37 and r.team.aren.progression.level==2, "stats")
+	await create_timer(.6,true,false,true).timeout
 	print("Chapter failures: ", failures)
 	quit(int(failures>0))

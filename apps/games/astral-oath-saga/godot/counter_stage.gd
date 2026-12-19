@@ -51,8 +51,9 @@ static func lift(row, t, attacking, hit):
 
 
 static func figure(c, u, i, actor, t, event, p):
-	var row = HEROES.find(u.id)
-	if u.id == "boss":
+	var family = preload("res://frontier.gd").family(u.id)
+	var row = HEROES.find(family)
+	if family == "boss":
 		row = 3
 	if row < 0:
 		if u.id == "guard" and not actor == i and event.get("target_hp", 1) == 0 and t > .66:
@@ -100,7 +101,7 @@ static func figure(c, u, i, actor, t, event, p):
 		BASE if src.size == Vector2(248, 248) else POSES,
 		Rect2(Vector2(-size.x * .5, -size.y), size),
 		src,
-		tint
+		tint * preload("res://frontier.gd").tint(u.id)
 	)
 	c.draw_set_transform(Vector2.ZERO)
 	return true

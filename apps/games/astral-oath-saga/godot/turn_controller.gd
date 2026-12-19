@@ -132,6 +132,7 @@ func attack(id: String, target_id: String, skill_id: String = "") -> Dictionary:
 		event["target_passive"] = passive_b if event.side == "attacker" else passive_a
 		event["weapon_id"] = weapon_a if event.side == "attacker" else weapon_b
 		var source_id := id if event.side == "attacker" else target_id
+		var bonus := 0
 		if bool(event.hit) and int(event.target_hp) == 0:
 			var defeated_id := target_id if event.side == "attacker" else id
 			var defeated: Dictionary = _units[defeated_id]
@@ -140,9 +141,13 @@ func attack(id: String, target_id: String, skill_id: String = "") -> Dictionary:
 				# Clear entitlement immediately; repeated callbacks cannot regrant.
 				defeated.erase("loot_id")
 				_gold += int(reward.gold)
+				if defeated_id in _objectives.get("chiefs", []):
+					bonus = 50
+					seals += 1
+					reward["seal"] = true
 				reward["id"] = source_id
 				rewards.append(reward)
-		var gain := Progress.award(_units[source_id], Progress.event_xp(event))
+		var gain := Progress.award(_units[source_id], Progress.event_xp(event) + bonus)
 		if not gain.is_empty():
 			gain["id"] = source_id
 			gains.append(gain)
@@ -213,6 +218,8 @@ func _evaluate_mission(deadline: bool) -> void:
 	var boss: Dictionary = _units.get(_objectives.get("boss_id", ""), {})
 	var escort: Dictionary = _units.get(_objectives.get("escort_id", ""), {})
 	var boss_defeated: bool = not boss.is_empty() and boss.hp <= 0
+	for chief in _objectives.get("chiefs", []):
+		boss_defeated = boss_defeated and _units[chief].hp <= 0
 	var escorted: bool = not escort.is_empty() and escort.hp > 0 and escort.cell == _objectives.get("exit_cell")
 	_result = Gate.resolve(boss_defeated, escorted, required_alive, team_wiped, deadline)
 
