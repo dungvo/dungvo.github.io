@@ -6,9 +6,10 @@
 <meta name="theme-color" content="#f4f2eb">
 <meta name="description" content="English Knowledge Studio: learn, understand, practice and teach English through visual web lessons.">
 <title>English Knowledge Studio · Chunk Lab</title>
-<link rel="stylesheet" href="studio.css?v=1">
-<script defer src="lessons.js?v=1"></script>
-<script defer src="studio.js?v=1"></script>
+<link rel="stylesheet" href="studio.css?v=2">
+<script defer src="lessons.js?v=2"></script>
+<script defer src="scenes.js?v=2"></script>
+<script defer src="studio.js?v=2"></script>
 </head>
 <body>
 <header class="site-header">
@@ -18,42 +19,52 @@
 <main id="main">
  <section id="library">
   <div class="hero">
-   <div class="hero-copy"><p class="kicker">ENGLISH KNOWLEDGE STUDIO</p><h1>Understand it.<br><em>Speak it.</em><br>Teach it.</h1><p>Kiến thức tiếng Anh được kể lại bằng những bài trình bày trực quan. Hiểu bản chất, luyện nói bằng ví dụ thực tế, rồi tự giải thích lại.</p><button id="startLearning" class="primary">Bắt đầu bài đầu tiên <span aria-hidden="true">↗</span></button></div>
-   <div class="hero-visual" aria-label="Learning method: intent, meaningful chunks, natural speech, teach back">
-    <div class="visual-caption"><span>FROM THOUGHT TO SPEECH</span><span>4 STEPS</span></div>
-    <div class="hero-path"><div class="hero-step"><span class="step-index">01</span><div><small>UNDERSTAND</small><strong>What do I mean?</strong></div></div><span class="hero-line" aria-hidden="true"></span><div class="hero-step active"><span class="step-index">02</span><div><small>CONNECT</small><strong>Choose a useful chunk.</strong></div></div><span class="hero-line" aria-hidden="true"></span><div class="hero-step"><span class="step-index">03</span><div><small>SPEAK</small><strong>Use it in a situation.</strong></div></div><span class="hero-line" aria-hidden="true"></span><div class="hero-step"><span class="step-index">04</span><div><small>TEACH BACK</small><strong>Explain it in your own words.</strong></div></div></div>
-    <div class="hero-foot"><span>Learn with meaning, not memorization.</span><span>→</span></div>
-   </div>
+   <div class="hero-copy"><h1 lang="en">Picture it.<br><em>Say it.</em></h1><p>Nhìn tranh, nói một câu rồi thử giảng lại bằng lời của bạn.</p><button id="startLearning" class="primary">Học theo cụm từ →</button></div>
+   <img src="scenes/36.webp" width="362" height="362" alt="Người học mở sách, những chiếc máy bay giấy bay lên.">
   </div>
   <section class="catalog" aria-labelledby="catalogTitle">
-   <div class="catalog-head"><div><p class="kicker">THE LIBRARY</p><h2 id="catalogTitle">Choose what you want to understand.</h2><p id="catalogSummary"></p></div><div class="completion"><span>Teach-back completed</span><strong id="libraryProgress">0</strong><div class="meter"><i id="libraryMeter"></i></div></div></div>
+   <div class="catalog-head"><div><h2 id="catalogTitle">Chọn bài giảng</h2><p id="catalogSummary"></p></div><div class="completion"><span>Đã giảng lại</span><strong id="libraryProgress">0</strong><div class="meter"><i id="libraryMeter"></i></div></div></div>
    <div class="filters" id="filters" aria-label="Filter lessons"></div>
    <div class="deck-grid" id="deckGrid"></div>
   </section>
-  <div class="practice-banner"><div><h2>Turn knowledge into a conversation.</h2><p>Your existing Career Path, Listening and Speaking Lab are still available. Choose a lesson, study it, then practise in context.</p></div><a class="button" href="../">Open Chunk Lab →</a></div>
  </section>
  <section id="viewer" hidden aria-label="Lesson presentation">
   <div class="viewer-top"><button id="backLibrary" class="text-button">← Thư viện bài học</button><div class="viewer-actions"><button id="toggleNotes" class="button" aria-pressed="false">Ẩn ghi chú</button><button id="present" class="button" aria-pressed="false">Trình chiếu ⛶</button></div></div>
-  <div class="reading-header"><div><p class="kicker" id="lessonCategory"></p><h1 id="lessonTitle"></h1><p id="lessonVi" class="vi-title"></p></div><div class="outcome"><small>MỤC TIÊU BÀI HỌC</small><strong id="lessonGoal"></strong><span id="lessonBenefit"></span></div></div>
+  <div class="reading-header">
+   <div><p class="kicker" id="lessonCategory"></p><h1 id="lessonTitle" lang="en"></h1><p id="lessonVi" class="sr-only"></p></div>
+   <div class="outcome"><small>Mục tiêu</small> <span id="lessonBenefit"></span><span lang="en" id="lessonGoal" class="sr-only"></span></div>
+  </div>
   <div class="workspace">
-   <aside class="outline" aria-label="Slide outline"><div class="outline-head"><strong>Lesson outline</strong><span id="outlineCount"></span></div><ol id="slideOutline"></ol><a class="practice-link" id="practiceLink" href="../">Luyện tập tiếp →</a></aside>
+   <aside class="outline" aria-label="Slide outline"><div class="outline-head"><strong>Các cảnh</strong><span id="outlineCount"></span></div><ol id="slideOutline"></ol><a class="practice-link" id="practiceLink" href="../">Luyện tập tiếp →</a></aside>
    <div class="reading-pane">
     <div class="presentation" id="presentation">
-     <article class="slide" id="slide" aria-labelledby="slideTitle"></article>
+     <article class="slide" id="slide" aria-labelledby="slideTitle" lang="en"></article>
+     <div class="picture-tools">
+      <button id="memory" class="button" aria-pressed="false">Nhìn tranh tự nói</button>
+      <button class="button" id="listen">▶ Nghe câu</button><button class="button" id="slow">Nghe chậm</button>
+      <button class="button" id="stopAudio" hidden>Dừng</button>
+      <button id="exitPresent" class="button" hidden>Thoát</button>
+     </div>
+     <p id="audioStatus" role="status" class="status"></p>
      <nav class="controls" aria-label="Slide navigation">
       <button id="prevSlide" class="button" aria-label="Previous slide">← <span>Trước</span></button>
       <div class="slide-jump"><label for="slideSelect" class="sr-only">Choose slide</label><select id="slideSelect"></select><div class="meter"><i id="slideMeter"></i></div></div>
       <button id="nextSlide" class="primary" aria-label="Next slide"><span>Tiếp</span> →</button>
      </nav>
-     <div class="presentation-foot"><span id="counter" aria-live="polite"></span><button id="exitPresent" class="text-button" hidden>Thoát trình chiếu (Esc)</button><span class="keyboard-tip">← → chuyển slide</span></div>
+     <div class="presentation-foot"><span id="counter" aria-live="polite"></span><span class="keyboard-tip">← → chuyển slide</span></div>
     </div>
     <section class="study" id="study" aria-labelledby="studyTitle">
-     <div class="study-title"><div><p class="kicker">SPEAKER NOTES</p><h2 id="studyTitle">Hiểu & tự trình bày</h2></div><div class="audio-controls"><button class="button" id="listen">▶ Nghe ví dụ</button><button class="button" id="slow">Nghe chậm</button><button class="button" id="stopAudio">Dừng</button></div></div>
-     <p id="audioStatus" role="status" class="status"></p>
-     <div class="notes-grid"><div class="note"><div class="note-title"><span>English talk track</span><button id="copyNotes" class="text-button">Copy</button></div><p lang="en" id="noteEn"></p></div><div class="note translation"><small>GIẢI THÍCH TIẾNG VIỆT</small><p id="noteVi"></p></div></div>
-     <div class="exercise"><div><p class="kicker">ACTIVE RECALL</p><h3>Try before you reveal.</h3><p id="recallPrompt" lang="en"></p></div><button id="reveal" class="button" aria-controls="recallAnswer" aria-expanded="false">Hiện câu gợi ý</button><div id="recallAnswer" class="answer" hidden lang="en"></div></div>
+     <div class="study-title">
+      <h2 id="studyTitle">Speaker notes</h2>
+      <button class="text-button" id="readNotes">▶ Nghe lời dẫn</button>
+      <button id="copyNotes" class="text-button">Sao chép</button>
+     </div>
+     <p lang="en" id="noteEn"></p>
+     <p id="noteVi"></p>
+     <details id="more"><summary>Giải thích sâu và ví dụ khác</summary><div id="examples"></div></details>
+     <div class="exercise"><div><h3>Thử nói câu mới</h3><p id="recallPrompt" lang="en"></p></div><button id="reveal" class="button" aria-controls="recallAnswer" aria-expanded="false">Hiện câu gợi ý</button><div id="recallAnswer" class="answer" hidden lang="en"></div></div>
      <a id="practiceLinkBottom" class="practice-bottom button" href="../#learn">Luyện tập tiếp →</a>
-     <div id="teachBack" class="teach-back" hidden><div><h3>Teach-back challenge</h3><p>Ẩn ghi chú. Giải thích chủ đề và đưa một ví dụ mới bằng lời của mình. Tự đánh dấu khi đã nói xong (không phải chấm điểm năng lực).</p></div><button class="primary" id="markComplete" aria-pressed="false">Tôi đã trình bày</button></div>
+     <div id="teachBack" class="teach-back" hidden><div><h3>Teach-back challenge</h3><p>Giải thích lại và cho một ví dụ mới. Bạn tự đánh dấu sau khi nói.</p></div><button class="primary" id="markComplete" aria-pressed="false">Tôi đã trình bày</button></div>
     </section>
    </div>
   </div>

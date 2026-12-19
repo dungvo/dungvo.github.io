@@ -4,12 +4,19 @@ Web-native visual lessons within Chunk Lab, inspired by the local AI Studio Cust
 
 ## Experience
 - Library: category filter, level estimate, learning outcome, number of slides, teach-back completion.
-- Reader: one idea per slide, examples arranged by relationship (comparison, process, sentence building, conversation or recap), slide outline, deep links, normal/slow browser audio, English speaker script and a Vietnamese explanation.
+- Reader: one idea per slide, one original picture, a highlighted sentence, thumbnail navigation, deep links, normal/slow browser audio, English speaker script and a Vietnamese explanation.
 - Presenter: distraction-free slide surface, previous/next controls and arrow keys; Escape exits. On small screens the slide reflows instead of shrinking text to an unreadable 16:9 canvas.
 - Recall: reveal a model answer after trying aloud. Each deck ends with an optional, self-reported teach-back challenge, stored under `chunkLabKnowledgeTeachbackV1` and isolated from the existing practice records. It is not a language assessment.
 - Existing tools remain canonical for exercises and spaced practice; links lead into the corresponding original Chunk Lab view. This layer does not claim to import or restyle every pre-existing chunk or lesson.
 
+## Illustrated reader
+
+Each of the 35 scenes has a distinct original AI-generated WebP illustration. The cover is scene 36. The reader loads local images and uses the device voice for both the example and the speaker script. “Nhìn tranh tự nói” hides the English sentence, script, exercise and outline titles, leaving a Vietnamese cue and the picture. “Xem câu mẫu” returns to study mode. Detailed examples and the earlier script remain under “Giải thích sâu và ví dụ khác”.
+
 ## Authoring
+
+Keep the order of each deck in `scenes.js` aligned with its slides in `lessons.js`. Each scene is an array of image number, alt text, short takeaway, example, Vietnamese cue, spoken English script and Vietnamese teaching note. Use single or double asterisks around the target words for emphasis. Make the cue answerable from the image. Add a unique numbered WebP to `scenes/` and keep existing numbers stable.
+
 Add an object to `lessons.js` with a unique stable URL-safe `id`, `category`, estimated `level`, English `title`, Vietnamese `vi`, specific English `goal`, Vietnamese `benefit`, existing `practice` view hash, `practiceLabel`, and `accent` (mint, gold, blue).
 
 Every slide has:
