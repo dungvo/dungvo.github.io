@@ -71,3 +71,7 @@ Mỗi màn dài 1.920 đơn vị, có trụ checkpoint trước đấu trường
 Boss có hướng / vùng báo đòn khóa trước khi đánh, khoảng hồi phục để phản công, né kiếm có hồi chiêu 4,8 giây và chuyển pha ở nửa máu. Một số động tác giữ pose gốc cộng chuyển động / VFX, chưa có bộ frame vẽ tay mới.
 
 Mở `project.godot` trong Godot 4.4.1 và F5. Lệnh kiểm thử / xuất Web nằm trong [báo cáo QA](docs/VISUAL_QA_HANDOFF.md). Workflow kiểm tra sáu lượt chơi thật trước khi đưa export vào duy nhất `godot-play/` trên main. Các game khác không được đưa vào tập thay đổi.
+
+## Bàn giao phát triển phần I
+
+[Buồng Chuông Bùn và việc tiếp theo](docs/WORK-MODE-BACKLOG.md) · [Eclipse Game Design DNA](docs/ECLIPSE-GAME-DESIGN-DNA.md) · [Tiểu thuyết Dây báo ghe](truyen/index.html).

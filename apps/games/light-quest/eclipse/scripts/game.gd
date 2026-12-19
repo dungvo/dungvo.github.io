@@ -179,6 +179,26 @@ func _ready() -> void:
     # Chapter bosses are spawned when a chapter is selected.
     _update_hud()
     _menu()
+    if OS.has_feature("web"):
+        var params: Dictionary = JSON.parse_string(JavaScriptBridge.eval("JSON.stringify(Object.fromEntries(new URLSearchParams(location.search)))"))
+        if preload("res://scripts/quick_trials.gd").enter(self,params.get("practice",""),params.get("hero","An"),params.get("thread","")=="1"):
+            if params.get("profile","")=="1":
+                _profile_trial()
+
+func _profile_trial() -> void:
+    await get_tree().create_timer(1.0).timeout
+    var frames := Engine.get_frames_drawn()
+    var start := Time.get_ticks_usec()
+    var samples := []
+    for i in 12:
+        await get_tree().create_timer(0.5).timeout
+        samples.append([Performance.get_monitor(Performance.TIME_PROCESS)*1000,
+            Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000,
+            Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+            Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED),
+            vfx.size(), bolts.size(), Performance.get_monitor(Performance.PHYSICS_2D_ACTIVE_OBJECTS)])
+    var fps := (Engine.get_frames_drawn()-frames)*1000000.0/(Time.get_ticks_usec()-start)
+    print("ECLIPSE PROFILE ",JSON.stringify({"fps":fps,"samples":samples}))
 
 func _make_stage() -> void:
     scenery = RuinStage.new()
@@ -793,6 +813,7 @@ func _physics_process(delta:float) -> void:
         hero.position.y = maxf(hero.position.y, -225)
     var fall_limit := 895 if sky.in_tide_vault(hero.position) else (830 if time_mode else 620)
     if trials.active and is_instance_valid(trials.routes.survey) and trials.routes.survey.below: fall_limit = 1040
+    if trials.active and is_instance_valid(trials.routes.mud_bells) and trials.routes.mud_bells.inside: fall_limit = 1050
     if hero.position.y > fall_limit: _respawn()
     var room := mini(6, int(hero.position.x/ROOM_W))
     if room != last_room:
@@ -1012,6 +1033,8 @@ func _respawn() -> void:
         trials.routes.survey.below = false
         cam.position.y = -142
         cam.limit_bottom = 600
+    if trials.active and is_instance_valid(trials.routes.mud_bells) and trials.routes.mud_bells.inside:
+        trials.routes.mud_bells.reset_room()
     hero.position = checkpoint
     hero.velocity = Vector2.ZERO
     i_frames = 1.0
@@ -1023,6 +1046,11 @@ func _respawn() -> void:
     burst_time = 0
     burst_hits.clear()
     attack_buffer = 0.0
+    attack_cooldown = 0.0
+    combo_step = 0
+    combo_window = 0.0
+    counter_time = 0.0
+    counter_target = null
     jump_buffer_clock = 0.0
     for bolt in bolts:
         if is_instance_valid(bolt): bolt.queue_free()
@@ -1093,6 +1121,7 @@ func _resolve_attack() -> void:
     flourish.play(Flourish.SWEEP, reach.get_center() + Vector2.UP * 6, attack_facing, reach.size.x, tilt)
     var space := get_world_2d().direct_space_state
     var landed := false
+    var counter_landed := false
     for hit in Combat.overlapping(space, reach, Combat.HOSTILE_HURT):
         var area: Area2D = hit.collider
         var shape: CollisionShape2D = area.get_child(0)
@@ -1106,14 +1135,19 @@ func _resolve_attack() -> void:
         var foe: CharacterBody2D = area.get_parent()
         var hp_before: int = foe.hp
         var counter:=counter_time>0 and foe==counter_target
-        if counter:
-            counter_time=0
-            _burst(point,Color("#adffe4"),17,175)
         foe.take_hit((2 if counter else 0) + (2 if combo_step == 3 else 1) + bonus + airborne, self, point)
-        landed = landed or foe.hp < hp_before
+        var damaged: bool = foe.hp < hp_before
+        if counter and damaged:
+            counter_time = 0.0
+            counter_target = null
+            _burst(point,Color("#adffe4"),17,175)
+        landed = landed or damaged
+        counter_landed = counter_landed or (counter and damaged)
     if landed:
-        strike_emphasis = 0.145 if combo_step == 3 else 0.102
-        sound.play_cue("contact", 0.81 if combo_step == 3 else 1.05)
+        # Accent confirmed hits only; keep simulation and input timing unchanged.
+        strike_emphasis = 0.18 if counter_landed else (0.145 if combo_step == 3 else 0.102)
+        shake_time = maxf(shake_time, 0.15 if counter_landed else (0.12 if combo_step == 3 else 0.09))
+        sound.play_cue("contact", 0.72 if counter_landed else (0.81 if combo_step == 3 else 1.05))
 
 func _skill() -> void:
     if not started or dialogue.visible or shield_cooldown > 0 or death_time > 0: return

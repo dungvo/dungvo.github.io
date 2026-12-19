@@ -13,6 +13,7 @@ var well_hatch: StaticBody2D
 var well_cover: Node2D
 var well_art: Node2D
 var bell_walk: Node2D
+var mud_bells: Node2D
 var watch: Node2D
 var director: Node2D
 var game: Node2D
@@ -130,6 +131,11 @@ func build(index: int) -> void:
         watch.ledger = game.echoes
         root.add_child(watch)
         if game.echoes.watch_open: _build_watch()
+    mud_bells = null
+    if index < 2 and game.echo_active():
+        mud_bells = preload("res://scripts/mud_bells.gd").new()
+        root.add_child(mud_bells)
+        mud_bells.setup(self)
     bell_walk = null
     if index < 2 and game.echo_active():
         bell_walk = preload("res://scripts/bell_walk.gd").new()
@@ -222,9 +228,13 @@ func tick(delta: float) -> void:
     if is_instance_valid(survey):
         var words: String = survey.caption(game.hero.position)
         if not words.is_empty(): hint.text = words
+    if is_instance_valid(mud_bells):
+        var bell_hint: String = mud_bells.tick(delta)
+        if not bell_hint.is_empty(): hint.text = bell_hint
     if pulse > 0: queue_redraw()
 
 func interact() -> bool:
+    if is_instance_valid(mud_bells) and mud_bells.interact(game.hero.position): return true
     if is_instance_valid(survey) and survey.interact(game.hero.position): return true
     if is_instance_valid(bell_walk) and bell_walk.interact(game.hero.position): return true
     if chapter == 2 and game.echo_active() and game.echoes.well_chart and game.hero.position.distance_to(Vector2(base_x, 0) + WELL_EXIT) < 34:

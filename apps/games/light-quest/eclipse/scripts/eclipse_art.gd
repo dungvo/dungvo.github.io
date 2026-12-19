@@ -81,7 +81,11 @@ static func actor_frames(is_kha: bool) -> SpriteFrames:
     else:
         for step in range(3):
             _add(result, "attack_%d" % (step + 1), AN_COMBO, Vector2i(256, 168), [step, step + 3], 12, false)
-            result.add_frame("attack_%d" % (step + 1), cell(HEROES, 0, HERO_CELL))
+            # Recover in the matching wide atlas cell before returning to idle.
+            # Keep the three-frame duration and avoid a 64px canvas-width jump.
+            var recovery := cell(HEROES, 0, HERO_CELL)
+            recovery.margin = Rect2(32, 0, 64, 0)
+            result.add_frame("attack_%d" % (step + 1), recovery)
     return result
 
 static func bell_sprite(index: int) -> AtlasTexture:
@@ -113,6 +117,10 @@ static func attach_enemy(enemy: CharacterBody2D) -> AnimatedSprite2D:
         for state in ["tell", "attack", "recover"]:
             var offset := {"tell":0, "attack":1, "recover":2}
             _add(result, state, MONSTER_ACTIONS, Vector2i(256, 192), [bank + offset[state]], 5, false)
+        # Match the wide action canvas while idle so the sprite anchor stays consistent.
+        var idle_pose := cell(CREATURES, frames[0], ENEMY_CELL)
+        idle_pose.margin = Rect2(32, 0, 64, 0)
+        result.set_frame("idle", 0, idle_pose)
     else:
         _add(result, "attack", CREATURES, ENEMY_CELL, [frames[1]], 5)
         _add(result, "tell", CREATURES, ENEMY_CELL, [frames[0]], 5)

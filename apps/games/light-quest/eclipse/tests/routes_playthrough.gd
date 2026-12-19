@@ -93,12 +93,13 @@ func _seed_shortcut() -> bool:
     print("ECLIPSE SEED PASS")
     return true
 
-func _leap(target_x: float, top: float, double: bool, moving := false) -> bool:
+func _leap(target_x: float, top: float, double: bool, moving := false, platform: PhysicsBody2D = null) -> bool:
     game._control_released("jump")
     await _frames(3)
     game._control_pressed("jump")
     var used_air := false
     for frame in range(125):
+        if platform: target_x = platform.global_position.x
         if moving: target_x = game.trials.routes.ferry.position.x + 30
         var distance: float = target_x - game.hero.position.x
         game.joystick.axis = Vector2(signf(distance) if absf(distance) > 5 else 0.0, 0)

@@ -9,7 +9,11 @@ const TINTS := [Color("#ffb867"),Color("#81e3dc"),Color("#a9b5ff")]
 const PAIRS := [3,5,6]
 const NAMES := ["Kiếm Rẽ Con Nước","Bàn Tay Giữ Bờ","Mưa Đèn Qua Bãi"]
 const TALES := ["Cha bổ mái chèo gãy xuống dòng xiết, chừa một lối cho ghe mẹ qua.","Dấu tay mẹ còn in trên mạn ghe. Đêm nước dâng, một mình mẹ ghì cả con thuyền.","Linh đếm đèn để ru Tín ngủ. Đến ngọn thứ năm, mưa lửa phủ kín bãi bồi."]
-const USES := ["Một nhát kiếm từ trời, 7 sát thương dọc cột sáng.","Chưởng ấn quét ngang, gây 5 sát thương và xóa đạn địch.","Năm đợt lửa dội qua màn chơi, 3 sát thương mỗi đợt trúng."]
+const USES := ["Một nhát kiếm từ trời, 7 sát thương dọc cột sáng.","Chưởng ấn quét ngang, gây 5 sát thương. Hỏa tức lóe ở nơi đạn địch bị đốt.","Năm đợt lửa dội qua màn chơi, 3 sát thương mỗi đợt trúng."]
+# Shared visual preset: no gameplay timing or damage dependencies.
+const RAIN_BLOOM := {"duration":0.34,"radius":78.0,"sparks":5,"rim":Color(0.85,0.90,1.0),"ember":Color(1,0.78,0.43)}
+const TIDE_BLOOM := {"duration":0.42,"radius":128.0,"sparks":8,"rim":Color(0.48,0.94,1.0),"ember":Color(0.66,0.96,1.0),"texture":0}
+const BREATH_BLOOM := {"duration":0.30,"radius":54.0,"sparks":4,"rim":Color(1,0.65,0.30),"ember":Color(1,0.86,0.53),"texture":2}
 const RECOVERY := [10.0,12.0,13.0]
 var dusk := Polygon2D.new()
 var game: Node2D
@@ -27,6 +31,7 @@ var probe_start := 0
 var probe_frames := 0
 var wave := 0
 var focus := Vector2.ZERO
+var breath_contacts := PackedVector2Array()
 var orientation := 1
 var cast_area := Rect2()
 var site := -1
@@ -78,6 +83,7 @@ func clear_scene() -> void:
     elapsed=-1
     region=-1
     site=-1
+    breath_contacts.clear()
     motes.clear()
     hide()
 
@@ -178,6 +184,7 @@ func cast() -> bool:
         nearest=gap.length()
         focus=foe.position
     focus.x=clampf(focus.x,cast_area.position.x+55,cast_area.end.x-55)
+    breath_contacts.clear()
     motes.clear()
     for i in 5:
         var offset: float=[0.0,-0.22,0.22,-0.40,0.40][i]*cast_area.size.x
@@ -189,13 +196,15 @@ func cast() -> bool:
     elapsed=0
     cooldown=RECOVERY[equipped]
     show()
-    game.sound.play_cue("cast",0.73)
+    game.sound.play_cue("cast",[1.14,0.73,0.89][equipped])
     game._say(NAMES[equipped],1.8)
     print("ECLIPSE WICK CAST ",equipped)
     return true
 
 func _strike(i: int) -> void:
     var at:=motes[i]
+    if game.trials.active and is_instance_valid(game.trials.routes.survey):
+        game.trials.routes.survey.wick_impact(equipped,at,cast_area)
     for foe in game.enemies.duplicate():
         if not is_instance_valid(foe) or foe.state=="dead" or not cast_area.has_point(foe.position): continue
         var gap: Vector2=foe.position-at
@@ -206,11 +215,15 @@ func _strike(i: int) -> void:
             game.sea.port.still_wake(cast_area,focus)
         for shot in game.bolts.duplicate():
             if is_instance_valid(shot) and not shot.friendly and cast_area.has_point(shot.position) and absf(shot.position.y-focus.y)<136:
+                if breath_contacts.size() < 4: breath_contacts.append(shot.position)
                 game.bolts.erase(shot)
                 shot.queue_free()
+        if not breath_contacts.is_empty():
+            game.sound.play_cue("dash",0.72)
+            game._say("Hỏa tức · Đã đốt luồng đạn",1.3)
     game.shake_time=maxf(game.shake_time,0.10 if i==0 else 0.045)
     game.emit_impact(at,TINTS[1 if equipped==0 else 0])
-    game.sound.play_cue("contact",0.68+0.08*i)
+    game.sound.play_cue("contact",[1.18,0.68,0.85][equipped]+0.08*i)
 
 func _stamp(i: int,at: Vector2,size: Vector2,angle: float,opacity: float) -> void:
     draw_set_transform(at,angle)
@@ -255,9 +268,23 @@ func _draw() -> void:
                     coils.append(pivot+Vector2(sin(u*TAU*1.5+elapsed*11+strand*PI)*29,(u-0.5)*h*0.68))
                 draw_polyline(coils,Color(TINTS[strand],1-pace),3,true)
         _stamp(0,pivot,Vector2(h*0.72,h*0.99),orientation*lerpf(0.64,0.025,ease(pace,2.4)),fade)
+        _draw_impact_bloom(tip,elapsed-impact_time(0),pace,0,TIDE_BLOOM)
     elif equipped==1:
         var x:=lerpf(focus.x-orientation*cast_area.size.x*0.48,focus.x+orientation*55,ease(pace,2.1))
         var center:=Vector2(x,focus.y-h*0.21)
+        # Breath flares at the intercepted projectile rather than at the caster.
+        var age:=clampf((elapsed-0.44)/0.34,0,1)
+        for point in breath_contacts:
+            var length:=18+44*age
+            var tip:=point+Vector2(orientation*length,-14*age)
+            var base:=point-Vector2(orientation*10,0)
+            draw_colored_polygon(PackedVector2Array([base+Vector2(0,-6),tip,base+Vector2(0,7)]),Color(1,0.46,0.21,1-age))
+            draw_line(base,tip,Color(1,0.86,0.53,1-age),2,true)
+            _draw_impact_bloom(point,elapsed-impact_time(0),1.0,0,BREATH_BLOOM)
+        # Streamers point back to the caster as the flame front advances.
+        for j in 4:
+            var plume := center+Vector2(-orientation*39,(j-1.5)*20)
+            draw_line(plume,plume+Vector2(-orientation*(42+pace*75),sin(elapsed*9+j)*13),Color(1,0.51,0.22,fade*0.7),3,true)
         for ring in 3:
             draw_arc(center,76+ring*26+pace*28,-2.4+elapsed,2.5+elapsed,50,Color(1,0.61,0.30,fade*0.43),2,true)
         _stamp(1,center,Vector2(h*0.79,h*0.79)*(0.45+0.55*pace),orientation*0.14,fade)
@@ -269,8 +296,62 @@ func _draw() -> void:
             var fall:=1-ease(drop,1.8)
             var opacity:=clampf(1.0-(elapsed-impact_time(i))/0.34,0,1)
             _stamp(2,end+Vector2(fall*165+32,-fall*h*0.86-75),Vector2(145,230),0.12,opacity)
+            # Preview the landing point before the falling texture obscures it.
+            var warning_age:=elapsed-impact_time(i)
+            if warning_age<0.0:
+                var warning:=smoothstep(0.0,1.0,drop)
+                var landing:=end+Vector2(0,20)
+                draw_set_transform(landing,0,Vector2(1,0.24))
+                draw_arc(Vector2.ZERO,112.0,0,TAU,48,Color(1,0.68,0.32,0.18+0.42*warning),2,true)
+                draw_set_transform(Vector2.ZERO)
+                _stamp(2,landing+Vector2(0,-12),Vector2(32,48),0.0,warning*0.65)
+            _draw_impact_bloom(end+Vector2(0,20),warning_age,drop,i,RAIN_BLOOM)
     if equipped!=2 and elapsed>=0.44:
         var swell:=(elapsed-0.44)/0.5
         draw_set_transform(focus+Vector2(0,20),0,Vector2(1,0.24))
-        draw_arc(Vector2.ZERO,34+swell*285,0,TAU,64,Color(1,0.79,0.48,fade*0.8),3,true)
+        var rim := Color(0.55,0.94,1,fade*0.85) if equipped==0 else Color(1,0.79,0.48,fade*0.8)
+        draw_arc(Vector2.ZERO,34+swell*285,0,TAU,40,rim,3,true)
+        if equipped==0:
+            draw_arc(Vector2.ZERO,24+swell*207,0.15,PI*0.98,22,rim,5,true)
         draw_set_transform(Vector2.ZERO)
+
+# A textured impact core and tapered embers give each wave a layered silhouette.
+# Presets can vary palette, lifetime, radius and particle count independently.
+func _draw_impact_bloom(ground: Vector2, age: float, charge: float, seed_index: int, preset: Dictionary) -> void:
+    var duration: float=maxf(0.01,float(preset["duration"]))
+    var radius: float=float(preset["radius"])
+    var rim: Color=preset["rim"]
+    var ember: Color=preset["ember"]
+    if age < 0.0:
+        draw_set_transform(ground,0,Vector2(1,0.24))
+        draw_arc(Vector2.ZERO,18+26*charge,0,TAU,28,Color(rim,0.55),2,true)
+        draw_set_transform(Vector2.ZERO)
+        return
+    if age >= duration: return
+    var bloom:=clampf(age/duration,0,1)
+    var fade:=1.0-bloom
+    var spread:=ease(bloom,0.55)
+    # Layer the existing painted atlas: broad afterglow behind a compact bright core.
+    var texture_index:=int(preset.get("texture",2))
+    var scale_factor:=clampf(radius/78.0,0.65,1.65)
+    var core:=ground+Vector2(0,-(28+20*bloom)*scale_factor)
+    _stamp(texture_index,core,Vector2(120,76)*scale_factor*(0.8+spread*0.7),0.0,fade*fade*0.22)
+    _stamp(texture_index,core,Vector2(80,100)*scale_factor*(0.7+spread*0.6),0.0,fade*0.65)
+    _stamp(texture_index,core+Vector2(0,12*scale_factor),Vector2(42,58)*scale_factor,0.0,fade*fade*0.48)
+    draw_set_transform(ground,0,Vector2(1,0.24))
+    draw_arc(Vector2.ZERO,18+radius*spread,0,TAU,32,Color(rim,fade*0.85),3,true)
+    draw_set_transform(Vector2.ZERO)
+    var count:=clampi(int(preset["sparks"]),1,12)
+    for spark in count:
+        var angle:=float(spark)*TAU/float(count)+float(seed_index)*0.7
+        var ray:=Vector2(cos(angle)*radius*0.67,-absf(sin(angle))*radius*0.62-radius*0.15)
+        var tip:=ground+ray*spread+Vector2(0,radius*0.23*bloom*bloom)
+        var tail:=tip-ray.normalized()*(7+12*fade)
+        var side:=ray.normalized().orthogonal()*2.5*fade
+        # A dim, wider wake and a hot tapered core follow the same ballistic path.
+        # Keep the outer wake short so overlapping impacts remain readable.
+        var wake_tail:=tail-ray.normalized()*radius*0.10*fade
+        draw_colored_polygon(PackedVector2Array([tip,tail+side*2.0,wake_tail,tail-side*2.0]),Color(ember,fade*0.24))
+        draw_colored_polygon(PackedVector2Array([tip,tail+side,tail-side]),Color(ember,fade*0.82))
+        var hot:=ember.lerp(Color.WHITE,0.65)
+        draw_colored_polygon(PackedVector2Array([tip,tip.lerp(tail,0.55)+side*0.35,tip.lerp(tail,0.55)-side*0.35]),Color(hot,fade*fade))

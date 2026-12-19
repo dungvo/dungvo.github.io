@@ -6,7 +6,7 @@ const NAMES := ["Làng Trăng", "Rừng Vọng", "Hầm Bóng", "Tháp Gió",
 const COLORS := ["#bd96df", "#9bc99e", "#ceb49b", "#8bbfdd",
     "#92cec3", "#b3a6e5", "#96b6df", "#9dbee8","#85caca","#eac88b"]
 const LOW_NAMES := [
-    ["Ngõ Làng", "Mái Tháp Chuông", "Trụ Ký Ức", "Sân Chuông Tàn", "Gác Gửi Thư", "Xưởng Chuông Treo"],
+    ["Ngõ Làng", "Mái Tháp Chuông", "Trụ Ký Ức", "Sân Chuông Tàn", "Gác Gửi Thư", "Xưởng Chuông Treo", "Buồng Chuông Bùn"],
     ["Bìa Rừng", "Lối Tán Rừng", "Trụ Tiếng Vọng", "Hang Lang Vương", "Chòi Đèn Tắt", "Giàn Phơi Mực"],
     ["Cửa Hầm", "Hành Lang Tinh Tú", "Trụ Ký Ức", "Điện Dệt Bóng", "Giếng Bản Đồ","Hang Ngấn Nước","Kho Bia Dòng Cũ"]
 ]
@@ -51,7 +51,7 @@ static func names(region: int) -> Array:
 static func bounds(region: int) -> Array:
     if region == 9: return [Rect2(6500,200,200,330),Rect2(6700,200,420,355),Rect2(7120,80,420,480),Rect2(7540,200,270,315),Rect2(7810,130,760,390),Rect2(8570,150,350,340)]
     if region == 8: return [Rect2(4000,206,370,294),Rect2(4370,373,540,127),Rect2(4440,150,470,223),Rect2(4910,150,345,350),Rect2(5255,140,450,474),Rect2(5705,140,795,365)]
-    if region == 0: return LOW_WORLD + [Rect2(246,-110,322,278), Rect2(925,-211,355,286)]
+    if region == 0: return LOW_WORLD + [Rect2(246,-110,322,278), Rect2(925,-211,355,286), Rect2(125,560,695,370)]
     if region == 1: return LOW_WORLD + [Rect2(448, 45, 261, 125), Rect2(947,-206,333,293)]
     if region == 2: return LOW_WORLD + [Rect2(490,477,180,145),Rect2(180,628,470,304),Rect2(650,628,390,304)]
     if region < 3: return LOW_WORLD
@@ -64,7 +64,7 @@ static func bounds(region: int) -> Array:
 static func boxes(region: int) -> Array:
     if region == 9: return [Rect2(16,170,79,55),Rect2(109,219,93,64),Rect2(207,72,83,101),Rect2(307,169,78,62),Rect2(393,113,95,78),Rect2(506,62,86,73)]
     if region == 8: return [Rect2(22,175,85,59),Rect2(130,164,95,65),Rect2(175,60,112,60),Rect2(261,160,90,70),Rect2(376,203,95,78),Rect2(478,115,106,78)]
-    if region == 0: return LOW_DRAW + [Rect2(45,58,129,65), Rect2(414,46,147,61)]
+    if region == 0: return LOW_DRAW + [Rect2(45,58,129,65), Rect2(414,46,147,61), Rect2(112,274,152,55)]
     if region == 1: return LOW_DRAW + [Rect2(49, 61, 133, 65), Rect2(414,46,147,61)]
     if region == 2: return LOW_DRAW + [Rect2(63,269,126,61),Rect2(223,279,144,49),Rect2(413,279,145,49)]
     if region < 3: return LOW_DRAW
@@ -113,7 +113,7 @@ static func project(region: int, room: int, local: Vector2, inline_label := fals
 static func links(region: int, era: int, repaired: bool) -> Array:
     if region < 3:
         var paths := [[0, 2, ""], [0, 1, "wind"], [1, 2, "seal"], [2, 3, "sigils"]]
-        if region == 0: paths.append([0, 4, "paw"])
+        if region == 0: paths.append_array([[0,4,"paw"],[0,6,""],[6,2,"shuttle"]])
         if region == 1: paths.append_array([[0, 4, "watch"], [4, 1, "watch"]])
         if region == 2: paths.append_array([[0, 4, "well"], [4, 2, "outlet"],[4,5,"outlet"],[5,6,""]])
         if region < 2: paths.append([1, 5, "rigging"])
@@ -134,7 +134,7 @@ static func links(region: int, era: int, repaired: bool) -> Array:
 
 # Cartographer's overview. IDs match the playable-area bounds above in every chapter.
 const WORLD_ROOMS := [
-    [Rect2(17,132,49,23), Rect2(76,100,58,20), Rect2(80,146,45,23), Rect2(141,136,46,26), Rect2(17,96,43,20), Rect2(140,72,48,19)],
+    [Rect2(17,132,49,23), Rect2(76,100,58,20), Rect2(80,146,45,23), Rect2(141,136,46,26), Rect2(17,96,43,20), Rect2(140,72,48,19),Rect2(55,174,46,18)],
     [Rect2(209,123,43,22), Rect2(250,69,58,21), Rect2(258,110,42,21), Rect2(322,102,44,27), Rect2(211,88,38,18), Rect2(320,42,49,19)],
     [Rect2(174,218,50,19), Rect2(239,190,51,20), Rect2(243,238,45,22), Rect2(318,237,48,30), Rect2(179,254,43,21),Rect2(233,267,41,17),Rect2(287,269,41,17)],
     [Rect2(410,183,53,22), Rect2(428,137,38,23), Rect2(400,91,45,23), Rect2(429,48,40,23),Rect2(382,216,46,19),Rect2(368,281,46,19)],

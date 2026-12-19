@@ -43,6 +43,26 @@ func _visit(who: String) -> bool:
     game._interact()
     game._interact()
     if not check("rubbing" in game.echoes.survey and game.atlas.visited(2,6) and game.echoes.cores==cores,"lower chamber has one rubbing and a chart mark"): return false
+    # Loadout fixture: three wicks obtained on the previous village/forest legs.
+    game.wicks.collected = 7
+    game.facing = -1
+    for art in [2,0,2]:
+        var had_channel: bool = "channel" in game.echoes.survey
+        if not check(game.wicks.weave(art) and game.wicks.cast(),"cast at the valve"): return false
+        await _frames(110)
+        if art==0 and not check("channel" in game.echoes.survey,"sword diverts the stream"): return false
+        if art==2 and not check(("steam" in game.echoes.survey)==had_channel,"fire needs diverted water"): return false
+        game.wicks.tick(14.0)
+    if not await _walk_to(base+1020): return false
+    await _frames(40)
+    if not await _walk_to(base+974): return false
+    game._interact()
+    if not check("thread" in game.echoes.survey,"collect the thread at the foot of the stone"): return false
+    game._interact()
+    game._interact()
+    if not check(not game.trials.routes.survey.below and game.hero.position.x==base+1180,"channel reaches the bank"): return false
+    game._interact()
+    if not check(game.trials.routes.survey.below,"return through the unlocked channel"): return false
     if not await _walk_to(base+226): return false
     game._interact()
     if not check(not game.trials.routes.survey.below and game.atlas.current_room()==4,"back through the rope"): return false
@@ -52,7 +72,7 @@ func _visit(who: String) -> bool:
     game = load("res://scenes/main.tscn").instantiate()
     game.save_file = slot
     root.add_child(game)
-    if not check("rubbing" in game.echoes.survey,"old region reward restored from disk"): return false
+    if not check("rubbing" in game.echoes.survey and "thread" in game.echoes.survey,"rubbing and channel restored from disk"): return false
     game.story_room = 5
     game.enter_journey(who)
     base = int(game.sky.origin)
