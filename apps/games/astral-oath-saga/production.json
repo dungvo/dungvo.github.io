@@ -4,8 +4,12 @@
     "needs": [],
     "goal": "Xuất Web 4.4.1 từ main, kiểm tra đường dẫn tài nguyên",
     "accept": "Bản thử vào được Cầu Tro, chọn quân, chờ, kết thúc lượt, AI trả lượt. Lưu log và video.",
-    "status": "ready",
-    "evidence": [],
+    "status": "done",
+    "evidence": [
+      "runtime/chapter-01/tests.txt",
+      "runtime/chapter-01/turn.mp4",
+      "runtime/chapter-01/session.json"
+    ],
     "next": ""
   },
   {

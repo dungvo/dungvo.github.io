@@ -1,0 +1,24 @@
+{
+  "card": "B1",
+  "base": "7f7b7b8ab38cfac41ed0e87e12a1680f2578f256",
+  "result": "e440d33250c07c9c5f745a568d75d138a88eb897",
+  "kind": "gameplay",
+  "before": "Battle 1.4 enters combat without dialogue or recruitment.",
+  "after": "Talk to Rin, choose whether to recruit, promote a LV2 hero with a single seal and save the ending.",
+  "steps": "See HANDOFF 1.5. Recorded opening through first enemy turn in runtime/chapter-01/turn.mp4.",
+  "engine": "Godot 4.4.1 49a5bc7b6, Chromium Linux",
+  "entry": "play/?v=1.5",
+  "effects": [
+    "Rin switches sides",
+    "Aren gains a job and stats"
+  ],
+  "test": "test_chapter.gd and Chromium three-turn escort, reload retains job and party.",
+  "regression": "11 headless suites passed including boss route, failure and retry. See tests.txt.",
+  "main_scene": true,
+  "runtime_pass": true,
+  "regression_pass": true,
+  "reviewed": true,
+  "old_media": "runtime/chapter-01/before.jpg",
+  "new_media": "runtime/chapter-01/camp.jpg",
+  "card_acceptance": "Bản thử vào được Cầu Tro, chọn quân, chờ, kết thúc lượt, AI trả lượt. Lưu log và video."
+}
