@@ -12,5 +12,5 @@ THINK: identify the question, assumptions, model, evidence, counterarguments, de
 
 CONTINUE / Tiếp: inspect active project and latest handoff; reconcile with current source; execute the next unfinished action, validate and update handoff. Ask only if material ambiguity remains. See workflows/SESSION-HANDOFF.md.
 
-SAVE / Lưu vào My Library: read library/README.md, classify the requested content, preserve permitted material, check duplication and source, write library/items.json with stable ID and verify commit if authorized. Do not update Brain rules or Selflo release automatically. Remind Private First.
+SAVE / Lưu vào My Library: read library/README.md, classify first using workflows/PRIVACY-CLASSIFICATION.md; default to verified private storage unless explicitly approved public. Only approved public records go to public library/items.json. Verify ID and commit if authorized; never fallback to public. Do not update Brain rules or Selflo release automatically. Remind Private First.
 FIND LIBRARY / Tìm lại: query library/items.json and return matching records and links. EDIT LIBRARY: update existing record by ID; preserve ID, review status and source.

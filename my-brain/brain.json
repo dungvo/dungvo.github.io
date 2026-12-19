@@ -1,5 +1,5 @@
 {
-  "version": "0.9.0",
+  "version": "0.9.1",
   "visibility": "public-safe",
   "entrypoint": "AGENTS.md",
   "retrieval_budget_tokens": 2000,
@@ -17,6 +17,16 @@
     "EDIT LIBRARY"
   ],
   "routes": [
+    {
+      "topics": [
+        "privacy",
+        "public",
+        "private",
+        "sharing",
+        "classification"
+      ],
+      "path": "workflows/PRIVACY-CLASSIFICATION.md"
+    },
     {
       "topics": [
         "data",
@@ -258,7 +268,7 @@
       "path": "library/README.md"
     }
   ],
-  "private_context": "external authorized storage only",
+  "private_context": "verified private storage only; no public fallback",
   "automatic_learning": false,
   "core_model": "core/cognitive-model.md",
   "default_read_order": [
@@ -269,5 +279,6 @@
     "instructions": "library/README.md",
     "independent_of_brain_rules": true,
     "auto_promote": false
-  }
+  },
+  "public_write_policy": "explicit permission to share the specific content"
 }

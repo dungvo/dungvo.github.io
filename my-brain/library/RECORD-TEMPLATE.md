@@ -11,4 +11,4 @@ Một mục nội dung trong items.json là object có:
 - verification: unverified | source_checked | not_applicable. source_checked không đồng nghĩa mọi nhận định đúng.
 - next_action: tùy chọn; không tự suy diễn ý định.
 - visibility: public-safe (cho kho hiện tại).
-Schema version 1: {"schema_version":1,"items":[]}. Không để dữ liệu mẫu như record thật. Kiểm tra ID duy nhất, enum, ngày, quyền chia sẻ, nguồn, nội dung và trùng lặp trước khi ghi. Khi người dùng yêu cầu lưu, giữ đúng ý/nội dung có quyền sử dụng; không tự xác nhận quan điểm hoặc đổi Brain. 
+Public records require explicit permission to share; if unclear, store in verified private storage only. Schema version 1: {"schema_version":1,"items":[]}. Không để dữ liệu mẫu như record thật. Kiểm tra ID duy nhất, enum, ngày, quyền chia sẻ, nguồn, nội dung và trùng lặp trước khi ghi. Khi người dùng yêu cầu lưu, giữ đúng ý/nội dung có quyền sử dụng; không tự xác nhận quan điểm hoặc đổi Brain. 
