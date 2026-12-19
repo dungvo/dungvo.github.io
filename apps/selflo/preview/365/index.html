@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><title>Selflo 365 · Góc đọc</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ed;color:#203f3b;font:16px/1.5 system-ui}main{max-width:490px;margin:auto;padding:18px 18px 40px}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+strong{font: bold 26px Georgia;letter-spacing:-1px}em{color:#a55937;font:italic 21px Georgia}
+button,input,select{font:inherit;color:inherit;border:0;background:white;border-radius:16px;padding:11px;cursor:pointer;min-height:44px}button:active{transform:scale(.98)}nav{margin:20px 0;background:#e6e9e0;padding:4px;border-radius:20px}nav button{flex:1;background:none;font-size:15px}nav .on{background:white;box-shadow:0 2px 6px #19353515}
+article,section{background:#fffdf7;border-radius:28px;overflow:hidden;text-align:center;box-shadow:0 10px 35px #4e483410}
+article{padding-bottom:24px}svg{width:100%;display:block}small,summary{font-size:14px;color:#526762}h1,h2{font:normal 26px/1.35 Georgia;margin:14px 16px}blockquote{font:24px/1.49 Georgia;margin:18px 24px}p{margin:14px 24px;text-align:left;font:19px/1.62 Georgia}
+.action{width:100%;background:#214d46;color:white;padding:16px;margin:18px 0 10px;border-radius:30px;font-weight:600}
+details{margin:18px 0}summary{cursor:pointer;text-align:center}label{display:flex;justify-content:space-between;align-items:center;margin:12px 0}
+section{padding:14px 10px}.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin:12px 0}.grid button{padding:0;background:none;position:relative}.grid .seen:after{content:'';position:absolute;width:5px;height:5px;background:#d78b57;border-radius:50%;bottom:4px;left:calc(50% - 2px)}.grid .active{background:#214d46;color:white}.entry{width:100%;display:flex;text-align:left;gap:12px;margin:8px 0}.entry small{padding-top:2px}footer{text-align:center}#note{color:#934120}h2{font-size:21px}button:hover{filter:brightness(.96)}
+
+body{font-family:ui-rounded,-apple-system,system-ui,sans-serif;background:#22443e}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(#0001,transparent,#173f3b20),url(dawn.png) center/cover;z-index:-1}
+main{max-width:510px;padding:0 22px max(24px,env(safe-area-inset-bottom))}
+article{box-shadow:none;background:none;padding:0;overflow:visible}
+.close{display:block;margin-left:auto;border-radius:50%;background:#0004;color:white;width:48px;height:48px;border:1px solid #fff6;font:26px/1 Arial}
+#view{padding-top:max(env(safe-area-inset-top),min(12svh,102px))}
+.leaf{margin:30px auto 10px;width:26px;height:26px;fill:#547b5c}
+.caption{color:#345f54;font-size:12px;font-weight:750;letter-spacing:2px}
+.date{font-size:20px;color:#46574b;margin-top:10px}
+blockquote{margin:44px auto 22px;font:italic 600 28px/1.28 Georgia,serif;color:#20231f;text-wrap:balance}
+.by{color:#35443f;font-size:17px;font-weight:500}
+.reactions{display:flex;gap:10px;margin:44px 0 14px}
+.reactions button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:#ffffff98;color:#3f4945;border:1px solid #ffffff90;min-height:54px;font-size:clamp(13px,3.7vw,15px);font-weight:600;padding:5px;border-radius:18px}
+.reactions svg{width:18px;fill:currentColor}
+.reactions button[aria-pressed=true]{background:#cf604e;color:white}
+.reactions button+button[aria-pressed=true]{background:#757667}
+.action{margin:0;min-height:58px;background:#365f50ee;border-radius:22px;font-size:17px;border:1px solid #ffffff50}
+nav,footer,.history #view,.story{background:#fffdf7ed;border-radius:22px}
+nav{margin:14px 0 10px}nav .on{background:#dce9dc}
+footer{padding:12px}details{margin:8px 0}footer small{font-size:12px}
+.history{padding-top:max(22px,env(safe-area-inset-top))}.history #view{padding:8px}
+.story{padding:16px 0;margin:18px auto}
+@media(max-height:730px){#view{padding-top:max(22px,env(safe-area-inset-top))}.leaf{margin-top:16px}blockquote,.reactions{margin-top:26px}}
+@media(min-width:560px){body:before{max-width:510px;margin:auto}}
+</style>
+<main><div id="view" aria-live="polite"></div>
+<nav><button id="read">Thông điệp</button><button id="past">Lịch đã mở</button></nav>
+<footer><button id="clock"></button><div id="note"></div><details id="settings"><summary>Thử ngày, giờ và sở thích</summary>
+<label>Ngày<input type="date" id="date" min="2000-01-01" max="2099-12-31"></label>
+<label>Giờ<input type="time" id="time"></label>
+<label>Ưu tiên<select id="taste"><option value="">Tự nhiên</option><option>Lời nhắn</option><option>Chuyện ngắn</option></select></label>
+<button id="year">Giao thừa 31/12</button> <button id="real">Giờ thực</button>
+<button class="action" id="apply">Mở theo lựa chọn</button>
+<button id="clear">Xóa lịch thử</button></details>
+<small>Bản thử · Nội dung mẫu · Lịch lưu trên trình duyệt</small></footer></main>
+<script src="app.js"></script></html>
