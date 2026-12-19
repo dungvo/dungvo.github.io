@@ -33,7 +33,17 @@ func _evict_event() -> void:
 
 func play(row: int, at: Vector2, direction: int, width: float, tilt := 0.0) -> void:
     if row < SWEEP or row > CAST or width <= 0.0: return
-    if events.size() >= (9 if small_screen else 16): _evict_event()
+    var budget := 9 if small_screen else 16
+    # Ambient effects must not displace essential feedback when all slots are critical.
+    if events.size() >= budget and (row == ASH or row == WIND):
+        var has_ambient := false
+        for event in events:
+            if event.row == ASH or event.row == WIND:
+                has_ambient = true
+                break
+        if not has_ambient: return
+    while events.size() >= budget:
+        _evict_event()
     events.append({"row":row, "at":at, "direction":direction, "width":width, "tilt":tilt, "age":0.0})
     queue_redraw()
 
