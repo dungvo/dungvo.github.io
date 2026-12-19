@@ -22,3 +22,6 @@ Mỗi phiên phát triển phải đọc [.agents/skills/aos-production/SKILL.md
 ## Quy tắc lịch phát triển game dùng chung
 
 Các phiên schedule áp dụng [GAME-SCHEDULE-PRINCIPLES.md](../GAME-SCHEDULE-PRINCIPLES.md) (GS-01–06) cùng Definition of Done riêng. Bắt đầu bằng thao tác công cụ và triển khai thật; khi bị chặn phải thử đường khác và công việc độc lập đủ điều kiện trong cùng phiên, nếu khả thi. Đọc source trước khi sửa, không hạ chuẩn nghiệm thu và không coi completed của lịch là ĐẠT PHIÊN. Không tạo lịch trùng.
+
+## Đường CI không cần máy chat
+Lịch dùng `.github/workflows/astral-oath-saga-ci.yml` (Godot 4.4.1, toàn bộ tests, Web export artifact, không deploy). Dùng GitHub connector đọc `/branches/main` và cố định SHA; nếu shell/engine thiếu, thực thi source qua create_branch + update_file/create_tree ngay trên `work/aos-sprint/<card>-<id>`. Kiểm tra diff, commit, mở draft PR; source push vào prefix này kích hoạt CI. Đọc workflow run theo SHA (event push), log, artifacts. Nếu CI đang chạy, giữ doing và handoff branch/run/SHA, lượt sau kiểm tra và sửa lỗi trước việc mới. Không sử dụng lại work/aos-production G1 cũ khi main mới đã G1 done. Không auto merge/deploy; chỉ đạt DoD khi thử game và có bằng chứng runtime thật. Nếu chưa có CI hoặc CI lỗi, không chỉ review: giữ source đã sửa an toàn hoặc patch có baseline.
