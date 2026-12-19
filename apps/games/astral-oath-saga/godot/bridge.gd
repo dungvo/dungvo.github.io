@@ -443,6 +443,10 @@ func pawn(u, p):
 	var top = -23 - abs(stride)
 	# Keep the planted foot at the ground anchor; lean into the next cell.
 	var lean = stride if active and sideways else 0
+	# Idle breathing is anchored at the feet; spent units stay still.
+	if not active and u.state != Turns.UnitState.SPENT:
+		var breath = int(round(sin(clock * 2.4 + p.x * .035) * .75))
+		top -= breath
 	if active:
 		# Alternate the planted foot, keeping the torso and cloak together.
 		for half in 2:
