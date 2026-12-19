@@ -37,10 +37,17 @@ func end():
 
 
 func restart():
-	scene.click(Vector2(320, 220))
+	while scene.lines:
+		scene.click(Vector2(170,320))
+	if scene.camp:
+		scene.click(Vector2(320,300))
+	else:
+		scene.click(Vector2(320, 220))
 	await process_frame
 	await process_frame
 	scene = current_scene
+	while scene.lines:
+		scene.click(Vector2(170,320))
 	await settle()
 	check(scene.game.round_number == 1 and scene.pending(), "retry")
 
@@ -50,6 +57,8 @@ func run():
 	await process_frame
 	await process_frame
 	scene = current_scene
+	while scene.lines:
+		scene.click(Vector2(170,320))
 	await settle()
 	check(scene.get_node("Ground").get_used_cells().size() == 126, "terrain")
 	await act("aren", 6, 3)

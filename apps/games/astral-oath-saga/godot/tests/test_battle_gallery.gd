@@ -14,6 +14,8 @@ func run():
 	await process_frame
 	await process_frame
 	scene = current_scene
+	while scene.lines:
+		scene.click(Vector2(170,320))
 	while scene.locked:
 		await process_frame
 	var original: Dictionary = scene.unit("aren")

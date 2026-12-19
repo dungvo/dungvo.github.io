@@ -14,6 +14,7 @@ const SKILLS := {
 	"starlight": {"name": "Tinh quang", "might": 3, "accuracy": 5, "crit": 0}
 }
 const PROFILES := {
+	"archer": ["hunter_bow", "war_bow", "aim"],
 	"aren": ["iron_sword", "silver_sword", "crescent"],
 	"lia": ["hunter_bow", "war_bow", "aim"],
 	"neri": ["ash_staff", "star_staff", "starlight"]
@@ -143,3 +144,24 @@ static func battle_passive(unit: Dictionary) -> String:
 	if unit.id == "lia":
 		return "lia"
 	return ""
+
+# PROPOSED, one shared seal for the rescue in chapter one.
+const CLASSES := {
+	"aren": ["Tinh Kiếm Sĩ", 3, 2, 5],
+	"lia": ["Ưng Kỵ", 3, 1, 4],
+	"neri": ["Tinh Sứ", 4, 1, 6],
+	"archer": ["Du Kích", 4, 1, 4]
+}
+
+static func promote(u: Dictionary) -> bool:
+	var p: Dictionary = u.get("progression", {})
+	if p.get("level", 0) < 2 or p.has("job") or not CLASSES.has(u.id):
+		return false
+	var job: Array = CLASSES[u.id]
+	p.job = job[0]
+	u.power += job[1]
+	u.def += job[2]
+	u.max_hp += job[3]
+	u.hp += job[3]
+	p.charges += 1
+	return true

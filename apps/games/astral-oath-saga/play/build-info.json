@@ -1,9 +1,8 @@
 {
-  "source_sha": "854e26d7c916c129babe999416e76dae6b3b18f9",
-  "source_pr": 159,
+  "base_sha": "7f7b7b8ab38cfac41ed0e87e12a1680f2578f256",
   "engine": "Godot 4.4.1",
-  "version": "Battle v1.3",
+  "version": "Bridge 1.5",
   "channel": "preview",
-  "verification": "Godot suites and Chromium smoke passed; physical iPhone not tested",
-  "shop": "rules only, not integrated"
+  "scope": "P01-M001 only. End-of-chapter record, no mid-mission resume.",
+  "verification": "Godot headless and Chromium Linux. Physical iPhone untested."
 }

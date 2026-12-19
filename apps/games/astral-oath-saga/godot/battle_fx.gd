@@ -48,6 +48,8 @@ static func skill_icon(c: Node2D, pos: Vector2, id: String, s: float) -> void:
 		star(c,pos,8*s,0.0,color)
 
 static func star(c: Node2D, p: Vector2, radius: float, angle: float, color: Color) -> void:
+	if radius < 0.5:
+		return
 	var points := PackedVector2Array()
 	for i in 10:
 		points.append(p + Vector2.RIGHT.rotated(angle + i*TAU/10)*radius*(1.0 if i%2==0 else .28))

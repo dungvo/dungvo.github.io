@@ -219,3 +219,40 @@ func _evaluate_mission(deadline: bool) -> void:
 static func _distance(a: Vector2i, b: Vector2i) -> int:
 	var delta := (a - b).abs()
 	return delta.x + delta.y
+
+var seals := 0
+
+func can_recruit() -> bool:
+	return _accepts_commands() and phase == PLAYER and _moving_unit == "" \
+		and _units.has("guard") and _units.guard.hp <= 0 and _units.has("archer") \
+		and _units.archer.hp > 0 and _units.archer.side == ENEMY \
+		and _units.has("aren") and _units.aren.hp > 0
+
+func recruit() -> bool:
+	if not can_recruit():
+		return false
+	var bow: Dictionary = _units.archer
+	bow.side = PLAYER
+	bow.erase("loot_id")
+	bow.state = UnitState.READY
+	Progress.initialize(bow)
+	Progress.award(_units.aren, 100)
+	seals += 1
+	return true
+
+func promote(id: String) -> bool:
+	if seals < 1 or phase != PLAYER or not _can_act(id) or not Progress.promote(_units[id]):
+		return false
+	seals -= 1
+	return true
+
+func chapter_record() -> Dictionary:
+	if not can_advance():
+		return {}
+	var team := {}
+	for id in _units:
+		var u: Dictionary = _units[id]
+		if u.side == PLAYER:
+			team[id] = u.duplicate(true)
+	return {"version": 1, "objective": _result.objective_id, "team": team,
+		"round": round_number, "gold": _gold, "seals": seals, "next": "P01-M002"}
