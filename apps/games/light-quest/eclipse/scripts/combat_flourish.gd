@@ -23,9 +23,17 @@ static func sample_preset(row: int, progress: float) -> Vector2:
 var events: Array[Dictionary] = []
 var small_screen := false
 
+# Reserve the newest combat feedback when the mobile budget is full.
+func _evict_event() -> void:
+    for i in range(events.size()):
+        if events[i].row == ASH or events[i].row == WIND:
+            events.remove_at(i)
+            return
+    events.pop_front()
+
 func play(row: int, at: Vector2, direction: int, width: float, tilt := 0.0) -> void:
     if row < SWEEP or row > CAST or width <= 0.0: return
-    if events.size() >= (9 if small_screen else 16): events.pop_front()
+    if events.size() >= (9 if small_screen else 16): _evict_event()
     events.append({"row":row, "at":at, "direction":direction, "width":width, "tilt":tilt, "age":0.0})
     queue_redraw()
 
@@ -73,7 +81,9 @@ func _draw() -> void:
         # Source-over blending dims overlapping painted frames at mid-transition.
         # Keep the outgoing frame underneath until the incoming frame covers it.
         var outgoing_alpha := fade * (1.0 - blend) / maxf(0.001, 1.0 - fade * blend)
-        draw_texture_rect_region(SHEET, rect, Rect2(Vector2(index,row)*cell,cell), Color(Color.WHITE, outgoing_alpha))
+        # Avoid a redundant draw when the outgoing frame is fully transparent.
+        if outgoing_alpha > 0.001:
+            draw_texture_rect_region(SHEET, rect, Rect2(Vector2(index,row)*cell,cell), Color(Color.WHITE, outgoing_alpha))
         if blend > 0 and index < 3:
             draw_texture_rect_region(SHEET, rect, Rect2(Vector2(index+1,row)*cell,cell), Color(Color.WHITE, fade*blend))
     draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
