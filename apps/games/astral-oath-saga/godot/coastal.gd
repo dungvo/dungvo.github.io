@@ -319,7 +319,7 @@ func build_terrain():
 	atlas.convert(Image.FORMAT_RGB8)
 	var grass_patches := [Vector2i(65,39),Vector2i(105,121),Vector2i(265,124),Vector2i(299,218),Vector2i(115,217),Vector2i(255,36)]
 	var forest_patches := [Vector2i(0,0),Vector2i(352,0),Vector2i(0,256),Vector2i(416,256)]
-	var palette={"sea":Color("397d89"),"sand":Color("d7bc80"),"road":Color("bca77c"),"grass":Color("729053"),"forest":Color("4e7248"),"river":Color("397d89")}
+	var palette={"sea":Color("397d89"),"sand":Color("d7bc80"),"road":Color("bca77c"),"grass":Color("729053"),"forest":Color("4e7248"),"river":Color("397d89"),"bridge":Color("a98358")}
 	for y in Data.SIZE.y:
 		for x in Data.SIZE.x:
 			var c:=Vector2i(x,y)
@@ -337,13 +337,19 @@ func build_terrain():
 				img.blit_rect(atlas,Rect2i(forest_patches[rng.randi_range(0,forest_patches.size()-1)],Vector2i(32,32)),o)
 				continue
 			if k=="river":
-				img.blit_rect(atlas,Rect2i(204,35+int(y%3)*32,32,32),o)
+				img.blit_rect(atlas,Rect2i(204,[36,132,228][y%3],32,32),o)
+			if k=="bridge":
+				img.blit_rect(atlas,Rect2i(204,96,32,32),o)
 			if k=="road":
 				# Feather the broad village lanes with textured verge.
 				for yy in range(32):
 					for xx in range(32):
-						var edge := mini(mini(xx,31-xx),mini(yy,31-yy))
-						if edge<3 and rng.randf()<.32:
+						var verge:=false
+						if xx<3 and Data.kind(c+Vector2i.LEFT) in ["grass","forest"]: verge=true
+						if xx>28 and Data.kind(c+Vector2i.RIGHT) in ["grass","forest"]: verge=true
+						if yy<3 and Data.kind(c+Vector2i.UP) in ["grass","forest"]: verge=true
+						if yy>28 and Data.kind(c+Vector2i.DOWN) in ["grass","forest"]: verge=true
+						if verge and rng.randf()<.45:
 							img.set_pixelv(o+Vector2i(xx,yy),atlas.get_pixelv(Vector2i(65+xx,39+yy)))
 			if k=="sand":
 				img.fill_rect(Rect2i(o,Vector2i(2,32)),Color("e6dac0"))

@@ -14,9 +14,9 @@ static func kind(c: Vector2i) -> String:
 		return "sea"
 	if c.x == shore(c.y):
 		return "sand"
-	if c.x == 33 and not c.y in [8,9,15,16,23]:
-		return "river"
-	if c.y in [13,14,15,16] or c.x in [9,13,15,19,24,30]:
+	if c.x == 33:
+		return "bridge" if c.y in [8,9,15,16,23] else "river"
+	if c.y in [14,15] or (c.y in [13,16] and c.x<20) or (c.x in [9,13,15,19,24,30] and c.y in range(9,21)):
 		return "road"
 	if c.x > 20 and (c.x * 7 + c.y * 11) % 13 < 4 or c.y < 7 or c.y > 24:
 		return "forest"
