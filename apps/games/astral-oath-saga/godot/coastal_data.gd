@@ -28,12 +28,23 @@ static func units(rows: Array, side: String) -> Dictionary:
 	var out := {}
 	for r in rows:
 		var u := {"id":r[0],"name":r[1],"class":r[2],"side":side,"cell":Vector2i(r[3],r[4]),"hp":r[5],"max_hp":r[5],"move":r[6],"power":r[7],"def":r[8],"res":2,"min_range":r[9],"max_range":r[10],"uses":50,"accuracy":97 if side=="player" else 76,"skill":6,"speed":4,"luck":4,"crit":0,"magic":r[2]=="Pháp sư"}
+		u.magic = u.id in read().magic
+		u.flying = u.id in read().flying
+		u.boss = u.id in boss_ids()
+		if u.boss: u.res = 5 if u.id != "golem" else 1
+		if u.id == "kiet":
+			u.crit = 11
+			u.speed = 10
 		if side=="player":
+			u.loadout = "bay_"+u.id if Progression.PROFILES.has("bay_"+u.id) else u.id
 			Progression.initialize(u)
 			var p: Dictionary = u.progression
-			p.weapons.erase(Progression.PROFILES[u.id][1])
+			p.weapons.erase(Progression.PROFILES[u.loadout][1])
+			if u.id == "sol": p.salves=3
+			p.tonic=0
+			p.manual=0
 		else:
-			u["loot_id"]="guard"
+			u["loot_id"]="boss" if u.boss else "sentinel"
 		out[r[0]]=u
 	return out
 const Progression = preload("res://progression.gd")
@@ -49,3 +60,14 @@ static func monster_ids() -> Array:
 	return ["shade01","shade02","shade03"]
 static func pursuer_ids() -> Array:
 	return ["hunter01","hunter02"]
+
+static func reserves() -> Dictionary:
+	return units(read().reserve,"player")
+
+static func boss_ids() -> Array:
+	return read().rescue_bosses.map(func(r): return r[0])+read().village_bosses.map(func(r): return r[0])
+
+static func wave(rescue: bool) -> Dictionary:
+	var result := units(read().rescue_bosses if rescue else read().village_bosses,"enemy")
+	if rescue: result.merge(pursuers())
+	return result

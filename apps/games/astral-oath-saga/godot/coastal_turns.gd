@@ -10,14 +10,11 @@ func _init(seed_value: int = 41):
 func _evaluate_mission(_deadline: bool) -> void:
 	var alive: bool = _units.get("aren", {}).get("hp", 0) > 0
 	var clear := true
-	for id in DATA.monster_ids():
-		clear = clear and int(_units.get(id, {}).get("hp", 0)) == 0
-	var finished := clear and branch == "declined"
-	if branch == "rescue":
-		var safe := true
-		for id in DATA.pursuer_ids():
-			safe = safe and int(_units.get(id, {}).get("hp", 0)) == 0
-		finished = clear and rescued and safe
+	for u in _units.values():
+		if u.side==ENEMY and u.hp>0:
+			clear=false
+			break
+	var finished := clear and (branch=="declined" or (branch=="rescue" and rescued))
 	_result = Gate.resolve(false, finished, alive, not alive, false)
 
 func end_phase(expected_side: String) -> bool:
@@ -31,11 +28,12 @@ func choose_rescue(accept: bool) -> bool:
 	if branch != "offered" or phase != PLAYER or not _accepts_commands():
 		return false
 	branch = "rescue" if accept else "declined"
-	if accept:
-		for id in DATA.pursuers():
-			_units[id] = DATA.pursuers()[id]
-			_units[id].cell = free_cell(_units[id].cell, id)
-			_units[id].state = UnitState.READY
+	var wave := DATA.wave(accept)
+	for id in wave:
+		var enemy: Dictionary = wave[id]
+		enemy.cell = free_cell(enemy.cell,id)
+		enemy.state = UnitState.READY
+		_units[id] = enemy
 	_evaluate_mission(false)
 	return true
 
@@ -68,8 +66,10 @@ func visit(id: String) -> Dictionary:
 	var u: Dictionary = _units[id]
 	var p: Dictionary = u.progression
 	p.salves += int(home.get("salves", 0))
+	for key in ["tonic","manual"]:
+		p[key] = int(p.get(key,0)) + int(home.get(key,0))
 	if home.get("weapon", false):
-		var profile: Array = Progress.PROFILES[id]
+		var profile: Array = Progress.PROFILES[u.get("loadout",id)]
 		p.weapons[profile[1]] = int(p.weapons.get(profile[1], 0)) + 8
 	u.hp = mini(u.max_hp, u.hp + int(home.get("heal",0)))
 	_gold += int(home.get("gold",0))
@@ -113,3 +113,48 @@ func free_cell(origin: Vector2i, except: String) -> Vector2i:
 				if not occupied:
 					return c
 	return origin
+
+func recruit_id() -> String:
+	for row in DATA.read().reserve:
+		if _units.has(row[0]): return row[0]
+	return ""
+
+func enlist(id: String) -> bool:
+	if phase!=PLAYER or not _accepts_commands() or _moving_unit!="" or branch=="offered" or recruit_id()!="":
+		return false
+	var roster := DATA.reserves()
+	if not roster.has(id): return false
+	var ally: Dictionary = roster[id]
+	ally.cell = free_cell(ally.cell,id)
+	ally.state = UnitState.READY
+	_units[id] = ally
+	return true
+
+func use_supply(id: String, key: String) -> bool:
+	if phase!=PLAYER or not _can_act(id) or key not in ["tonic","manual"]: return false
+	var u: Dictionary = _units[id]
+	var p: Dictionary = u.progression
+	if p.get(key,0)<=0: return false
+	if key=="tonic":
+		if p.charges>=2: return false
+		p.charges+=1
+	else:
+		if p.level>=Progress.LEVEL_CAP: return false
+		Progress.award(u,40)
+	p[key]-=1
+	return wait_unit(id)
+
+func movement(id: String) -> Dictionary:
+	if not _units.get(id,{}).get("flying",false):
+		return super.movement(id)
+	if not _can_act(id) or _units[id].state != UnitState.READY: return {}
+	var allies := {}
+	var enemies := {}
+	for u in _units.values():
+		if u.hp<=0: continue
+		if u.side==phase: allies[u.cell]=true
+		else: enemies[u.cell]=true
+	var costs := _terrain.duplicate()
+	for cell in costs:
+		if costs[cell]>1: costs[cell]=1
+	return Grid.movement(_size,_units[id].cell,_units[id].move,costs,allies,enemies)

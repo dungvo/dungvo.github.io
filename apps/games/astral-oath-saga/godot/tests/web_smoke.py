@@ -104,6 +104,16 @@ def play(browser, url, prefix=""):
         page.wait_for_timeout(650)
         loaded=shot("loaded")
         assert color_at(loaded,188,216)!=c, f"{name}: restore did not dismiss menu"
+        tap(611,25)
+        tap(235,257)
+        roster=shot("roster")
+        gold=color_at(roster,248,303)
+        assert gold[0]>165 and gold[0]>gold[2]+45, f"{name}: recruit button missing {gold}"
+        tap(180,301)
+        shot("hammer")
+        tap(316,302)
+        party=shot("joined")
+        assert color_at(party,248,303)!=gold, f"{name}: recruitment did not commit"
         assert not errors, errors
         print(name,"PASS",flush=True)
         ctx.close()

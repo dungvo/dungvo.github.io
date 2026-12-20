@@ -1,5 +1,6 @@
 extends RefCounted
 ## Logical coordinates match the 640x360 board. Text renders at canvas resolution.
+const Atlas=preload("res://harbor_art.gd")
 const FACES = preload("res://character_art.gd")
 const CAST = preload("res://assets/harbor_cast.webp")
 const AMBER := Color("ffd985")
@@ -64,7 +65,9 @@ func button(r:Rect2, title:String, key:String,hot:=false):
 func portrait(rect:Rect2,id:String):
 	canvas.draw_rect(rect.grow(1.5),COPPER)
 	canvas.draw_rect(rect,Color("172442"))
-	if NPC.has(id):
+	if Atlas.has(id):
+		Atlas.frame(canvas,id,0,Vector2(rect.get_center().x,rect.end.y),rect.size.y*.89)
+	elif NPC.has(id):
 		canvas.draw_texture_rect_region(CAST,rect,Rect2(NPC[id]*512+45,47,422,422))
 	elif id.begins_with("shade"):
 		canvas.draw_texture_rect_region(CAST,rect,Rect2(45,565,430,430))
@@ -84,12 +87,12 @@ func talk(line:String):
 	if not line.contains(":"):
 		who="Rương gỗ"
 		content=line
-	var have:=SPEAKER.has(who) or NPC.has(who)
+	var have:=SPEAKER.has(who) or NPC.has(who) or who=="Maerin"
 	var offset:=112 if have else 36
 	var box:=Rect2(14,251,612,98)
 	frame(box,AMBER)
 	if have:
-		portrait(Rect2(26,262,75,75),SPEAKER.get(who,who))
+		portrait(Rect2(26,262,75,75),"maerin" if who=="Maerin" else SPEAKER.get(who,who))
 	text(offset,275,who,17,AMBER)
 	text(440,274,"Chạm để tiếp tục",13,JADE,162,HORIZONTAL_ALIGNMENT_RIGHT)
 	canvas.draw_line(Vector2(offset,282),Vector2(606,282),Color("8d835c"),1)
@@ -100,13 +103,14 @@ func talk(line:String):
 func header():
 	var g=canvas.game
 	var remaining:=0
-	for id in canvas.Data.monster_ids():
-		remaining+=int(g.unit_snapshot(id).hp>0)
-	var goal:="Hạ sói   %d/3"%(3-remaining)
+	for id in g.ids():
+		var u:Dictionary=g.unit_snapshot(id)
+		if u.side=="enemy" and u.hp>0: remaining+=1
+	var goal:="Hạ quái   %d/3"%(3-remaining)
 	if remaining==0: goal="Thăm làng đến lượt 5"
-	if g.branch=="rescue":
-		goal="Cứu người ở phía đông" if not g.rescued else "Hạ quân truy đuổi"
-		if g.rescued and remaining>0: goal="Dẹp sạch quân địch"
+	if g.branch in ["declined","rescue"]:
+		goal="Còn %d địch"%remaining
+		if g.branch=="rescue" and not g.rescued: goal="Cứu người phía đông"
 	if g.branch=="offered": goal="Tiếng kêu cứu"
 	frame(Rect2(9,8,343,35))
 	diamond(Vector2(25,25),8,COPPER)
@@ -169,13 +173,42 @@ func menu():
 	frame(Rect2(151,55,338,252),AMBER)
 	text(175,87,"Hành trình",20,AMBER)
 	text(353,85,"%d vàng"%canvas.game.gold(),15)
-	text(175,115,"Bảo vệ Aren và dân làng.",15)
+	text(175,115,"Boss dưới nửa HP được +3 Công.",14)
 	text(175,139,"Dừng ở cửa có dấu vàng để thăm nhà.",14,MIST)
 	text(175,161,"Chạm lại ô đang đứng để ra lệnh.",14,MIST)
 	button(Rect2(174,182,140,43),"Lưu trận","save",true)
 	if FileAccess.file_exists(canvas.SAVE): button(Rect2(325,182,140,43),"Tải lại","load")
 	else: center(Rect2(323,182,141,43),"Chưa có bản lưu",13,MIST)
-	button(Rect2(174,238,291,44),"Quay lại","cancel")
+	button(Rect2(174,238,140,44),"Tiếp viện","roster")
+	button(Rect2(325,238,140,44),"Quay lại","cancel")
+
+func roster():
+	var rows: Array=canvas.reserve.values()
+	var pos:int=canvas.recruit_index
+	var u:Dictionary=rows[pos]
+	var p:Dictionary=u.progression
+	var t:=fmod(float(canvas.clock),2.4)
+	var pose:=int(t*9)%2 if t<1.25 else (2 if t<1.75 else (3 if t<2.13 else 0))
+	frame(Rect2(39,49,562,302),AMBER)
+	text(58,80,"Đồng minh ở bến",19,AMBER)
+	text(503,80,"%d / %d"%[pos+1,rows.size()],16)
+	var extra:float=24*(smoothstep(1.69,1.86,t)-smoothstep(2.02,2.37,t))
+	var bob:=absf(sin(t*9*PI))*4 if t<1.25 else 0.0
+	if u.flying: bob+=7+sin(t*6)*6
+	canvas.shadow(Vector2(150,247),52,Color("766b55"))
+	Atlas.frame(canvas,u.id,pose,Vector2(144+extra,249-bob),142)
+	text(260,112,u.name+"  ·  "+u["class"],19,AMBER)
+	text(260,137,"HP %d   Công %d   Thủ %d   Đi %d"%[u.hp,u.power,u.def,u.move],14)
+	text(260,162,canvas.Data.read().traits[u.id],14,JADE)
+	Atlas.item(canvas,p.equipped,Rect2(258,175,43,43))
+	text(312,193,canvas.Progress.WEAPONS[p.equipped].name,14)
+	text(312,214,canvas.Progress.SKILLS[p.skill].name+"  ·  Tầm %d–%d"%[u.min_range,u.max_range],14,MIST)
+	var ally:String=canvas.game.recruit_id()
+	text(260,245,"Chọn một người cho trận này." if ally=="" else canvas.reserve[ally].name+" đã gia nhập đội.",14,AMBER)
+	button(Rect2(58,280,78,48),"Trước","previous")
+	button(Rect2(143,280,78,48),"Sau","next")
+	if ally=="": button(Rect2(233,280,193,48),"Mời "+u.name,"enlist",true)
+	button(Rect2(437,280,141,48),"Quay lại","cancel")
 
 func actions(u:Dictionary):
 	var acts: Array=[]
@@ -191,21 +224,28 @@ func actions(u:Dictionary):
 
 func inventory(u:Dictionary):
 	var p:Dictionary=u.progression
-	frame(Rect2(132,36,376,281),AMBER)
-	portrait(Rect2(149,52,47,47),u.id)
-	text(210,69,"%s   •   %s"%[u.name,p.get("job",u["class"])],16,AMBER)
-	text(210,92,"Công %d     Thủ %d     Kháng %d"%[u.power+u.might,u.def,u.res],13)
+	frame(Rect2(79,47,482,302),AMBER)
+	portrait(Rect2(95,58,48,48),u.id)
+	text(156,77,"%s   ·   %s"%[u.name,p.get("job",u["class"])],16,AMBER)
+	text(156,99,"Công %d    Thủ %d    Kháng %d    Đi %d"%[u.power+u.might,u.def,u.res,u.move],13)
 	var i:=0
 	for key in p.weapons:
 		var item:String=canvas.Progress.WEAPONS[key].name
-		button(Rect2(149,110+i*41,342,37),"%s    ·    %d lượt%s"%[item,p.weapons[key],"    •    Đang cầm" if p.equipped==key else ""],"equip:"+key,p.equipped==key)
+		Atlas.item(canvas,key,Rect2(99,115+i*43,39,39))
+		button(Rect2(151,114+i*43,391,40),"%s  ·  %d lượt%s"%[item,p.weapons[key],"   •   Đang cầm" if p.equipped==key else ""],"equip:"+key,p.equipped==key)
 		i+=1
-	var heal:int=canvas.Progress.heal_amount(u)
-	if p.salves>0 and u.hp<u.max_hp:
-		button(Rect2(149,193,342,39),"Dùng thuốc ×%d   •   Hồi %d HP"%[p.salves,heal],"heal")
-	else: text(154,216,"Thuốc ×%d    •    %s"%[p.salves,"Đầy HP" if u.hp==u.max_hp else "Đã hết"],14,MIST)
-	text(149,254,"%s   ×%d"%[canvas.Progress.SKILLS[p.skill].name,p.charges],14,JADE)
-	button(Rect2(343,258,147,43),"Quay lại","cancel")
+	var counts: Array=[p.salves,p.get("tonic",0),p.get("manual",0)]
+	var can_use: Array=[u.hp<u.max_hp,p.charges<2,p.level<canvas.Progress.LEVEL_CAP]
+	for j in 3:
+		var x:=96+j*150
+		var label: String=["Hồi %d HP"%canvas.Progress.heal_amount(u),"+1 kỹ năng","+40 EXP"][j]
+		Atlas.item(canvas,["salve","tonic","manual"][j],Rect2(x+49,201,36,36))
+		var r:=Rect2(x,237,143,42)
+		var title:=label+" ×%d"%counts[j]
+		if counts[j]>0 and can_use[j]: button(r,title,["heal","tonic","manual"][j])
+		else: center(r,title,13,MIST)
+	text(96,314,"%s   ×%d"%[canvas.Progress.SKILLS[p.skill].name,p.charges],14,JADE)
+	button(Rect2(389,289,151,44),"Quay lại","cancel")
 
 func forecast(u:Dictionary):
 	var f:Dictionary=canvas.game.forecast(u.id,canvas.target,canvas.skill)
@@ -230,9 +270,6 @@ func forecast(u:Dictionary):
 func draw():
 	header()
 	var g=canvas.game
-	if not canvas.battle.is_empty():
-		canvas.draw_duel()
-		return
 	if canvas.locked: return
 	if g.mission_result().mission_result!="pending":
 		var win:bool=g.can_advance()
@@ -248,11 +285,12 @@ func draw():
 	elif g.branch=="offered":
 		frame(Rect2(86,184,468,159),AMBER)
 		text(109,215,"Hai người lạ ở lối mòn",19,AMBER)
-		text(109,241,"Cô gái đã kiệt sức. Nếu rời làng, ta phải đối đầu",15)
-		text(109,262,"với những kẻ đang đuổi theo họ.",15)
+		text(109,241,"Đi cứu sẽ gặp Phi long và Tam Xà bên cầu.",15)
+		text(109,262,"Ở lại để chặn Thạch vệ và Kỵ sĩ sương.",15)
 		button(Rect2(108,282,204,44),"Đi giải cứu","accept",true)
 		button(Rect2(328,282,204,44),"Ở lại làng","decline")
 	elif canvas.mode=="menu": menu()
+	elif canvas.mode=="roster": roster()
 	elif canvas.mode=="select": party()
 	else:
 		var u:Dictionary=g.unit_snapshot(canvas.selected)

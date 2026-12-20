@@ -5,7 +5,13 @@ const Characters = preload("res://character_art.gd")
 const LANDSCAPE = preload("res://assets/bensuong.webp")
 const Presentation = preload("res://harbor_ui.gd")
 const CAST = Presentation.CAST
+const Atlas = preload("res://harbor_art.gd")
+const Duel = preload("res://harbor_duel.gd")
 var hud: Presentation
+var recruit_index:=0
+var reserve := Data.reserves()
+var playback: Tween
+var skip_exchange:=false
 var notice_time:=0.0
 const Progress = preload("res://progression.gd")
 const Grid = preload("res://tactical_grid.gd")
@@ -139,6 +145,10 @@ func _end_pointer(pos: Vector2, canceled: bool):
 
 func _unhandled_input(event):
 	if locked:
+		if not battle.is_empty() and (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:
+			if Rect2(496,291,144,69).has_point(event.position):
+				skip_exchange=true
+				if playback: playback.set_speed_scale(30.0)
 		_release_pointer()
 		return
 	if event is InputEventScreenTouch:
@@ -225,6 +235,9 @@ func move_to(c: Vector2i):
 	mode="action"
 	notice="Chọn hành động."
 func cancel():
+	if mode=="roster":
+		mode="select"
+		return
 	if mode=="menu":
 		mode="select"
 		return
@@ -252,6 +265,23 @@ func command(action: String):
 	if locked: return
 	match action:
 		"menu": mode="menu"
+		"roster":
+			recruit_index=0
+			mode="roster"
+		"previous","next":
+			recruit_index=posmod(recruit_index+(1 if action=="next" else -1),reserve.size())
+		"enlist":
+			var ally: String=reserve.keys()[recruit_index]
+			if mode=="roster" and game.enlist(ally):
+				mode="select"
+				focus(game.unit_snapshot(ally).cell)
+				notice=reserve[ally].name+" đã tới bến!"
+				notice_time=clock+3
+		"tonic","manual":
+			if game.use_supply(selected,action):
+				notice="+1 lượt kỹ năng" if action=="tonic" else "+40 EXP"
+				notice_time=clock+3
+				clear_selection()
 		"end": enemy_turn()
 		"cancel": cancel()
 		"wait":
@@ -263,7 +293,7 @@ func command(action: String):
 				clear_selection()
 		"rescue":
 			if game.rescue(selected):
-				lines=["Hai người: Cảm ơn! Chúng tôi sẽ cùng các bạn chống lại họ."]
+				lines=["Maerin: Ta là Maerin. Ilyra và ta sẽ chiến đấu cùng các bạn!"]
 				clear_selection()
 		"attack","skill":
 			skill=game.unit_snapshot(selected).progression.skill if action=="skill" else ""
@@ -277,8 +307,10 @@ func command(action: String):
 			game.choose_rescue(action=="accept")
 			if action=="accept":
 				focus(Vector2i(24,14))
-				lines=["Aren: Không thể bỏ mặc họ. Hãy tiếp cận hai người ở đường phía đông!"]
-			else: lines=["Lia: Chúng ta sẽ ở lại bảo vệ làng."]
+				lines=["Aren: Đến cạnh họ để cứu. Coi chừng xạ thủ và hai quái thú sau cầu!"]
+			else:
+				focus(game.unit_snapshot("golem").cell)
+				lines=["Lia: Thạch vệ và Kỵ sĩ sương đang tràn vào làng. Đừng để chúng hợp sức!"]
 		"retry": reset()
 		"save":
 			if mode=="menu": mode="select"
@@ -317,18 +349,24 @@ func load_game():
 			notice="Đã tải hành trình."
 			notice_time=clock+2.6
 func perform_attack(a: String,b: String,s: String):
+	var ua:=game.unit_snapshot(a)
+	var ub:=game.unit_snapshot(b)
 	var exchange:=game.attack(a,b,s)
 	if exchange.is_empty(): return
 	locked=true
 	clear_selection()
 	focus(game.unit_snapshot(b).cell)
+	var pair: Array=[ua,ub] if ua.side=="player" else [ub,ua]
+	skip_exchange=false
 	for ev in exchange.events:
-		var src:=a if ev.side=="attacker" else b
-		var dst:=b if ev.side=="attacker" else a
-		battle={"src":src,"dst":dst,"hit":ev.hit,"damage":ev.damage,"beat":0.0,"hp":ev.target_hp}
-		var tw:=create_tween()
-		tw.tween_method(func(v): battle.beat=v,0.0,1.0,.65)
-		await tw.finished
+		var idx:=0 if (a if ev.side=="attacker" else b)==pair[0].id else 1
+		battle={"pair":pair,"event":ev,"index":idx,"beat":0.0,"distance":dist(ua.cell,ub.cell),"bridge":maxi(ua.cell.x,ub.cell.x)>=24}
+		playback=create_tween()
+		if skip_exchange: playback.set_speed_scale(30.0)
+		playback.tween_method(func(v): battle.beat=v,0.0,1.0,1.55 if ev.skill_id!="" or pair[idx].get("boss",false) else 1.18)
+		await playback.finished
+		pair[1-idx].hp=ev.target_hp
+	playback=null
 	battle={}
 	game.finish_animation(exchange.animation_id)
 	for gain in exchange.progression_events:
@@ -380,10 +418,12 @@ func dist(a: Vector2i,b: Vector2i)->int:
 
 func animate_route(id:String,path:Array,seconds:float):
 	actors[id]=Vector2(path[0])*TILE
+	if not Rect2(50,70,540,200).has_point(center(path[-1])): focus(path[-1])
+	var steps_per_tile:float={"rian":.74,"borin":1.32,"drake":.84,"golem":1.45,"kiet":.76}.get(id,1.0)
 	for i in range(1,path.size()):
 		steps[id]=path[i]-path[i-1]
 		var tween:=create_tween()
-		tween.tween_method(func(v): actors[id]=v,actors[id],Vector2(path[i])*TILE,seconds)
+		tween.tween_method(func(v): actors[id]=v,actors[id],Vector2(path[i])*TILE,seconds*steps_per_tile)
 		await tween.finished
 	actors.erase(id)
 	steps.erase(id)
@@ -442,7 +482,22 @@ func draw_unit(u:Dictionary):
 	var tint:=Color("a4a6b2") if tired else Color.WHITE
 	var color:=Presentation.ROSE if enemy else (Color("9ba6b5") if tired else Color("76edff"))
 	shadow(p+Vector2(0,10),15,color)
-	if id.begins_with("shade"):
+	if Atlas.has(id):
+		var side: int=-1 if enemy else 1
+		if moving and steps[id].x!=0: side=signi(steps[id].x)
+		var rate:=8 if u.get("flying",false) else 13
+		var pose:=int(clock*rate)%2 if moving or u.get("flying",false) else 0
+		var lift:=absf(sin(clock*rate*PI))*2 if moving else 0.0
+		if u.get("flying",false): lift+=3+sin(clock*6)*2
+		if moving:
+			for j in 3:
+				var dust:=p-Vector2(steps[id])*(8+j*4)+Vector2(j,8-j*2)
+				draw_circle(dust,1.9-j*.4,Color("b3f5ff90") if u.get("flying",false) else Color("ffe8b476"))
+		Atlas.frame(self,id,pose,p+Vector2(0,12-lift),46 if u.get("boss",false) else 36,side,tint)
+		if u.get("boss",false):
+			hud.diamond(p+Vector2(0,-34),6,GOLD)
+			hud.diamond(p+Vector2(0,-34),3,Presentation.ROSE)
+	elif id=="shade01":
 		draw_set_transform(p,0,Vector2(-1,1))
 		wolf(Rect2(-19,-21,38,33),int(moving and sin(clock*22)>0),tint)
 		draw_set_transform(Vector2.ZERO)
@@ -490,6 +545,9 @@ func draw_range():
 func _draw():
 	if game==null or hud==null: return
 	buttons.clear()
+	if not battle.is_empty():
+		Duel.draw(self,battle)
+		return
 	draw_texture_rect(LANDSCAPE,Rect2(Vector2(0,TOP)-camera,Vector2(Data.SIZE)*TILE),false)
 	for i in 30:
 		var p:=Vector2(4+i*23%94,i*41%960+TOP)-camera
@@ -501,7 +559,7 @@ func _draw():
 		for row in Data.read().fugitives:
 			var p:=center(Vector2i(row[3],row[4]))
 			shadow(p+Vector2(0,8),14,Presentation.JADE)
-			draw_texture_rect_region(Characters.MARCH,Rect2(p-Vector2(16,23),Vector2(32,32)),Characters.map_frame(family(row[0]),0))
+			Atlas.frame(self,row[0],0,p+Vector2(0,11),34,-1)
 			hud.diamond(p+Vector2(0,-26),6,GOLD)
 	if game.branch=="offered":
 		for id in Data.pursuer_ids():
@@ -518,46 +576,3 @@ func _draw():
 				draw_polyline(pts,Presentation.NIGHT,4,true)
 				draw_polyline(pts,GOLD,2,true)
 	hud.draw()
-
-func fighter(u:Dictionary,p:Vector2,pose:int,right:bool,tint:Color):
-	draw_set_transform(p,0,Vector2(-1 if right else 1,1))
-	if u.id.begins_with("shade"):
-		wolf(Rect2(-87,-65,174,136),mini(2,pose),tint)
-	else:
-		draw_texture_rect_region(Characters.DUEL,Rect2(-112,-72,224,144),Characters.pose_region(family(u.id),pose),tint)
-	draw_set_transform(Vector2.ZERO)
-
-func draw_duel():
-	var beat:float=battle.beat
-	var a:=game.unit_snapshot(battle.src)
-	var b:=game.unit_snapshot(battle.dst)
-	draw_rect(Rect2(0,0,640,360),Color("08142694"))
-	hud.frame(Rect2(54,52,532,242),GOLD)
-	draw_texture_rect_region(LANDSCAPE,Rect2(61,93,518,156),Rect2(228,353,816,246),Color("beb5a5"))
-	var travel:=sin(beat*PI)*101 if a.min_range==1 else 0.0
-	var pose:=0 if beat<.12 or beat>.86 else (1 if beat<.39 else 2)
-	var actor_pos:=Vector2(186+travel,155)
-	var reaction:float=sin(clampf((beat-.47)*3,0,1)*PI)
-	var defender_pos:=Vector2(443+reaction*(12 if battle.hit else 30),155)
-	shadow(actor_pos+Vector2(0,71),48,Color("bfb584"))
-	shadow(defender_pos+Vector2(0,71),48,Color("bfb584"))
-	fighter(a,actor_pos,pose,false,Color.WHITE)
-	var tint:=Color("ffa889") if battle.hit and beat>.48 and beat<.68 else Color.WHITE
-	fighter(b,defender_pos,3 if beat>.48 and beat<.75 and not b.id.begins_with("shade") else 0,true,tint)
-	if beat>.30 and beat<.64:
-		if a.min_range>1 or a.get("magic",false):
-			var missile:=actor_pos.lerp(defender_pos,smoothstep(.30,.54,beat))
-			draw_line(missile-Vector2(54,0),missile,GOLD,4,true)
-			hud.diamond(missile,8,CREAM)
-		else:
-			draw_arc(defender_pos-Vector2(54,0),51,-1.6,1.1,24,GOLD,5,true)
-			draw_arc(defender_pos-Vector2(54,0),49,-1.3,1.1,24,CREAM,2,true)
-	if beat>.48:
-		var point:=Vector2(428,149-reaction*24)
-		var hit_text:=str(battle.damage) if battle.hit else "Né"
-		draw_string_outline(font,point,hit_text,HORIZONTAL_ALIGNMENT_LEFT,-1,26,6,Presentation.NIGHT)
-		draw_string(font,point,hit_text,HORIZONTAL_ALIGNMENT_LEFT,-1,26,GOLD)
-	hud.text(80,80,a.name,18)
-	hud.text(437,80,b.name,18)
-	hud.text(80,277,"Tấn công",15,GOLD)
-	hud.text(450,277,"HP %d/%d"%[battle.hp,b.max_hp],15)

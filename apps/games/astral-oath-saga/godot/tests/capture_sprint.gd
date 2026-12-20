@@ -127,5 +127,33 @@ func capture_coastal():
 	if scene.camera.y<350 or not await capture("touch-pan.png"):
 		fail("Vertical touch pan failed")
 		return
+	# Run the real command menu, then record a committed exchange.
+	scene.reset()
+	scene.lines.clear()
+	scene.command("menu")
+	scene.command("roster")
+	for i in 6:
+		if not await capture("reserve-%d.png"%i):
+			fail("Reserve portrait")
+			return
+		scene.command("next")
+	scene.command("enlist")
+	scene.select_unit("aren")
+	await scene.move_to(Vector2i(10,13))
+	scene.command("item")
+	if not await capture("equipment.png"):
+		fail("Equipment camera")
+		return
+	scene.cancel()
+	scene.perform_attack("aren","shade01","crescent")
+	for i in 66:
+		if not await capture("duel-%03d.png"%i):
+			fail("Combat frame")
+			return
+	while scene.locked: await process_frame
+	if scene.game.unit_snapshot("shade01").hp>=23:
+		fail("Expected wolf strike")
+		return
+	print("CAPTURE_OK: harbor recruits, equipment and real sword exchange")
 	print("CAPTURE_OK: real coastal opening, select, move, visit, smooth edge scroll and touch drag")
 	quit(0)
