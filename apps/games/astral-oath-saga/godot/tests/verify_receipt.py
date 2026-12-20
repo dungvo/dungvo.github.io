@@ -1,4 +1,5 @@
 """Check a published Map 1 build and the receipt for the corresponding source."""
+from contextlib import ExitStack
 import hashlib
 import json
 from pathlib import Path
@@ -8,7 +9,6 @@ import tempfile
 from urllib.request import urlopen
 
 GAME = Path(__file__).resolve().parents[2]
-RECEIPT = GAME / "runtime" / "map01-harbor" / "session.json"
 PREVIEW = "https://dungvo.github.io/apps/games/astral-oath-saga/map-1/"
 
 
@@ -17,16 +17,20 @@ def git(*args):
 
 
 def new_receipt():
-    if not RECEIPT.exists():
-        return None
-    # Don't couple ordinary development CI to an older published version.
-    changed = git("diff", "--name-only", "HEAD^", "HEAD", "--", str(RECEIPT))
-    if not changed:
-        return None
-    data = json.loads(RECEIPT.read_text(encoding="utf-8"))
-    if data["result"] != git("rev-parse", "HEAD^"):
-        raise ValueError("Review the exact tested parent before adding this receipt")
-    return data
+    # A release receipt ships beside its hashes. Leave ordinary development
+    # independent of the currently published version.
+    added = git("diff", "--relative", "--name-only", "--diff-filter=A",
+                "HEAD^", "HEAD", "--", "runtime/map01-*/session.json")
+    for name in added.splitlines():
+        receipt = GAME / name
+        if not (receipt.parent / "web-checksums.txt").is_file():
+            continue
+        data = json.loads(receipt.read_text(encoding="utf-8"))
+        if data["result"] != git("rev-parse", "HEAD^"):
+            raise ValueError("Review the exact tested parent before adding this receipt")
+        data["_receipt_path"] = receipt
+        return data
+    return None
 
 
 def verify_source(data):
@@ -36,17 +40,21 @@ def verify_source(data):
         git("worktree", "add", "--detach", str(dest), data["result"])
         try:
             checkout = dest / GAME.relative_to(repo)
-            media = (GAME / data["new_media"]).resolve()
-            relative = media.relative_to(GAME / "runtime")
-            target = checkout / "runtime" / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with target.open("xb") as fh:
-                fh.write(media.read_bytes())
-            try:
-                subprocess.run([sys.executable, "-B", "production.py", "--check", str(RECEIPT)],
+            with ExitStack() as cleanup:
+                for name in ("old_media", "new_media"):
+                    media = (GAME / data[name]).resolve()
+                    relative = media.relative_to(GAME / "runtime")
+                    target = checkout / "runtime" / relative
+                    if target.exists():
+                        if target.read_bytes() != media.read_bytes():
+                            raise ValueError("Existing evidence differs from tested checkout")
+                        continue
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    with target.open("xb") as fh:
+                        cleanup.callback(target.unlink)
+                        fh.write(media.read_bytes())
+                subprocess.run([sys.executable, "-B", "production.py", "--check", str(data["_receipt_path"])],
                                cwd=checkout, check=True)
-            finally:
-                target.unlink()
         finally:
             git("worktree", "remove", str(dest))
 
@@ -56,7 +64,7 @@ def verify_public_build(data):
         info = json.load(response)
     if info["source"] != data["result"]:
         raise ValueError("Pages is serving a different game version")
-    checksums = (RECEIPT.parent / "web-checksums.txt").read_text().splitlines()
+    checksums = (data["_receipt_path"].parent / "web-checksums.txt").read_text().splitlines()
     for row in checksums:
         expected, filename = row.split()
         if not filename.startswith("index.") or Path(filename).name != filename:

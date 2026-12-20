@@ -85,3 +85,9 @@ Gameplay source 8456631d017c357b01cb4f5f950a918d81923018, run 50635438597 SUCCES
 [Play Map 1](https://dungvo.github.io/apps/games/astral-oath-saga/map-1/) · [Evidence](runtime/map01-harbor/README.md) · [PR #169](https://github.com/dungvo/dungvo.github.io/pull/169)
 
 Source 4ebcaced138455a8e377f148c7d554fc60c2f9e5 passed [Godot 4.4.1 CI](https://github.com/dungvo/dungvo.github.io/actions/runs/50637856379) with 19 suites, real two-branch runs, camera capture, Web desktop and touch smoke. Replaced empty cast import after first failure. New landscape, house markers, wolf sprites, portrait selection and minimal commands, separate save menu. Published files commit 775dfac1bf14cb49d48ba22b16cbf8f484bf7123 ([Pages job](https://github.com/dungvo/dungvo.github.io/actions/runs/50648591999)). No merge, no change to play/. Check the latest PR CI for receipt verification, save reload and public browser tests. Keep M1 doing. Review actual phone combat legibility, trading and late rescue before acceptance. Keep promotion optional. Do not produce Map 2.
+
+## 20/12 · M1 changing touch identifiers
+
+[Play](https://dungvo.github.io/apps/games/astral-oath-saga/map-1/?v=7cbc9dab) · [Input regression and screenshots](runtime/map01-touch/README.md) · [Godot 4.4.1 CI](https://github.com/dungvo/dungvo.github.io/actions/runs/50651014057)
+
+Game 7cbc9dab498296d5e21859c128a94e20ed633bfa, preview commit 4e3553a5c020bc0146f139a5debe252ecbd1a40f. Reproduced opening taps ignored when the contact ID is nonzero. Track the primary finger across matching events. Cancel on focus loss or touchcancel. Chrome touch emulation with changing IDs and ordinary taps now reaches the house and restores a save after reload. Verify the Pages checks on the follow-up receipt commit. Physical Safari remains unconfirmed. M1 doing, draft PR #169, no merge or Map 2 production.

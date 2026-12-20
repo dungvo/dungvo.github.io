@@ -119,7 +119,7 @@ try:
             data = new_receipt()
             if data:
                 try:
-                    play(browser, PREVIEW, "pages-")
+                    play(browser, PREVIEW+"?v="+data["result"][:8], "pages-")
                     verify_public_build(data)
                 finally:
                     verify_source(data)

@@ -46,3 +46,7 @@ Dùng [MAP-01-PRODUCTION-PLAN.md](MAP-01-PRODUCTION-PLAN.md) thay thứ tự cũ
 ### Map 01 · Bản chơi thử Bến Sương
 
 [Chơi trên Web](https://dungvo.github.io/apps/games/astral-oath-saga/map-1/) · [Ảnh, video và kiểm thử](runtime/map01-harbor/README.md). Đã có cảnh bến thuyền, đội hình, thao tác theo vị trí, nhận thuốc và hai kết quả lượt 5. M1 đang làm. Còn kiểm tra Safari trên máy thật, trao đồ, chuyển nghề tùy chọn và giải cứu muộn. Chờ nghiệm thu trước khi phát triển Map 2.
+
+### Map 1 · Sửa lỗi chạm ở đoạn mở đầu
+
+Game nhận diện ngón tay theo từng lần chạm và bỏ qua thao tác bị hủy. [Kịch bản thử và ảnh Web](runtime/map01-touch/README.md). Còn cần thử trên iPhone thật trước khi nghiệm thu.
