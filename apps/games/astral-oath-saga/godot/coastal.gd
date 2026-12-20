@@ -28,6 +28,8 @@ var drag_start := Vector2.ZERO
 var drag_camera := Vector2.ZERO
 var dragging := false
 var pressed := false
+var active_touch: Variant = null
+var cancel_listener: JavaScriptObject
 var locked := false
 var clock := 0.0
 var buttons := []
@@ -43,11 +45,15 @@ var victory_saved := false
 var steps := {}
 
 func _ready():
+	if OS.has_feature("web"):
+		cancel_listener = JavaScriptBridge.create_callback(_web_cancel)
+		JavaScriptBridge.get_interface("window").addEventListener("touchcancel",cancel_listener,true)
 	homes = Data.read().houses
 	hud=Presentation.new(self)
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	reset()
 func reset():
+	_release_pointer()
 	game = Rules.new()
 	selected = ""
 	options = {}
@@ -88,39 +94,75 @@ func _process(delta: float):
 	camera=camera.lerp(goal_camera,1.0-exp(-delta*15))
 	if camera.distance_to(goal_camera)<.25: camera=goal_camera
 	queue_redraw()
-func _unhandled_input(event):
-	if locked: return
-	if event is InputEventScreenTouch or event is InputEventScreenDrag:
-		pointer=Vector2(-100,-100)
+func _release_pointer():
+	active_touch = null
+	pressed = false
+	dragging = false
 
-	if event is InputEventMouseMotion:
-		pointer=event.position
-		if pressed and pointer.distance_to(drag_start)>12 and mode!="menu":
-			dragging=true
-			goal_camera=clamp_cam(drag_camera+drag_start-pointer)
+func _notification(what):
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_release_pointer()
+		pointer = Vector2(-100,-100)
+
+# Godot 4.4.1 Web translates touchcancel into a normal release. Capture the
+# cancellation before the engine handles it so an interrupted tap cannot act.
+func _web_cancel(args: Array):
+	if active_touch == null: return
+	var changed = args[0].changedTouches
+	for i in int(changed.length):
+		if int(changed[i].identifier) == active_touch:
+			_release_pointer()
+			return
+
+func _exit_tree():
+	if cancel_listener != null:
+		JavaScriptBridge.get_interface("window").removeEventListener("touchcancel",cancel_listener,true)
+		cancel_listener = null
+
+func _begin_pointer(pos: Vector2):
+	pressed = true
+	dragging = false
+	drag_start = pos
+	drag_camera = goal_camera
+
+func _drag_pointer(pos: Vector2, threshold: float):
+	if not pressed or (not dragging and pos.distance_to(drag_start)<=threshold):
+		return
+	dragging = true
+	if lines.is_empty() and game.branch!="offered" and mode in ["select","move","target"]:
+		goal_camera = clamp_cam(drag_camera+drag_start-pos)
+
+func _end_pointer(pos: Vector2, canceled: bool):
+	var activate := pressed and not dragging and not canceled
+	_release_pointer()
+	if activate: click(pos)
+
+func _unhandled_input(event):
+	if locked:
+		_release_pointer()
+		return
+	if event is InputEventScreenTouch:
+		pointer = Vector2(-100,-100)
+		# On Web this is Touch.identifier, not a zero-based finger slot.
+		if event.pressed and not event.canceled:
+			if pressed: return
+			active_touch = event.index
+			_begin_pointer(event.position)
+		elif active_touch == event.index:
+			_end_pointer(event.position,event.canceled)
+	elif event is InputEventScreenDrag:
+		if active_touch == event.index:
+			_drag_pointer(event.position,10.0)
+	elif event is InputEventMouseMotion:
+		if active_touch != null: return
+		pointer = event.position
+		_drag_pointer(pointer,12.0)
 	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		if active_touch != null: return
 		if event.pressed:
-			pressed=true
-			drag_start=event.position
-			drag_camera=goal_camera
+			_begin_pointer(event.position)
 		else:
-			pressed=false
-			if not dragging: click(event.position)
-			dragging=false
-	elif event is InputEventScreenTouch:
-		if event.index!=0: return
-		if event.pressed:
-			pressed=true
-			drag_start=event.position
-			drag_camera=goal_camera
-		else:
-			pressed=false
-			if not dragging: click(event.position)
-			dragging=false
-	elif event is InputEventScreenDrag and event.index==0:
-		if pressed and event.position.distance_to(drag_start)>10 and mode!="menu":
-			dragging=true
-			goal_camera=clamp_cam(drag_camera+drag_start-event.position)
+			_end_pointer(event.position,event.canceled)
 	elif event is InputEventKey and event.pressed and not event.echo and not locked:
 		var d:=Vector2i.ZERO
 		match event.keycode:

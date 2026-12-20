@@ -91,6 +91,7 @@ func talk(line:String):
 	if have:
 		portrait(Rect2(26,262,75,75),SPEAKER.get(who,who))
 	text(offset,275,who,17,AMBER)
+	text(440,274,"Chạm để tiếp tục",13,JADE,162,HORIZONTAL_ALIGNMENT_RIGHT)
 	canvas.draw_line(Vector2(offset,282),Vector2(606,282),Color("8d835c"),1)
 	canvas.draw_multiline_string(font,Vector2(offset,303),content,HORIZONTAL_ALIGNMENT_LEFT,598-offset,16,2,PAPER)
 	var cue:=Vector2(604,328+sin(canvas.clock*5)*2)

@@ -13,7 +13,7 @@ print(subprocess.check_output([chrome,"--version"],text=True))
 def play(browser, url, prefix=""):
     for mobile,w,h in [(False,960,540),(True,812,375)]:
         name=prefix+("touch" if mobile else "desktop")
-        ctx=browser.new_context(viewport={"width":w,"height":h},is_mobile=mobile,has_touch=mobile,device_scale_factor=1)
+        ctx=browser.new_context(viewport={"width":w,"height":h},is_mobile=mobile,has_touch=mobile,device_scale_factor=3 if mobile else 1)
         page=ctx.new_page()
         errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)))
@@ -30,25 +30,58 @@ def play(browser, url, prefix=""):
             xx,yy=xy(x,y)
             (page.touchscreen.tap if mobile else page.mouse.click)(xx,yy)
             page.wait_for_timeout(400)
+        def browser_finger(identifier, x, y, cancel=False):
+            # Playwright touchscreen.tap always starts a single contact at zero
+            # in this runner. Also exercise changing WebKit-style identifiers.
+            xx,yy=xy(x,y)
+            cv.evaluate("""(canvas, [id, x, y, cancel]) => {
+                const point = new Touch({identifier:id, target:canvas, clientX:x, clientY:y,
+                    pageX:x+scrollX, pageY:y+scrollY, screenX:x, screenY:y});
+                for (const type of ['touchstart',cancel ? 'touchcancel' : 'touchend']) {
+                    const held = type === 'touchstart' ? [point] : [];
+                    canvas.dispatchEvent(new TouchEvent(type, {bubbles:true, cancelable:true,
+                        touches:held,targetTouches:held,changedTouches:[point]}));
+                }
+            }""", [identifier, xx, yy, cancel])
+            page.wait_for_timeout(500)
         def shot(label):
-            data=page.screenshot(path=str(out/f"{name}-{label}.png"))
+            data=page.screenshot(scale="css",path=str(out/f"{name}-{label}.png"))
             return Image.open(BytesIO(data)).convert("RGB")
         def color_at(img,x,y):
             px,py=xy(x,y)
             return img.getpixel((round(px),round(py)))
-        shot("opening")
-        for _ in range(3): tap(300,320)
+        opening=shot("opening")
+        if mobile:
+            # Compare the static speaking portrait, away from the animated cue.
+            portrait=tuple(round(v) for v in (*xy(31,267),*xy(94,328)))
+            browser_finger(15,300,320,cancel=True)
+            canceled=shot("canceled")
+            assert opening.crop(portrait).tobytes()==canceled.crop(portrait).tobytes(), "cancel advanced story"
+            for ident in (1,42,901):
+                browser_finger(ident,300,320)
+        else:
+            for _ in range(3): tap(300,320)
         before=shot("ready")
-        tap(208,180)
+        if mobile:
+            browser_finger(627,208,180)
+        else:
+            tap(208,180)
         selected=shot("selected")
         a=color_at(before,193,147);b=color_at(selected,193,147)
         assert a!=b, f"{name}: movement highlight not rendered {a} {b}"
-        tap(304,116)
+        if mobile:
+            browser_finger(92,304,116)
+        else:
+            tap(304,116)
         page.wait_for_timeout(1300)
         arrived=shot("arrived")
         c=color_at(arrived,251,334)
         assert c[0]>190 and c[1]>126 and c[2]<190 and c[0]>c[2]+55, f"{name}: context menu missing {c}"
-        tap(285,315)
+        if mobile:
+            browser_finger(236,285,315)
+            print(name,"changing IDs, cancellation and entry PASS",flush=True)
+        else:
+            tap(285,315)
         visited=shot("visit")
         assert color_at(visited,251,334)!=c, f"{name}: visit did not open dialogue"
         tap(300,320)
