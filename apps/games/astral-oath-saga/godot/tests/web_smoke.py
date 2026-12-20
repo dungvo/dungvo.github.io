@@ -96,7 +96,10 @@ def play(browser, url, prefix=""):
         tap(396,113)
         tap(396,165)
         tap(396,216)
+        def view_code():
+            return page.evaluate("() => localStorage.getItem('aos.map1.view.v1')")
         shot("new-settings")
+        assert view_code()=="210", (name, "settings not applied", view_code())
         tap(409,292)
         tap(240,205)
         shot("saved")
@@ -127,10 +130,18 @@ def play(browser, url, prefix=""):
         # framing before checking combat with fixed map coordinates.
         tap(611,25)
         tap(316,315)
-        shot("settings-restored")
+        restored=shot("settings-restored")
+        assert view_code()=="210", (name, "settings lost on reload", view_code())
+        def button_text(img):
+            # Only the opaque tempo button. The last tapped row can have a hover tint.
+            return img.crop(tuple(round(v) for v in (*xy(325,98),*xy(478,126)))).tobytes()
+        assert button_text(settings)!=button_text(restored), f"{name}: reverted to default settings"
         for _ in range(2): tap(396,113)
         tap(396,165)
         for _ in range(2): tap(396,216)
+        defaults=shot("settings-defaults")
+        assert view_code()=="101", (name, "defaults not applied", view_code())
+        assert button_text(defaults)==button_text(settings), f"{name}: defaults did not return"
         tap(409,292)
         tap(389,255)
         # Play a first-turn skill using only browser input on a fresh map.
@@ -138,6 +149,7 @@ def play(browser, url, prefix=""):
         page.locator("#status").wait_for(state="detached",timeout=120000)
         page.wait_for_timeout(5500)
         for _ in range(3): tap(300,320)
+        assert view_code()=="101", (name, "lost zoom on quick reload", view_code())
         tap(299,153)
         scout=shot("scout")
         red=color_at(scout,298,203)

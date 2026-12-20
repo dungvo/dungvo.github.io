@@ -69,7 +69,15 @@ func _ready():
 		tempo=clampi(int(settings.get_value("view","tempo",0)),0,2)
 		full_fx=bool(settings.get_value("view","fx",true))
 		zoom_index=clampi(int(settings.get_value("view","zoom",1)),0,2)
-		tile=TILE_SIZES[zoom_index]
+	if OS.has_feature("web"):
+		# IDBFS may lag by a few frames on rapid edits followed by a refresh.
+		# Read only our three bounded presentation values. Game saves stay separate.
+		var saved=JavaScriptBridge.eval("(()=>{try{return localStorage.getItem('aos.map1.view.v1')||''}catch(e){return ''}})()")
+		if saved is String and saved.length()==3 and saved[0] in ["0","1","2"] and saved[1] in ["0","1","2"] and saved[2] in ["0","1"]:
+			zoom_index=int(saved[0])
+			tempo=int(saved[1])
+			full_fx=saved[2]=="1"
+	tile=TILE_SIZES[zoom_index]
 	homes = Data.read().houses
 	hud=Presentation.new(self)
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
@@ -88,6 +96,9 @@ func set_view(which: String):
 	config.set_value("view","tempo",tempo)
 	config.set_value("view","fx",full_fx)
 	config.save(PREFS)
+	if OS.has_feature("web"):
+		var prefs:="%d%d%d" % [zoom_index,tempo,int(full_fx)]
+		JavaScriptBridge.eval("try{localStorage.setItem('aos.map1.view.v1','%s')}catch(e){}" % prefs)
 
 func reset():
 	_release_pointer()
