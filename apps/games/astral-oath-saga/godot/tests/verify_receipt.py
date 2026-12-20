@@ -65,6 +65,11 @@ def verify_public_build(data):
     if info["source"] != data["result"]:
         raise ValueError("Pages is serving a different game version")
     checksums = (data["_receipt_path"].parent / "web-checksums.txt").read_text().splitlines()
+    # A receipt for a subset must not pass as a verified release.
+    filenames = [row.split()[1] for row in checksums]
+    if not filenames or len(filenames) != len(set(filenames)) or set(filenames) != set(info["files"]):
+        raise ValueError("Release receipt must cover each exported file exactly once")
+    print("Checking published build", info["source"], "CI", info["run"], flush=True)
     for row in checksums:
         expected, filename = row.split()
         if not filename.startswith("index.") or Path(filename).name != filename:

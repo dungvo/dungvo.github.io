@@ -50,3 +50,7 @@ Dùng [MAP-01-PRODUCTION-PLAN.md](MAP-01-PRODUCTION-PLAN.md) thay thứ tự cũ
 ### Map 1 · Sửa lỗi chạm ở đoạn mở đầu
 
 Game nhận diện ngón tay theo từng lần chạm và bỏ qua thao tác bị hủy. [Kịch bản thử và ảnh Web](runtime/map01-touch/README.md). Còn cần thử trên iPhone thật trước khi nghiệm thu.
+
+### Map 1 · Hai nhánh chiến đấu ở Bến Sương
+
+[Chơi thử](https://dungvo.github.io/apps/games/astral-oath-saga/map-1/?v=4299074b) · [Tuyển quân, trận đấu và hai lối đi](runtime/map01-tides/README.md). M1 đang thực hiện. Ưu tiên kiểm tra trên iPhone, trao vật phẩm giữa hai quân kề nhau, giải cứu muộn và cân bằng. Giữ Map 2 ở trạng thái chờ nghiệm thu.
