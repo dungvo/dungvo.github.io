@@ -22,31 +22,51 @@ func end_phase(expected_side: String) -> bool:
 		return false
 	if round_number == 5 and phase == PLAYER and branch == "unseen":
 		branch = "offered"
+		_spawn_runners()
+		_place(DATA.pursuers())
 	return true
 
 func choose_rescue(accept: bool) -> bool:
 	if branch != "offered" or phase != PLAYER or not _accepts_commands():
 		return false
 	branch = "rescue" if accept else "declined"
-	var wave := DATA.wave(accept)
-	for id in wave:
-		var enemy: Dictionary = wave[id]
-		enemy.cell = free_cell(enemy.cell,id)
-		enemy.state = UnitState.READY
-		_units[id] = enemy
+	if not accept:
+		for id in DATA.pursuer_ids()+RUNNERS: _units.erase(id)
+		_place(DATA.wave(false))
 	_evaluate_mission(false)
 	return true
 
+const RUNNERS = ["maerin","ilyra"]
+const GUEST = "fugitive"
+
+func _place(group: Dictionary):
+	for id in group:
+		var u:Dictionary=group[id]
+		u.cell=free_cell(u.cell,id)
+		u.state=UnitState.SPENT if u.side==GUEST else UnitState.READY
+		_units[id]=u
+
+func _spawn_runners():
+	var group:=DATA.fugitives()
+	for u in group.values(): u.side=GUEST
+	_place(group)
+
+func forecast(id: String, target_id: String, skill_id: String = "") -> Dictionary:
+	# The order is capture alive. Neutral runners cannot be attacked by either side.
+	if _units.get(target_id,{}).get("side")==GUEST: return {}
+	return super.forecast(id,target_id,skill_id)
+
 func can_rescue(id: String) -> bool:
-	return branch == "rescue" and not rescued and _can_act(id) and phase == PLAYER and _distance(_units[id].cell, Vector2i(24,14)) <= 1
+	if branch!="rescue" or rescued or phase!=PLAYER or not _can_act(id): return false
+	for key in RUNNERS:
+		if _distance(_units[id].cell,_units[key].cell)<=1: return true
+	return false
 
 func rescue(id: String) -> bool:
-	if not can_rescue(id):
-		return false
-	for key in DATA.fugitives():
-		_units[key] = DATA.fugitives()[key]
-		_units[key].cell = free_cell(_units[key].cell, key)
-		_units[key].state = UnitState.SPENT
+	if not can_rescue(id): return false
+	for key in RUNNERS:
+		_units[key].side=PLAYER
+		_units[key].state=UnitState.SPENT
 	rescued = true
 	Progress.award(_units[id], 40)
 	return wait_unit(id)
@@ -95,6 +115,12 @@ func restore_snapshot(s: Dictionary) -> bool:
 	visited = s.visited.duplicate()
 	branch = s.branch
 	rescued = s.rescued
+	# Previous Web saves drew two fixed markers without actual neutral units.
+	if branch=="rescue":
+		for hunter in ["hunter01","hunter02"]:
+			if _units.has(hunter): _units[hunter].quarry="maerin" if hunter=="hunter01" else "ilyra"
+	if branch=="rescue" and not rescued and not _units.has("maerin"):
+		_spawn_runners()
 	_rng.state = s.rng
 	_evaluate_mission(false)
 	return true
@@ -187,3 +213,68 @@ func honors() -> Array:
 		if h.type=="house" and visited.get(h.id,false) and typeof(visited[h.id])==TYPE_INT and visited[h.id]<5:
 			doors+=1
 	return [doors>=2,alive,round_number<=10]
+
+func pinned() -> bool:
+	if branch!="rescue" or rescued: return false
+	for u in _units.values():
+		if u.hp<=0 or u.get("quarry","")=="": continue
+		for who in RUNNERS:
+			if _distance(u.cell,_units[who].cell)<=1: return true
+	return false
+
+# The pair stays together. Plan on the live blocked grid, never cross another
+# unit's final tile, and retain each path for rendering and save/resume.
+func flee() -> Dictionary:
+	if phase!=ENEMY or branch!="rescue" or rescued or not _accepts_commands() or pinned():
+		return {}
+	var paths:={}
+	for i in RUNNERS.size():
+		var key:String=RUNNERS[i]
+		var unit:Dictionary=_units[key]
+		var other:Vector2i=_units[RUNNERS[1-i]].cell
+		var safe:=DATA.cell(DATA.read().pursuit.shelter[i])
+		var runner:=unit_snapshot(key)
+		runner.move=DATA.read().pursuit.pace
+		var options:=_travel_map(runner)
+		var best:Vector2i=unit.cell
+		for cell in options.stops:
+			if _distance(cell,other)>(3 if i==0 else 2): continue
+			if _distance(cell,safe)<_distance(best,safe): best=cell
+		if best!=unit.cell:
+			paths[key]=Grid.path(options,unit.cell,best)
+			unit.cell=best
+	return paths
+
+func enemy_target(id: String) -> String:
+	var u:=unit_snapshot(id)
+	if u.get("side")!=ENEMY or u.hp<=0: return ""
+	if u.get("quarry","")!="":
+		# Distance to Aren never diverts a pursuer from a living quarry.
+		for key in [u.quarry,"maerin","ilyra"]:
+			if _units.get(key,{}).get("hp",0)>0: return key
+	var best:=""
+	var distance:=999
+	for v in _units.values():
+		if v.side==PLAYER and v.hp>0 and _distance(u.cell,v.cell)<distance:
+			distance=_distance(u.cell,v.cell)
+			best=v.id
+	return best
+
+func enemy_destination(id: String, target_id: String) -> Vector2i:
+	var u:Dictionary=_units[id]
+	var v:Dictionary=_units[target_id]
+	var dest:Vector2i=u.cell
+	var stops:Dictionary=movement(id).get("stops",{})
+	var reach:int=1 if v.side==GUEST else u.min_range
+	var scores:={}
+	# Reverse terrain cost directs riders to the bridge instead of the bank.
+	if u.get("quarry","")!="":
+		scores=Grid.movement(_size,v.cell,80,_terrain,{},{}).costs
+	var best:=99999
+	for c in stops:
+		var distance:=_distance(c,v.cell)
+		var score:=absi(int(scores.get(c,distance))-reach)*100+int(stops[c])
+		if score<best:
+			dest=c
+			best=score
+	return dest

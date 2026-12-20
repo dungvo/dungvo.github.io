@@ -16,7 +16,16 @@ var skip_exchange:=false
 var notice_time:=0.0
 const Progress = preload("res://progression.gd")
 const Grid = preload("res://tactical_grid.gd")
-const TILE := 32
+const TILE_SIZES=[22.0,26.0,32.0]
+const PREFS="user://aos-view.cfg"
+var tile:=26.0
+var zoom_index:=1
+var tempo:=0
+var full_fx:=true
+var sequence: Tween
+var chase_intro:=false
+var motion_phase:=0.0
+var show_caption:=""
 const VIEW := Vector2(640,264)
 const TOP := 36
 const INK := Color("182738")
@@ -55,10 +64,31 @@ func _ready():
 	if OS.has_feature("web"):
 		cancel_listener = JavaScriptBridge.create_callback(_web_cancel)
 		JavaScriptBridge.get_interface("window").addEventListener("touchcancel",cancel_listener,true)
+	var settings:=ConfigFile.new()
+	if settings.load(PREFS)==OK:
+		tempo=clampi(int(settings.get_value("view","tempo",0)),0,2)
+		full_fx=bool(settings.get_value("view","fx",true))
+		zoom_index=clampi(int(settings.get_value("view","zoom",1)),0,2)
+		tile=TILE_SIZES[zoom_index]
 	homes = Data.read().houses
 	hud=Presentation.new(self)
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	reset()
+func set_view(which: String):
+	if which=="tempo": tempo=(tempo+1)%3
+	if which=="fx": full_fx=not full_fx
+	if which=="zoom":
+		var world:Vector2=(camera+VIEW*.5)/tile
+		zoom_index=(zoom_index+1)%3
+		tile=TILE_SIZES[zoom_index]
+		camera=clamp_cam(world*tile-VIEW*.5)
+		goal_camera=camera
+	var config:=ConfigFile.new()
+	config.set_value("view","zoom",zoom_index)
+	config.set_value("view","tempo",tempo)
+	config.set_value("view","fx",full_fx)
+	config.save(PREFS)
+
 func reset():
 	_release_pointer()
 	game = Rules.new()
@@ -66,27 +96,31 @@ func reset():
 	options = {}
 	mode = "select"
 	cursor = Vector2i(6,14)
-	camera = Vector2(0,10*32)
+	camera = Vector2(0,14.5*tile-143)
 	goal_camera = camera
 	lines = Data.read().opening.duplicate()
 	notice = "Chọn một quân xanh để di chuyển."
 	battle = {}
 	actors.clear()
+	steps.clear()
+	chase_intro=false
+	show_caption=""
 	locked = false
 	victory_saved=false
 	notice_time=0.0
 	buttons.clear()
 func center(c: Vector2i) -> Vector2:
-	return Vector2(c)*TILE+Vector2(16,16)-camera+Vector2(0,TOP)
+	return (Vector2(c)+Vector2(.5,.5))*tile-camera+Vector2(0,TOP)
 func world_cell(p: Vector2) -> Vector2i:
-	return Vector2i(((p-Vector2(0,TOP)+camera)/TILE).floor()).clamp(Vector2i.ZERO,Data.SIZE-Vector2i.ONE)
+	return Vector2i(((p-Vector2(0,TOP)+camera)/tile).floor()).clamp(Vector2i.ZERO,Data.SIZE-Vector2i.ONE)
 func clamp_cam(v: Vector2) -> Vector2:
-	return v.clamp(Vector2.ZERO,Vector2(Data.SIZE)*TILE-VIEW)
+	return v.clamp(Vector2.ZERO,Vector2(Data.SIZE)*tile-VIEW)
 func focus(c: Vector2i):
 	cursor=c
-	goal_camera=clamp_cam(Vector2(c)*TILE-VIEW*.5)
+	goal_camera=clamp_cam((Vector2(c)+Vector2(.5,.5))*tile-VIEW*.5)
 func _process(delta: float):
 	clock+=delta
+	motion_phase+=delta
 	if game.can_advance() and not victory_saved:
 		victory_saved=true
 		save_game()
@@ -149,7 +183,7 @@ func _unhandled_input(event):
 		if not battle.is_empty() and (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:
 			if Rect2(496,291,144,69).has_point(event.position):
 				skip_exchange=true
-				if playback: playback.set_speed_scale(30.0)
+				if playback: playback.set_speed_scale(65.0)
 		_release_pointer()
 		return
 	if event is InputEventScreenTouch:
@@ -246,6 +280,9 @@ func move_to(c: Vector2i):
 	mode="action"
 	notice="Chọn hành động."
 func cancel():
+	if mode=="settings":
+		mode="menu"
+		return
 	if mode=="roster":
 		mode="select"
 		return
@@ -276,6 +313,8 @@ func command(action: String):
 	if locked: return
 	match action:
 		"menu": mode="menu"
+		"settings": mode="settings"
+		"tempo","fx","zoom": set_view(action)
 		"roster":
 			recruit_index=0
 			mode="roster"
@@ -304,7 +343,7 @@ func command(action: String):
 				clear_selection()
 		"rescue":
 			if game.rescue(selected):
-				lines=["Maerin: Ta là Maerin. Ilyra và ta sẽ chiến đấu cùng các bạn!"]
+				lines=["Maerin: Cảm ơn các bạn! Chúng vẫn đuổi theo Ilyra. Hãy giữ em ấy ở phía sau."]
 				clear_selection()
 		"attack","skill":
 			skill=game.unit_snapshot(selected).progression.skill if action=="skill" else ""
@@ -318,10 +357,10 @@ func command(action: String):
 			game.choose_rescue(action=="accept")
 			if action=="accept":
 				focus(Vector2i(24,14))
-				lines=["Aren: Đến cạnh họ để cứu. Coi chừng xạ thủ và hai quái thú sau cầu!"]
+				lines=["Aren: Chặn đoàn kỵ binh! Đến sát một trong hai người rồi chọn Cứu."]
 			else:
 				focus(game.unit_snapshot("golem").cell)
-				lines=["Lia: Thạch vệ và Kỵ sĩ sương đang tràn vào làng. Đừng để chúng hợp sức!"]
+				lines=["Lia: Đoàn kỵ binh đã đuổi họ về đường núi. Hai con quái khác đang vào làng!"]
 		"retry": reset()
 		"save":
 			if mode=="menu": mode="select"
@@ -359,6 +398,9 @@ func load_game():
 			focus(game.unit_snapshot("aren").cell)
 			notice="Đã tải hành trình."
 			notice_time=clock+2.6
+func strike_seconds(special:bool) -> float:
+	return [2.72,1.92,1.18][tempo]*(1.21 if special else 1.0)
+
 func perform_attack(a: String,b: String,s: String):
 	var ua:=game.unit_snapshot(a)
 	var ub:=game.unit_snapshot(b)
@@ -373,8 +415,14 @@ func perform_attack(a: String,b: String,s: String):
 		var idx:=0 if (a if ev.side=="attacker" else b)==pair[0].id else 1
 		battle={"pair":pair,"event":ev,"index":idx,"beat":0.0,"distance":dist(ua.cell,ub.cell),"bridge":maxi(ua.cell.x,ub.cell.x)>=24}
 		playback=create_tween()
-		if skip_exchange: playback.set_speed_scale(30.0)
-		playback.tween_method(func(v): battle.beat=v,0.0,1.0,1.55 if ev.skill_id!="" or pair[idx].get("boss",false) else 1.18)
+		if skip_exchange: playback.set_speed_scale(65.0)
+		var seconds:=strike_seconds(ev.skill_id!="" or pair[idx].get("boss",false))
+		if ev.side=="attacker": playback.tween_interval([.65,.32,.06][tempo])
+		else: playback.tween_interval([.32,.16,.04][tempo])
+		playback.tween_method(func(v): battle.beat=v,0.0,.52,seconds*.52)
+		if ev.hit: playback.tween_interval([.15,.09,.02][tempo])
+		playback.tween_method(func(v): battle.beat=v,.52,1.0,seconds*.48)
+		playback.tween_interval([.32,.14,.02][tempo])
 		await playback.finished
 		pair[1-idx].hp=ev.target_hp
 	playback=null
@@ -384,33 +432,71 @@ func perform_attack(a: String,b: String,s: String):
 		notice_time=clock+3.0
 		notice="%s +%d EXP%s" % [game.unit_snapshot(gain.id).name,gain.xp_gained," • Lên cấp!" if gain.level_after>gain.level_before else ""]
 	locked=false
+# Use the same map-space paths for horses and runners. Only drawing is
+# interpolated, so AI, blockers and saves always see committed cells.
+func chase_paths(paths:Dictionary, seconds:float):
+	if paths.is_empty(): return
+	sequence=create_tween().set_parallel(true)
+	for id in paths:
+		var path:Array=paths[id]
+		for i in range(1,path.size()):
+			sequence.tween_method(pose_step.bind(id,path[i]-path[i-1]),Vector2(path[i-1])*tile,Vector2(path[i])*tile,seconds).set_delay(seconds*(i-1))
+	await sequence.finished
+	for id in paths:
+		actors.erase(id)
+		steps.erase(id)
+	sequence=null
+
+func pose_step(v:Vector2,id:String,delta:Vector2i):
+	actors[id]=v
+	steps[id]=delta
+
+func reveal_chase():
+	chase_intro=true
+	show_caption="Lối đông    ·    Tiếng vó ngựa"
+	goal_camera=clamp_cam(Vector2(31*tile-VIEW.x*.5,14*tile-78))
+	var paths:={}
+	for key in Rules.RUNNERS+Data.pursuer_ids():
+		var u:=game.unit_snapshot(key)
+		var path:Array=[]
+		# Riders enter the scene from the east. The two runners have a head start.
+		var distance:=6 if key in Rules.RUNNERS else (7 if u.mounted else 5)
+		for step in range(distance,-1,-1):
+			path.append(u.cell+Vector2i(step,0))
+		paths[key]=path
+		actors[key]=Vector2(path[0])*tile
+		steps[key]=Vector2i.LEFT
+	await get_tree().create_timer(.55).timeout
+	show_caption="Maerin    ·    Ilyra, chạy về phía làng!"
+	await chase_paths(paths,.34)
+	await get_tree().create_timer(.36).timeout
+	show_caption=""
+	chase_intro=false
+	lines=["Lia: Nhìn kìa! Đám kỵ binh đang đuổi theo hai người ở đầu cầu!","Varen: Bắt sống cả hai! Khóa đường về phía làng!","Neri: Cô bé sắp kiệt sức rồi. Chúng ta có giúp họ không?"]
+
 func enemy_turn():
 	if locked or mode not in ["select","move"] or not game.end_phase("player"): return
 	clear_selection()
 	locked=true
+	var paths:=game.flee()
+	if not paths.is_empty():
+		focus(game.unit_snapshot("maerin").cell)
+		show_caption="Maerin và Ilyra đang chạy về làng"
+		await chase_paths(paths,.23)
+		show_caption=""
 	for id in game.ids():
 		if game.mission_result().mission_result!="pending": break
 		var u:=game.unit_snapshot(id)
 		if u.side!="enemy" or u.hp<=0: continue
-		var closest:=""
-		var distance:=999
-		for ally in game.ids():
-			var v:=game.unit_snapshot(ally)
-			if v.side=="player" and v.hp>0:
-				var dd:=dist(u.cell,v.cell)
-				if dd<distance:
-					distance=dd
-					closest=ally
+		var closest:=game.enemy_target(id)
 		if closest=="": continue
-		var dest: Vector2i=u.cell
-		var stops: Dictionary=game.movement(id).get("stops",{})
-		var victim:=game.unit_snapshot(closest)
-		for c in stops:
-			if absi(dist(c,victim.cell)-int(u.min_range))<absi(dist(dest,victim.cell)-int(u.min_range)): dest=c
+		var dest:=game.enemy_destination(id,closest)
+		if u.get("quarry","")!="" and not game.rescued:
+			show_caption=u.name+"   ›   Truy đuổi "+game.unit_snapshot(closest).name
 		if dest!=u.cell:
 			var m:=game.move_unit(id,dest)
 			if not m.is_empty():
-				await animate_route(id,m.path,.07)
+				await animate_route(id,m.path,.136 if u.get("mounted",false) else .105)
 				game.finish_animation(m.animation_id)
 		var f:=game.forecast(id,closest)
 		if not f.is_empty() and f.attack.legal:
@@ -418,23 +504,27 @@ func enemy_turn():
 			locked=true
 		else: game.wait_unit(id)
 		await get_tree().create_timer(.12).timeout
+		show_caption=""
 	if game.mission_result().mission_result=="pending":
 		game.end_phase("enemy")
 		if game.branch=="offered":
-			focus(Vector2i(24,14))
-			lines=["Lia: Nhìn kìa! Hai người đang bị truy đuổi bên đường phía đông!","Neri: Cô gái có vẻ kiệt sức. Chúng ta phải quyết định nhanh."]
+			await reveal_chase()
+		elif game.branch=="rescue" and not game.rescued:
+			focus(game.unit_snapshot("maerin").cell)
+			notice="Đang bị chặn! Đến sát để cứu." if game.pinned() else "Đến cạnh một người để cứu cả hai."
+			notice_time=clock+3.4
 	locked=false
 func dist(a: Vector2i,b: Vector2i)->int:
 	return absi(a.x-b.x)+absi(a.y-b.y)
 
 func animate_route(id:String,path:Array,seconds:float):
-	actors[id]=Vector2(path[0])*TILE
+	actors[id]=Vector2(path[0])*tile
 	if not Rect2(50,70,540,200).has_point(center(path[-1])): focus(path[-1])
 	var steps_per_tile:float={"rian":.74,"borin":1.32,"drake":.84,"golem":1.45,"kiet":.76}.get(id,1.0)
 	for i in range(1,path.size()):
 		steps[id]=path[i]-path[i-1]
 		var tween:=create_tween()
-		tween.tween_method(func(v): actors[id]=v,actors[id],Vector2(path[i])*TILE,seconds*steps_per_tile)
+		tween.tween_method(func(v): actors[id]=v,actors[id],Vector2(path[i])*tile,seconds*steps_per_tile)
 		await tween.finished
 	actors.erase(id)
 	steps.erase(id)
@@ -447,7 +537,7 @@ func family(id:String)->String:
 
 func markers():
 	for h in homes:
-		if game.visited.has(h.id): continue
+		if game.visited.has(h.id) and h.type!="npc": continue
 		var p:=center(Data.cell(h.cell))
 		if h.type=="house":
 			draw_set_transform(p,0,Vector2(1,.45))
@@ -466,10 +556,11 @@ func markers():
 			hud.diamond(p,4,Color("653326"))
 			hud.diamond(p,2,GOLD)
 		else:
-			draw_circle(p,14,Color("674d2e"))
-			draw_circle(p,12,Color("163346"))
-			draw_texture_rect_region(CAST,Rect2(p-Vector2(11,11),Vector2(22,22)),Rect2(23,36,470,470))
-			hud.diamond(p-Vector2(0,17),4,GOLD)
+			shadow(p+Vector2(0,10),tile*.4,Presentation.JADE)
+			var wave:float=fmod(clock,5.0)
+			var pose:int=[0,1,2,1,2,3][int(wave*5)%6] if wave<1.2 else 0
+			Atlas.frame(self,"ferryman",pose,p+Vector2(0,11),tile*1.32)
+			if not game.visited.has(h.id): hud.diamond(p-Vector2(0,tile*1.04),3.5,GOLD)
 
 func shadow(p:Vector2,r:float,color:Color):
 	draw_set_transform(p,0,Vector2(1,.36))
@@ -486,30 +577,43 @@ func draw_unit(u:Dictionary):
 	if u.hp<=0: return
 	var p:=center(u.cell)
 	var moving:=actors.has(id)
-	if moving: p=actors[id]+Vector2(16,16+TOP)-camera
+	if moving: p=actors[id]+Vector2(tile*.5,tile*.5+TOP)-camera
 	if not Rect2(-30,-30,700,420).has_point(p): return
 	var enemy:bool=u.side=="enemy"
-	var tired:bool=not enemy and u.state==Rules.UnitState.SPENT
+	var tired:bool=u.side=="player" and u.state==Rules.UnitState.SPENT
 	var tint:=Color("a4a6b2") if tired else Color.WHITE
 	var color:=Presentation.ROSE if enemy else (Color("9ba6b5") if tired else Color("76edff"))
-	shadow(p+Vector2(0,10),15,color)
+	var guest:bool=u.side==Rules.GUEST
+	var scale_factor:=tile/32.0
+	if guest: color=Presentation.JADE
+	shadow(p+Vector2(0,10)*scale_factor,tile*.45,color)
 	if Atlas.has(id):
-		var side: int=-1 if enemy else 1
+		var side: int=-1 if enemy or guest else 1
 		if moving and steps[id].x!=0: side=signi(steps[id].x)
 		var rate:=8 if u.get("flying",false) else 13
 		var pose:=int(clock*rate)%2 if moving or u.get("flying",false) else 0
 		var lift:=absf(sin(clock*rate*PI))*2 if moving else 0.0
+		if moving and u.get("mounted",false):
+			pose=[0,1,2,3,2,1][int(motion_phase*13)%6]
+			lift=absf(sin(clock*13))*3.5
+		if moving and id in Rules.RUNNERS:
+			pose=int(motion_phase*11)%4
+			lift=absf(sin(clock*17))*3
 		if u.get("flying",false): lift+=3+sin(clock*6)*2
 		if moving:
 			for j in 3:
 				var dust:=p-Vector2(steps[id])*(8+j*4)+Vector2(j,8-j*2)
 				draw_circle(dust,1.9-j*.4,Color("b3f5ff90") if u.get("flying",false) else Color("ffe8b476"))
-		Atlas.frame(self,id,pose,p+Vector2(0,12-lift),46 if u.get("boss",false) else 36,side,tint)
+		var sprite:String="run_"+id if moving and id in Rules.RUNNERS else id
+		var size:float=48 if u.get("boss",false) else (42 if u.get("mounted",false) else 38)
+		Atlas.frame(self,sprite,pose,p+Vector2(0,11*scale_factor-lift),size*scale_factor,side,tint)
+		if guest:
+			hud.diamond(p+Vector2(0,-tile*.96),4.5,Presentation.JADE)
 		if u.get("boss",false):
-			hud.diamond(p+Vector2(0,-34),6,GOLD)
-			hud.diamond(p+Vector2(0,-34),3,Presentation.ROSE)
+			hud.diamond(p+Vector2(0,-tile*1.14),6,GOLD)
+			hud.diamond(p+Vector2(0,-tile*1.14),3,Presentation.ROSE)
 	elif id=="shade01":
-		draw_set_transform(p,0,Vector2(-1,1))
+		draw_set_transform(p,0,Vector2(-1,1)*scale_factor)
 		wolf(Rect2(-19,-21,38,33),int(moving and sin(clock*22)>0),tint)
 		draw_set_transform(Vector2.ZERO)
 	else:
@@ -517,15 +621,19 @@ func draw_unit(u:Dictionary):
 		var flip:=1
 		var bob:=0.0
 		if moving:
-			bob=absf(sin(clock*25))*2
+			bob=absf(sin(clock*23))*3
+			for j in 3:
+				var q:=fposmod(clock*4.6+j*.33,1.0)
+				var foot:=p-Vector2(steps[id])*(3+q*14)+Vector2(2-j*2,8-5*q)
+				draw_circle(foot,2.6-q,Color(1,.87,.66,.6*(1-q)))
 			if steps[id].y<0: frame=1
 			if steps[id].x!=0:
 				frame=2+int(clock*12)%2
 				flip=signi(steps[id].x)
-		draw_set_transform(p,0,Vector2(flip,1))
+		draw_set_transform(p,float(steps[id].x)*.12 if moving else 0.0,Vector2(flip,1)*scale_factor)
 		draw_texture_rect_region(Characters.MARCH,Rect2(-19,-26-bob,38,38),Characters.map_frame(family(id),frame),tint)
 		draw_set_transform(Vector2.ZERO)
-	hud.bar(int(p.x)-12,int(p.y)+13,24,3,float(u.hp)/u.max_hp,color)
+	hud.bar(int(p.x-tile*.39),int(p.y+tile*.4),int(tile*.78),3,float(u.hp)/u.max_hp,color)
 	if tired:
 		draw_circle(p+Vector2(12,-16),6,Presentation.NIGHT)
 		draw_polyline(PackedVector2Array([p+Vector2(9,-16),p+Vector2(11,-14),p+Vector2(15,-18)]),CREAM,1.5,true)
@@ -535,10 +643,10 @@ func draw_range():
 		for c in options:
 			var v:=center(c)
 			if not Rect2(-16,24,672,289).has_point(v): continue
-			draw_rect(Rect2(v-Vector2(15.5,15.5),Vector2(31,31)),Color(.83,.07,.1,.24))
+			draw_rect(Rect2(v-Vector2.ONE*(tile-1)*.5,Vector2.ONE*(tile-1)),Color(.83,.07,.1,.24))
 			for d in Grid.DIRECTIONS:
 				if options.has(c+d): continue
-				var a:=Vector2(d)*16
+				var a:=Vector2(d)*tile*.5
 				var b:=a.orthogonal()
 				draw_line(v+a+b,v+a-b,Color("ff9b72"),1.6,true)
 		return
@@ -546,10 +654,10 @@ func draw_range():
 		var stops:Dictionary=options.get("stops",{})
 		for c in stops:
 			var v:=center(c)
-			draw_rect(Rect2(v-Vector2(15.5,15.5),Vector2(31,31)),Color(.01,.57,.91,.38))
+			draw_rect(Rect2(v-Vector2.ONE*(tile-1)*.5,Vector2.ONE*(tile-1)),Color(.01,.57,.91,.38))
 			for d in Grid.DIRECTIONS:
 				if stops.has(c+d): continue
-				var a:=Vector2(d)*16
+				var a:=Vector2(d)*tile*.5
 				var b:=a.orthogonal()
 				draw_line(v+a+b,v+a-b,Color("8efaff"),1.6,true)
 		var over:=world_cell(pointer) if Rect2(0,45,640,249).has_point(pointer) else cursor
@@ -561,8 +669,8 @@ func draw_range():
 	elif mode=="target":
 		for id in attack_ids(skill):
 			var p:=center(game.unit_snapshot(id).cell)
-			draw_rect(Rect2(p-Vector2(16,16),Vector2(32,32)),Color("ff433b77"))
-			draw_rect(Rect2(p-Vector2(16,16),Vector2(32,32)),Color("ff9a80"),false,2)
+			draw_rect(Rect2(p-Vector2.ONE*tile*.5,Vector2.ONE*tile),Color("ff433b77"))
+			draw_rect(Rect2(p-Vector2.ONE*tile*.5,Vector2.ONE*tile),Color("ff9a80"),false,2)
 
 func _draw():
 	if game==null or hud==null: return
@@ -570,27 +678,16 @@ func _draw():
 	if not battle.is_empty():
 		Duel.draw(self,battle)
 		return
-	draw_texture_rect(LANDSCAPE,Rect2(Vector2(0,TOP)-camera,Vector2(Data.SIZE)*TILE),false)
-	Weather.draw(self,Vector2(0,TOP)-camera,clock,game.branch)
+	draw_texture_rect(LANDSCAPE,Rect2(Vector2(0,TOP)-camera,Vector2(Data.SIZE)*tile),false)
+	Weather.draw(self,Vector2(0,TOP)-camera,clock,game.branch,tile/32.0)
 	draw_range()
 	markers()
-	if game.branch in ["offered","rescue"] and not game.rescued:
-		for row in Data.read().fugitives:
-			var p:=center(Vector2i(row[3],row[4]))
-			shadow(p+Vector2(0,8),14,Presentation.JADE)
-			Atlas.frame(self,row[0],0,p+Vector2(0,11),34,-1)
-			hud.diamond(p+Vector2(0,-26),6,GOLD)
-	if game.branch=="offered":
-		for id in Data.pursuer_ids():
-			var troop:Dictionary=Data.pursuers()[id]
-			troop.state=0
-			draw_unit(troop)
 	for id in game.ids(): draw_unit(game.unit_snapshot(id))
 	if lines.is_empty() and not locked and game.branch!="offered":
 		var p:=center(cursor)
 		for dx in [-1,1]:
 			for dy in [-1,1]:
-				var v:=p+Vector2(dx,dy)*(16+sin(clock*4))
+				var v:=p+Vector2(dx,dy)*(tile*.5+sin(clock*4))
 				var pts:=PackedVector2Array([v-Vector2(0,dy*8),v,v-Vector2(dx*8,0)])
 				draw_polyline(pts,Presentation.NIGHT,4,true)
 				draw_polyline(pts,GOLD,2,true)

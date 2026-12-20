@@ -17,10 +17,35 @@ const X = [[0,314,621,906,1254],[0,309,603,906,1254],[0,306,601,884,1254],[0,309
 	[0,311,609,936,1254],[0,314,626,939,1254],[0,314,619,904,1254],[0,315,606,912,1254],
 	[0,304,602,915,1254],[0,308,608,919,1254],[0,309,609,918,1254],[0,306,612,919,1254]]
 
+# Two hand-aligned four-pose sheets. The first four rows belong to the cavalry.
+const CHASE_SHEETS = [preload("res://assets/riders.webp"),preload("res://assets/coastfolk.webp")]
+const CAST_ROW = {"captain":0,"lance_a":1,"lance_b":1,"horse_bow":2,"outrider":3,
+	"ferryman":4,"sable_a":5,"sable_b":5,"run_maerin":6,"run_ilyra":7}
+const CAST_Y = [[0,323,624,926,1254],[0,318,620,941,1254]]
+const CAST_X = [[0,304,603,927,1254],[0,295,590,904,1254],[0,300,585,916,1254],[0,293,585,914,1254],
+	[0,316,626,938,1254],[0,303,602,909,1254],[0,323,635,948,1254],[0,310,611,924,1254]]
+const GROUND = [[311,310,289,306],[606,596,586,603],[914,913,897,911],[1221,1220,1203,1217],
+	[297,297,297,297],[608,602,603,603],[915,909,913,914],[1228,1206,1233,1234]]
+
+static func chase(c: Node2D, id:String, pose:int, feet:Vector2, size:float, facing:int, tint:Color, tilt:float):
+	var n:int=CAST_ROW[id]
+	var sheet:=n/4
+	var y:int=CAST_Y[sheet][n%4]
+	var x:int=CAST_X[n][pose]
+	var src:=Rect2(x,y,CAST_X[n][pose+1]-x,CAST_Y[sheet][n%4+1]-y)
+	var k:=size/310.0
+	var foot:float=(GROUND[n][pose]-y)*k
+	c.draw_set_transform(feet.round(),tilt,Vector2(facing,1))
+	c.draw_texture_rect_region(CHASE_SHEETS[sheet],Rect2(Vector2(-src.size.x*k*.5,-foot),src.size*k),src,tint)
+	c.draw_set_transform(Vector2.ZERO)
+
 static func has(id: String) -> bool:
-	return id in ROWS
+	return id in ROWS or CAST_ROW.has(id)
 
 static func frame(c: Node2D, id: String, pose: int, feet: Vector2, size: float, facing: int=1, tint: Color=Color.WHITE, tilt: float=0.0):
+	if CAST_ROW.has(id):
+		chase(c,id,pose,feet,size,facing,tint,tilt)
+		return
 	var n := ROWS.find(id)
 	if n<0: return
 	var sheet := n/4

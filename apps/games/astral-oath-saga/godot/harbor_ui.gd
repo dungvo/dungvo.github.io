@@ -11,7 +11,7 @@ const ROSE := Color("ff937c")
 const NIGHT := Color("0a1726")
 const COPPER := Color("bf9352")
 const NPC := {"Bác lái thuyền":0,"Bà lão":1,"Thợ rèn":2,"Trưởng làng":0,"Thầy thuốc":1}
-const SPEAKER := {"Aren":"aren","Lia":"lia","Neri":"neri","Hai người":"neri"}
+const SPEAKER := {"Aren":"aren","Lia":"lia","Neri":"neri","Hai người":"neri","Varen":"captain"}
 var canvas: Node2D
 var font := ThemeDB.fallback_font
 func _init(node: Node2D):
@@ -110,7 +110,7 @@ func header():
 	if remaining==0: goal="Thăm làng đến lượt 5"
 	if g.branch in ["declined","rescue"]:
 		goal="Còn %d địch"%remaining
-		if g.branch=="rescue" and not g.rescued: goal="Cứu người phía đông"
+		if g.branch=="rescue" and not g.rescued: goal="Giải vây cho cả hai" if g.pinned() else "Đuổi kịp hai người"
 	if g.branch=="offered": goal="Tiếng kêu cứu"
 	frame(Rect2(9,8,343,35))
 	diamond(Vector2(25,25),8,COPPER)
@@ -147,7 +147,7 @@ func party():
 	button(Rect2(513,307,118,44),"Kết lượt","end",true)
 	var message:String="Chọn quân để di chuyển"
 	if canvas.game.round_number>1: message="Chạm địch xem tầm đánh"
-	if canvas.game.branch=="rescue" and not canvas.game.rescued: message="Đến cạnh hai người lạ"
+	if canvas.game.branch=="rescue" and not canvas.game.rescued: message="Đến sát họ để cứu"
 	if canvas.game.round_number<5 and canvas.game.ids().all(func(k): return canvas.game.unit_snapshot(k).side=="player" or canvas.game.unit_snapshot(k).hp<=0):
 		message="Thăm nhà hoặc kết lượt"
 	if canvas.notice_time>canvas.clock: message=canvas.notice
@@ -170,7 +170,7 @@ func info(u:Dictionary):
 	text(171,347,"%d/100"%p.get("xp",0),11)
 
 func menu():
-	frame(Rect2(151,55,338,252),AMBER)
+	frame(Rect2(151,48,338,300),AMBER)
 	text(175,87,"Hành trình",20,AMBER)
 	text(353,85,"%d vàng"%canvas.game.gold(),15)
 	var marks:Array=canvas.game.honors()
@@ -184,6 +184,22 @@ func menu():
 	else: center(Rect2(323,182,141,43),"Chưa có bản lưu",13,MIST)
 	button(Rect2(174,238,140,44),"Tiếp viện","roster")
 	button(Rect2(325,238,140,44),"Quay lại","cancel")
+
+	button(Rect2(174,293,291,43),"Cài đặt","settings")
+
+func settings():
+	frame(Rect2(104,42,432,290),AMBER)
+	text(129,76,"Cài đặt",21,AMBER)
+	text(128,119,"Tốc độ giao chiến",15)
+	text(128,171,"Hiệu ứng",15)
+	text(128,223,"Góc nhìn bản đồ",15)
+	var speed:String=["Điện ảnh","Vừa","Nhanh"][canvas.tempo]
+	var zoom:String=["Toàn cảnh","Rộng","Gần"][canvas.zoom_index]
+	button(Rect2(300,91,210,44),speed+"   ›","tempo",true)
+	button(Rect2(300,143,210,44),("Đầy đủ" if canvas.full_fx else "Giảm chuyển động")+"   ›","fx")
+	button(Rect2(300,195,210,44),zoom+"   ›","zoom")
+	text(128,264,"Chạm từng mục để đổi. Tự lưu trên thiết bị.",14,MIST)
+	button(Rect2(305,275,205,43),"Quay lại","cancel")
 
 func roster():
 	var rows: Array=canvas.reserve.values()
@@ -270,15 +286,25 @@ func forecast(u:Dictionary):
 	button(Rect2(120,232,187,43),"Tấn công","confirm",true)
 	button(Rect2(331,232,187,43),"Hủy","cancel")
 
+func rescue_ending(g) -> String:
+	var n:=0
+	for key in ["maerin","ilyra"]:
+		if g.unit_snapshot(key).get("hp",0)>0: n+=1
+	return ["Cả hai đã gục ngã trong trận.","Chỉ một người vượt qua vòng vây.","Maerin và Ilyra thoát khỏi vòng vây."][n]
+
 func draw():
 	header()
 	var g=canvas.game
-	if canvas.locked: return
+	if canvas.locked:
+		if not canvas.show_caption.is_empty():
+			frame(Rect2(94,300,452,48),AMBER)
+			center(Rect2(101,300,438,48),canvas.show_caption,16,AMBER)
+		return
 	if g.mission_result().mission_result!="pending":
 		var win:bool=g.can_advance()
 		frame(Rect2(89,80,462,196),AMBER)
 		center(Rect2(96,100,448,30),"Bến Sương đã an toàn" if win else "Thất bại",24,AMBER if win else ROSE)
-		center(Rect2(96,137,448,26),("Hai người lạ gia nhập đội." if g.rescued else "Cả nhóm ở lại bảo vệ làng.") if win else "Aren đã gục ngã trong trận chiến.",16)
+		center(Rect2(96,137,448,26),(rescue_ending(g) if g.rescued else "Cả nhóm ở lại bảo vệ làng.") if win else "Aren đã gục ngã trong trận chiến.",16)
 		var result:="Đã mở khóa bản đồ 2   ·   %d/3 chiến tích   ·   Lượt %d"%[g.honors().count(true),g.round_number]
 		center(Rect2(96,164,448,24),result if win else "Thử lại để bảo vệ làng.",14,JADE)
 		button(Rect2(119,211,186,44),"Chơi lại","retry",true)
@@ -288,12 +314,13 @@ func draw():
 	elif not canvas.lines.is_empty(): talk(canvas.lines[0])
 	elif g.branch=="offered":
 		frame(Rect2(86,184,468,159),AMBER)
-		text(109,215,"Hai người lạ ở lối mòn",19,AMBER)
-		text(109,241,"Đi cứu sẽ gặp Phi long và Tam Xà bên cầu.",15)
-		text(109,262,"Ở lại để chặn Thạch vệ và Kỵ sĩ sương.",15)
+		text(109,215,"Tiếng vó ngựa bên cầu",19,AMBER)
+		text(109,241,"Varen dẫn bảy quân đuổi bắt hai người lạ.",15)
+		text(109,262,"Đi cứu họ hay ở lại chặn quái trong làng?",15)
 		button(Rect2(108,282,204,44),"Đi giải cứu","accept",true)
 		button(Rect2(328,282,204,44),"Ở lại làng","decline")
 	elif canvas.mode=="menu": menu()
+	elif canvas.mode=="settings": settings()
 	elif canvas.mode=="roster": roster()
 	elif canvas.mode=="select": party()
 	elif canvas.mode=="inspect":
@@ -305,7 +332,11 @@ func draw():
 		var stat:="Phép" if u.magic else "Công"
 		var extra:="   ·   %s %d    Thủ %d    Kháng %d"%[stat,power,u.def,u.res]
 		if u.get("boss",false): extra+="    +3 ở ½ HP" if u.hp*2>u.max_hp else "    Cuồng nộ!"
-		text(73,339,"Vùng nguy hiểm"+extra,13,ROSE)
+		var info_line:="Vùng nguy hiểm"+extra
+		if u.get("quarry","")!="":
+			var who:String=g.enemy_target(u.id)
+			info_line="Đuổi "+g.unit_snapshot(who).get("name","…")+extra
+		text(73,339,info_line,13,ROSE)
 		button(Rect2(527,303,105,44),"Đóng","cancel")
 	else:
 		var u:Dictionary=g.unit_snapshot(canvas.selected)

@@ -31,6 +31,8 @@ static func units(rows: Array, side: String) -> Dictionary:
 		u.magic = u.id in read().magic
 		u.flying = u.id in read().flying
 		u.boss = u.id in boss_ids()
+		u.mounted = u.id in read().pursuit.mounted
+		u.quarry = read().pursuit.targets.get(u.id,"")
 		if u.boss: u.res = 5 if u.id != "golem" else 1
 		if u.id == "kiet":
 			u.crit = 11
@@ -59,15 +61,13 @@ static func fugitives() -> Dictionary:
 static func monster_ids() -> Array:
 	return ["shade01","shade02","shade03"]
 static func pursuer_ids() -> Array:
-	return ["hunter01","hunter02"]
+	return read().pursuers.map(func(r): return r[0])
 
 static func reserves() -> Dictionary:
 	return units(read().reserve,"player")
 
 static func boss_ids() -> Array:
-	return read().rescue_bosses.map(func(r): return r[0])+read().village_bosses.map(func(r): return r[0])
+	return [read().pursuit.commander]+read().village_bosses.map(func(r): return r[0])
 
 static func wave(rescue: bool) -> Dictionary:
-	var result := units(read().rescue_bosses if rescue else read().village_bosses,"enemy")
-	if rescue: result.merge(pursuers())
-	return result
+	return pursuers() if rescue else units(read().village_bosses,"enemy")

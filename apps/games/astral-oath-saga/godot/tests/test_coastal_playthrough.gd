@@ -29,8 +29,9 @@ func play(rescue:bool):
 				var tgt:=""
 				var sk:=""
 				if rescue and scene.game.branch=="rescue" and not scene.game.rescued:
-					score=20-distance(cell,Vector2i(23,14))*2
-					if distance(cell,Vector2i(24,14))<=1:score=200
+					var gap:=mini(distance(cell,scene.game.unit_snapshot("maerin").cell),distance(cell,scene.game.unit_snapshot("ilyra").cell))
+					score=20-gap*2
+					if gap<=1:score=200
 				for foe in scene.game.ids():
 					var v:Dictionary=scene.game.unit_snapshot(foe)
 					if v.side!="enemy" or v.hp<=0:continue
@@ -66,6 +67,8 @@ func play(rescue:bool):
 		await scene.enemy_turn()
 		scene.lines.clear()
 		print("ROUND ",scene.game.round_number," branch ",scene.game.branch," hero ",scene.game.unit_snapshot("aren").hp)
+	if rescue:
+		print("SURVIVORS Maerin ",scene.game.unit_snapshot("maerin").get("hp")," Ilyra ",scene.game.unit_snapshot("ilyra").get("hp"))
 	print("RESULT ", rescue," ",scene.game.mission_result()," rescued ",scene.game.rescued)
 	return scene.game.can_advance()
 func run():

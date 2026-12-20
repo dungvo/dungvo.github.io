@@ -86,6 +86,16 @@ func capture_coastal():
 		fail("Opening capture failed")
 		return
 	for i in 3: scene.click(Vector2(300,320))
+	if not await capture("dock.png"):
+		fail("Dock capture failed")
+		return
+	scene.command("menu")
+	scene.command("settings")
+	if not await capture("settings.png"):
+		fail("Preferences capture failed")
+		return
+	scene.cancel()
+	scene.cancel()
 	scene.click(scene.center(scene.game.unit_snapshot("aren").cell))
 	if scene.selected!="aren" or not await capture("selected.png"):
 		fail("Coastal selection failed")
@@ -118,7 +128,7 @@ func capture_coastal():
 	drag.pressed=true
 	scene._unhandled_input(drag)
 	var motion:=InputEventScreenDrag.new()
-	motion.position=Vector2(310,65)
+	motion.position=Vector2(310,42)
 	scene._unhandled_input(motion)
 	drag.position=motion.position
 	drag.pressed=false
@@ -146,7 +156,7 @@ func capture_coastal():
 		return
 	scene.cancel()
 	scene.perform_attack("aren","shade01","crescent")
-	for i in 66:
+	for i in 192:
 		if not await capture("duel-%03d.png"%i):
 			fail("Combat frame")
 			return
@@ -154,52 +164,50 @@ func capture_coastal():
 	if scene.game.unit_snapshot("shade01").hp>=23:
 		fail("Expected wolf strike")
 		return
-	# Fixture uses real movements and end_phase while enemies hold positions.
-	# Actual AI for both endings is independently run by test_coastal_playthrough.
-	for rescue in [false,true]:
-		scene.reset()
-		scene.lines.clear()
-		scene.command("menu")
-		scene.command("roster")
-		if rescue:
-			scene.command("next")
-			scene.command("next")
-		scene.command("enlist")
-		for step in 4:
-			if rescue:
-				scene.select_unit("lyra")
-				await scene.move_to(Vector2i([12,19,26,30][step],14))
-				scene.command("wait")
-			scene.game.end_phase("player")
-			scene.game.end_phase("enemy")
-		scene.command("accept" if rescue else "decline")
-		scene.lines.clear()
-		for i in 20: await process_frame
-		if rescue:
-			scene.focus(Vector2i(31,14))
-			for i in 20: await process_frame
-			if not await capture("bridge.png"):
-				fail("Bridge capture")
-				return
-			scene.perform_attack("lyra","drake","gust")
-		else:
-			scene.click(scene.center(scene.game.unit_snapshot("golem").cell))
-			if scene.mode!="inspect" or not await capture("scout.png"):
-				fail("Boss inspection")
-				return
-			scene.cancel()
-			scene.select_unit("rian")
-			await scene.move_to(Vector2i(11,15))
-			scene.perform_attack("rian","golem","charge")
-		if scene.battle.is_empty():
-			fail("Boss combat did not start")
+	# Hold enemy phases only to prepare the initial shooting positions. Use
+	# actual paths and a legal skill exchange on the bridge. The full AI is
+	# tested separately in test_coastal_playthrough and test_coastal_chase.
+	scene.reset()
+	scene.lines.clear()
+	scene.command("menu")
+	scene.command("roster")
+	for i in 2: scene.command("next")
+	scene.command("enlist")
+	for step in 4:
+		scene.select_unit("lyra")
+		await scene.move_to(Vector2i([12,19,26,33][step],14))
+		scene.command("wait")
+		scene.game.end_phase("player")
+		scene.game.end_phase("enemy")
+	scene.locked=true
+	scene.reveal_chase()
+	for i in 84:
+		if not await capture("pursuit-%03d.png"%i):
+			fail("Turn-five chase")
 			return
-		var prefix:="sky" if rescue else "guard"
-		for i in 46:
-			if not await capture("%s-%03d.png"%[prefix,i]):
-				fail("Boss battle capture")
-				return
-		while scene.locked: await process_frame
+	while scene.chase_intro: await process_frame
+	scene.locked=false
+	scene.lines.clear()
+	if not await capture("choice.png"):
+		fail("Turn-five offer")
+		return
+	scene.command("accept")
+	scene.lines.clear()
+	scene.focus(Vector2i(31,14))
+	for i in 20: await process_frame
+	if not await capture("bridge.png"):
+		fail("Bridge")
+		return
+	scene.perform_attack("lyra","captain","gust")
+	if scene.battle.is_empty():
+		fail("Mounted leader battle")
+		return
+	for i in 104:
+		if not await capture("captain-%03d.png"%i):
+			fail("Commander")
+			return
+	while scene.locked: await process_frame
+	print("CAPTURE_OK: eastern pursuit, commander and settings")
 	print("CAPTURE_OK: harbor recruits, equipment and real sword exchange")
 	print("CAPTURE_OK: real coastal opening, select, move, visit, smooth edge scroll and touch drag")
 	quit(0)

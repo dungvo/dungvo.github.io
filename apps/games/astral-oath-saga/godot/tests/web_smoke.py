@@ -63,16 +63,16 @@ def play(browser, url, prefix=""):
             for _ in range(3): tap(300,320)
         before=shot("ready")
         if mobile:
-            browser_finger(627,208,180)
+            browser_finger(627,169,179)
         else:
-            tap(208,180)
+            tap(169,179)
         selected=shot("selected")
-        a=color_at(before,193,147);b=color_at(selected,193,147)
+        a=color_at(before,161,151);b=color_at(selected,161,151)
         assert a!=b, f"{name}: movement highlight not rendered {a} {b}"
         if mobile:
-            browser_finger(92,304,116)
+            browser_finger(92,247,127)
         else:
-            tap(304,116)
+            tap(247,127)
         page.wait_for_timeout(1300)
         arrived=shot("arrived")
         c=color_at(arrived,251,334)
@@ -89,6 +89,15 @@ def play(browser, url, prefix=""):
         menu=shot("system")
         c=color_at(menu,188,216)
         assert c[0]>180 and c[0]>c[2]+50, f"{name}: cannot open save menu"
+        tap(316,315)
+        settings=shot("settings")
+        speed=color_at(settings,321,106)
+        assert speed[0]>170 and speed[0]>speed[2]+50, f"{name}: no speed setting"
+        tap(396,113)
+        tap(396,165)
+        tap(396,216)
+        shot("new-settings")
+        tap(409,292)
         tap(240,205)
         shot("saved")
         # Reload the document so a memory-only save cannot pass this test.
@@ -114,22 +123,32 @@ def play(browser, url, prefix=""):
         tap(316,302)
         party=shot("joined")
         assert color_at(party,248,303)!=gold, f"{name}: recruitment did not commit"
+        # Zoom and pace survived the page reload. Cycle back to the default
+        # framing before checking combat with fixed map coordinates.
+        tap(611,25)
+        tap(316,315)
+        shot("settings-restored")
+        for _ in range(2): tap(396,113)
+        tap(396,165)
+        for _ in range(2): tap(396,216)
+        tap(409,292)
+        tap(389,255)
         # Play a first-turn skill using only browser input on a fresh map.
         page.reload(wait_until="load",timeout=120000)
         page.locator("#status").wait_for(state="detached",timeout=120000)
         page.wait_for_timeout(5500)
         for _ in range(3): tap(300,320)
-        tap(368,148)
+        tap(299,153)
         scout=shot("scout")
-        red=color_at(scout,370,205)
-        plain=color_at(before,370,205)
+        red=color_at(scout,298,203)
+        plain=color_at(before,298,203)
         assert red[1]+10 < plain[1], f"{name}: danger range missing {red}, {plain}"
         tap(570,325)
-        tap(208,180)
-        tap(336,148)
+        tap(169,179)
+        tap(273,153)
         page.wait_for_timeout(1350)
         tap(355,326)
-        tap(368,148)
+        tap(299,153)
         forecast=shot("forecast")
         attack=color_at(forecast,140,253)
         assert attack[0]>170 and attack[0]>attack[2]+50, f"{name}: no attack confirmation {attack}"

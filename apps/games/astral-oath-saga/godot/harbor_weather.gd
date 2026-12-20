@@ -3,11 +3,11 @@ extends RefCounted
 const CHIMNEYS=[Vector2(367,236),Vector2(557,243),Vector2(406,512),Vector2(631,512)]
 const STREAM=[Vector2(1016,90),Vector2(1021,305),Vector2(1047,561),Vector2(1016,803)]
 
-static func draw(c: Node2D, origin: Vector2, t: float, route: String):
+static func draw(c: Node2D, origin: Vector2, t: float, route: String, scale: float=1.0):
 	var storm:=route=="rescue"
 	var wind:=1.7 if storm else 1.0
 	for chimney in CHIMNEYS:
-		var base:Vector2=origin+chimney
+		var base:Vector2=origin+chimney*scale
 		if not Rect2(-60,0,740,430).has_point(base): continue
 		for n in 9:
 			var s:=fmod(t*.24+float(n)/9.0+chimney.x*.13,1.0)
@@ -17,7 +17,7 @@ static func draw(c: Node2D, origin: Vector2, t: float, route: String):
 		var xy:=Vector2(7+(i*43)%95,(i*71)%959)
 		if i<16:
 			xy=STREAM[i/4]+Vector2(9*sin(i*356.0),i%4*14)
-		var p:=origin+xy
+		var p:=origin+xy*scale
 		if not Rect2(-15,24,670,285).has_point(p): continue
 		var q:=sin(t*2.6+i*37.3)
 		var a:=maxf(0,q)
