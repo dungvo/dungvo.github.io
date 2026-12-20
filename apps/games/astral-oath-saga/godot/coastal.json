@@ -1,0 +1,16 @@
+{
+ "title":"Làng Bến Sương", "size":[40,30],
+ "opening":["Bác lái thuyền: Đến rồi! Làng nhỏ này thường yên bình lắm.","Lia: Khói ở đằng kia... có người gặp nguy hiểm!","Aren: Chúng ta đến xem. Neri, giúp những người bị thương nhé."],
+ "heroes":[["aren","Aren","Kiếm sĩ",6,14,30,5,11,4,1,1],["lia","Lia","Cung thủ",7,15,25,5,10,3,2,2],["neri","Neri","Pháp sư",6,16,24,5,10,2,1,2]],
+ "monsters":[["shade01","Bóng lạ","Quái vật",11,13,18,3,7,2,1,1],["shade02","Bóng lạ","Quái vật",15,16,19,3,7,2,1,1],["shade03","Bóng lạ","Quái vật",18,11,20,2,8,3,1,1]],
+ "pursuers":[["hunter01","Kẻ truy đuổi","Binh sĩ",27,13,20,3,9,3,1,1],["hunter02","Kẻ truy đuổi","Binh sĩ",29,15,19,3,8,2,2,2]],
+ "fugitives":[["maerin","Người lạ","Kiếm sĩ",24,14,22,5,10,3,1,1],["ilyra","Cô gái","Pháp sư",24,15,14,4,6,1,1,2]],
+ "houses":[
+  {"id":"fisher","cell":[9,12],"type":"house","name":"Nhà ngư dân","dialogue":"Bà lão: Cháu mang thuốc này đi. Cảm ơn vì đã tới!","salves":1},
+  {"id":"smith","cell":[13,15],"type":"house","name":"Lò rèn","dialogue":"Thợ rèn: Hãy lấy vũ khí dự phòng của tôi.","weapon":true},
+  {"id":"healer","cell":[15,10],"type":"house","name":"Nhà thầy thuốc","dialogue":"Thầy thuốc: Những con vật đó không giống loài nào tôi từng biết.","heal":8},
+  {"id":"elder","cell":[19,14],"type":"house","name":"Nhà trưởng làng","dialogue":"Trưởng làng: Cứu dân trước. Phía đông có con đường xuyên rừng.","salves":1},
+  {"id":"cache","cell":[10,17],"type":"chest","name":"Rương gỗ","dialogue":"Tìm thấy 1 bình thuốc và 20 vàng.","salves":1,"gold":20},
+  {"id":"ferryman","cell":[5,15],"type":"npc","name":"Bác lái thuyền","dialogue":"Bác lái thuyền: Ta giữ thuyền ở đây. Hãy cẩn thận!","salves":0}
+ ]
+}

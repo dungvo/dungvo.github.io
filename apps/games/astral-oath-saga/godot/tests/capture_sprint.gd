@@ -25,6 +25,9 @@ func run():
 	if output_dir.is_empty() or not DirAccess.dir_exists_absolute(output_dir):
 		fail("Missing capture output folder")
 		return
+	if FileAccess.file_exists("res://coastal.tscn"):
+		await capture_coastal()
+		return
 	change_scene_to_file("res://main.tscn")
 	await process_frame
 	await process_frame
@@ -71,4 +74,58 @@ func run():
 		fail("Cursor edge did not scroll the map")
 		return
 	print("CAPTURE_OK: movement regression and real pointer edge scroll; 36 comparison frames at 24 fps")
+	quit(0)
+
+
+func capture_coastal():
+	change_scene_to_file("res://coastal.tscn")
+	await process_frame
+	await process_frame
+	scene=current_scene
+	if not await capture("opening.png"):
+		fail("Opening capture failed")
+		return
+	for i in 3: scene.click(Vector2(300,320))
+	scene.click(scene.center(scene.game.unit_snapshot("aren").cell))
+	if scene.selected!="aren" or not await capture("selected.png"):
+		fail("Coastal selection failed")
+		return
+	scene.click(scene.center(Vector2i(9,12)))
+	for i in 36:
+		if not await capture("walk-%03d.png"%i):
+			fail("Coastal move capture failed")
+			return
+	if scene.locked or scene.mode!="action" or not await capture("arrived.png"):
+		fail("Coastal arrival failed")
+		return
+	scene.command("visit")
+	if not await capture("visit.png"):
+		fail("Visit capture failed")
+		return
+	scene.click(Vector2(300,320))
+	var edge:=InputEventMouseMotion.new()
+	edge.position=Vector2(635,180)
+	scene._unhandled_input(edge)
+	for i in 36:
+		if not await capture("move-%03d.png"%i):
+			fail("Coastal scroll failed")
+			return
+	if scene.camera.x<100:
+		fail("Smooth horizontal camera failed")
+		return
+	var drag:=InputEventScreenTouch.new()
+	drag.position=Vector2(310,180)
+	drag.pressed=true
+	scene._unhandled_input(drag)
+	var motion:=InputEventScreenDrag.new()
+	motion.position=Vector2(310,65)
+	scene._unhandled_input(motion)
+	drag.position=motion.position
+	drag.pressed=false
+	scene._unhandled_input(drag)
+	for i in 24: await process_frame
+	if scene.camera.y<350 or not await capture("touch-pan.png"):
+		fail("Vertical touch pan failed")
+		return
+	print("CAPTURE_OK: real coastal opening, select, move, visit, smooth edge scroll and touch drag")
 	quit(0)
