@@ -64,6 +64,8 @@ def verify_public_build(data):
         info = json.load(response)
     if info["source"] != data["result"]:
         raise ValueError("Pages is serving a different game version")
+    if "ci_run" in data and info.get("run") != data["ci_run"]:
+        raise ValueError("The published Web export is from a different CI run")
     checksums = (data["_receipt_path"].parent / "web-checksums.txt").read_text().splitlines()
     # A receipt for a subset must not pass as a verified release.
     filenames = [row.split()[1] for row in checksums]

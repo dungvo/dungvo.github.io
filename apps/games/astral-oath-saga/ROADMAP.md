@@ -54,3 +54,7 @@ Game nhận diện ngón tay theo từng lần chạm và bỏ qua thao tác b�
 ### Map 1 · Hai nhánh chiến đấu ở Bến Sương
 
 [Chơi thử](https://dungvo.github.io/apps/games/astral-oath-saga/map-1/?v=4299074b) · [Tuyển quân, trận đấu và hai lối đi](runtime/map01-tides/README.md). M1 đang thực hiện. Ưu tiên kiểm tra trên iPhone, trao vật phẩm giữa hai quân kề nhau, giải cứu muộn và cân bằng. Giữ Map 2 ở trạng thái chờ nghiệm thu.
+
+### Map 1 · Đoàn truy đuổi ở lối đông
+
+[Chơi thử](https://dungvo.github.io/apps/games/astral-oath-saga/map-1/?v=267023c3) · [Hình ảnh và kiểm thử](runtime/map01-pursuit/README.md). Đã có mục tiêu truy bắt, giải vây muộn, chỉ huy cưỡi ngựa, tốc độ và góc nhìn tùy chỉnh. Tiếp tục kiểm tra trên điện thoại và cân bằng bảo vệ Ilyra. M1 đang thực hiện.
