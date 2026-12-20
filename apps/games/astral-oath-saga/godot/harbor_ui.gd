@@ -66,7 +66,7 @@ func portrait(rect:Rect2,id:String):
 	canvas.draw_rect(rect.grow(1.5),COPPER)
 	canvas.draw_rect(rect,Color("172442"))
 	if Atlas.has(id):
-		Atlas.frame(canvas,id,0,Vector2(rect.get_center().x,rect.end.y),rect.size.y*.89)
+		Atlas.frame(canvas,id,0,Vector2(rect.get_center().x,rect.end.y-2),rect.size.y*.89)
 	elif NPC.has(id):
 		canvas.draw_texture_rect_region(CAST,rect,Rect2(NPC[id]*512+45,47,422,422))
 	elif id.begins_with("shade"):
@@ -146,7 +146,7 @@ func party():
 		x+=56
 	button(Rect2(513,307,118,44),"Kết lượt","end",true)
 	var message:String="Chọn quân để di chuyển"
-	if canvas.game.round_number>1: message="Kéo bản đồ để quan sát"
+	if canvas.game.round_number>1: message="Chạm địch xem tầm đánh"
 	if canvas.game.branch=="rescue" and not canvas.game.rescued: message="Đến cạnh hai người lạ"
 	if canvas.game.round_number<5 and canvas.game.ids().all(func(k): return canvas.game.unit_snapshot(k).side=="player" or canvas.game.unit_snapshot(k).hp<=0):
 		message="Thăm nhà hoặc kết lượt"
@@ -173,9 +173,12 @@ func menu():
 	frame(Rect2(151,55,338,252),AMBER)
 	text(175,87,"Hành trình",20,AMBER)
 	text(353,85,"%d vàng"%canvas.game.gold(),15)
-	text(175,115,"Boss dưới nửa HP được +3 Công.",14)
-	text(175,139,"Dừng ở cửa có dấu vàng để thăm nhà.",14,MIST)
-	text(175,161,"Chạm lại ô đang đứng để ra lệnh.",14,MIST)
+	var marks:Array=canvas.game.honors()
+	for i in 3:
+		var y:=111+i*23
+		var label:String=["Thăm 2 nhà trước lượt 5","Giữ toàn đội sống sót","Thắng trong 10 lượt"][i]
+		diamond(Vector2(182,y-4),5,AMBER if marks[i] else MIST)
+		text(197,y,label,14,JADE if marks[i] else MIST)
 	button(Rect2(174,182,140,43),"Lưu trận","save",true)
 	if FileAccess.file_exists(canvas.SAVE): button(Rect2(325,182,140,43),"Tải lại","load")
 	else: center(Rect2(323,182,141,43),"Chưa có bản lưu",13,MIST)
@@ -276,7 +279,8 @@ func draw():
 		frame(Rect2(89,80,462,196),AMBER)
 		center(Rect2(96,100,448,30),"Bến Sương đã an toàn" if win else "Thất bại",24,AMBER if win else ROSE)
 		center(Rect2(96,137,448,26),("Hai người lạ gia nhập đội." if g.rescued else "Cả nhóm ở lại bảo vệ làng.") if win else "Aren đã gục ngã trong trận chiến.",16)
-		center(Rect2(96,167,448,24),"Đã mở khóa bản đồ 2" if win else "Thử lại để bảo vệ làng.",14,JADE)
+		var result:="Đã mở khóa bản đồ 2   ·   %d/3 chiến tích   ·   Lượt %d"%[g.honors().count(true),g.round_number]
+		center(Rect2(96,164,448,24),result if win else "Thử lại để bảo vệ làng.",14,JADE)
 		button(Rect2(119,211,186,44),"Chơi lại","retry",true)
 		if win: button(Rect2(325,211,196,44),"Lưu chiến dịch","save")
 		elif FileAccess.file_exists(canvas.SAVE): button(Rect2(325,211,196,44),"Tải lại","load")
@@ -292,6 +296,17 @@ func draw():
 	elif canvas.mode=="menu": menu()
 	elif canvas.mode=="roster": roster()
 	elif canvas.mode=="select": party()
+	elif canvas.mode=="inspect":
+		var u:Dictionary=g.unit_snapshot(canvas.selected)
+		var power:int=canvas.Progress.combat_projection(u,"").power
+		frame(Rect2(8,294,506,60),ROSE)
+		portrait(Rect2(15,301,46,46),u.id)
+		text(73,317,u.name+"   ·   HP %d/%d   ·   Đi %d   ·   Tầm %d–%d"%[u.hp,u.max_hp,u.move,u.min_range,u.max_range],15,AMBER)
+		var stat:="Phép" if u.magic else "Công"
+		var extra:="   ·   %s %d    Thủ %d    Kháng %d"%[stat,power,u.def,u.res]
+		if u.get("boss",false): extra+="    +3 ở ½ HP" if u.hp*2>u.max_hp else "    Cuồng nộ!"
+		text(73,339,"Vùng nguy hiểm"+extra,13,ROSE)
+		button(Rect2(527,303,105,44),"Đóng","cancel")
 	else:
 		var u:Dictionary=g.unit_snapshot(canvas.selected)
 		if canvas.mode=="inventory": inventory(u)

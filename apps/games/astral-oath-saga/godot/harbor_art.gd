@@ -9,6 +9,8 @@ const ITEM_IDS = ["iron_sword","silver_sword","hunter_bow","war_bow","ash_staff"
 	"lance","lance_rare","hammer","hammer_rare","glaive",
 	"glaive_rare","daggers","daggers_rare","frost","frost_rare",
 	"flask","flask_rare","salve","tonic","manual"]
+# Alpha bounds of boots and claws relative to each atlas cell, in source pixels.
+const FOOT_PAD = [[20,20,23,23],[14,12,15,12],[8,10,10,6],[40,40,43,43],[16,15,17,19],[17,19,17,17],[21,23,23,23],[28,30,29,29],[49,62,73,45],[33,33,36,35],[20,23,19,18],[28,29,31,31],[33,36,32,33],[12,12,12,12],[15,16,13,16],[29,46,63,53]]
 const Y = [[0,317,622,919,1254],[0,307,614,935,1254],[0,306,596,929,1254],[0,279,591,908,1254]]
 const X = [[0,314,621,906,1254],[0,309,603,906,1254],[0,306,601,884,1254],[0,309,588,885,1254],
 	[0,307,612,920,1254],[0,300,584,918,1254],[0,301,610,905,1254],[0,300,607,911,1254],
@@ -26,7 +28,7 @@ static func frame(c: Node2D, id: String, pose: int, feet: Vector2, size: float, 
 	var src:=Rect2(X[n][pose],Y[sheet][row],X[n][pose+1]-X[n][pose],Y[sheet][row+1]-Y[sheet][row])
 	var width:=size*src.size.x/src.size.y
 	c.draw_set_transform(feet,tilt,Vector2(facing,1))
-	c.draw_texture_rect_region(SHEETS[sheet],Rect2(-width*.5,-size,width,size),src,tint)
+	c.draw_texture_rect_region(SHEETS[sheet],Rect2(-width*.5,-size+size*FOOT_PAD[n][pose]/src.size.y,width,size),src,tint)
 	c.draw_set_transform(Vector2.ZERO)
 
 static func item(c: Node2D, id: String, r: Rect2):

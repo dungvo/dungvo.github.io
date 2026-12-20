@@ -49,13 +49,13 @@ static func draw(c, state: Dictionary):
 		if not acting and not event.hit: lift=sin(Cinema.recoil(t)*PI)*22
 		if u.get("flying",false): lift+=10+sin(t*TAU)*7
 		c.shadow(Vector2(x,271),45,Color("53273855"))
-		var feet:=Vector2(x,274-lift+collapse*14)
+		var feet:=Vector2(x,271-lift+collapse*14)
 		var tint:=Color("ff9380") if not acting and event.hit and t>=.5 and t<.61 else Color.WHITE
 		tint.a=1.0-collapse
 		var pose:=0
 		if acting and t>.11 and t<.83: pose=2 if t<.36 else (3 if t<.68 else 1)
 		if u.id=="shade01":
-			c.draw_set_transform(feet,collapse*.36,Vector2(-dir,1))
+			c.draw_set_transform(feet,collapse*.36,Vector2(dir,1))
 			c.wolf(Rect2(-87,-134,174,134),0 if pose==0 else (1 if pose==2 else 2),tint)
 			c.draw_set_transform(Vector2.ZERO)
 		else:

@@ -6,6 +6,7 @@ const LANDSCAPE = preload("res://assets/bensuong.webp")
 const Presentation = preload("res://harbor_ui.gd")
 const CAST = Presentation.CAST
 const Atlas = preload("res://harbor_art.gd")
+const Weather=preload("res://harbor_weather.gd")
 const Duel = preload("res://harbor_duel.gd")
 var hud: Presentation
 var recruit_index:=0
@@ -89,7 +90,7 @@ func _process(delta: float):
 	if game.can_advance() and not victory_saved:
 		victory_saved=true
 		save_game()
-	if not locked and lines.is_empty() and game.mission_result().mission_result=="pending" and game.branch!="offered" and mode in ["select","move","target"]:
+	if not locked and lines.is_empty() and game.mission_result().mission_result=="pending" and game.branch!="offered" and mode in ["select","move","target","inspect"]:
 		if not dragging and not pressed and Rect2(0,TOP,640,VIEW.y).has_point(pointer):
 			var direction:=Vector2.ZERO
 			if pointer.x<20: direction.x=-1
@@ -135,7 +136,7 @@ func _drag_pointer(pos: Vector2, threshold: float):
 	if not pressed or (not dragging and pos.distance_to(drag_start)<=threshold):
 		return
 	dragging = true
-	if lines.is_empty() and game.branch!="offered" and mode in ["select","move","target"]:
+	if lines.is_empty() and game.branch!="offered" and mode in ["select","move","target","inspect"]:
 		goal_camera = clamp_cam(drag_camera+drag_start-pos)
 
 func _end_pointer(pos: Vector2, canceled: bool):
@@ -182,7 +183,7 @@ func _unhandled_input(event):
 			KEY_DOWN: d=Vector2i.DOWN
 			KEY_ESCAPE: cancel()
 			KEY_ENTER: click(center(cursor))
-		if d!=Vector2i.ZERO and mode in ["select","move","target"] and lines.is_empty():
+		if d!=Vector2i.ZERO and mode in ["select","move","target","inspect"] and lines.is_empty():
 			cursor=(cursor+d).clamp(Vector2i.ZERO,Data.SIZE-Vector2i.ONE)
 			var p:=center(cursor)
 			if not Rect2(64,TOP+48,512,VIEW.y-96).has_point(p): focus(cursor)
@@ -211,9 +212,19 @@ func click(p: Vector2):
 			command(action)
 			return
 	if game.branch=="offered" or game.mission_result().mission_result!="pending": return
-	if not Rect2(0,44,640,250).has_point(p) or not mode in ["select","move","target"]: return
+	if not Rect2(0,44,640,250).has_point(p) or not mode in ["select","move","target","inspect"]: return
 	cursor=world_cell(p)
 	var id:=unit_at(cursor)
+	if mode in ["inspect","select"]:
+		var close:=mode=="inspect" and id==selected
+		if mode=="inspect": clear_selection()
+		if close: return
+		var risk:Dictionary=game.threat(id)
+		if not risk.is_empty():
+			selected=id
+			mode="inspect"
+			options=risk
+			return
 	if mode=="target":
 		var f:=game.forecast(selected,id,skill)
 		if not f.is_empty() and f.attack.legal:
@@ -520,6 +531,17 @@ func draw_unit(u:Dictionary):
 		draw_polyline(PackedVector2Array([p+Vector2(9,-16),p+Vector2(11,-14),p+Vector2(15,-18)]),CREAM,1.5,true)
 
 func draw_range():
+	if mode=="inspect":
+		for c in options:
+			var v:=center(c)
+			if not Rect2(-16,24,672,289).has_point(v): continue
+			draw_rect(Rect2(v-Vector2(15.5,15.5),Vector2(31,31)),Color(.83,.07,.1,.24))
+			for d in Grid.DIRECTIONS:
+				if options.has(c+d): continue
+				var a:=Vector2(d)*16
+				var b:=a.orthogonal()
+				draw_line(v+a+b,v+a-b,Color("ff9b72"),1.6,true)
+		return
 	if mode=="move" and not locked:
 		var stops:Dictionary=options.get("stops",{})
 		for c in stops:
@@ -549,10 +571,7 @@ func _draw():
 		Duel.draw(self,battle)
 		return
 	draw_texture_rect(LANDSCAPE,Rect2(Vector2(0,TOP)-camera,Vector2(Data.SIZE)*TILE),false)
-	for i in 30:
-		var p:=Vector2(4+i*23%94,i*41%960+TOP)-camera
-		var a:=.4+.4*sin(clock*2.2+i)
-		draw_line(p,p+Vector2(3+a*4,0),Color(1,1,.92,a),1.2)
+	Weather.draw(self,Vector2(0,TOP)-camera,clock,game.branch)
 	draw_range()
 	markers()
 	if game.branch in ["offered","rescue"] and not game.rescued:

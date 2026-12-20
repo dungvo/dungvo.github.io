@@ -73,7 +73,7 @@ func visit(id: String) -> Dictionary:
 		p.weapons[profile[1]] = int(p.weapons.get(profile[1], 0)) + 8
 	u.hp = mini(u.max_hp, u.hp + int(home.get("heal",0)))
 	_gold += int(home.get("gold",0))
-	visited[home.id] = true
+	visited[home.id] = round_number
 	Progress.award(u, 15)
 	wait_unit(id)
 	return home
@@ -145,16 +145,45 @@ func use_supply(id: String, key: String) -> bool:
 	return wait_unit(id)
 
 func movement(id: String) -> Dictionary:
-	if not _units.get(id,{}).get("flying",false):
-		return super.movement(id)
+	if not _units.get(id,{}).get("flying",false): return super.movement(id)
 	if not _can_act(id) or _units[id].state != UnitState.READY: return {}
+	return _travel_map(_units[id])
+
+func _travel_map(unit: Dictionary) -> Dictionary:
 	var allies := {}
 	var enemies := {}
 	for u in _units.values():
 		if u.hp<=0: continue
-		if u.side==phase: allies[u.cell]=true
+		if u.side==unit.side: allies[u.cell]=true
 		else: enemies[u.cell]=true
-	var costs := _terrain.duplicate()
-	for cell in costs:
-		if costs[cell]>1: costs[cell]=1
-	return Grid.movement(_size,_units[id].cell,_units[id].move,costs,allies,enemies)
+	var costs := _terrain
+	if unit.get("flying",false):
+		costs=_terrain.duplicate()
+		for cell in costs:
+			if costs[cell]>1: costs[cell]=1
+	return Grid.movement(_size,unit.cell,unit.move,costs,allies,enemies)
+
+# A preview must never run a dummy enemy phase, spend RNG or move a unit.
+func threat(id: String) -> Dictionary:
+	if phase!=PLAYER or not _accepts_commands() or branch=="offered": return {}
+	var enemy:Dictionary=_units.get(id,{})
+	if enemy.is_empty() or enemy.side!=ENEMY or enemy.hp<=0: return {}
+	var danger:={}
+	for origin in _travel_map(enemy).stops:
+		for dx in range(-enemy.max_range,enemy.max_range+1):
+			for dy in range(-enemy.max_range,enemy.max_range+1):
+				var distance:=absi(dx)+absi(dy)
+				var c:Vector2i=origin+Vector2i(dx,dy)
+				if distance>=enemy.min_range and distance<=enemy.max_range and _terrain.get(c,0)>0:
+					danger[c]=true
+	return danger
+
+func honors() -> Array:
+	var alive:=true
+	for u in _units.values():
+		if u.side==PLAYER and u.hp<=0: alive=false
+	var doors:=0
+	for h in DATA.read().houses:
+		if h.type=="house" and visited.get(h.id,false) and typeof(visited[h.id])==TYPE_INT and visited[h.id]<5:
+			doors+=1
+	return [doors>=2,alive,round_number<=10]

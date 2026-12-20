@@ -154,6 +154,52 @@ func capture_coastal():
 	if scene.game.unit_snapshot("shade01").hp>=23:
 		fail("Expected wolf strike")
 		return
+	# Fixture uses real movements and end_phase while enemies hold positions.
+	# Actual AI for both endings is independently run by test_coastal_playthrough.
+	for rescue in [false,true]:
+		scene.reset()
+		scene.lines.clear()
+		scene.command("menu")
+		scene.command("roster")
+		if rescue:
+			scene.command("next")
+			scene.command("next")
+		scene.command("enlist")
+		for step in 4:
+			if rescue:
+				scene.select_unit("lyra")
+				await scene.move_to(Vector2i([12,19,26,30][step],14))
+				scene.command("wait")
+			scene.game.end_phase("player")
+			scene.game.end_phase("enemy")
+		scene.command("accept" if rescue else "decline")
+		scene.lines.clear()
+		for i in 20: await process_frame
+		if rescue:
+			scene.focus(Vector2i(31,14))
+			for i in 20: await process_frame
+			if not await capture("bridge.png"):
+				fail("Bridge capture")
+				return
+			scene.perform_attack("lyra","drake","gust")
+		else:
+			scene.click(scene.center(scene.game.unit_snapshot("golem").cell))
+			if scene.mode!="inspect" or not await capture("scout.png"):
+				fail("Boss inspection")
+				return
+			scene.cancel()
+			scene.select_unit("rian")
+			await scene.move_to(Vector2i(11,15))
+			scene.perform_attack("rian","golem","charge")
+		if scene.battle.is_empty():
+			fail("Boss combat did not start")
+			return
+		var prefix:="sky" if rescue else "guard"
+		for i in 46:
+			if not await capture("%s-%03d.png"%[prefix,i]):
+				fail("Boss battle capture")
+				return
+		while scene.locked: await process_frame
 	print("CAPTURE_OK: harbor recruits, equipment and real sword exchange")
 	print("CAPTURE_OK: real coastal opening, select, move, visit, smooth edge scroll and touch drag")
 	quit(0)
