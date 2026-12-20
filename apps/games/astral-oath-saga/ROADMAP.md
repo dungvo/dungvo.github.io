@@ -42,3 +42,7 @@ Cầu Tro 1.4 • Hoạt ảnh Lab 04 đã nối vào giao chiến theo lượt.
 
 ## 20/12 — ưu tiên Map 01
 Dùng [MAP-01-PRODUCTION-PLAN.md](MAP-01-PRODUCTION-PLAN.md) thay thứ tự cũ cho M1. Không thêm Map 2 cho đến nghiệm thu Map 1. Đã tạo candidate điều hướng ngang trên nền Cầu Tro và audit tái sử dụng; chưa đạt full map, chưa phát hành.
+
+### Map 01 · Bản chơi thử Bến Sương
+
+[Chơi trên Web](https://dungvo.github.io/apps/games/astral-oath-saga/map-1/) · [Ảnh, video và kiểm thử](runtime/map01-harbor/README.md). Đã có cảnh bến thuyền, đội hình, thao tác theo vị trí, nhận thuốc và hai kết quả lượt 5. M1 đang làm. Còn kiểm tra Safari trên máy thật, trao đồ, chuyển nghề tùy chọn và giải cứu muộn. Chờ nghiệm thu trước khi phát triển Map 2.

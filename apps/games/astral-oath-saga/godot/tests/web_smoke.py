@@ -10,59 +10,86 @@ chrome = shutil.which("google-chrome") or shutil.which("google-chrome-stable") o
 if not chrome:
     raise RuntimeError("No Chrome executable")
 print(subprocess.check_output([chrome,"--version"],text=True))
+def play(browser, url, prefix=""):
+    for mobile,w,h in [(False,960,540),(True,812,375)]:
+        name=prefix+("touch" if mobile else "desktop")
+        ctx=browser.new_context(viewport={"width":w,"height":h},is_mobile=mobile,has_touch=mobile,device_scale_factor=1)
+        page=ctx.new_page()
+        errors=[]
+        page.on("pageerror",lambda e:errors.append(str(e)))
+        page.goto(url,wait_until="load",timeout=120000)
+        cv=page.locator("canvas")
+        cv.wait_for(timeout=30000)
+        page.locator("#status").wait_for(state="detached",timeout=120000)
+        page.wait_for_timeout(5500)
+        rect=cv.bounding_box()
+        scale=min(rect["width"]/640,rect["height"]/360)
+        def xy(x,y):
+            return rect["x"]+(rect["width"]-640*scale)/2+x*scale,rect["y"]+(rect["height"]-360*scale)/2+y*scale
+        def tap(x,y):
+            xx,yy=xy(x,y)
+            (page.touchscreen.tap if mobile else page.mouse.click)(xx,yy)
+            page.wait_for_timeout(400)
+        def shot(label):
+            data=page.screenshot(path=str(out/f"{name}-{label}.png"))
+            return Image.open(BytesIO(data)).convert("RGB")
+        def color_at(img,x,y):
+            px,py=xy(x,y)
+            return img.getpixel((round(px),round(py)))
+        shot("opening")
+        for _ in range(3): tap(300,320)
+        before=shot("ready")
+        tap(208,180)
+        selected=shot("selected")
+        a=color_at(before,193,147);b=color_at(selected,193,147)
+        assert a!=b, f"{name}: movement highlight not rendered {a} {b}"
+        tap(304,116)
+        page.wait_for_timeout(1300)
+        arrived=shot("arrived")
+        c=color_at(arrived,251,334)
+        assert c[0]>190 and c[1]>126 and c[2]<190 and c[0]>c[2]+55, f"{name}: context menu missing {c}"
+        tap(285,315)
+        visited=shot("visit")
+        assert color_at(visited,251,334)!=c, f"{name}: visit did not open dialogue"
+        tap(300,320)
+        tap(611,25)
+        menu=shot("system")
+        c=color_at(menu,188,216)
+        assert c[0]>180 and c[0]>c[2]+50, f"{name}: cannot open save menu"
+        tap(240,205)
+        shot("saved")
+        # Reload the document so a memory-only save cannot pass this test.
+        page.wait_for_timeout(2800)
+        page.reload(wait_until="load",timeout=120000)
+        page.locator("#status").wait_for(state="detached",timeout=120000)
+        page.wait_for_timeout(5500)
+        for _ in range(3): tap(300,320)
+        tap(611,25)
+        second_menu=shot("restore-menu")
+        assert color_at(second_menu,188,216)==c, f"{name}: save menu did not reopen"
+        tap(396,205)
+        page.wait_for_timeout(650)
+        loaded=shot("loaded")
+        assert color_at(loaded,188,216)!=c, f"{name}: restore did not dismiss menu"
+        assert not errors, errors
+        print(name,"PASS",flush=True)
+        ctx.close()
+
+
 server = subprocess.Popen([sys.executable,"-m","http.server","8765","--bind","127.0.0.1","--directory",str(web)])
 try:
     with sync_playwright() as p:
         browser=p.chromium.launch(executable_path=chrome,headless=True,args=["--no-sandbox","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"])
-        for mobile,w,h in [(False,960,540),(True,812,375)]:
-            name="touch" if mobile else "desktop"
-            ctx=browser.new_context(viewport={"width":w,"height":h},is_mobile=mobile,has_touch=mobile,device_scale_factor=1)
-            page=ctx.new_page()
-            errors=[]
-            page.on("pageerror",lambda e:errors.append(str(e)))
-            page.goto("http://127.0.0.1:8765/index.html",wait_until="load",timeout=60000)
-            cv=page.locator("canvas")
-            cv.wait_for(timeout=30000)
-            page.wait_for_timeout(10000)
-            rect=cv.bounding_box()
-            scale=min(rect["width"]/640,rect["height"]/360)
-            def xy(x,y):
-                return rect["x"]+(rect["width"]-640*scale)/2+x*scale,rect["y"]+(rect["height"]-360*scale)/2+y*scale
-            def tap(x,y):
-                xx,yy=xy(x,y)
-                (page.touchscreen.tap if mobile else page.mouse.click)(xx,yy)
-                page.wait_for_timeout(400)
-            def shot(label):
-                data=page.screenshot(path=str(out/f"{name}-{label}.png"))
-                return Image.open(BytesIO(data)).convert("RGB")
-            def color_at(img,x,y):
-                px,py=xy(x,y)
-                return img.getpixel((round(px),round(py)))
-            shot("opening")
-            for _ in range(3): tap(300,320)
-            before=shot("ready")
-            tap(208,180)
-            selected=shot("selected")
-            a=color_at(before,193,147);b=color_at(selected,193,147)
-            assert a!=b, f"{name}: movement highlight not rendered {a} {b}"
-            tap(304,116)
-            page.wait_for_timeout(1300)
-            arrived=shot("arrived")
-            c=color_at(arrived,251,334)
-            assert c[0]>190 and c[1]>126 and c[2]<190 and c[0]>c[2]+55, f"{name}: context menu missing {c}"
-            tap(285,315)
-            visited=shot("visit")
-            assert color_at(visited,251,334)!=c, f"{name}: visit did not open dialogue"
-            tap(300,320)
-            tap(611,25)
-            menu=shot("system")
-            c=color_at(menu,188,216)
-            assert c[0]>180 and c[0]>c[2]+50, f"{name}: cannot open save menu"
-            tap(240,205)
-            shot("saved")
-            assert not errors, errors
-            print(name,"PASS",flush=True)
-            ctx.close()
+        play(browser, "http://127.0.0.1:8765/index.html")
+        if os.environ.get("GITHUB_REPOSITORY") == "dungvo/dungvo.github.io":
+            from verify_receipt import PREVIEW, new_receipt, verify_public_build, verify_source
+            data = new_receipt()
+            if data:
+                try:
+                    play(browser, PREVIEW, "pages-")
+                    verify_public_build(data)
+                finally:
+                    verify_source(data)
         browser.close()
 finally:
     server.terminate()

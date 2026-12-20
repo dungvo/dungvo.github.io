@@ -1,0 +1,24 @@
+{
+  "card": "M1",
+  "base": "fd01714043ad52f4a7ce8e0dd36a1018f757772c",
+  "result": "4ebcaced138455a8e377f148c7d554fc60c2f9e5",
+  "kind": "visual",
+  "before": "The ferry, beach, houses and monsters used plain tiles and silhouettes. The bottom strip displayed small text commands.",
+  "after": "A painted shoreline and distinct wolves surround the landing. A portrait, HP and EXP bars and a highlighted Visit command appear on arrival at the marked door.",
+  "steps": "Open the preview in landscape. Advance the three dialogue lines. Select Aren on the pier and move to the first house with a gold diamond. Choose Vào nhà, close the gift dialogue, open the top-right menu and save.",
+  "engine": "Godot 4.4.1.stable.official.49a5bc7b6, Compatibility, Linux Xvfb and Web in Chrome 159",
+  "entry": "https://dungvo.github.io/apps/games/astral-oath-saga/map-1/",
+  "effects": [
+    "Painted beach, jetty, deck, cottage doors and path aligned with the tactical grid, with new wolf and NPC art",
+    "Portrait roster, health, experience and large contextual buttons. The gold Visit command appears after moving to the doorway."
+  ],
+  "test": "Run 50637856379 passed 19 suites and Chrome mouse and 812×375 touch checks of movement, house, dialogue and save. Reviewed the matching door views, the gift dialogue and the camera clip.",
+  "regression": "Real scene playthroughs completed both choices on turns 5 and 7. The rules suite checked the one-time gift, recruited pair, restored victory and prevented unlock on defeat. No physical iPhone test.",
+  "main_scene": true,
+  "runtime_pass": true,
+  "regression_pass": true,
+  "reviewed": true,
+  "old_media": "runtime/map01-coastal-20261220/final-web-desktop.jpg",
+  "new_media": "runtime/map01-harbor/desktop-arrived.jpg",
+  "card_acceptance": ""
+}
