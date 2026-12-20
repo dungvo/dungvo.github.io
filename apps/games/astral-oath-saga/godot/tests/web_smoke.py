@@ -114,6 +114,37 @@ def play(browser, url, prefix=""):
         tap(316,302)
         party=shot("joined")
         assert color_at(party,248,303)!=gold, f"{name}: recruitment did not commit"
+        # Play a first-turn skill using only browser input on a fresh map.
+        page.reload(wait_until="load",timeout=120000)
+        page.locator("#status").wait_for(state="detached",timeout=120000)
+        page.wait_for_timeout(5500)
+        for _ in range(3): tap(300,320)
+        tap(368,148)
+        scout=shot("scout")
+        red=color_at(scout,370,205)
+        plain=color_at(before,370,205)
+        assert red[1]+10 < plain[1], f"{name}: danger range missing {red}, {plain}"
+        tap(570,325)
+        tap(208,180)
+        tap(336,148)
+        page.wait_for_timeout(1350)
+        tap(355,326)
+        tap(368,148)
+        forecast=shot("forecast")
+        attack=color_at(forecast,140,253)
+        assert attack[0]>170 and attack[0]>attack[2]+50, f"{name}: no attack confirmation {attack}"
+        tap(222,252)
+        duel=shot("duel")
+        hp_left=color_at(duel,101,46)
+        hp_right=color_at(duel,454,46)
+        assert hp_left[1]>hp_left[0]+60 and hp_right[0]>hp_right[1]+45, (name,hp_left,hp_right)
+        tap(562,324)
+        page.wait_for_timeout(1300)
+        tap(611,25)
+        returned=shot("after-duel")
+        c=color_at(returned,188,216)
+        assert c[0]>180 and c[0]>c[2]+50, f"{name}: input locked after combat"
+        print(name,"threat, skill forecast, battle HP, skip and control PASS",flush=True)
         assert not errors, errors
         print(name,"PASS",flush=True)
         ctx.close()
