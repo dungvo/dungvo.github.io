@@ -48,10 +48,18 @@ try:
             tap(304,116)
             page.wait_for_timeout(1300)
             arrived=shot("arrived")
-            c=color_at(arrived,244,305)
-            assert max(abs(x-y) for x,y in zip(c,(53,76,80)))<25, f"{name}: context menu missing {c}"
+            c=color_at(arrived,251,334)
+            assert c[0]>190 and c[1]>126 and c[2]<190 and c[0]>c[2]+55, f"{name}: context menu missing {c}"
             tap(285,315)
-            shot("visit")
+            visited=shot("visit")
+            assert color_at(visited,251,334)!=c, f"{name}: visit did not open dialogue"
+            tap(300,320)
+            tap(611,25)
+            menu=shot("system")
+            c=color_at(menu,188,216)
+            assert c[0]>180 and c[0]>c[2]+50, f"{name}: cannot open save menu"
+            tap(240,205)
+            shot("saved")
             assert not errors, errors
             print(name,"PASS",flush=True)
             ctx.close()

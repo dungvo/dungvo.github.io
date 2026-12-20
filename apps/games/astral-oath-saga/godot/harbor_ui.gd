@@ -1,0 +1,268 @@
+extends RefCounted
+## Logical coordinates match the 640x360 board. Text renders at canvas resolution.
+const FACES = preload("res://character_art.gd")
+const CAST = preload("res://assets/harbor_cast.webp")
+const AMBER := Color("ffd985")
+const PAPER := Color("fff7dc")
+const MIST := Color("b9d6d9")
+const JADE := Color("70f1c5")
+const ROSE := Color("ff937c")
+const NIGHT := Color("0a1726")
+const COPPER := Color("bf9352")
+const NPC := {"Bác lái thuyền":0,"Bà lão":1,"Thợ rèn":2,"Trưởng làng":0,"Thầy thuốc":1}
+const SPEAKER := {"Aren":"aren","Lia":"lia","Neri":"neri","Hai người":"neri"}
+var canvas: Node2D
+var font := ThemeDB.fallback_font
+func _init(node: Node2D):
+	canvas = node
+
+func text(x:float, y:float, s:String, size:int=14, col:Color=PAPER, w:float=-1, align:=HORIZONTAL_ALIGNMENT_LEFT):
+	canvas.draw_string(font,Vector2(x,y),s,align,w,size,col)
+
+func center(r:Rect2, s:String, size:int=14, col:Color=PAPER):
+	text(r.position.x,r.get_center().y+size*.35,s,size,col,r.size.x,HORIZONTAL_ALIGNMENT_CENTER)
+
+func diamond(p:Vector2,r:float,col:Color):
+	canvas.draw_colored_polygon(PackedVector2Array([p+Vector2(0,-r),p+Vector2(r,0),p+Vector2(0,r),p+Vector2(-r,0)]),col)
+
+func cut(r:Rect2,b:float) -> PackedVector2Array:
+	var a:=r.position
+	var z:=r.end
+	return PackedVector2Array([a+Vector2(b,0),Vector2(z.x-b,a.y),Vector2(z.x,a.y+b),z-Vector2(0,b),z-Vector2(b,0),Vector2(a.x+b,z.y),Vector2(a.x,z.y-b),a+Vector2(0,b),a+Vector2(b,0)])
+
+func frame(r:Rect2,accent:Color=COPPER,hot:=false,b:=6.0):
+	var shadow:=Rect2(r.position+Vector2(0,2),r.size)
+	canvas.draw_colored_polygon(cut(shadow.grow(1),b),Color("06141fa8"))
+	var points:=cut(r,b)
+	canvas.draw_colored_polygon(points,Color("f2c070") if hot else Color("102335f9"))
+	var hi:=Color("fff1b3") if hot else Color("376068")
+	var lo:=Color("dd913f") if hot else Color("0a192b")
+	var inner:=r.grow(-1.5)
+	var colors:=PackedColorArray()
+	var poly:=cut(inner,maxf(1,b-1))
+	for v in poly:
+		var t:float=(v.y-inner.position.y)/inner.size.y
+		colors.append(hi.lerp(lo,t) if hot else hi.lerp(lo,.44+t*.56))
+	canvas.draw_polygon(poly,colors)
+	canvas.draw_polyline(points,accent,1.25,true)
+	canvas.draw_line(r.position+Vector2(b+1,2),Vector2(r.end.x-b-1,r.position.y+2),Color(1,.95,.81,.32),1)
+	if r.size.y>64:
+		for x in [r.position.x+5,r.end.x-5]:
+			diamond(Vector2(x,r.position.y+5),2.5,accent)
+			diamond(Vector2(x,r.end.y-5),2.5,accent)
+
+func button(r:Rect2, title:String, key:String,hot:=false):
+	var hover:bool=r.has_point(canvas.pointer)
+	frame(r,AMBER if hot or hover else Color("93b4ae"),hot,5)
+	if hover: canvas.draw_colored_polygon(cut(r.grow(-2),4),Color(1,1,1,.09))
+	var color:=NIGHT if hot else PAPER
+	var size:=15 if r.size.x>80 else 14
+	while size>11 and font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>r.size.x-9: size-=1
+	center(r,title,size,color)
+	canvas.buttons.append({"rect":r,"action":key})
+
+func portrait(rect:Rect2,id:String):
+	canvas.draw_rect(rect.grow(1.5),COPPER)
+	canvas.draw_rect(rect,Color("172442"))
+	if NPC.has(id):
+		canvas.draw_texture_rect_region(CAST,rect,Rect2(NPC[id]*512+45,47,422,422))
+	elif id.begins_with("shade"):
+		canvas.draw_texture_rect_region(CAST,rect,Rect2(45,565,430,430))
+	else:
+		canvas.draw_texture_rect_region(FACES.FACES,rect,FACES.portrait(canvas.family(id)))
+
+func bar(x:int,y:int,w:int,h:int,value:float,col:Color):
+	canvas.draw_rect(Rect2(x-1,y-1,w+2,h+2),Color("060e1a"))
+	canvas.draw_rect(Rect2(x,y,w,h),Color("314457"))
+	var amount:=roundf(w*clampf(value,0,1))
+	canvas.draw_rect(Rect2(x,y,amount,h),col)
+	canvas.draw_rect(Rect2(x,y,amount,1),col.lightened(.5))
+
+func talk(line:String):
+	var who:=line.get_slice(":",0)
+	var content:=line.trim_prefix(who+": ").strip_edges()
+	if not line.contains(":"):
+		who="Rương gỗ"
+		content=line
+	var have:=SPEAKER.has(who) or NPC.has(who)
+	var offset:=112 if have else 36
+	var box:=Rect2(14,251,612,98)
+	frame(box,AMBER)
+	if have:
+		portrait(Rect2(26,262,75,75),SPEAKER.get(who,who))
+	text(offset,275,who,17,AMBER)
+	canvas.draw_line(Vector2(offset,282),Vector2(606,282),Color("8d835c"),1)
+	canvas.draw_multiline_string(font,Vector2(offset,303),content,HORIZONTAL_ALIGNMENT_LEFT,598-offset,16,2,PAPER)
+	var cue:=Vector2(604,328+sin(canvas.clock*5)*2)
+	canvas.draw_colored_polygon(PackedVector2Array([cue+Vector2(-5,-3),cue+Vector2(5,-3),cue+Vector2(0,4)]),AMBER)
+
+func header():
+	var g=canvas.game
+	var remaining:=0
+	for id in canvas.Data.monster_ids():
+		remaining+=int(g.unit_snapshot(id).hp>0)
+	var goal:="Hạ sói   %d/3"%(3-remaining)
+	if remaining==0: goal="Thăm làng đến lượt 5"
+	if g.branch=="rescue":
+		goal="Cứu người ở phía đông" if not g.rescued else "Hạ quân truy đuổi"
+		if g.rescued and remaining>0: goal="Dẹp sạch quân địch"
+	if g.branch=="offered": goal="Tiếng kêu cứu"
+	frame(Rect2(9,8,343,35))
+	diamond(Vector2(25,25),8,COPPER)
+	diamond(Vector2(25,25),4,AMBER)
+	text(40,31,"Làng Bến Sương",16,AMBER)
+	canvas.draw_line(Vector2(178,16),Vector2(178,35),Color("79928c"),1)
+	text(190,30,goal,13,PAPER,157)
+	var player:bool=g.phase=="player"
+	frame(Rect2(461,8,122,35),JADE if player else ROSE)
+	diamond(Vector2(476,25),4,JADE if player else ROSE)
+	text(488,31,"Lượt %d"%g.round_number if player else "Phe địch",15,PAPER)
+	if not canvas.locked and canvas.lines.is_empty() and g.branch!="offered" and canvas.mode=="select" and g.mission_result().mission_result=="pending":
+		var r:=Rect2(590,7,41,38)
+		frame(r)
+		for i in 3: canvas.draw_line(Vector2(602,20+i*6),Vector2(619,20+i*6),AMBER,2)
+		canvas.buttons.append({"rect":r,"action":"menu"})
+
+func party():
+	var x:=9
+	for id in canvas.game.ids():
+		var u:Dictionary=canvas.game.unit_snapshot(id)
+		if u.side!="player" or u.hp<=0: continue
+		var ready:bool=u.state==0
+		var area:=Rect2(x,301,51,51)
+		frame(area,AMBER if ready else Color("647075"))
+		var face:=Rect2(x+6,306,39,37)
+		portrait(face,id)
+		if not ready:
+			canvas.draw_rect(face,Color(.01,.05,.1,.65))
+			canvas.draw_polyline(PackedVector2Array([Vector2(x+17,325),Vector2(x+24,332),Vector2(x+36,317)]),PAPER,2,true)
+		else: canvas.buttons.append({"rect":area,"action":"unit:"+id})
+		bar(x+5,345,41,4,float(u.hp)/u.max_hp,JADE)
+		x+=56
+	button(Rect2(513,307,118,44),"Kết lượt","end",true)
+	var message:String="Chọn quân để di chuyển"
+	if canvas.game.round_number>1: message="Kéo bản đồ để quan sát"
+	if canvas.game.branch=="rescue" and not canvas.game.rescued: message="Đến cạnh hai người lạ"
+	if canvas.game.round_number<5 and canvas.game.ids().all(func(k): return canvas.game.unit_snapshot(k).side=="player" or canvas.game.unit_snapshot(k).hp<=0):
+		message="Thăm nhà hoặc kết lượt"
+	if canvas.notice_time>canvas.clock: message=canvas.notice
+	if canvas.clock<12 or canvas.notice_time>canvas.clock or canvas.game.branch=="rescue":
+		var rect:=Rect2(x+4,312,499-x,34)
+		frame(rect,Color("61888c"))
+		center(rect,message,13,MIST)
+
+func info(u:Dictionary):
+	var p:Dictionary=u.get("progression",{})
+	frame(Rect2(8,294,219,60))
+	portrait(Rect2(15,301,46,46),u.id)
+	text(70,314,u.name,15,AMBER)
+	text(166,314,"Lv. %d"%p.get("level",1),13)
+	text(70,331,"HP",11,JADE)
+	bar(96,324,68,5,float(u.hp)/u.max_hp,JADE)
+	text(171,332,"%d/%d"%[u.hp,u.max_hp],12)
+	text(70,347,"EXP",11,AMBER)
+	bar(96,340,68,4,float(p.get("xp",0))/100.0,AMBER)
+	text(171,347,"%d/100"%p.get("xp",0),11)
+
+func menu():
+	frame(Rect2(151,55,338,252),AMBER)
+	text(175,87,"Hành trình",20,AMBER)
+	text(353,85,"%d vàng"%canvas.game.gold(),15)
+	text(175,115,"Bảo vệ Aren và dân làng.",15)
+	text(175,139,"Dừng ở cửa có dấu vàng để thăm nhà.",14,MIST)
+	text(175,161,"Chạm lại ô đang đứng để ra lệnh.",14,MIST)
+	button(Rect2(174,182,140,43),"Lưu trận","save",true)
+	if FileAccess.file_exists(canvas.SAVE): button(Rect2(325,182,140,43),"Tải lại","load")
+	else: center(Rect2(323,182,141,43),"Chưa có bản lưu",13,MIST)
+	button(Rect2(174,238,291,44),"Quay lại","cancel")
+
+func actions(u:Dictionary):
+	var acts: Array=[]
+	var home:Dictionary=canvas.game.available_visit(u.id)
+	if canvas.game.can_rescue(u.id): acts.append(["Cứu","rescue"])
+	if not home.is_empty(): acts.append([{"house":"Vào nhà","chest":"Mở rương","npc":"Nói chuyện"}[home.type],"visit"])
+	if not canvas.attack_ids().is_empty(): acts.append(["Đánh","attack"])
+	if int(u.progression.charges)>0 and not canvas.attack_ids(u.progression.skill).is_empty(): acts.append(["Kỹ năng","skill"])
+	acts.append_array([["Túi","item"],["Chờ","wait"],["Hủy","cancel"]])
+	var step:=400.0/acts.size()
+	for i in acts.size():
+		button(Rect2(235+i*step,303,step-5,46),acts[i][0],acts[i][1],i==0 and acts.size()>3)
+
+func inventory(u:Dictionary):
+	var p:Dictionary=u.progression
+	frame(Rect2(132,36,376,281),AMBER)
+	portrait(Rect2(149,52,47,47),u.id)
+	text(210,69,"%s   •   %s"%[u.name,p.get("job",u["class"])],16,AMBER)
+	text(210,92,"Công %d     Thủ %d     Kháng %d"%[u.power+u.might,u.def,u.res],13)
+	var i:=0
+	for key in p.weapons:
+		var item:String=canvas.Progress.WEAPONS[key].name
+		button(Rect2(149,110+i*41,342,37),"%s    ·    %d lượt%s"%[item,p.weapons[key],"    •    Đang cầm" if p.equipped==key else ""],"equip:"+key,p.equipped==key)
+		i+=1
+	var heal:int=canvas.Progress.heal_amount(u)
+	if p.salves>0 and u.hp<u.max_hp:
+		button(Rect2(149,193,342,39),"Dùng thuốc ×%d   •   Hồi %d HP"%[p.salves,heal],"heal")
+	else: text(154,216,"Thuốc ×%d    •    %s"%[p.salves,"Đầy HP" if u.hp==u.max_hp else "Đã hết"],14,MIST)
+	text(149,254,"%s   ×%d"%[canvas.Progress.SKILLS[p.skill].name,p.charges],14,JADE)
+	button(Rect2(343,258,147,43),"Quay lại","cancel")
+
+func forecast(u:Dictionary):
+	var f:Dictionary=canvas.game.forecast(u.id,canvas.target,canvas.skill)
+	var other:Dictionary=canvas.game.unit_snapshot(canvas.target)
+	frame(Rect2(103,69,434,223),AMBER)
+	var title:String="Giao chiến" if canvas.skill=="" else canvas.Progress.SKILLS[canvas.skill].name
+	center(Rect2(109,79,422,25),title,17,AMBER)
+	for i in 2:
+		var actor:Dictionary=u if i==0 else other
+		var strike:Dictionary=f.attack if i==0 else f.counter
+		var x:=121+i*213
+		portrait(Rect2(x,118,48,48),actor.id)
+		text(x+58,134,actor.name,15,JADE if i==0 else ROSE)
+		text(x+58,156,"HP %d/%d"%[actor.hp,actor.max_hp],13)
+		if strike.legal:
+			text(x,191,"Sát thương %d"%strike.damage,15)
+			text(x,213,"Trúng %d%%   Chí mạng %d%%"%[strike.hit,strike.crit],12,MIST)
+		else: text(x,191,"Không phản kích",14,MIST)
+	button(Rect2(120,232,187,43),"Tấn công","confirm",true)
+	button(Rect2(331,232,187,43),"Hủy","cancel")
+
+func draw():
+	header()
+	var g=canvas.game
+	if not canvas.battle.is_empty():
+		canvas.draw_duel()
+		return
+	if canvas.locked: return
+	if g.mission_result().mission_result!="pending":
+		var win:bool=g.can_advance()
+		frame(Rect2(89,80,462,196),AMBER)
+		center(Rect2(96,100,448,30),"Bến Sương đã an toàn" if win else "Thất bại",24,AMBER if win else ROSE)
+		center(Rect2(96,137,448,26),("Hai người lạ gia nhập đội." if g.rescued else "Cả nhóm ở lại bảo vệ làng.") if win else "Aren đã gục ngã trong trận chiến.",16)
+		center(Rect2(96,167,448,24),"Đã mở khóa bản đồ 2" if win else "Thử lại để bảo vệ làng.",14,JADE)
+		button(Rect2(119,211,186,44),"Chơi lại","retry",true)
+		if win: button(Rect2(325,211,196,44),"Lưu chiến dịch","save")
+		elif FileAccess.file_exists(canvas.SAVE): button(Rect2(325,211,196,44),"Tải lại","load")
+		if canvas.notice_time>canvas.clock: center(Rect2(185,185,270,24),canvas.notice,12,MIST)
+	elif not canvas.lines.is_empty(): talk(canvas.lines[0])
+	elif g.branch=="offered":
+		frame(Rect2(86,184,468,159),AMBER)
+		text(109,215,"Hai người lạ ở lối mòn",19,AMBER)
+		text(109,241,"Cô gái đã kiệt sức. Nếu rời làng, ta phải đối đầu",15)
+		text(109,262,"với những kẻ đang đuổi theo họ.",15)
+		button(Rect2(108,282,204,44),"Đi giải cứu","accept",true)
+		button(Rect2(328,282,204,44),"Ở lại làng","decline")
+	elif canvas.mode=="menu": menu()
+	elif canvas.mode=="select": party()
+	else:
+		var u:Dictionary=g.unit_snapshot(canvas.selected)
+		if canvas.mode=="inventory": inventory(u)
+		elif canvas.mode=="forecast": forecast(u)
+		else:
+			info(u)
+			if canvas.mode=="action": actions(u)
+			else:
+				var desc:="Chọn ô sáng hoặc chạm lại để chờ"
+				if canvas.mode=="target": desc="Chọn mục tiêu viền đỏ"
+				frame(Rect2(237,308,286,37),Color("698c8e"))
+				center(Rect2(237,308,286,37),desc,14)
+				button(Rect2(532,304,99,44),"Hủy","cancel")

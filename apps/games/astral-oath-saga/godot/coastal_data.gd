@@ -7,35 +7,23 @@ static func read() -> Dictionary:
 	return cached
 static func cell(a: Array) -> Vector2i:
 	return Vector2i(a[0],a[1])
-static func shore(y: int) -> int:
-	return 4 + int(2.0 * sin(y * .21))
-static func kind(c: Vector2i) -> String:
-	if c.x < shore(c.y):
-		return "sea"
-	if c.x == shore(c.y):
-		return "sand"
-	if c.x == 33:
-		return "bridge" if c.y in [8,9,15,16,23] else "river"
-	if c.y in [14,15] or (c.y in [13,16] and c.x<20) or (c.x in [9,13,15,19,24,30] and c.y in range(9,21)):
-		return "road"
-	if c.x > 20 and (c.x * 7 + c.y * 11) % 13 < 4 or c.y < 7 or c.y > 24:
-		return "forest"
-	return "grass"
+# Ranges are inclusive cell footprints on the painted 40 x 30 board.
 static func terrain() -> Dictionary:
-	var t := {}
+	var world := {}
+	var layout: Dictionary = read().terrain
 	for y in SIZE.y:
 		for x in SIZE.x:
-			var c := Vector2i(x,y)
-			var k := kind(c)
-			t[c] = 0 if k in ["sea","river"] else (2 if k == "forest" else 1)
-	for h in read().houses:
-		if h.type == "house":
-			var c := cell(h.cell)
-			for d in [Vector2i(-1,-2),Vector2i(0,-2),Vector2i(1,-2),Vector2i(-1,-1),Vector2i(0,-1),Vector2i(1,-1)]:
-				t[c+d] = 0
-			t[c] = 1
-	t[Vector2i(5,15)] = 1
-	return t
+			var sea: bool = x < int(layout.shore[y])
+			var river: bool = x == int(layout.stream[y]) and not y in [14,15]
+			world[Vector2i(x,y)] = 0 if sea or river else 1
+	for key in ["woods","blocked"]:
+		for footprint in layout[key]:
+			for y in range(int(footprint[1]),int(footprint[3])+1):
+				for x in range(int(footprint[0]),int(footprint[2])+1):
+					var c := Vector2i(x,y)
+					if world[c] > 0:
+						world[c] = 0 if key == "blocked" else 2
+	return world
 static func units(rows: Array, side: String) -> Dictionary:
 	var out := {}
 	for r in rows:

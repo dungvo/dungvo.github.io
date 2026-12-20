@@ -8,7 +8,7 @@ config/features=PackedStringArray("4.4", "GL Compatibility")
 [display]
 window/size/viewport_width=640
 window/size/viewport_height=360
-window/stretch/mode="viewport"
+window/stretch/mode="canvas_items"
 
 [rendering]
 textures/default_filters/use_nearest_mipmap_filter=false
