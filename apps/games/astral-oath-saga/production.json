@@ -103,15 +103,13 @@
     "id": "M1",
     "needs": [
       "B1",
-      "G1",
-      "C2",
-      "R2"
+      "G1"
     ],
-    "goal": "01 Cầu Tro",
-    "accept": "Chơi trọn hai đường thắng, thua và thử lại, giữ kết quả qua tải trang.",
-    "status": "ready",
+    "goal": "01 Làng ven biển — FULL PLAYABLE MAP 1 (canon 20/12)",
+    "accept": "Đạt đủ 12 gói và tiêu chí MAP-01-PRODUCTION-PLAN.md, hai nhánh, game over/retry/save, Web runtime evidence và owner nghiệm thu.",
+    "status": "doing",
     "evidence": [],
-    "next": ""
+    "next": "work/aos-sprint/Map01-20261220-1800: Sprint 01 audit + Sprint 02 horizontal cursor/edge scroll candidate; verify CI; finish vertical, touch, smooth camera; do not produce Map 2."
   },
   {
     "id": "M2",

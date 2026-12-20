@@ -16,6 +16,9 @@ const Front = preload("res://frontier.gd")
 var roster_ids := []
 var wide := true
 var offset := 0
+const MapNavigation = preload("res://map_navigation.gd")
+var edge_direction := 0
+var edge_elapsed := 0.0
 var introductions := {}
 var award := {}
 var meter := 0.0
@@ -81,6 +84,10 @@ func _ready():
 
 func setup(expanded: bool):
 	wide = expanded
+	offset = 0
+	edge_direction = 0
+	edge_elapsed = 0.0
+	cursor = Vector2i(2, 3)
 	roster_ids.clear()
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://map.json"))
 	if wide:
@@ -124,6 +131,8 @@ func load_mission(r: Dictionary) -> bool:
 	data=next
 	wide=false
 	offset=0
+	edge_direction=0
+	edge_elapsed=0.0
 	$Ground.visible=false
 	clear_selection()
 	roster_ids=data.roster.keys()
@@ -161,6 +170,14 @@ func pending():
 
 func _process(delta):
 	clock += delta
+	if edge_direction != 0 and can_pan_map():
+		edge_elapsed += delta
+		if edge_elapsed >= 0.20:
+			edge_elapsed = 0.0
+			pan_map(edge_direction)
+	else:
+		edge_elapsed = 0.0
+		edge_direction = 0
 	if ritual.id != "":
 		ritual.time += delta
 	if game and not locked and not pending() and not ended:
@@ -182,6 +199,33 @@ func clear_selection():
 	selected = ""
 	target = ""
 	options = {}
+
+
+func can_pan_map() -> bool:
+	return wide and pending() and game.phase == "player" and not locked and not lines and not camp and not inventory_open and not gallery and not ritual.id and not ritual.menu and fight.is_empty()
+
+
+func apply_view(left: int):
+	var next_offset := clampi(left, 0, maxi(0, int(data.get("width", 14)) - 14))
+	if next_offset == offset:
+		return
+	offset = next_offset
+	Art.viewport($Ground, offset)
+
+
+func pan_map(direction: int):
+	if not can_pan_map():
+		return
+	var local_x := cursor.x - offset
+	apply_view(offset + direction)
+	cursor.x = clampi(offset + local_x, offset, offset + 13)
+
+
+func move_cursor(direction: Vector2i):
+	var size := Vector2i(int(data.get("width", 14)), int(data.get("height", 9)))
+	cursor = MapNavigation.step(cursor, direction, size)
+	if wide:
+		apply_view(MapNavigation.follow_x(cursor.x, offset, size.x, 14))
 
 
 func handle_key(code):
@@ -210,8 +254,9 @@ func handle_key(code):
 	if gallery: return
 	var dirs = {KEY_UP:Vector2i.UP,KEY_DOWN:Vector2i.DOWN,KEY_LEFT:Vector2i.LEFT,KEY_RIGHT:Vector2i.RIGHT}
 	if dirs.has(code):
-		cursor=(cursor+dirs[code]).clamp(Vector2i(offset,0),Vector2i(offset+13,8))
-	elif code==KEY_TAB and wide: set_view(8-offset)
+		edge_direction = 0
+		move_cursor(dirs[code])
+	elif code==KEY_TAB and wide: set_view(8 if offset < 4 else 0)
 	elif code==KEY_ENTER:
 		if target: click(Vector2(520,250))
 		else: click(center(cursor))
@@ -228,13 +273,23 @@ func _unhandled_input(event):
 		return
 	if locked or not game:
 		return
-	if event is InputEventKey and event.pressed and not event.echo:
+	if event is InputEventKey and event.pressed and (not event.echo or event.keycode in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]):
 		handle_key(event.keycode)
 	elif event is InputEventMouseMotion:
-		if event.position.x < 458:
+		var map_rect := Rect2(START, Vector2(448, 288))
+		if map_rect.has_point(event.position) and not lines and not camp and not inventory_open and not gallery and not ritual.id and not ritual.menu:
 			cursor = Vector2i(((event.position - START) / 32).floor()) + Vector2i(offset,0)
+			var next_edge := MapNavigation.edge_x(event.position.x - START.x, map_rect.size.x) if can_pan_map() else 0
+			if next_edge != edge_direction:
+				edge_elapsed = 0.0
+			edge_direction = next_edge
+		else:
+			edge_direction = 0
 	elif event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_LEFT:
+		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and Rect2(START, Vector2(448, 288)).has_point(event.position):
+			pan_map(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+		elif event.button_index == MOUSE_BUTTON_LEFT:
+			edge_direction = 0
 			click(event.position)
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			cancel()
@@ -319,7 +374,7 @@ func click(pos):
 		parley = true
 		return
 	if wide and not gallery and not inventory_open and Rect2(6,2,130,32).has_point(pos):
-		set_view(8-offset)
+		set_view(8 if offset < 4 else 0)
 		return
 	if gallery:
 		gallery_click(pos)
@@ -627,7 +682,8 @@ func _draw():
 		return
 	if wide:
 		box(8, 4, 126, 28, Color("245566"))
-		label(17, 23, "Bờ đông  ››" if offset==0 else "‹‹  Bờ tây", 15, MINT)
+		label(17, 23, "›› Đông" if offset < 4 else "‹‹ Tây", 15, MINT)
+		label(80, 23, "%02d/09" % (offset + 1), 11, PAPER)
 	elif game.stage==1:
 		label(12, 24, "CẦU TRO", 18, GOLD)
 	else:
@@ -638,7 +694,10 @@ func _draw():
 		label(150,23,"HỒI I  ·  THƯ VIỆN",12,GOLD)
 	label(318,23,"LƯỢT   %02d / %02d" % [game.round_number,data.objectives.last_round],14,PAPER)
 	draw_rect(Rect2(START, Vector2(448, 288)), GOLD, false, 2)
-	if game.stage==1: draw_stream(6 if offset==0 else 20)
+	if game.stage==1:
+		for col in [6, 20]:
+			if visible_cell(Vector2i(col, 0)):
+				draw_stream(col)
 	for y in 9:
 		for x in range(offset,offset+14):
 			var cell = Vector2i(x, y)
@@ -1119,9 +1178,10 @@ func visible_cell(cell: Vector2i) -> bool:
 	return cell.x >= offset and cell.x < offset+14
 
 func set_view(left: int):
-	offset = left
-	Art.viewport($Ground,offset)
+	apply_view(left)
 	cursor = Vector2i(offset+6,4)
+	edge_direction = 0
+	edge_elapsed = 0.0
 
 func exp_bar(x,y,w,h,value):
 	draw_rect(Rect2(x,y,w,h),Color("071326"))

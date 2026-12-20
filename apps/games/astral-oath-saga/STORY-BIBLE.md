@@ -29,3 +29,6 @@ Trạng thái 2026-12-12: chủ dự án đã cung cấp khung cốt truyện ph
 Tên và xuất thân của các anh hùng, công chúa, đồng đội, vương quốc; lý do chiến tranh; phản diện và mối đe dọa chung; khoảng thời gian giữa phần; hôn nhân/con cái trong timeline; nhân vật dẫn dắt phần II nếu thắng; quy tắc permadeath và giải cứu; quy tắc chi tiết map cuối; điều kiện tuyển lại; truyền cấp độ/trang bị; kết thúc phần II và III. Chưa chốt số đồng đội riêng, số map nhánh và toàn bộ 120 map.
 
 Xem [BRANCHING-NARRATIVE.md](BRANCHING-NARRATIVE.md) để biết thiết kế triển khai đề xuất. Không biến PROPOSED thành CANON khi chưa được duyệt.
+
+## CANON — 20/12/2026: mở đầu phần I
+Kiếm sĩ bình thường cùng hai bạn phiêu lưu đến làng xa xôi ven biển bằng thuyền do NPC chở. 2–3 quái vật lạ tấn công dân; nguồn gốc quân hắc ám chưa tiết lộ. Lượt 1–4 bảo vệ làng, vào nhà, nói chuyện và nhận item. Lượt 5 mới thấy hai người chạy trốn quân truy đuổi, trong đó có người nữ yếu; nguồn gốc đứa trẻ đặc biệt là trục truyện, danh tính/quan hệ chi tiết cần chủ dự án duyệt. Người chơi quyết định cứu hoặc không, có hệ quả và tuyển quân theo điều kiện. Cầu Tro và các tuyến prototype chưa phải canon mở đầu. Tên mới, cấp độ, chi tiết địa hình và các map tiếp theo giữ PROPOSED.
