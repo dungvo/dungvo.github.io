@@ -95,6 +95,13 @@ jobs:
           ! grep -Eq 'SCRIPT ERROR|Parse Error|ERROR: Failed to load resource|Export failed' "$RUNNER_TEMP/aos-evidence/export.log"
           for ext in html js pck wasm; do test -s "$RUNNER_TEMP/aos-web/index.$ext"; done
           sha256sum "$RUNNER_TEMP"/aos-web/* > "$RUNNER_TEMP/aos-evidence/web-checksums.txt"
+      - name: Browser smoke on exact Web export (desktop and touch)
+        if: ${{ hashFiles('apps/games/astral-oath-saga/godot/tests/web_smoke.py') != '' }}
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/aos-smoke-env"
+          "$RUNNER_TEMP/aos-smoke-env/bin/pip" install playwright==1.51.0 Pillow==11.1.0
+          "$RUNNER_TEMP/aos-smoke-env/bin/python" "$GAME/tests/web_smoke.py" "$RUNNER_TEMP/aos-web" "$RUNNER_TEMP/aos-evidence/web-smoke" 2>&1 | tee "$RUNNER_TEMP/aos-evidence/web-smoke.log"
       - name: Upload test evidence
         if: always()
         uses: actions/upload-artifact@v4

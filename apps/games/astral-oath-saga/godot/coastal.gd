@@ -2,6 +2,7 @@ extends Node2D
 const Data = preload("res://coastal_data.gd")
 const Rules = preload("res://coastal_turns.gd")
 const Characters = preload("res://character_art.gd")
+const LANDSCAPE = preload("res://assets/valley.webp")
 const Progress = preload("res://progression.gd")
 const Grid = preload("res://tactical_grid.gd")
 const TILE := 32
@@ -314,6 +315,10 @@ func build_terrain():
 	var img:=Image.create(1280,960,false,Image.FORMAT_RGB8)
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=715
+	var atlas:=LANDSCAPE.get_image()
+	atlas.convert(Image.FORMAT_RGB8)
+	var grass_patches := [Vector2i(65,39),Vector2i(105,121),Vector2i(265,124),Vector2i(299,218),Vector2i(115,217),Vector2i(255,36)]
+	var forest_patches := [Vector2i(0,0),Vector2i(352,0),Vector2i(0,256),Vector2i(416,256)]
 	var palette={"sea":Color("397d89"),"sand":Color("d7bc80"),"road":Color("bca77c"),"grass":Color("729053"),"forest":Color("4e7248"),"river":Color("397d89")}
 	for y in Data.SIZE.y:
 		for x in Data.SIZE.x:
@@ -326,11 +331,20 @@ func build_terrain():
 				var p:=o+Vector2i(rng.randi_range(0,27),rng.randi_range(0,30))
 				var col:=base.lightened(rng.randf_range(-.13,.16))
 				img.fill_rect(Rect2i(p,Vector2i(4 if k in ["sea","river"] else 2,1 if k!="forest" else 2)),col)
+			if k=="grass":
+				img.blit_rect(atlas,Rect2i(grass_patches[rng.randi_range(0,grass_patches.size()-1)],Vector2i(32,32)),o)
 			if k=="forest":
-				img.fill_rect(Rect2i(o+Vector2i(14,21),Vector2i(4,9)),Color("634e35"))
-				for yy in range(4,23):
-					var w:=mini(yy*2,24-(yy-15 if yy>15 else 0))
-					img.fill_rect(Rect2i(o+Vector2i(16-w/2,yy),Vector2i(w,1)),Color("375b3e") if yy>16 else Color("527b4a"))
+				img.blit_rect(atlas,Rect2i(forest_patches[rng.randi_range(0,forest_patches.size()-1)],Vector2i(32,32)),o)
+				continue
+			if k=="river":
+				img.blit_rect(atlas,Rect2i(204,35+int(y%3)*32,32,32),o)
+			if k=="road":
+				# Feather the broad village lanes with textured verge.
+				for yy in range(32):
+					for xx in range(32):
+						var edge := mini(mini(xx,31-xx),mini(yy,31-yy))
+						if edge<3 and rng.randf()<.32:
+							img.set_pixelv(o+Vector2i(xx,yy),atlas.get_pixelv(Vector2i(65+xx,39+yy)))
 			if k=="sand":
 				img.fill_rect(Rect2i(o,Vector2i(2,32)),Color("e6dac0"))
 	art_map=ImageTexture.create_from_image(img)
@@ -359,15 +373,26 @@ func draw_home(h: Dictionary):
 		var wall:=Rect2(p+Vector2(-36,-48),Vector2(72,44))
 		box(Rect2(wall.position+Vector2(5,6),wall.size),Color("435a40"))
 		box(wall,Color("d0b48b"))
+		box(Rect2(wall.position+Vector2(0,0),Vector2(72,8)),Color("a78b67"))
+		for i in 6:
+			draw_line(wall.position+Vector2(0,10+i*6),wall.position+Vector2(72,10+i*6),Color("bda078"),1)
 		for x in [-27,0,27]:
 			box(Rect2(p+Vector2(x,-45),Vector2(3,40)),Color("806146"))
 		draw_colored_polygon(PackedVector2Array([p+Vector2(-43,-43),p+Vector2(-33,-73),p+Vector2(33,-73),p+Vector2(43,-43)]),Color("88564a"))
 		for y in range(-70,-42,5):
-			draw_line(p+Vector2(-33,y),p+Vector2(33,y),Color("ac7056"),2)
+			var margin:=int((y+73)*.3)
+			draw_line(p+Vector2(-33-margin,y),p+Vector2(33+margin,y),Color("ac7056"),2)
+			for x in range(-30,34,8):
+				var xx:=x+(3 if y%2==0 else 0)
+				draw_line(p+Vector2(xx,y),p+Vector2(xx-1,y+4),Color("69463e"),1)
 		box(Rect2(p+Vector2(-7,-25),Vector2(14,22)),Color("493a30"))
 		for x in [-26,16]:
 			box(Rect2(p+Vector2(x,-34),Vector2(11,12)),Color("413e39"))
 			box(Rect2(p+Vector2(x+2,-32),Vector2(7,8)),Color("e8bc65"))
+		box(Rect2(p+Vector2(-11,-3),Vector2(22,4)),Color("887c69"))
+		box(Rect2(p+Vector2(-13,1),Vector2(26,3)),Color("b3a080"))
+		box(Rect2(p+Vector2(22,-71),Vector2(8,14)),Color("76645a"))
+		box(Rect2(p+Vector2(20,-73),Vector2(12,3)),Color("aaa098"))
 		draw_circle(p+Vector2(0,11),3,Color("88966d") if game.visited.has(h.id) else GOLD)
 	elif h.type=="chest":
 		box(Rect2(p-Vector2(9,7),Vector2(18,13)),Color("6e452c"))
@@ -381,6 +406,13 @@ func _draw():
 	draw_texture(art_map,Vector2(0,TOP)-camera)
 	# Original boat at the landing, animated sea flecks.
 	var boat:=center(Vector2i(3,15))
+	var dock:=center(Vector2i(4,15))
+	box(Rect2(dock+Vector2(-18,-15),Vector2(55,28)),Color("674e33"))
+	for i in 9:
+		box(Rect2(dock+Vector2(-16+i*6,-13),Vector2(5,24)),Color("ac8860"))
+	for y in range(8,25):
+		var shore:=center(Vector2i(Data.shore(y),y))
+		draw_line(shore+Vector2(-15,8),shore+Vector2(-9+sin(clock*1.4+y)*3,8),Color(.85,.94,.86,.6),2)
 	draw_colored_polygon(PackedVector2Array([boat+Vector2(-30,0),boat+Vector2(27,0),boat+Vector2(17,13),boat+Vector2(-18,13)]),Color("654631"))
 	draw_line(boat,boat+Vector2(0,-43),Color("5f4837"),3)
 	draw_colored_polygon(PackedVector2Array([boat+Vector2(2,-41),boat+Vector2(2,-3),boat+Vector2(26,-3)]),Color("f5e1ae"))
@@ -398,6 +430,10 @@ func _draw():
 			var p:=center(Vector2i(row[3],row[4]))
 			draw_texture_rect_region(Characters.MARCH,Rect2(p-Vector2(16,23),Vector2(32,32)),Characters.map_frame(family(row[0]),0))
 			label(p+Vector2(-3,-21),"!",16,GOLD)
+	if game.branch=="offered":
+		for row in Data.read().pursuers:
+			var p:=center(Vector2i(row[3],row[4]))
+			draw_texture_rect_region(Characters.MARCH,Rect2(p-Vector2(16,23),Vector2(32,32)),Characters.map_frame(family(row[0]),0),Color("e8acb4"))
 	for id in game.ids():
 		var u:=game.unit_snapshot(id)
 		if u.hp<=0: continue
@@ -421,6 +457,10 @@ func _draw():
 	# HUD drawn after the world, anchored to viewport.
 	box(Rect2(0,0,640,TOP),INK)
 	label(Vector2(12,23),"01  •  "+Data.read().title,17,GOLD)
+	var cleared:=0
+	for id in Data.monster_ids():
+		if game.unit_snapshot(id).hp<=0: cleared+=1
+	label(Vector2(257,23),"Quái %d/3"%cleared,13,GOLD)
 	label(Vector2(365,23),"Lượt %d  |  %s" % [game.round_number,"Đồng minh" if game.phase=="player" else "Địch"],14)
 	box(Rect2(0,300,640,60),INK)
 	var u:=game.unit_snapshot(selected if selected!="" else unit_at(cursor))
