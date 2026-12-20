@@ -104,6 +104,10 @@ func run():
 	await process_frame
 	await process_frame
 	var scene=current_scene
+	if not scene.has_method("click"):
+		push_error("Coastal scene failed to load")
+		quit(1)
+		return
 	for i in 3: scene.click(Vector2(300,320))
 	scene.click(scene.center(scene.game.unit_snapshot("aren").cell))
 	check(scene.selected=="aren" and scene.mode=="move","scene select")
