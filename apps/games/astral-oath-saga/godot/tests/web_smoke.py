@@ -127,6 +127,8 @@ def play(browser, url, prefix=""):
         shot("saved")
         # Reload the document so a memory-only save cannot pass this test.
         page.wait_for_timeout(2800)
+        metrics=page.evaluate("() => intervals.slice().sort((a,b)=>a-b)")
+        if metrics: print(name,"CI virtual display rAF ms, median and p95",round(metrics[len(metrics)//2],1),round(metrics[int(len(metrics)*.95)],1),flush=True)
         page.reload(wait_until="load",timeout=120000)
         page.locator("#status").wait_for(state="detached",timeout=120000)
         page.wait_for_timeout(5500)
@@ -207,8 +209,6 @@ def play(browser, url, prefix=""):
         c=color_at(returned,188,216)
         assert c[0]>180 and c[0]>c[2]+50, f"{name}: input locked after combat"
         print(name,"threat, skill forecast, battle HP, skip and control PASS",flush=True)
-        metrics=page.evaluate("() => intervals.slice().sort((a,b)=>a-b)")
-        if metrics: print(name,"CI virtual display rAF ms, median and p95",round(metrics[len(metrics)//2],1),round(metrics[int(len(metrics)*.95)],1),flush=True)
         assert not errors, errors
         print(name,"PASS",flush=True)
         ctx.close()

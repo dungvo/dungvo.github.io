@@ -278,6 +278,9 @@ func click(p: Vector2):
 	for b in buttons:
 		if b.rect.has_point(p):
 			var action:String=b.action
+			# A dismissed panel can leave the mouse on the edge-scroll strip.
+			# Resume only when the pointer actually moves on the battlefield.
+			pointer=Vector2(-100,-100)
 			buttons.clear()
 			command(action)
 			return

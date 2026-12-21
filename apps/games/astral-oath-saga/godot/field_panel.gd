@@ -164,12 +164,12 @@ func profile():
 	var x:=207
 	match page:
 		0:
-			var pairs:=[["Sức mạnh" if not u.magic else "Ma lực",u.power],["Kỹ thuật",u.skill],["Tốc độ",u.speed],["May mắn",u.luck],["Phòng thủ",stats.def],["Kháng phép",u.res],["Di chuyển",u.move],["Tầm đánh",str(u.min_range)+"–"+str(u.max_range)]]
+			var pairs:=[["Sức mạnh" if not u.magic else "Ma lực",u.power],["Kỹ thuật",u.skill],["Tốc độ",u.speed],["May mắn",u.luck],["Phòng thủ",stats.def],["Kháng phép",u.res],["Di chuyển",u.move],["Tầm đánh","%d–%d"%[u.min_range,u.max_range] if u.min_range!=u.max_range else "%d"%u.min_range]]
 			for i in pairs.size():
 				var a:=x+(i%2)*199
 				var y:=151+(i/2)*34
 				h.text(a,y,pairs[i][0],15,h.MIST)
-				h.text(a+133,y,str(pairs[i][1]),16,h.PAPER)
+				h.text(a+133,y,str(pairs[i][1]) if i==7 else "%d"%pairs[i][1],16,h.PAPER)
 			h.text(x,292,zone[0]+"   ·   Thủ +%d     Né +%d%%"%[zone[5],zone[6]],15,h.JADE)
 			var goal:String=c.game.enemy_target(u.id) if u.side=="enemy" else ""
 			h.text(x,320,"Mục tiêu   "+c.game.display_unit(goal).name if goal!="" else "Địa hình đã được tính vào dự báo.",14,h.AMBER)

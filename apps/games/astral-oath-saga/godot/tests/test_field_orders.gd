@@ -41,6 +41,14 @@ func run():
 	var g=scene.game
 	var saved:Dictionary=g.save_snapshot()
 	await press("atlas")
+	var previous:Vector2=scene.camera
+	var mouse:=InputEventMouseMotion.new()
+	mouse.position=Vector2(536,44)
+	scene._unhandled_input(mouse)
+	scene.click(mouse.position)
+	await create_timer(.45).timeout
+	check(scene.mode=="select" and scene.camera==previous,"dismissal must not edge-scroll")
+	await press("atlas")
 	await press("open:shade01")
 	await press("tab:2")
 	await press("cancel")
