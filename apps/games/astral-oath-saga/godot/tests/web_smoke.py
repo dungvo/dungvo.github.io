@@ -1,7 +1,7 @@
 """Smoke test the exact CI Web export using Chrome and landscape touch emulation."""
 import os, pathlib, shutil, subprocess, sys
 from playwright.sync_api import sync_playwright
-from PIL import Image
+from PIL import Image, ImageChops
 from io import BytesIO
 web = pathlib.Path(sys.argv[1]).resolve()
 out = pathlib.Path(sys.argv[2]).resolve()
@@ -50,13 +50,21 @@ def play(browser, url, prefix=""):
         def color_at(img,x,y):
             px,py=xy(x,y)
             return img.getpixel((round(px),round(py)))
+        # Software WebGL may round a single RGB component up/down by one.
+        # Keep color and glyph changes distinct from this quantization noise.
+        def same_pixels(one,two,box):
+            delta=ImageChops.difference(one.crop(box),two.crop(box))
+            return max(hi for lo,hi in delta.getextrema())<=1
+        def different_text(one,two,box):
+            delta=ImageChops.difference(one.crop(box),two.crop(box))
+            return sum(delta.convert("L").histogram()[25:])>=30
         opening=shot("opening")
         if mobile:
             # Compare the static speaking portrait, away from the animated cue.
             portrait=tuple(round(v) for v in (*xy(31,267),*xy(94,328)))
             browser_finger(15,300,320,cancel=True)
             canceled=shot("canceled")
-            assert opening.crop(portrait).tobytes()==canceled.crop(portrait).tobytes(), "cancel advanced story"
+            assert same_pixels(opening,canceled,portrait), "cancel advanced story"
             for ident in (1,42,901):
                 browser_finger(ident,300,320)
         else:
@@ -89,7 +97,7 @@ def play(browser, url, prefix=""):
         tap(480,102)
         skills=shot("skills")
         block=tuple(round(v) for v in (*xy(216,130),*xy(510,299)))
-        assert sheet.crop(block).tobytes()!=skills.crop(block).tobytes(), "skill tab did not update"
+        assert different_text(sheet,skills,block), "skill tab did not update"
         tap(536,44)
         if mobile:
             browser_finger(92,247,127)
@@ -120,7 +128,7 @@ def play(browser, url, prefix=""):
         tap(396,216)
         def view_code():
             return page.evaluate("() => localStorage.getItem('aos.map1.view.v1')")
-        shot("new-settings")
+        changed=shot("new-settings")
         assert view_code()=="210", (name, "settings not applied", view_code())
         tap(409,292)
         tap(240,205)
@@ -156,16 +164,19 @@ def play(browser, url, prefix=""):
         tap(316,315)
         restored=shot("settings-restored")
         assert view_code()=="210", (name, "settings lost on reload", view_code())
-        def button_text(img):
-            # Only the opaque tempo button. The last tapped row can have a hover tint.
-            return img.crop(tuple(round(v) for v in (*xy(325,98),*xy(478,126)))).tobytes()
-        assert button_text(settings)!=button_text(restored), f"{name}: reverted to default settings"
+        # Verify each rendered control, including effects and zoom, both
+        # after reopening with saved values and after cycling to defaults.
+        controls=[tuple(round(v) for v in (*xy(315,y),*xy(495,y+28))) for y in (98,150,202)]
+        for box in controls:
+            assert different_text(settings,restored,box), (name, "unchanged setting",box)
+            assert same_pixels(changed,restored,box), (name, "lost setting",box)
         for _ in range(2): tap(396,113)
         tap(396,165)
         for _ in range(2): tap(396,216)
         defaults=shot("settings-defaults")
         assert view_code()=="101", (name, "defaults not applied", view_code())
-        assert button_text(defaults)==button_text(settings), f"{name}: defaults did not return"
+        for box in controls:
+            assert same_pixels(defaults,settings,box), (name, "defaults did not return",box)
         tap(409,292)
         tap(389,255)
         # Play a first-turn skill using only browser input on a fresh map.
@@ -194,7 +205,7 @@ def play(browser, url, prefix=""):
         tap(155,237)
         forecast=shot("forecast")
         hpblock=tuple(round(v) for v in (*xy(333,101),*xy(549,144)))
-        assert silver.crop(hpblock).tobytes()!=forecast.crop(hpblock).tobytes(), "target HP projection did not change"
+        assert different_text(silver,forecast,hpblock), "target HP projection did not change"
         attack=color_at(forecast,429,286)
         assert attack[0]>170 and attack[0]>attack[2]+50, f"{name}: no attack confirmation {attack}"
         tap(487,291)
