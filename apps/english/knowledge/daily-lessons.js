@@ -482,6 +482,43 @@
       "How did you handle it?",
       "I weighed the pros and cons and took things one step at a time."
     ]
+  ],
+  [
+    "customer-insight-presentation",
+    "Present a customer insight proposal",
+    "Trình bày đề xuất Customer Insight",
+    [
+      [
+        "🎯 → 📊",
+        "the main purpose of",
+        "The main purpose of this project is to help teams understand customer needs.",
+        "Mục đích chính của dự án là giúp các nhóm hiểu nhu cầu khách hàng.",
+        "The main purpose of X is to + V; help + người + V.",
+        "State the purpose of a hypothetical data project."
+      ],
+      [
+        "🗃️ → 📈 → 🔎",
+        "turn data into actionable insights",
+        "We want to turn data into actionable insights, not just report a trend.",
+        "Chúng ta muốn chuyển dữ liệu thành hiểu biết có thể dùng để hành động, không chỉ báo cáo xu hướng.",
+        "Turn A into B; analytics mô tả điều đang xảy ra, insight khám phá ý nghĩa và nguyên nhân khả dĩ; hai khái niệm có thể chồng lấn.",
+        "Explain the difference between showing a trend and investigating why it matters."
+      ],
+      [
+        "👟 → 👥 → 💡",
+        "put yourself in someone’s shoes",
+        "Put yourself in the shoes of a business user and consider what action the evidence supports.",
+        "Đặt mình vào vị trí người dùng nghiệp vụ và xem bằng chứng hỗ trợ hành động nào.",
+        "Put yourself in someone's shoes là thành ngữ; consider + mệnh đề hoặc V-ing. Kiểm chứng giả thuyết trước khi kết luận nguyên nhân.",
+        "Ask a team to think from a business user's perspective."
+      ]
+    ],
+    [
+      "What is the purpose of this proposal?",
+      "We want to turn customer data into actionable insights.",
+      "How is that different from a dashboard?",
+      "A dashboard might show a trend. We would investigate possible drivers, propose an action and measure the result."
+    ]
   ]
 ];
   for (const [slug,title,vi,phrases,dialogue] of units) {
