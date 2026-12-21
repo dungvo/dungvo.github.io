@@ -11,6 +11,7 @@
   const scenes = window.STUDIO_SCENES;
   const scene = () => scenes[deck.id][slideIndex];
   const imagePath = id => "scenes/" + String(id).padStart(2, "0") + ".webp";
+  const pictureMarkup = (entry,size) => typeof entry[0] === "number" ? `<img width="${size}" height="${size}" src="${imagePath(entry[0])}" alt="">` : `<span class="mnemonic" aria-hidden="true">${esc(entry[7])}</span>`;
   const clean = text => text.replace(/[*]/g,"").replaceAll(" / ", " ").replace(/[→·]/g, ", ");
   const highlight = text => esc(text).replace(/[*][*]([^*]+)[*][*]/g, '<mark class="contrast">$1</mark>').replace(/[*]([^*]+)[*]/g, '<mark>$1</mark>');
   let recalling = false, playing = null;
@@ -20,14 +21,14 @@
   }
   function renderLibrary() {
     const total = decks.reduce((sum,d)=>sum+d.slides.length,0);
-    $("catalogSummary").textContent = decks.length + " chủ đề · " + total + " tranh tình huống";
+    $("catalogSummary").textContent = decks.length + " chủ đề · " + total + " slide tình huống";
     $("libraryProgress").textContent = completed.size + " / " + decks.length;
     $("libraryMeter").style.width = (completed.size/decks.length*100) + "%";
     $("filters").innerHTML = categories.map(item=>'<button class="filter" data-filter="'+esc(item)+'" aria-pressed="'+(category===item)+'">'+esc(item)+'</button>').join("");
     $("deckGrid").innerHTML = decks.filter(item=>category==="All"||item.category===category).map(item=>{
       const cover = scenes[item.id][0];
       return `<button class="deck-card" data-deck="${esc(item.id)}">
-        <img width="362" height="362" src="${imagePath(cover[0])}" alt="">
+        ${pictureMarkup(cover,362)}
         <span class="deck-body">
           <small>${esc(item.category)} · ${esc(item.level)} ${completed.has(item.id)?" · ✓ Đã giảng":""}</small>
           <strong lang="en">${esc(item.title)}</strong>
@@ -77,10 +78,16 @@
   }
   function drawPicture() {
     const [id,alt,idea,example,cue] = scene();
-    const picture = document.createElement("img");
-    picture.alt=alt; picture.width=362; picture.height=362;
-    picture.onerror=()=>{picture.replaceWith(Object.assign(document.createElement("p"),{textContent:alt}));};
-    picture.src=imagePath(id);
+    const picture = document.createElement(typeof id === "number" ? "img" : "div");
+    if (typeof id === "number") {
+      picture.alt=alt; picture.width=362; picture.height=362;
+      picture.onerror=()=>{picture.replaceWith(Object.assign(document.createElement("p"),{textContent:alt}));};
+      picture.src=imagePath(id);
+    } else {
+      picture.className="mnemonic";
+      picture.setAttribute("aria-hidden","true");
+      picture.textContent=scene()[7];
+    }
     const text = document.createElement("div");
     text.className="idea";
     text.innerHTML = recalling ?
@@ -126,8 +133,8 @@
       $("practiceLink").textContent="Luyện tiếp · "+deck.practiceLabel+" →";
       $("practiceLinkBottom").href=$("practiceLink").href;
       $("practiceLinkBottom").textContent=$("practiceLink").textContent;
-      $("slideOutline").innerHTML=scenes[deck.id].map(([id,,idea],i)=>
-        `<li><button class="outline-btn" aria-label="Cảnh ${i+1}" data-slide="${i}"><img src="${imagePath(id)}" width="54" height="54" alt=""><span>${esc(idea)}</span></button></li>`).join("");
+      $("slideOutline").innerHTML=scenes[deck.id].map((entry,i)=>
+        `<li><button class="outline-btn" aria-label="Cảnh ${i+1}" data-slide="${i}">${pictureMarkup(entry,54)}<span>${esc(entry[2])}</span></button></li>`).join("");
     }
     slideIndex=Math.max(0,Math.min(deck.slides.length-1,index));
     $("library").hidden=true; $("viewer").hidden=false;
