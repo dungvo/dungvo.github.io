@@ -1,0 +1,26 @@
+{
+  "card": "M1",
+  "base": "540219e9280b5033bd0db40718f5e9066718a6d8",
+  "result": "5529eef18ed9ef27512fbffc866027f577bf8cb1",
+  "ci_run": 50813796102,
+  "kind": "gameplay",
+  "before": "Actions occupied a row on the bottom. The equipped weapon was implicit, scenery followed the east/west coordinate and the two neutral units shared a movement animation with immunity.",
+  "after": "Vertical context menu, five dossier pages, atlas, weapon picker, compare and commit, adjacent supply transfers, eight battle stages with cover, sequential guest activations and incoming damage. North and south fords support flanks.",
+  "entry": "https://dungvo.github.io/apps/games/astral-oath-saga/map-1/?v=5529eef1",
+  "steps": "Open Bản đồ, inspect any unit. Select Aren then tap his lower portrait. Return and move next to the wolf. Pick Nguyệt trảm, choose Kiếm bạc, target the wolf, compare Kiếm sắt in the preview, cancel and confirm. Try trading beside Lia and visiting the house in a new run. Choose to help at turn five and watch one enemy phase. Replay and defend the village.",
+  "engine": "Godot 4.4.1 Linux + Web Chrome desktop and 812×375 touch emulation. Local supplemental tests with Godot 4.8.",
+  "effects": [
+    "Preview and cancel, one weapon use on a committed strike, one item per trade.",
+    "Battle reflects the defender tile or a blend for ranged attacks. Forest, village and fields affect forecasts.",
+    "Individual turns for two fugitives, separate pursuit and village attacks, visible casualties. View and pacing settings are independent."
+  ],
+  "test": "Godot CI 50813796102 passed 24 suites including both endings, save/restore, target priority, guest damage, all five tabs, weapon preview, swap and undo, transfers, terrain and Web input.",
+  "regression": "Browser checked cancel, three settings and reload, forecast, HP, skip and return to play. Fixed-location captures complement scripted playthroughs. Physical iPhone has not been profiled.",
+  "main_scene": true,
+  "runtime_pass": true,
+  "regression_pass": true,
+  "reviewed": true,
+  "old_media": "runtime/map01-pursuit/view.png",
+  "new_media": "runtime/map01-orders/selected.png",
+  "card_acceptance": ""
+}

@@ -62,6 +62,8 @@ def verify_source(data):
 def verify_public_build(data):
     with urlopen(PREVIEW + "build-info.json", timeout=45) as response:
         info = json.load(response)
+    if (info.get("game"), info.get("map"), info.get("engine")) != ("Astral Oath Saga", 1, "4.4.1"):
+        raise ValueError("Unexpected game, map, or engine on the published preview")
     if info["source"] != data["result"]:
         raise ValueError("Pages is serving a different game version")
     if "ci_run" in data and info.get("run") != data["ci_run"]:

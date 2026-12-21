@@ -58,3 +58,7 @@ Game nhận diện ngón tay theo từng lần chạm và bỏ qua thao tác b�
 ### Map 1 · Đoàn truy đuổi ở lối đông
 
 [Chơi thử](https://dungvo.github.io/apps/games/astral-oath-saga/map-1/?v=267023c3) · [Hình ảnh và kiểm thử](runtime/map01-pursuit/README.md). Đã có mục tiêu truy bắt, giải vây muộn, chỉ huy cưỡi ngựa, tốc độ và góc nhìn tùy chỉnh. Tiếp tục kiểm tra trên điện thoại và cân bằng bảo vệ Ilyra. M1 đang thực hiện.
+
+### Lệnh chiến thuật và địa hình
+
+[Map 1](https://dungvo.github.io/apps/games/astral-oath-saga/map-1/?v=5529eef1) · [Ghi hình và kiểm thử](runtime/map01-orders/README.md). Đã bổ sung menu dọc, hồ sơ, so sánh vũ khí, trao đồ, lượt đồng minh và tám cảnh đấu. M1 đang thực hiện.

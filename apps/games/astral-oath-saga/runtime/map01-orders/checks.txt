@@ -1,0 +1,120 @@
+Supplemental local probes, Godot 4.8 Linux headless
+
+--- qa_edge ---
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+select (0.0, 234.0) -> (0.0, 234.0) hero (169.0, 179.0)
+
+--- zoom ---
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+zoom 26.0 context [{ "rect": [P: (8.0, 294.0), S: (220.0, 61.0)], "action": "profile" }, { "rect": [P: (520.0, 299.0), S: (112.0, 49.0)], "action": "cancel" }, { "rect": [P: (273.0, 62.0), S: (168.0, 37.0)], "action": "visit" }, { "rect": [P: (273.0, 102.0), S: (168.0, 37.0)], "action": "item" }, { "rect": [P: (273.0, 142.0), S: (168.0, 37.0)], "action": "wait" }]
+PASS 26.0 px HP 12
+zoom 32.0 context [{ "rect": [P: (8.0, 294.0), S: (220.0, 61.0)], "action": "profile" }, { "rect": [P: (520.0, 299.0), S: (112.0, 49.0)], "action": "cancel" }, { "rect": [P: (330.0, 53.0), S: (168.0, 37.0)], "action": "visit" }, { "rect": [P: (330.0, 93.0), S: (168.0, 37.0)], "action": "item" }, { "rect": [P: (330.0, 133.0), S: (168.0, 37.0)], "action": "wait" }]
+PASS 32.0 px HP 12
+zoom 22.0 context [{ "rect": [P: (8.0, 294.0), S: (220.0, 61.0)], "action": "profile" }, { "rect": [P: (520.0, 299.0), S: (112.0, 49.0)], "action": "cancel" }, { "rect": [P: (235.0, 70.0), S: (168.0, 37.0)], "action": "visit" }, { "rect": [P: (235.0, 110.0), S: (168.0, 37.0)], "action": "item" }, { "rect": [P: (235.0, 150.0), S: (168.0, 37.0)], "action": "wait" }]
+PASS 22.0 px HP 12
+
+--- timing ---
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ROUND 2 branch unseen hero 22
+ROUND 3 branch unseen hero 24
+ROUND 4 branch unseen hero 20
+ROUND 5 branch offered hero 26
+ROUND 6 branch declined hero 22
+ROUND 7 branch declined hero 12
+ROUND 8 branch declined hero 12
+RESULT false { "mission_result": "completed", "objective_id": "alternate", "story_outcome": "alternate" } rescued false
+ROUND 2 branch unseen hero 22
+ROUND 3 branch unseen hero 24
+ROUND 4 branch unseen hero 20
+ROUND 5 branch offered hero 26
+ROUND 6 branch declined hero 22
+ROUND 7 branch declined hero 12
+ROUND 8 branch declined hero 12
+RESULT false { "mission_result": "completed", "objective_id": "alternate", "story_outcome": "alternate" } rescued false
+COMPARE false 31 vs 31 states, exact comparison true [false, false, false]
+ROUND 2 branch unseen hero 22
+ROUND 3 branch unseen hero 24
+ROUND 4 branch unseen hero 20
+ROUND 5 branch offered hero 26
+ROUND 6 branch rescue hero 22
+ROUND 7 branch rescue hero 22
+ROUND 8 branch rescue hero 24
+ROUND 9 branch rescue hero 24
+ROUND 10 branch rescue hero 21
+ROUND 11 branch rescue hero 21
+ROUND 11 branch rescue hero 21
+SURVIVORS Maerin 22 Ilyra 10
+RESULT true { "mission_result": "completed", "objective_id": "alternate", "story_outcome": "alternate" } rescued true
+ROUND 2 branch unseen hero 22
+ROUND 3 branch unseen hero 24
+ROUND 4 branch unseen hero 20
+ROUND 5 branch offered hero 26
+ROUND 6 branch rescue hero 22
+ROUND 7 branch rescue hero 22
+ROUND 8 branch rescue hero 24
+ROUND 9 branch rescue hero 24
+ROUND 10 branch rescue hero 21
+ROUND 11 branch rescue hero 21
+ROUND 11 branch rescue hero 21
+SURVIVORS Maerin 22 Ilyra 10
+RESULT true { "mission_result": "completed", "objective_id": "alternate", "story_outcome": "alternate" } rescued true
+COMPARE true 52 vs 52 states, exact comparison true [false, false, false]
+PASS exact equivalence 83
+
+--- one ---
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Turn 5 Aren 30.0 Ilyra (24, 15) hp 16.0 Maerin (24, 14) hp 26.0 result pending
+Turn 6 Aren 30.0 Ilyra (22, 15) hp 16.0 Maerin (23, 14) hp 26.0 result pending
+Turn 7 Aren 25 Ilyra (20, 15) hp 16.0 Maerin (21, 14) hp 18 result pending
+Turn 8 Aren 20 Ilyra (18, 15) hp 16.0 Maerin (19, 14) hp 16 result pending
+Turn 9 Aren 15 Ilyra (16, 15) hp 9 Maerin (17, 14) hp 14 result pending
+Turn 10 Aren 12 Ilyra (14, 15) hp 2 Maerin (15, 14) hp 11 result pending
+Turn 11 Aren 12 Ilyra (12, 15) hp 0 Maerin (13, 14) hp 10 result pending
+Turn 12 Aren 12 Ilyra (12, 15) hp 0 Maerin (11, 14) hp 8 result pending
+action menu [["Cứu", "rescue"], ["Túi đồ", "item"], ["Chờ", "wait"]]
+rescued true Maerin player Ilyra fugitive count 15
+PASS one survivor and restored save
+
+--- finalbalance ---
+FINAL none rescue false round 8 HP 6 win true honors [false, true, true]
+SURVIVORS Maerin 22 Ilyra 10
+FINAL none rescue true round 11 HP 21 win true honors [false, true, false]
+FINAL rian rescue false round 9 HP 18 win true honors [false, false, true]
+SURVIVORS Maerin 22 Ilyra 3
+FINAL rian rescue true round 10 HP 15 win true honors [false, true, true]
+FINAL borin rescue false round 8 HP 11 win true honors [false, true, true]
+SURVIVORS Maerin 28 Ilyra 10
+FINAL borin rescue true round 10 HP 21 win true honors [false, true, true]
+FINAL lyra rescue false round 9 HP 20 win true honors [false, true, true]
+SURVIVORS Maerin 21 Ilyra 0
+FINAL lyra rescue true round 12 HP 30 win true honors [false, false, false]
+FINAL ysa rescue false round 8 HP 8 win true honors [false, true, true]
+SURVIVORS Maerin 26 Ilyra 0
+FINAL ysa rescue true round 11 HP 8 win true honors [false, false, false]
+FINAL kiet rescue false round 10 HP 15 win true honors [false, false, true]
+SURVIVORS Maerin 21 Ilyra 0
+FINAL kiet rescue true round 12 HP 30 win true honors [false, false, false]
+FINAL sol rescue false round 8 HP 12 win true honors [false, true, true]
+SURVIVORS Maerin 16 Ilyra 0
+FINAL sol rescue true round 10 HP 14 win true honors [false, false, true]
+
+--- old ---
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Reload PASS early unseen 7 units
+Reload PASS accept rescue 13 units
+Reload PASS decline declined 9 units
+
+--- bench ---
+chase
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+7 route decisions, cold cache, 27 samples, median 65.923 ms p95 74.367 ms
+port
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+7 route decisions, cold cache, 27 samples, median 35.939 ms p95 41.955 ms
