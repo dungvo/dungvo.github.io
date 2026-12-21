@@ -235,25 +235,35 @@ func weapons(u:Dictionary):
 	h.text(54,285,"Trúng %d   ·   Chí mạng %d   ·   Chỉ tiêu hao khi ra đòn."%[u.accuracy,u.crit],15,h.MIST)
 	h.text(54,315,"Chọn mục tiêu để xem sát thương và khả năng phản đòn.",14,h.JADE)
 
+# HP after ordinary hits. Show counter odds separately if a miss could
+# leave the target alive, but do not subtract a lethal target's counter.
+func preview_hp(f:Dictionary,initial:int,opponent:int) -> Array:
+	var final_hp:=maxi(0,opponent-f.attack.damage)
+	var reply:int=f.counter.damage if final_hp>0 and f.counter.legal else 0
+	return [maxi(0,initial-reply),final_hp]
+
 func preview(u:Dictionary):
 	var b:Dictionary=c.game.display_unit(c.target)
 	var f:Dictionary=c.game.projected(u.id,b.id,weapon,c.skill)
 	if f.is_empty(): return
+	var projected:=preview_hp(f,u.hp,b.hp)
 	c.draw_rect(Rect2(0,0,640,360),Color("02102088"))
 	h.frame(Rect2(52,28,536,302),h.AMBER)
 	h.center(Rect2(62,36,516,29),"Dự báo   ·   "+("Đánh thường" if c.skill=="" else P.skill_stats(u,c.skill).name),17,h.AMBER)
 	for i in 2:
 		var a:Dictionary=[u,b][i]
 		var hit:Dictionary=[f.attack,f.counter][i]
-		var incoming:Dictionary=[f.counter,f.attack][i]
 		var x:=72+i*260
 		var z:=Data.region(a.cell)
 		var col:Color=h.JADE if i==0 else h.ROSE
 		h.portrait(Rect2(x,74,47,47),a.id)
 		h.text(x+58,91,a.name,16,col)
-		h.text(x+58,114,"HP %d → %d"%[a.hp,maxi(0,a.hp-incoming.damage)],15)
+		h.text(x+58,114,"HP %d"%a.hp,15)
+		c.draw_line(Vector2(x+112,109),Vector2(x+127,109),h.MIST,2)
+		c.draw_colored_polygon(PackedVector2Array([Vector2(x+124,104),Vector2(x+131,109),Vector2(x+124,114)]),h.MIST)
+		h.text(x+137,114,"%d"%projected[i],15,col)
 		h.bar(x,133,227,6,float(a.hp)/a.max_hp,col.darkened(.52))
-		h.bar(x,133,227,6,maxf(0,a.hp-incoming.damage)/a.max_hp,col)
+		h.bar(x,133,227,6,float(projected[i])/a.max_hp,col)
 		h.text(x,160,z[0]+"   ·   Thủ +%d   Né +%d%%"%[z[5],z[6]],13,h.MIST)
 		if hit.legal:
 			h.text(x,186,"Sát thương %d     Trúng %d%%"%[hit.damage,hit.hit],15)
@@ -265,14 +275,14 @@ func preview(u:Dictionary):
 		h.button(Rect2(71+168*n,218,161,39),P.WEAPONS[k].name+"  ·  "+str(u.progression.weapons[k]),"weapon:"+k,weapon==k)
 		n+=1
 	h.text(70,280,"HP nếu trúng, chưa tính chí mạng.",13,h.MIST)
-	h.text(70,302,"Hạ gục sẽ chặn đòn phản công.",13,h.MIST)
+	h.text(70,302,"Chỉ phản đòn nếu ta đánh trượt." if projected[1]==0 and f.counter.legal and f.attack.hit<100 else "Hạ gục sẽ chặn đòn phản công.",13,h.MIST)
 	h.button(Rect2(406,267,161,48),"Tấn công","confirm",true)
 	h.button(Rect2(409,218,158,39),"Quay lại","cancel")
 
 func trade():
 	var u:Dictionary=c.game.display_unit(c.selected)
 	var b:Dictionary=c.game.display_unit(partners[partner])
-	window("Trao đổi   /   "+u.name+"  ↔  "+b.name)
+	window("Trao đổi   /   "+u.name+" và "+b.name)
 	if partners.size()>1: h.button(Rect2(331,26,141,39),"Đổi người   ›","recipient")
 	for i in 3:
 		var key:String=c.game.SUPPLIES[i]
@@ -300,7 +310,8 @@ func atlas():
 		c.draw_circle(pt,4.8,h.NIGHT)
 		c.draw_circle(pt,3.4,h.ROSE if u.side=="enemy" else (h.JADE if u.side=="player" else Color("79d5ff")))
 	c.draw_rect(Rect2(box.position+c.camera/c.tile*7.4,c.VIEW/c.tile*7.4),h.PAPER,false,1.5)
-	h.text(44,326,"◆  Điểm chưa ghé     ·     Đỏ là địch",13,h.AMBER)
+	h.diamond(Vector2(49,321),5,h.AMBER)
+	h.text(62,326,"Điểm chưa ghé     ·     Đỏ là địch",13,h.AMBER)
 	for i in 4:
 		var index:=list_page*4+i
 		if index>=map_ids.size(): break

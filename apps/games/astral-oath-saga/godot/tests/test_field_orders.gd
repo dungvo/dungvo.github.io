@@ -67,6 +67,8 @@ func run():
 	var before:Dictionary=g.projected("aren","shade01","iron_sword","crescent")
 	var after:Dictionary=g.projected("aren","shade01","silver_sword","crescent")
 	check(after.attack.damage==before.attack.damage+2,"weapon comparison")
+	check(scene.panel.preview_hp(after,30,23)==[30-after.counter.damage,23-after.attack.damage],"exchange HP")
+	check(scene.panel.preview_hp(after,30,after.attack.damage)==[30,0],"lethal projection prevents counter")
 	check(not g.projected("aren","shade01","lance","").has("attack"),"cannot choose another class weapon")
 	await press("skill")
 	await press("weapon:silver_sword")

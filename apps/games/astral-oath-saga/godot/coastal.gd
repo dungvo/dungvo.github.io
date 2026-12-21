@@ -472,7 +472,7 @@ func perform_attack(a: String,b: String,s: String):
 	var places:=[Data.region(pair[0].cell),Data.region(pair[1].cell)]
 	if dist(ua.cell,ub.cell)==1: places=[Data.region(ub.cell),Data.region(ub.cell)]
 	if not animate_side[team]:
-		show_caption=ua.name+"   ›   "+ub.name+"    "+str(ub.hp)+" → "+str(game.unit_snapshot(b).hp)+" HP"
+		show_caption="%s   ›   %s    %d  ›  %d HP"%[ua.name,ub.name,ub.hp,game.unit_snapshot(b).hp]
 		await get_tree().create_timer(.42).timeout
 		show_caption=""
 	for ev in exchange.events:
