@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "map_id": "P01-M001",
+  "map_title": "Làng ven biển",
+  "group": "playable-character-concepts",
+  "date": "2026-12-21",
+  "session": "11:00 Asia/Ho_Chi_Minh",
+  "status": "PROPOSED",
+  "source": "Original AI-generated concept boards, preserved without modification",
+  "base_commit": "a7c51d7b7cb33594d65a87144528d6b5f9077fcc",
+  "branch": "art-production/aos-p01-m001",
+  "characters": [
+    {
+      "name": "Aren",
+      "class": "Swordsman",
+      "visual": "Red scarf, ordinary travel gear, sword"
+    },
+    {
+      "name": "Lia",
+      "class": "Archer",
+      "visual": "Green cloak, bow and quiver"
+    },
+    {
+      "name": "Neri",
+      "class": "Mage",
+      "visual": "Violet/blue clothing, staff and magic glow"
+    }
+  ],
+  "dimensions": {
+    "width": 1536,
+    "height": 1024,
+    "format": "PNG",
+    "color_mode": "RGB",
+    "transparent_background": false
+  },
+  "assets": [
+    {
+      "file": "starter-party-concept-a.png",
+      "bytes": 2853639,
+      "sha256": "1f437f3397dbebdb182d69f29174abc100c5db0dabf9b4e647c85819c3c6c61f",
+      "git_blob_sha": "6863007abfad69f090dfca56e9f67fd5e93ac40e",
+      "notes": "Horizontal character panels; small tactical attack previews, four-direction walk; Lia blonde, Neri dark violet hair."
+    },
+    {
+      "file": "starter-party-concept-b.png",
+      "bytes": 2858260,
+      "sha256": "9db2bc653f3deadc0125ba5e333faf1072d2157e3a3f5b5f31ebfe078dc682ea",
+      "git_blob_sha": "48f33a7dcf38ecf86dc0709155405c46ed4d3a95",
+      "notes": "Portrait, front/back, illustrative stats, arranged movement frames and larger combat illustrations; Lia auburn, Neri light lavender hair."
+    },
+    {
+      "file": "starter-party-concept-c.png",
+      "bytes": 3248138,
+      "sha256": "12dc149aec7dd1ad9c34689aea1d778ee3f522dceb7dbf6b7365c386c8a024f0",
+      "git_blob_sha": "9dc51d3617212be2d95be0eb8d579c31cb8baab8",
+      "notes": "Four-direction idle/walk/attack reference grid, palette swatches and larger combat art; Lia brown, Neri silver-lavender hair."
+    }
+  ],
+  "verification": {
+    "all_png_decoded": true,
+    "visually_inspected": true,
+    "distinct_git_blob_sha": true,
+    "duplicates_at_base": false
+  },
+  "godot_4_4_1_proposal": {
+    "tactical_cell_px": [
+      64,
+      64
+    ],
+    "foot_anchor": "Consistent bottom center",
+    "directions": [
+      "down",
+      "up",
+      "left",
+      "right"
+    ],
+    "frames_per_action_proposed": 4,
+    "combat_sprites": "Separate larger transparent atlases",
+    "filter": "Nearest for pixel sprites",
+    "processing_required": [
+      "Owner selects visual variant; reconcile hair, clothing and palette",
+      "Extract or redraw clean transparent sprites and portraits",
+      "Normalize grid and pivots; verify distinct poses and frame ordering",
+      "Import and run Godot animations before claiming integration"
+    ]
+  },
+  "canon_note": "Map 1 begins with three companions arriving by boat. Names, class details, visual variants, printed stats and skill examples are proposed; images do not override approved story or combat data.",
+  "gameplay_integrated": false,
+  "runtime_tested": false,
+  "deployed": false,
+  "next": "Owner selects a concept variant before isolated sprite production. Reuse chosen palette/silhouettes for NPC and VFX art."
+}
