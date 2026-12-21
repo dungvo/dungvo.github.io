@@ -240,7 +240,7 @@ func capture_coastal():
 		return
 	# Fixed encounter fixtures. Each pair stands on a legal adjacent pair of
 	# tiles and actually resolves the attack. The background is never overridden.
-	var points:=[Vector2i(5,15),Vector2i(5,8),Vector2i(11,13),Vector2i(14,5),Vector2i(25,14),Vector2i(21,9),Vector2i(32,14),Vector2i(24,3)]
+	var points:=[Vector2i(5,15),Vector2i(5,8),Vector2i(11,13),Vector2i(25,14),Vector2i(14,5),Vector2i(21,9),Vector2i(32,14),Vector2i(24,3)]
 	for j in points.size():
 		scene.reset()
 		scene.lines.clear()

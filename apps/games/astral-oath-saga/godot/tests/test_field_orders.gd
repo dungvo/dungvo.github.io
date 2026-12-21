@@ -106,6 +106,10 @@ func run():
 	for cell in terrain:
 		if terrain[cell]>0: zones[int(Board.region(cell)[7])]=true
 	check(zones.size()==8,"all encounter environments reachable")
+	var meadow:=Board.region(Vector2i(25,14))
+	var forest:=Board.region(Vector2i(14,5))
+	check(meadow[0]=="Đồng cỏ" and int(meadow[7])==3,"field artwork in row two, right")
+	check(forest[0]=="Rừng" and int(forest[7])==4,"forest artwork in row three, left")
 	var fighter:Dictionary=g.unit_snapshot("aren")
 	fighter.cell=Vector2i(14,5)
 	check(g.battle_stats(fighter,"").terrain_avoid==15,"forest bonus")

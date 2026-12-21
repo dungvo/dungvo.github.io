@@ -15,25 +15,16 @@ dest_files=["res://.godot/imported/coast_stages.webp-f8a7c2d13a28a6aa34b05a2b432
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/high_quality_mode=0
-compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
+compress/lossy_quality=0.74
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
-mipmaps/preserve_alpha_test_coverage=false
-mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
-process/channel_remap/red=0
-process/channel_remap/green=1
-process/channel_remap/blue=2
-process/channel_remap/alpha=3
 process/fix_alpha_border=true
 process/premult_alpha=false
 process/normal_map_invert_y=false
