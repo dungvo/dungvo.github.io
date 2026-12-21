@@ -1,0 +1,24 @@
+{
+  "card": "M1",
+  "base": "2e872b506d0e89d7614be175dd483ced463b4e6b",
+  "result": "7cbc9dab498296d5e21859c128a94e20ed633bfa",
+  "kind": "unblock",
+  "before": "A first contact whose browser identifier was not 0 did nothing. Three taps (1, 42, 901) left all three dialogue lines in place.",
+  "after": "Three taps with the same identifiers dismiss three lines. A different ID selects Aren and another walks him to the gold doorway. An interrupted contact consumes no line.",
+  "steps": "In landscape, tap through three lines, select Aren at the dock, tap the gold door, choose Vào nhà. Use the menu to save and reload. Reproduce changing IDs via tests/test_coastal_touch.gd and tests/web_smoke.py.",
+  "engine": "Godot 4.4.1 Web, Chrome 812 × 375 touch emulation at DPR 3 and desktop. Local comparison on Godot 4.8 only.",
+  "entry": "https://dungvo.github.io/apps/games/astral-oath-saga/map-1/",
+  "effects": [
+    "Advances dialogue and selects, moves and interacts using changing contact identifiers.",
+    "Secondary and canceled touches no longer issue stray commands. A tap cue appears in the dialogue header."
+  ],
+  "test": "CI 50651014057 passed the contact sequence. Canceled touch held on the ferryman, then three taps dismissed the intro. Selected and visit screenshots reviewed.",
+  "regression": "Chrome desktop, touch, save across reload and both Godot ending branches passed. Physical Safari pending.",
+  "main_scene": true,
+  "runtime_pass": true,
+  "regression_pass": true,
+  "reviewed": true,
+  "old_media": "runtime/map01-touch/before-opening.png",
+  "new_media": "runtime/map01-touch/touch-selected.png",
+  "card_acceptance": ""
+}

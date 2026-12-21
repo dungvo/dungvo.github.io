@@ -25,3 +25,6 @@ Phân bổ công sức mục tiêu mỗi tuần gồm 35% hình ảnh, 30% chi�
 ## Nghiệm thu từng phiên
 
 Đọc [DEFINITION-OF-DONE.md](DEFINITION-OF-DONE.md) trước khi sửa. Áp dụng cả tiêu chí phiên và tiêu chí thẻ. Nếu chưa đạt, sửa và thử lại trong phiên. Chạy production.py --check với báo cáo thật trước khi báo đạt. Thiếu chứng cứ thì giữ doing hoặc blocked.
+
+## Điều phối mới 20/12
+Ưu tiên M1 đang doing theo [12 sprint Map 01](MAP-01-PRODUCTION-PLAN.md). Các thẻ cũ là tài nguyên/hồi quy, không là thứ tự ưu tiên trước Map 1. Yêu cầu từng thẻ có liên quan vẫn phải kiểm chứng trong M1; Map 2+ chờ owner nghiệm thu. Chu kỳ 4 giờ; một lát cắt mỗi phiên.

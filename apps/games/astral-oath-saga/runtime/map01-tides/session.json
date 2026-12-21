@@ -1,0 +1,25 @@
+{
+  "card": "M1",
+  "base": "eb59c63129fa44c88c29fd97451e501948b0715b",
+  "result": "4299074bed175176d0bc3c13173104fb82c46008",
+  "kind": "gameplay",
+  "before": "Three identical wolves on the dock road and a small exchange overlay. No dock recruitment or bosses after choosing to stay. The reference player cleared both routes on turns 5 and 7.",
+  "after": "Three opening species, six reserve options and four bosses split between the turn-five branches. Tap an enemy to inspect range. Full-screen duels and counters return. The same reference player with no reserve now clears on turns 9 and 11.",
+  "steps": "Start a new game. Tap a wolf for its danger area, close, move Aren next to it and choose Kỹ năng. Check HP, counter and skip. In Hành trình, pick one reserve via Tiếp viện. Play both choices at turn 5. The scene driver test_coastal_playthrough exercises the two endings.",
+  "engine": "Godot 4.4.1.stable.official.49a5bc7b6 on Linux, Compatibility. Chrome desktop and 812 × 375 touch emulation at DPR 3.",
+  "entry": "https://dungvo.github.io/apps/games/astral-oath-saga/map-1/?v=4299074b",
+  "effects": [
+    "Choosing a reserve gives a controllable fourth ally and blocks further hires, including after loading.",
+    "Staying triggers two armored bosses. The east spawns two pursuers and two beasts. Approach the fugitives to recruit them.",
+    "Inspect a projected danger area, track three optional honors and watch skill and counter animations at the harbor or bridge."
+  ],
+  "test": "CI 50692063965 passed 22 suites. Actual scene driver reached both endings on turns 9 and 11. Scout, hire limit, save, touch cancellation, forecast, combat and skip return control.",
+  "regression": "Existing Cầu Tro, campaign and progression tests passed. Aren falling still blocks the unlock. Web save loads across refresh. Physical iOS remains unverified.",
+  "main_scene": true,
+  "runtime_pass": true,
+  "regression_pass": true,
+  "reviewed": true,
+  "old_media": "runtime/map01-touch/touch-selected.png",
+  "new_media": "runtime/map01-tides/selected.png",
+  "card_acceptance": ""
+}

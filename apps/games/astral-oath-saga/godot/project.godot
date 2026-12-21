@@ -2,13 +2,13 @@ config_version=5
 
 [application]
 config/name="Astral Oath Saga"
-run/main_scene="res://main.tscn"
+run/main_scene="res://coastal.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 
 [display]
 window/size/viewport_width=640
 window/size/viewport_height=360
-window/stretch/mode="viewport"
+window/stretch/mode="canvas_items"
 
 [rendering]
 textures/default_filters/use_nearest_mipmap_filter=false
@@ -16,3 +16,6 @@ textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.043, 0.066, 0.118, 1)
+
+[input_devices]
+pointing/emulate_mouse_from_touch=false

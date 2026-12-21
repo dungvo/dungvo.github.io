@@ -51,6 +51,9 @@ static func lift(row, t, attacking, hit):
 
 
 static func figure(c, u, i, actor, t, event, p):
+	if u.id=="aren":
+		preload("res://aren_motion.gd").draw(c,u,i,actor,t,event,p)
+		return true
 	var family = preload("res://frontier.gd").family(u.id)
 	var row = HEROES.find(family)
 	if family == "boss":
@@ -65,6 +68,10 @@ static func figure(c, u, i, actor, t, event, p):
 	var striking = i == actor
 	var evade = not striking and not event.hit
 	var feet = Vector2(p.x, 271)
+	if striking and family=="lia":
+		feet.x-=(1-2*i)*36*(smoothstep(.11,.32,t)-smoothstep(.60,.88,t))
+	if striking and family=="neri":
+		feet.x+=(1-2*i)*18*(smoothstep(.12,.4,t)-smoothstep(.61,.85,t))
 	var face = 1 if i == 0 else -1
 	if row == 3:
 		face *= -1
@@ -78,6 +85,8 @@ static func figure(c, u, i, actor, t, event, p):
 		if evade and row == 2:
 			alpha = 1 - .8 * sin(PI * clampf((t - .22) / .54, 0, 1))
 		feet.y -= lift(row, t, striking, event.hit)
+		if striking and family=="neri":
+			feet.y+=sin(t*PI*3)*4
 		src = FRAMES[row][frame]
 		size = src.size * [.61, .56, .53, .55][row]
 		if striking and row == 0:
@@ -91,7 +100,14 @@ static func figure(c, u, i, actor, t, event, p):
 		feet.y += 14
 	c.draw_set_transform(Vector2(feet.x, 271), 0, Vector2(1, .15))
 	c.draw_circle(Vector2.ZERO, 56, Color("160e2e99"))
-	c.draw_set_transform(feet.round(), 0, Vector2(face, 1))
+	# Keep the boot anchor fixed while the upper silhouette reacts.
+	var lean := 0.0
+	if not striking:
+		if evade:
+			lean = -float(face) * .24 * (smoothstep(.32, .49, t) - smoothstep(.58, .84, t))
+		elif event.hit:
+			lean = -float(face) * .18 * (smoothstep(.49, .56, t) - smoothstep(.66, .82, t))
+	c.draw_set_transform(feet.round(), lean, Vector2(face, 1))
 	var tint = (
 		Color(1, .62, .62, alpha)
 		if not striking and event.hit and t >= .5 and t < .57

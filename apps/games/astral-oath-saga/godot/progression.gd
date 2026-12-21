@@ -6,20 +6,54 @@ const WEAPONS := {
 	"hunter_bow": {"name": "Cung săn", "might": 0, "uses": 50},
 	"war_bow": {"name": "Chiến cung", "might": 2, "uses": 8},
 	"ash_staff": {"name": "Trượng tro", "might": 0, "uses": 50},
-	"star_staff": {"name": "Trượng sao", "might": 2, "uses": 8}
+	"star_staff": {"name": "Trượng sao", "might": 2, "uses": 8},
+	"pike": {"name":"Thương sắt", "might":0, "uses":50},
+	"pike_rare": {"name":"Thái Dương", "might":3, "uses":8},
+	"pearl": {"name":"Ngọc tím", "might":0, "uses":50},
+	"pearl_rare": {"name":"Tâm Tinh", "might":3, "uses":8},
+	"lance": {"name":"Kỵ thương", "might":0, "uses":50},
+	"lance_rare": {"name":"Lam Kỵ", "might":3, "uses":8},
+	"hammer": {"name":"Búa rèn", "might":0, "uses":50},
+	"hammer_rare": {"name":"Địa Chấn", "might":3, "uses":8},
+	"glaive": {"name":"Thương lá", "might":0, "uses":50},
+	"glaive_rare": {"name":"Vũ Phong", "might":3, "uses":8},
+	"daggers": {"name":"Song đao", "might":0, "uses":50},
+	"daggers_rare": {"name":"Huyết Nha", "might":3, "uses":8},
+	"frost": {"name":"Đũa băng", "might":0, "uses":50},
+	"frost_rare": {"name":"Tuyết Tinh", "might":3, "uses":8},
+	"flask": {"name":"Hỏa dược", "might":0, "uses":50},
+	"flask_rare": {"name":"Lục Diệm", "might":3, "uses":8}
 }
 const SKILLS := {
 	"crescent": {"name": "Nguyệt trảm", "might": 4, "accuracy": 0, "crit": 0},
 	"aim": {"name": "Thiện xạ", "might": 1, "accuracy": 20, "crit": 0},
-	"starlight": {"name": "Tinh quang", "might": 3, "accuracy": 5, "crit": 0}
+	"starlight": {"name": "Tinh quang", "might": 3, "accuracy": 5, "crit": 0},
+	"pierce": {"name":"Xuyên Nhật", "might":3, "accuracy":12, "crit":4},
+	"nebula": {"name":"Sao rơi", "might":4, "accuracy":10, "crit":0},
+	"charge": {"name":"Xung phong", "might":5, "accuracy":0, "crit":0},
+	"quake": {"name":"Chấn địa", "might":6, "accuracy":-8, "crit":0},
+	"gust": {"name":"Phong dực", "might":3, "accuracy":10, "crit":5},
+	"flurry": {"name":"Liên kích", "might":2, "accuracy":8, "crit":22},
+	"blizzard": {"name":"Bão tuyết", "might":4, "accuracy":6, "crit":2},
+	"ember": {"name":"Hỏa vũ", "might":3, "accuracy":15, "crit":5}
 }
 const PROFILES := {
+	"ilyra": ["ash_staff","star_staff","starlight"],
+	"maerin": ["iron_sword","silver_sword","crescent"],
 	"taro": ["iron_sword","silver_sword","crescent"],
 	"mira": ["ash_staff","star_staff","starlight"],
 	"archer": ["hunter_bow", "war_bow", "aim"],
 	"aren": ["iron_sword", "silver_sword", "crescent"],
 	"lia": ["hunter_bow", "war_bow", "aim"],
-	"neri": ["ash_staff", "star_staff", "starlight"]
+	"neri": ["ash_staff", "star_staff", "starlight"],
+	"bay_maerin": ["pike","pike_rare","pierce"],
+	"bay_ilyra": ["pearl","pearl_rare","nebula"],
+	"bay_rian": ["lance","lance_rare","charge"],
+	"bay_borin": ["hammer","hammer_rare","quake"],
+	"bay_lyra": ["glaive","glaive_rare","gust"],
+	"bay_kiet": ["daggers","daggers_rare","flurry"],
+	"bay_ysa": ["frost","frost_rare","blizzard"],
+	"bay_sol": ["flask","flask_rare","ember"]
 }
 const PASSIVES := {
 	"aren": {"name": "Kiên định", "description": "HP còn ≤50%: Thủ +2"},
@@ -39,7 +73,7 @@ const XP_STEP := 100
 const HEAL := 10
 
 static func initialize(unit: Dictionary) -> void:
-	var profile: Array = PROFILES.get(unit.get("id", ""), [])
+	var profile: Array = PROFILES.get(unit.get("loadout", unit.get("id", "")), [])
 	if profile.is_empty() or unit.get("side") != "player":
 		return
 	var inventory: Dictionary = {}
@@ -74,6 +108,9 @@ static func passive_active(unit: Dictionary) -> bool:
 
 static func combat_projection(unit: Dictionary, id: String) -> Dictionary:
 	var copy := unit.duplicate(true)
+	# Boss desperation is visible in both the forecast and the exchange.
+	if unit.get("boss",false) and int(unit.hp) * 2 <= int(unit.max_hp):
+		copy.power += 3
 	# Evaluate passive at exchange start, identically for preview and resolve.
 	if passive_active(unit):
 		match unit.id:

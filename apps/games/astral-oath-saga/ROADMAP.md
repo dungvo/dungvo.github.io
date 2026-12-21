@@ -39,3 +39,26 @@ Bộ sáu chiêu và ba kiểu né có thể chơi trong Godot. Trận thử đ�
 Lab 04 • Né đúng nhịp mở Ảnh Bộ, Hồi Phong hoặc Tinh Hoàn. Có 16 tư thế bổ sung và video hoàn thành thử thách bốn lượt. Mốc tiếp theo là tái sử dụng diễn hoạt trên Cầu Tro theo sự kiện chiến đấu. Chưa thêm map.
 
 Cầu Tro 1.4 • Hoạt ảnh Lab 04 đã nối vào giao chiến theo lượt. Kết quả né và phản công do luật chiến đấu quyết định. Tiếp theo kiểm tra các đòn trượt bằng video và bổ sung động tác riêng cho cung thủ địch.
+
+## 20/12 — ưu tiên Map 01
+Dùng [MAP-01-PRODUCTION-PLAN.md](MAP-01-PRODUCTION-PLAN.md) thay thứ tự cũ cho M1. Không thêm Map 2 cho đến nghiệm thu Map 1. Đã tạo candidate điều hướng ngang trên nền Cầu Tro và audit tái sử dụng; chưa đạt full map, chưa phát hành.
+
+### Map 01 · Bản chơi thử Bến Sương
+
+[Chơi trên Web](https://dungvo.github.io/apps/games/astral-oath-saga/map-1/) · [Ảnh, video và kiểm thử](runtime/map01-harbor/README.md). Đã có cảnh bến thuyền, đội hình, thao tác theo vị trí, nhận thuốc và hai kết quả lượt 5. M1 đang làm. Còn kiểm tra Safari trên máy thật, trao đồ, chuyển nghề tùy chọn và giải cứu muộn. Chờ nghiệm thu trước khi phát triển Map 2.
+
+### Map 1 · Sửa lỗi chạm ở đoạn mở đầu
+
+Game nhận diện ngón tay theo từng lần chạm và bỏ qua thao tác bị hủy. [Kịch bản thử và ảnh Web](runtime/map01-touch/README.md). Còn cần thử trên iPhone thật trước khi nghiệm thu.
+
+### Map 1 · Hai nhánh chiến đấu ở Bến Sương
+
+[Chơi thử](https://dungvo.github.io/apps/games/astral-oath-saga/map-1/?v=4299074b) · [Tuyển quân, trận đấu và hai lối đi](runtime/map01-tides/README.md). M1 đang thực hiện. Ưu tiên kiểm tra trên iPhone, trao vật phẩm giữa hai quân kề nhau, giải cứu muộn và cân bằng. Giữ Map 2 ở trạng thái chờ nghiệm thu.
+
+### Map 1 · Đoàn truy đuổi ở lối đông
+
+[Chơi thử](https://dungvo.github.io/apps/games/astral-oath-saga/map-1/?v=267023c3) · [Hình ảnh và kiểm thử](runtime/map01-pursuit/README.md). Đã có mục tiêu truy bắt, giải vây muộn, chỉ huy cưỡi ngựa, tốc độ và góc nhìn tùy chỉnh. Tiếp tục kiểm tra trên điện thoại và cân bằng bảo vệ Ilyra. M1 đang thực hiện.
+
+### Lệnh chiến thuật và địa hình
+
+[Map 1](https://dungvo.github.io/apps/games/astral-oath-saga/map-1/?v=5529eef1) · [Ghi hình và kiểm thử](runtime/map01-orders/README.md). Đã bổ sung menu dọc, hồ sơ, so sánh vũ khí, trao đồ, lượt đồng minh và tám cảnh đấu. M1 đang thực hiện.
