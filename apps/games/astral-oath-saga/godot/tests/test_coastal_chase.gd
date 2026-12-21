@@ -33,15 +33,20 @@ func run():
 	check(not g.can_rescue("aren") and g.forecast("lia","ilyra").is_empty(),"neutral pair")
 	g._units.aren.cell=Vector2i(29,14)
 	g.end_phase("player")
-	var paths:Dictionary=g.flee()
+	g.faction="ally"
+	var paths:={}
+	paths.ilyra=g.ally_step("ilyra")
+	check(g.unit_snapshot("maerin").cell==Vector2i(24,14) and g.ally_step("ilyra").is_empty(),"one move per guest, never parallel")
+	paths.maerin=g.ally_step("maerin")
+	g.faction="army"
 	for id in Rules.RUNNERS:
 		check(paths.has(id) and paths[id].back().x<paths[id].front().x,"running "+id)
 	for id in army:
 		var target:String=g.enemy_target(id)
 		check(target==g.unit_snapshot(id).quarry and target in Rules.RUNNERS,"never chase closer hero")
-		check(g.forecast(id,target).is_empty(),"capture alive")
+		check(not g.forecast(id,target).is_empty(),"pursuers can fight guests")
 		var dest:Vector2i=g.enemy_destination(id,target)
-		check(dest.x<g.unit_snapshot(id).cell.x and g.movement(id).stops.has(dest),"legal chase "+id)
+		check((dest.distance_to(g.unit_snapshot(target).cell)<g.unit_snapshot(id).cell.distance_to(g.unit_snapshot(target).cell) or id in Data.read().pursuit.flanks) and g.movement(id).stops.has(dest),"legal chase "+id)
 		var move:Dictionary=g.move_unit(id,dest)
 		if not move.is_empty(): g.finish_animation(move.animation_id)
 		g.wait_unit(id)
@@ -53,7 +58,12 @@ func run():
 	copy._units.lance_b.cell=copy.unit_snapshot("ilyra").cell+Vector2i.RIGHT
 	check(copy.pinned(),"blocked pair")
 	copy.end_phase("player")
-	check(copy.flee().is_empty(),"cannot escape through captor")
+	check(copy.ally_step("ilyra").is_empty(),"no unscheduled movement")
+	var before:int=copy.unit_snapshot("ilyra").hp
+	copy._units.lance_b.accuracy=100
+	var exchange:Dictionary=copy.attack("lance_b","ilyra")
+	check(not exchange.is_empty() and copy.unit_snapshot("ilyra").hp<before,"real damage before rescue")
+	copy.finish_animation(exchange.animation_id)
 	copy.end_phase("enemy")
 	copy._units.aren.cell=copy.unit_snapshot("ilyra").cell+Vector2i.LEFT
 	check(copy.can_rescue("aren") and copy.rescue("aren"),"late rescue by either refugee")

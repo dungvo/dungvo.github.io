@@ -105,6 +105,10 @@ func cancel_move(id: String) -> bool:
 	_moving_unit = ""
 	return true
 
+# Map variants may apply cover. Preview and resolution share this exact hook.
+func battle_stats(unit: Dictionary, skill_id: String) -> Dictionary:
+	return Progress.combat_projection(unit,skill_id)
+
 func forecast(id: String, target_id: String, skill_id: String = "") -> Dictionary:
 	if not _can_act(id) or not _units.has(target_id):
 		return {}
@@ -114,7 +118,7 @@ func forecast(id: String, target_id: String, skill_id: String = "") -> Dictionar
 		return {}
 	if target.side == actor.side or (skill_id != "" and not Progress.can_skill(actor, skill_id)):
 		return {}
-	return Combat.forecast(Progress.combat_projection(actor, skill_id), Progress.combat_projection(target, ""), _distance(actor.cell, target.cell))
+	return Combat.forecast(battle_stats(actor, skill_id), battle_stats(target, ""), _distance(actor.cell, target.cell))
 
 func attack(id: String, target_id: String, skill_id: String = "") -> Dictionary:
 	var preview := forecast(id, target_id, skill_id)
@@ -126,7 +130,7 @@ func attack(id: String, target_id: String, skill_id: String = "") -> Dictionary:
 	var passive_b := Progress.battle_passive(target)
 	var weapon_a: String = actor.get("progression", {}).get("equipped", "")
 	var weapon_b: String = target.get("progression", {}).get("equipped", "")
-	var exchange := Combat.resolve(Progress.combat_projection(actor, skill_id), Progress.combat_projection(target, ""), _distance(actor.cell, target.cell), _rng)
+	var exchange := Combat.resolve(battle_stats(actor, skill_id), battle_stats(target, ""), _distance(actor.cell, target.cell), _rng)
 	# Only committed fields return from temporary skill projection.
 	actor.hp = exchange.attacker.hp
 	actor.uses = exchange.attacker.uses
@@ -328,3 +332,4 @@ func _resolve_arc(alive: bool, wiped: bool, deadline: bool):
 				defeated = _units.doan.hp<=0
 				done = bell_rung
 	_result=Gate.resolve(defeated,done,alive,wiped,deadline)
+

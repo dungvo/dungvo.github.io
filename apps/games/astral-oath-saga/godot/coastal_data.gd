@@ -3,7 +3,9 @@ const SIZE := Vector2i(40,30)
 const PATH := "res://coastal.json"
 static var cached: Dictionary = {}
 static func read() -> Dictionary:
-	if cached.is_empty(): cached = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	if cached.is_empty():
+		cached = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+		cached.terrain.fords=cached.terrain.fords.map(func(row): return int(row))
 	return cached
 static func cell(a: Array) -> Vector2i:
 	return Vector2i(a[0],a[1])
@@ -14,7 +16,7 @@ static func terrain() -> Dictionary:
 	for y in SIZE.y:
 		for x in SIZE.x:
 			var sea: bool = x < int(layout.shore[y])
-			var river: bool = x == int(layout.stream[y]) and not y in [14,15]
+			var river: bool = x == int(layout.stream[y]) and not y in [14,15] and not y in layout.fords
 			world[Vector2i(x,y)] = 0 if sea or river else 1
 	for key in ["woods","blocked"]:
 		for footprint in layout[key]:
@@ -41,7 +43,7 @@ static func units(rows: Array, side: String) -> Dictionary:
 			u.loadout = "bay_"+u.id if Progression.PROFILES.has("bay_"+u.id) else u.id
 			Progression.initialize(u)
 			var p: Dictionary = u.progression
-			p.weapons.erase(Progression.PROFILES[u.loadout][1])
+			p.weapons[Progression.PROFILES[u.loadout][1]]=3
 			if u.id == "sol": p.salves=3
 			p.tonic=0
 			p.manual=0
@@ -71,3 +73,18 @@ static func boss_ids() -> Array:
 
 static func wave(rescue: bool) -> Dictionary:
 	return pursuers() if rescue else units(read().village_bosses,"enemy")
+
+# [name, left, top, right, bottom, defense, evasion, stage]
+static func region(at:Vector2i) -> Array:
+	var data:=read()
+	var x:=at.x
+	var y:=at.y
+	if y in [14,15] and x in [30,31,32,33]: return data.regions[0]
+	if y in data.terrain.fords and x==int(data.terrain.stream[y]):
+		return ["Bãi cạn",x,y,x,y,0,0,1]
+	for i in range(1,7):
+		var row:Array=data.regions[i]
+		if x>=row[1] and x<=row[3] and y>=row[2] and y<=row[4]: return row
+	for rect in data.terrain.woods:
+		if x>=rect[0] and x<=rect[2] and y>=rect[1] and y<=rect[3]: return data.regions[7]
+	return data.regions[8]

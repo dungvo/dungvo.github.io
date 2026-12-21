@@ -3,6 +3,50 @@ extends "res://turn_controller.gd"
 const DATA = preload("res://coastal_data.gd")
 var branch := "unseen"
 var rescued := false
+var faction := ""
+var approach_cache:={}
+var guests_moved:={}
+const SUPPLIES=["salves","tonic","manual"]
+
+func failed_rescue() -> bool:
+	return branch=="rescue" and not rescued and _units.maerin.hp<=0 and _units.ilyra.hp<=0
+
+# Read-only reference for the rendering pass. Use unit_snapshot for AI and events.
+func display_unit(id:String) -> Dictionary:
+	return _units.get(id,{})
+
+func battle_stats(unit:Dictionary,skill_id:String) -> Dictionary:
+	var u:=super.battle_stats(unit,skill_id)
+	var zone:=DATA.region(unit.cell)
+	u.terrain_guard=int(zone[5])
+	u.terrain_avoid=int(zone[6])
+	return u
+
+func trade_partners(id:String) -> Array:
+	var result:=[]
+	if phase!=PLAYER or not _can_act(id): return result
+	for other in _units.values():
+		if other.id!=id and other.hp>0 and other.side==PLAYER and _distance(other.cell,_units[id].cell)==1:
+			result.append(other.id)
+	return result
+
+func transfer(id:String,other:String,key:String,give:bool) -> bool:
+	if not key in SUPPLIES or not other in trade_partners(id): return false
+	var src:Dictionary=_units[id if give else other].progression
+	var dst:Dictionary=_units[other if give else id].progression
+	if int(src.get(key,0))<=0: return false
+	if not wait_unit(id): return false
+	src[key]-=1
+	dst[key]=int(dst.get(key,0))+1
+	return true
+
+func projected(id:String,target_id:String,weapon:String,tech:String) -> Dictionary:
+	if not _can_act(id) or phase!=PLAYER or not _units.has(target_id) or _units[target_id].side!=ENEMY: return {}
+	var u:=unit_snapshot(id)
+	if not Progress.equip(u,weapon) or (tech!="" and not Progress.can_skill(u,tech)): return {}
+	var other:Dictionary=_units[target_id]
+	return Combat.forecast(battle_stats(u,tech),battle_stats(other,""),_distance(u.cell,other.cell))
+
 
 func _init(seed_value: int = 41):
 	super(DATA.SIZE, DATA.terrain(), DATA.roster(), {"required_ids":["aren"]}, seed_value)
@@ -15,11 +59,14 @@ func _evaluate_mission(_deadline: bool) -> void:
 			clear=false
 			break
 	var finished := clear and (branch=="declined" or (branch=="rescue" and rescued))
-	_result = Gate.resolve(false, finished, alive, not alive, false)
+	_result = Gate.resolve(false, finished, alive, not alive, failed_rescue())
 
 func end_phase(expected_side: String) -> bool:
 	if not super.end_phase(expected_side):
 		return false
+	faction=""
+	guests_moved.clear()
+	approach_cache.clear()
 	if round_number == 5 and phase == PLAYER and branch == "unseen":
 		branch = "offered"
 		_spawn_runners()
@@ -52,19 +99,20 @@ func _spawn_runners():
 	_place(group)
 
 func forecast(id: String, target_id: String, skill_id: String = "") -> Dictionary:
-	# The order is capture alive. Neutral runners cannot be attacked by either side.
-	if _units.get(target_id,{}).get("side")==GUEST: return {}
+	var victim:Dictionary=_units.get(target_id,{})
+	if victim.get("side")==GUEST and _units.get(id,{}).get("side")!=ENEMY: return {}
 	return super.forecast(id,target_id,skill_id)
 
 func can_rescue(id: String) -> bool:
 	if branch!="rescue" or rescued or phase!=PLAYER or not _can_act(id): return false
 	for key in RUNNERS:
-		if _distance(_units[id].cell,_units[key].cell)<=1: return true
+		if _units[key].hp>0 and _distance(_units[id].cell,_units[key].cell)<=1: return true
 	return false
 
 func rescue(id: String) -> bool:
 	if not can_rescue(id): return false
 	for key in RUNNERS:
+		if _units[key].hp<=0: continue
 		_units[key].side=PLAYER
 		_units[key].state=UnitState.SPENT
 	rescued = true
@@ -219,31 +267,43 @@ func pinned() -> bool:
 	for u in _units.values():
 		if u.hp<=0 or u.get("quarry","")=="": continue
 		for who in RUNNERS:
-			if _distance(u.cell,_units[who].cell)<=1: return true
+			if _units[who].hp>0 and _distance(u.cell,_units[who].cell)<=1: return true
 	return false
 
-# The pair stays together. Plan on the live blocked grid, never cross another
-# unit's final tile, and retain each path for rendering and save/resume.
-func flee() -> Dictionary:
-	if phase!=ENEMY or branch!="rescue" or rescued or not _accepts_commands() or pinned():
-		return {}
-	var paths:={}
-	for i in RUNNERS.size():
-		var key:String=RUNNERS[i]
-		var unit:Dictionary=_units[key]
-		var other:Vector2i=_units[RUNNERS[1-i]].cell
-		var safe:=DATA.cell(DATA.read().pursuit.shelter[i])
-		var runner:=unit_snapshot(key)
-		runner.move=DATA.read().pursuit.pace
-		var options:=_travel_map(runner)
-		var best:Vector2i=unit.cell
-		for cell in options.stops:
-			if _distance(cell,other)>(3 if i==0 else 2): continue
-			if _distance(cell,safe)<_distance(best,safe): best=cell
-		if best!=unit.cell:
-			paths[key]=Grid.path(options,unit.cell,best)
-			unit.cell=best
-	return paths
+# Separate allied activations before the two hostile groups. The wounded
+# traveller flees first. Her escort holds the rear when a rider gets close.
+func ally_step(key:String) -> Array:
+	if phase!=ENEMY or faction!="ally" or branch!="rescue" or rescued or not _accepts_commands(): return []
+	if not key in RUNNERS or guests_moved.has(key) or _units[key].hp<=0: return []
+	guests_moved[key]=true
+	var u:Dictionary=_units[key]
+	var escort:bool=key=="maerin" and _units.ilyra.hp>0
+	var runner:=unit_snapshot(key)
+	runner.move=DATA.read().pursuit.pace
+	var options:=_travel_map(runner)
+	var best:Vector2i=u.cell
+	var score:=99999
+	var refuge:=DATA.cell(DATA.read().pursuit.shelter[RUNNERS.find(key)])
+	for c in options.stops:
+		var risk:=0
+		for e in _units.values():
+			if e.side==ENEMY and e.hp>0:
+				var gap:=_distance(c,e.cell)
+				if gap>=e.min_range and gap<=e.max_range: risk+=1
+		var cost:=_distance(c,refuge)*5+risk*18
+		if escort:
+			var back:Vector2i=_units.ilyra.cell+Vector2i(1,-1)
+			cost=_distance(c,back)*10+risk*3
+		if cost<score:
+			score=cost
+			best=c
+	if best==u.cell: return []
+	var path:=Grid.path(options,u.cell,best)
+	u.cell=best
+	return path
+
+func enemy_group(id:String) -> String:
+	return "army" if _units[id].get("quarry","")!="" else "beasts"
 
 func enemy_target(id: String) -> String:
 	var u:=unit_snapshot(id)
@@ -255,7 +315,7 @@ func enemy_target(id: String) -> String:
 	var best:=""
 	var distance:=999
 	for v in _units.values():
-		if v.side==PLAYER and v.hp>0 and _distance(u.cell,v.cell)<distance:
+		if (v.side==PLAYER or v.side==GUEST) and v.hp>0 and _distance(u.cell,v.cell)<distance:
 			distance=_distance(u.cell,v.cell)
 			best=v.id
 	return best
@@ -265,16 +325,40 @@ func enemy_destination(id: String, target_id: String) -> Vector2i:
 	var v:Dictionary=_units[target_id]
 	var dest:Vector2i=u.cell
 	var stops:Dictionary=movement(id).get("stops",{})
-	var reach:int=1 if v.side==GUEST else u.min_range
+	var aim:Vector2i=v.cell
+	var flank:Array=DATA.read().pursuit.flanks.get(id,[])
+	if flank.size()>0 and u.cell.x>int(flank[0]) and aim.x<int(flank[0]):
+		aim=DATA.cell(flank)
+	var reach:int=0 if aim!=v.cell else u.min_range
 	var scores:={}
-	# Reverse terrain cost directs riders to the bridge instead of the bank.
+	# The terrain does not change during a phase. Share one distance field
+	# per destination across the squad, while legal stops include live blockers.
 	if u.get("quarry","")!="":
-		scores=Grid.movement(_size,v.cell,80,_terrain,{},{}).costs
+		if not approach_cache.has(aim):
+			approach_cache[aim]=Grid.movement(_size,aim,80,_terrain,{},{}).costs
+		scores=approach_cache[aim]
 	var best:=99999
 	for c in stops:
-		var distance:=_distance(c,v.cell)
+		var distance:=_distance(c,aim)
 		var score:=absi(int(scores.get(c,distance))-reach)*100+int(stops[c])
+		if reach>0 and distance>=u.min_range and distance<=u.max_range:
+			score=-1000-distance*10+int(stops[c])
 		if score<best:
 			dest=c
 			best=score
 	return dest
+
+# A rider may strike a blocking guard, but never abandons a chase for a
+# closer hero when there is a clear route forward.
+func strike_target(id:String,quarry:String) -> String:
+	var direct:=forecast(id,quarry)
+	if not direct.is_empty() and direct.attack.legal: return quarry
+	var u:Dictionary=_units[id]
+	if u.get("quarry","")=="": return ""
+	var goal:Vector2i=_units[quarry].cell
+	for v in _units.values():
+		if v.hp<=0 or v.side==ENEMY: continue
+		if _distance(v.cell,goal)>=_distance(u.cell,goal) and v.side!=GUEST: continue
+		var f:=forecast(id,v.id)
+		if not f.is_empty() and f.attack.legal: return v.id
+	return ""

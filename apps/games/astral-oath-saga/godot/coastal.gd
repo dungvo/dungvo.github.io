@@ -9,6 +9,11 @@ const Atlas = preload("res://harbor_art.gd")
 const Weather=preload("res://harbor_weather.gd")
 const Duel = preload("res://harbor_duel.gd")
 var hud: Presentation
+const FieldPanel=preload("res://field_panel.gd")
+var panel:FieldPanel
+var next_idle:=0.0
+var paint_state:=[]
+var cursor_hint:=""
 var recruit_index:=0
 var reserve := Data.reserves()
 var playback: Tween
@@ -21,6 +26,8 @@ const PREFS="user://aos-view.cfg"
 var tile:=26.0
 var zoom_index:=1
 var tempo:=0
+var walk_speed:=0
+var animate_side:=[true,true,true]
 var full_fx:=true
 var sequence: Tween
 var chase_intro:=false
@@ -66,6 +73,8 @@ func _ready():
 		JavaScriptBridge.get_interface("window").addEventListener("touchcancel",cancel_listener,true)
 	var settings:=ConfigFile.new()
 	if settings.load(PREFS)==OK:
+		walk_speed=clampi(int(settings.get_value("view","walk",0)),0,2)
+		for i in 3: animate_side[i]=bool(settings.get_value("view","show"+str(i),true))
 		tempo=clampi(int(settings.get_value("view","tempo",0)),0,2)
 		full_fx=bool(settings.get_value("view","fx",true))
 		zoom_index=clampi(int(settings.get_value("view","zoom",1)),0,2)
@@ -80,9 +89,14 @@ func _ready():
 	tile=TILE_SIZES[zoom_index]
 	homes = Data.read().houses
 	hud=Presentation.new(self)
+	panel=FieldPanel.new(self,hud)
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	reset()
 func set_view(which: String):
+	if which=="walk": walk_speed=(walk_speed+1)%3
+	if which.begins_with("show"):
+		var i:=int(which.right(1))
+		animate_side[i]=not animate_side[i]
 	if which=="tempo": tempo=(tempo+1)%3
 	if which=="fx": full_fx=not full_fx
 	if which=="zoom":
@@ -95,6 +109,8 @@ func set_view(which: String):
 	config.set_value("view","zoom",zoom_index)
 	config.set_value("view","tempo",tempo)
 	config.set_value("view","fx",full_fx)
+	config.set_value("view","walk",walk_speed)
+	for i in 3: config.set_value("view","show"+str(i),animate_side[i])
 	config.save(PREFS)
 	if OS.has_feature("web"):
 		var prefs:="%d%d%d" % [zoom_index,tempo,int(full_fx)]
@@ -102,6 +118,7 @@ func set_view(which: String):
 
 func reset():
 	_release_pointer()
+	panel.reset_choices()
 	game = Rules.new()
 	selected = ""
 	options = {}
@@ -145,7 +162,13 @@ func _process(delta: float):
 			goal_camera=clamp_cam(goal_camera+direction*delta*220)
 	camera=camera.lerp(goal_camera,1.0-exp(-delta*15))
 	if camera.distance_to(goal_camera)<.25: camera=goal_camera
-	queue_redraw()
+	# Idle board animation and static modals do not need a full-rate UI pass.
+	# Touch, cursor, animation, targeting and panning always have priority.
+	var stamp:=[mode,game.phase,game.faction,locked,lines.size(),notice,selected,cursor,show_caption]
+	if camera!=goal_camera or locked or paint_state!=stamp or next_idle<=clock:
+		paint_state=stamp
+		next_idle=clock+(.05 if mode in ["select","move","target","inspect"] else .18)
+		queue_redraw()
 func _release_pointer():
 	active_touch = null
 	pressed = false
@@ -190,6 +213,7 @@ func _end_pointer(pos: Vector2, canceled: bool):
 	if activate: click(pos)
 
 func _unhandled_input(event):
+	next_idle=0.0
 	if locked:
 		if not battle.is_empty() and (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:
 			if Rect2(496,291,144,69).has_point(event.position):
@@ -246,6 +270,7 @@ func select_unit(id: String):
 		mode="move"
 		notice="Chọn ô sáng để đi. Chạm lại ô hiện tại để ra lệnh."
 func click(p: Vector2):
+	next_idle=0.0
 	if locked: return
 	if not lines.is_empty():
 		lines.pop_front()
@@ -257,6 +282,9 @@ func click(p: Vector2):
 			command(action)
 			return
 	if game.branch=="offered" or game.mission_result().mission_result!="pending": return
+	if mode in ["action","profile","weapons","trade","atlas","motion","forecast","inventory"]:
+		if mode=="action" or p.x<20 or p.x>620: cancel()
+		return
 	if not Rect2(0,44,640,250).has_point(p) or not mode in ["select","move","target","inspect"]: return
 	cursor=world_cell(p)
 	var id:=unit_at(cursor)
@@ -264,6 +292,11 @@ func click(p: Vector2):
 		var close:=mode=="inspect" and id==selected
 		if mode=="inspect": clear_selection()
 		if close: return
+		if id!="":
+			var unit:=game.display_unit(id)
+			if unit.side==Rules.GUEST or (unit.side=="player" and unit.state!=0):
+				panel.details(id)
+				return
 		var risk:Dictionary=game.threat(id)
 		if not risk.is_empty():
 			selected=id
@@ -271,7 +304,7 @@ func click(p: Vector2):
 			options=risk
 			return
 	if mode=="target":
-		var f:=game.forecast(selected,id,skill)
+		var f:=game.projected(selected,id,panel.weapon,skill)
 		if not f.is_empty() and f.attack.legal:
 			target=id
 			mode="forecast"
@@ -288,9 +321,11 @@ func move_to(c: Vector2i):
 	game.finish_animation(result.animation_id)
 	locked=false
 	options={}
-	mode="action"
+	panel.open_orders()
 	notice="Chọn hành động."
 func cancel():
+	next_idle=0.0
+	if locked or panel.back(): return
 	if mode=="settings":
 		mode="menu"
 		return
@@ -301,8 +336,8 @@ func cancel():
 		mode="select"
 		return
 	if locked or selected=="": return
-	if mode=="forecast" or mode=="target" or mode=="inventory":
-		mode="action"
+	if mode=="inventory":
+		panel.open_orders()
 	elif mode=="action":
 		game.cancel_move(selected)
 		select_unit(selected)
@@ -321,7 +356,8 @@ func attack_ids(skill_id: String = "") -> Array:
 		if not f.is_empty() and f.attack.legal: ids.append(id)
 	return ids
 func command(action: String):
-	if locked: return
+	next_idle=0.0
+	if locked or panel.command(action): return
 	match action:
 		"menu": mode="menu"
 		"settings": mode="settings"
@@ -354,13 +390,17 @@ func command(action: String):
 				clear_selection()
 		"rescue":
 			if game.rescue(selected):
-				lines=["Maerin: Cảm ơn các bạn! Chúng vẫn đuổi theo Ilyra. Hãy giữ em ấy ở phía sau."]
+				lines=["Aren: Lùi về phía sau! Chúng ta sẽ giữ đường về làng."]
 				clear_selection()
 		"attack","skill":
+			if mode!="action": return
 			skill=game.unit_snapshot(selected).progression.skill if action=="skill" else ""
-			mode="target"
-			notice="Chọn mục tiêu viền đỏ."
-		"confirm": perform_attack(selected,target,skill)
+			mode="weapons"
+		"confirm":
+			if mode!="forecast": return
+			var f:=game.projected(selected,target,panel.weapon,skill)
+			if not f.is_empty() and f.attack.legal and game.equip_item(selected,panel.weapon):
+				perform_attack(selected,target,skill)
 		"item": mode="inventory"
 		"heal":
 			if game.use_item(selected,"salve"): clear_selection()
@@ -368,7 +408,7 @@ func command(action: String):
 			game.choose_rescue(action=="accept")
 			if action=="accept":
 				focus(Vector2i(24,14))
-				lines=["Aren: Chặn đoàn kỵ binh! Đến sát một trong hai người rồi chọn Cứu."]
+				lines=["Aren: Chặn đoàn kỵ binh! Tiếp cận và chọn Cứu. Họ có thể trúng đòn!"]
 			else:
 				focus(game.unit_snapshot("golem").cell)
 				lines=["Lia: Đoàn kỵ binh đã đuổi họ về đường núi. Hai con quái khác đang vào làng!"]
@@ -380,11 +420,13 @@ func command(action: String):
 		_:
 			if action.begins_with("unit:"):
 				var id:=action.substr(5)
+				if game.display_unit(id).state!=0:
+					panel.details(id)
+					return
 				select_unit(id)
 				focus(game.unit_snapshot(id).cell)
 			elif action.begins_with("equip:"):
-				game.equip_item(selected,action.substr(6))
-				mode="action"
+				if game.equip_item(selected,action.substr(6)): panel.open_orders()
 func save_game():
 	var s:=game.save_snapshot()
 	if s.is_empty(): return
@@ -421,10 +463,19 @@ func perform_attack(a: String,b: String,s: String):
 	clear_selection()
 	focus(game.unit_snapshot(b).cell)
 	var pair: Array=[ua,ub] if ua.side=="player" else [ub,ua]
+	var team:=0 if ua.side=="player" else 1
+	if ua.get("boss",false) or ub.get("boss",false): team=2
 	skip_exchange=false
+	var places:=[Data.region(pair[0].cell),Data.region(pair[1].cell)]
+	if dist(ua.cell,ub.cell)==1: places=[Data.region(ub.cell),Data.region(ub.cell)]
+	if not animate_side[team]:
+		show_caption=ua.name+"   ›   "+ub.name+"    "+str(ub.hp)+" → "+str(game.unit_snapshot(b).hp)+" HP"
+		await get_tree().create_timer(.42).timeout
+		show_caption=""
 	for ev in exchange.events:
+		if not animate_side[team]: break
 		var idx:=0 if (a if ev.side=="attacker" else b)==pair[0].id else 1
-		battle={"pair":pair,"event":ev,"index":idx,"beat":0.0,"distance":dist(ua.cell,ub.cell),"bridge":maxi(ua.cell.x,ub.cell.x)>=24}
+		battle={"pair":pair,"event":ev,"index":idx,"beat":0.0,"distance":dist(ua.cell,ub.cell),"places":places}
 		playback=create_tween()
 		if skip_exchange: playback.set_speed_scale(65.0)
 		var seconds:=strike_seconds(ev.skill_id!="" or pair[idx].get("boss",false))
@@ -441,7 +492,9 @@ func perform_attack(a: String,b: String,s: String):
 	game.finish_animation(exchange.animation_id)
 	for gain in exchange.progression_events:
 		notice_time=clock+3.0
-		notice="%s +%d EXP%s" % [game.unit_snapshot(gain.id).name,gain.xp_gained," • Lên cấp!" if gain.level_after>gain.level_before else ""]
+		notice="%s +%d EXP" % [game.unit_snapshot(gain.id).name,gain.xp_gained]
+		if gain.level_after>gain.level_before:
+			notice="Lv.%d   HP+2  Công+1"%gain.level_after+("  Thủ+1" if gain.level_after%2==0 else "")
 	locked=false
 # Use the same map-space paths for horses and runners. Only drawing is
 # interpolated, so AI, blockers and saves always see committed cells.
@@ -483,60 +536,75 @@ func reveal_chase():
 	await get_tree().create_timer(.36).timeout
 	show_caption=""
 	chase_intro=false
-	lines=["Lia: Nhìn kìa! Đám kỵ binh đang đuổi theo hai người ở đầu cầu!","Varen: Bắt sống cả hai! Khóa đường về phía làng!","Neri: Cô bé sắp kiệt sức rồi. Chúng ta có giúp họ không?"]
+	lines=["Lia: Nhìn kìa! Đám kỵ binh đang đuổi theo hai người ở đầu cầu!","Varen: Chặn đường về làng! Đánh hạ kẻ nào kháng cự!","Neri: Cô bé sắp kiệt sức rồi. Chúng ta có giúp họ không?"]
 
 func enemy_turn():
 	if locked or mode not in ["select","move"] or not game.end_phase("player"): return
 	clear_selection()
 	locked=true
-	var paths:=game.flee()
-	if not paths.is_empty():
-		focus(game.unit_snapshot("maerin").cell)
-		show_caption="Maerin và Ilyra đang chạy về làng"
-		await chase_paths(paths,.23)
+	if game.branch=="rescue" and not game.rescued:
+		game.faction="ally"
+		for key in ["ilyra","maerin"]:
+			var ally:=game.unit_snapshot(key)
+			if ally.hp<=0: continue
+			show_caption="Đồng minh    ·    "+("Ilyra tìm đường thoát" if key=="ilyra" else "Maerin giữ hậu tuyến")
+			var route:=game.ally_step(key)
+			var point:=center(ally.cell)
+			if not Rect2(105,76,430,176).has_point(point):
+				focus(ally.cell)
+				await get_tree().create_timer(.32).timeout
+			if not route.is_empty(): await animate_route(key,route,.19)
+			await get_tree().create_timer(.22).timeout
 		show_caption=""
-	for id in game.ids():
-		if game.mission_result().mission_result!="pending": break
-		var u:=game.unit_snapshot(id)
-		if u.side!="enemy" or u.hp<=0: continue
-		var closest:=game.enemy_target(id)
-		if closest=="": continue
-		var dest:=game.enemy_destination(id,closest)
-		if u.get("quarry","")!="" and not game.rescued:
-			show_caption=u.name+"   ›   Truy đuổi "+game.unit_snapshot(closest).name
-		if dest!=u.cell:
-			var m:=game.move_unit(id,dest)
-			if not m.is_empty():
-				await animate_route(id,m.path,.136 if u.get("mounted",false) else .105)
-				game.finish_animation(m.animation_id)
-		var f:=game.forecast(id,closest)
-		if not f.is_empty() and f.attack.legal:
-			await perform_attack(id,closest,"")
-			locked=true
-		else: game.wait_unit(id)
-		await get_tree().create_timer(.12).timeout
-		show_caption=""
+	for group in ["army","beasts"]:
+		game.faction=group
+		for id in game.ids():
+			if game.mission_result().mission_result!="pending": break
+			var u:=game.unit_snapshot(id)
+			if u.side!="enemy" or u.hp<=0 or game.enemy_group(id)!=group: continue
+			var quarry:=game.enemy_target(id)
+			if quarry=="": continue
+			var dest:=game.enemy_destination(id,quarry)
+			if group=="army": show_caption=u.name+"   ›   Truy đuổi "+game.unit_snapshot(quarry).name
+			if dest!=u.cell:
+				var m:=game.move_unit(id,dest)
+				if not m.is_empty():
+					await animate_route(id,m.path,.103 if u.get("mounted",false) else .12)
+					game.finish_animation(m.animation_id)
+			var victim:=game.strike_target(id,quarry)
+			if victim!="":
+				show_caption=""
+				await perform_attack(id,victim,"")
+				locked=true
+			else: game.wait_unit(id)
+			if dest!=u.cell: await get_tree().create_timer(.075).timeout
+			show_caption=""
+	game.faction=""
 	if game.mission_result().mission_result=="pending":
 		game.end_phase("enemy")
 		if game.branch=="offered":
 			await reveal_chase()
 		elif game.branch=="rescue" and not game.rescued:
-			focus(game.unit_snapshot("maerin").cell)
+			focus(game.unit_snapshot("maerin" if game.unit_snapshot("maerin").hp>0 else "ilyra").cell)
 			notice="Đang bị chặn! Đến sát để cứu." if game.pinned() else "Đến cạnh một người để cứu cả hai."
 			notice_time=clock+3.4
 	locked=false
 func dist(a: Vector2i,b: Vector2i)->int:
 	return absi(a.x-b.x)+absi(a.y-b.y)
 
+func walk_rate() -> float:
+	return [1.0,.73,.5][walk_speed]
+
 func animate_route(id:String,path:Array,seconds:float):
 	actors[id]=Vector2(path[0])*tile
 	if not Rect2(50,70,540,200).has_point(center(path[-1])): focus(path[-1])
 	var steps_per_tile:float={"rian":.74,"borin":1.32,"drake":.84,"golem":1.45,"kiet":.76}.get(id,1.0)
-	for i in range(1,path.size()):
-		steps[id]=path[i]-path[i-1]
-		var tween:=create_tween()
-		tween.tween_method(func(v): actors[id]=v,actors[id],Vector2(path[i])*tile,seconds*steps_per_tile)
-		await tween.finished
+	if path.size()>1:
+		steps[id]=path[1]-path[0]
+		var travel:=create_tween()
+		for i in range(1,path.size()):
+			travel.tween_method(pose_step.bind(id,path[i]-path[i-1]),Vector2(path[i-1])*tile,Vector2(path[i])*tile,seconds*steps_per_tile*walk_rate())
+		await travel.finished
 	actors.erase(id)
 	steps.erase(id)
 
@@ -547,6 +615,15 @@ func family(id:String)->String:
 	return id
 
 func markers():
+	for row in Data.read().terrain.fords:
+		var x:=int(Data.read().terrain.stream[row])
+		var v:=center(Vector2i(x,row))
+		if not Rect2(-15,28,670,290).has_point(v): continue
+		for i in 4:
+			var rock:=v+Vector2((i-1.5)*tile*.28,(i%2)*4-2)
+			draw_circle(rock,5.0,Color("385d64"))
+			draw_circle(rock-Vector2(0,2),4.2,Color("d1ba87"))
+		hud.diamond(v-Vector2(0,13),4,Presentation.JADE)
 	for h in homes:
 		if game.visited.has(h.id) and h.type!="npc": continue
 		var p:=center(Data.cell(h.cell))
@@ -678,7 +755,7 @@ func draw_range():
 				draw_line(center(route[i-1]),center(route[i]),CREAM,2.5,true)
 				hud.diamond(center(route[i]),3,GOLD)
 	elif mode=="target":
-		for id in attack_ids(skill):
+		for id in panel.targets:
 			var p:=center(game.unit_snapshot(id).cell)
 			draw_rect(Rect2(p-Vector2.ONE*tile*.5,Vector2.ONE*tile),Color("ff433b77"))
 			draw_rect(Rect2(p-Vector2.ONE*tile*.5,Vector2.ONE*tile),Color("ff9a80"),false,2)
@@ -693,7 +770,7 @@ func _draw():
 	Weather.draw(self,Vector2(0,TOP)-camera,clock,game.branch,tile/32.0)
 	draw_range()
 	markers()
-	for id in game.ids(): draw_unit(game.unit_snapshot(id))
+	for id in game.ids(): draw_unit(game.display_unit(id))
 	if lines.is_empty() and not locked and game.branch!="offered":
 		var p:=center(cursor)
 		for dx in [-1,1]:

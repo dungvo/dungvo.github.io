@@ -62,6 +62,21 @@ def play(browser, url, prefix=""):
         else:
             for _ in range(3): tap(300,320)
         before=shot("ready")
+        tap(404,25)
+        shot("atlas")
+        tap(536,44)
+        # Measure the browser's frame intervals without imposing the speed of
+        # this virtual software renderer on real hardware.
+        page.evaluate("""() => {
+            window.intervals=[];
+            let prev=performance.now();
+            function collect(t) {
+                if(t>prev) intervals.push(t-prev);
+                prev=t;
+                if(intervals.length<600) requestAnimationFrame(collect);
+            }
+            requestAnimationFrame(collect);
+        }""")
         if mobile:
             browser_finger(627,169,179)
         else:
@@ -69,21 +84,28 @@ def play(browser, url, prefix=""):
         selected=shot("selected")
         a=color_at(before,161,151);b=color_at(selected,161,151)
         assert a!=b, f"{name}: movement highlight not rendered {a} {b}"
+        tap(40,324)
+        sheet=shot("profile")
+        tap(480,102)
+        skills=shot("skills")
+        block=tuple(round(v) for v in (*xy(216,130),*xy(510,299)))
+        assert sheet.crop(block).tobytes()!=skills.crop(block).tobytes(), "skill tab did not update"
+        tap(536,44)
         if mobile:
             browser_finger(92,247,127)
         else:
             tap(247,127)
         page.wait_for_timeout(1300)
         arrived=shot("arrived")
-        c=color_at(arrived,251,334)
+        c=color_at(arrived,290,83)
         assert c[0]>190 and c[1]>126 and c[2]<190 and c[0]>c[2]+55, f"{name}: context menu missing {c}"
         if mobile:
-            browser_finger(236,285,315)
+            browser_finger(236,344,80)
             print(name,"changing IDs, cancellation and entry PASS",flush=True)
         else:
-            tap(285,315)
+            tap(344,80)
         visited=shot("visit")
-        assert color_at(visited,251,334)!=c, f"{name}: visit did not open dialogue"
+        assert color_at(visited,290,83)!=c, f"{name}: visit did not open dialogue"
         tap(300,320)
         tap(611,25)
         menu=shot("system")
@@ -159,12 +181,21 @@ def play(browser, url, prefix=""):
         tap(169,179)
         tap(273,153)
         page.wait_for_timeout(1350)
-        tap(355,326)
+        shot("orders")
+        tap(379,147)
+        weapons=shot("weapons")
+        pick=color_at(weapons,455,123)
+        assert pick[0]>180 and pick[0]>pick[2]+55,(name,"weapon list",pick)
+        tap(485,196)
         tap(299,153)
+        silver=shot("silver")
+        tap(155,237)
         forecast=shot("forecast")
-        attack=color_at(forecast,140,253)
+        hpblock=tuple(round(v) for v in (*xy(333,101),*xy(549,144)))
+        assert silver.crop(hpblock).tobytes()!=forecast.crop(hpblock).tobytes(), "target HP projection did not change"
+        attack=color_at(forecast,429,286)
         assert attack[0]>170 and attack[0]>attack[2]+50, f"{name}: no attack confirmation {attack}"
-        tap(222,252)
+        tap(487,291)
         duel=shot("duel")
         hp_left=color_at(duel,101,46)
         hp_right=color_at(duel,454,46)
@@ -176,6 +207,8 @@ def play(browser, url, prefix=""):
         c=color_at(returned,188,216)
         assert c[0]>180 and c[0]>c[2]+50, f"{name}: input locked after combat"
         print(name,"threat, skill forecast, battle HP, skip and control PASS",flush=True)
+        metrics=page.evaluate("() => intervals.slice().sort((a,b)=>a-b)")
+        if metrics: print(name,"CI virtual display rAF ms, median and p95",round(metrics[len(metrics)//2],1),round(metrics[int(len(metrics)*.95)],1),flush=True)
         assert not errors, errors
         print(name,"PASS",flush=True)
         ctx.close()

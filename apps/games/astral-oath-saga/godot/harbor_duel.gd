@@ -5,7 +5,7 @@ const Cinema=preload("res://battle_cinema.gd")
 const Fx=preload("res://battle_fx.gd")
 const Art=preload("res://harbor_art.gd")
 const Progress=preload("res://progression.gd")
-const HARBOR=preload("res://assets/harbor_sunset.webp")
+const STAGES=preload("res://assets/coast_stages.webp")
 const COLORS={"maerin":"ffcd66","ilyra":"ce97ff","rian":"74ddff","borin":"ffb256","lyra":"60ffc1",
 	"kiet":"ff5963","ysa":"55efff","sol":"ff9238","shade02":"ff5eab","shade03":"ffa85a","hunter01":"fb4953",
 	"hunter02":"bf78fa","drake":"ff7b25","golem":"ffcf52","hydra":"e27aff","shade_lord":"5df7e8"}
@@ -28,10 +28,10 @@ static func draw(c, state: Dictionary):
 	var kick:float=sin(t*128.0)*maxf(0,1.0-absf(t-.54)*12.0)*(5 if special else 2) if event.hit else 0.0
 	if not c.full_fx: kick=0.0
 	var flare:=smoothstep(.17,.44,t)-smoothstep(.64,.94,t)
-	var sky: Texture2D=Stage.SKY if state.bridge else HARBOR
 	var zoom:=flare*(12 if special else 5)
 	c.draw_rect(Rect2(0,0,640,360),Color("071823"))
-	c.draw_texture_rect(sky,Rect2(-9+kick+d*advance*5-zoom,39-zoom*.6,658+zoom*2,264+zoom),false)
+	var stage_rect:=Rect2(-9+kick+d*advance*5-zoom,39-zoom*.6,658+zoom*2,264+zoom)
+	backdrop(c,stage_rect,state.places,state.distance)
 	Cinema.stage(c,t,special)
 	# Ambient light carries across the wind-up, hit stop, recoil and reply.
 	if c.full_fx:
@@ -129,3 +129,24 @@ static func draw(c, state: Dictionary):
 	h.text(77,340,Progress.WEAPONS[event.weapon_id].name if event.weapon_id!="" else a["class"],13,h.MIST)
 	h.text(417,329,("Chí mạng!" if event.critical else ("Trúng đòn" if event.hit else "Né đòn")) if t>=.5 else "Chuẩn bị",15,h.PAPER)
 	h.text(521,329,"Bỏ qua  ›",14,h.JADE)
+
+static func region_rect(id:int) -> Rect2:
+	var size:=Vector2(STAGES.get_size())/Vector2(2,4)
+	return Rect2(Vector2(id%2,id/2)*size+Vector2(4,4),size-Vector2(8,8))
+
+static func backdrop(c:Node2D,area:Rect2,places:Array,distance:int):
+	var left:=region_rect(places[0][7])
+	var right:=region_rect(places[1][7])
+	# Keep the same ground through counters. Blend two environments only
+	# for cross-terrain ranged shots. Adjacent fights use the defender's ground.
+	if distance<=1 or left==right:
+		c.draw_texture_rect_region(STAGES,area,right)
+		return
+	c.draw_texture_rect_region(STAGES,area,left)
+	# A short feather avoids a hard seam across the horizon.
+	for i in 17:
+		var x:=.36+i*.0175
+		var width:=.0175 if i<16 else 1.0-x
+		var dst:=Rect2(area.position+Vector2(area.size.x*x,0),Vector2(area.size.x*width+.25,area.size.y))
+		var src:=Rect2(right.position+Vector2(right.size.x*x,0),Vector2(right.size.x*width,right.size.y))
+		c.draw_texture_rect_region(STAGES,dst,src,Color(1,1,1,smoothstep(.36,.64,x)))

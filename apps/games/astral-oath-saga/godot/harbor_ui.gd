@@ -104,7 +104,7 @@ func header():
 	var g=canvas.game
 	var remaining:=0
 	for id in g.ids():
-		var u:Dictionary=g.unit_snapshot(id)
+		var u:Dictionary=g.display_unit(id)
 		if u.side=="enemy" and u.hp>0: remaining+=1
 	var goal:="Hạ quái   %d/3"%(3-remaining)
 	if remaining==0: goal="Thăm làng đến lượt 5"
@@ -121,17 +121,19 @@ func header():
 	var player:bool=g.phase=="player"
 	frame(Rect2(461,8,122,35),JADE if player else ROSE)
 	diamond(Vector2(476,25),4,JADE if player else ROSE)
-	text(488,31,"Lượt %d"%g.round_number if player else "Phe địch",15,PAPER)
+	var label:String={"army":"Truy binh","ally":"Đồng minh","beasts":"Quái vật"}.get(g.faction,"Phe địch")
+	text(483,31,"Lượt %d"%g.round_number if player else label,15,PAPER)
 	if not canvas.locked and canvas.lines.is_empty() and g.branch!="offered" and canvas.mode=="select" and g.mission_result().mission_result=="pending":
 		var r:=Rect2(590,7,41,38)
 		frame(r)
 		for i in 3: canvas.draw_line(Vector2(602,20+i*6),Vector2(619,20+i*6),AMBER,2)
 		canvas.buttons.append({"rect":r,"action":"menu"})
+		button(Rect2(357,7,98,37),"Bản đồ","atlas")
 
 func party():
 	var x:=9
 	for id in canvas.game.ids():
-		var u:Dictionary=canvas.game.unit_snapshot(id)
+		var u:Dictionary=canvas.game.display_unit(id)
 		if u.side!="player" or u.hp<=0: continue
 		var ready:bool=u.state==0
 		var area:=Rect2(x,301,51,51)
@@ -141,20 +143,20 @@ func party():
 		if not ready:
 			canvas.draw_rect(face,Color(.01,.05,.1,.65))
 			canvas.draw_polyline(PackedVector2Array([Vector2(x+17,325),Vector2(x+24,332),Vector2(x+36,317)]),PAPER,2,true)
-		else: canvas.buttons.append({"rect":area,"action":"unit:"+id})
+		canvas.buttons.append({"rect":area,"action":"unit:"+id})
 		bar(x+5,345,41,4,float(u.hp)/u.max_hp,JADE)
 		x+=56
 	button(Rect2(513,307,118,44),"Kết lượt","end",true)
 	var message:String="Chọn quân để di chuyển"
 	if canvas.game.round_number>1: message="Chạm địch xem tầm đánh"
 	if canvas.game.branch=="rescue" and not canvas.game.rescued: message="Đến sát họ để cứu"
-	if canvas.game.round_number<5 and canvas.game.ids().all(func(k): return canvas.game.unit_snapshot(k).side=="player" or canvas.game.unit_snapshot(k).hp<=0):
+	if canvas.game.round_number<5 and canvas.game.ids().all(func(k): return canvas.game.display_unit(k).side=="player" or canvas.game.display_unit(k).hp<=0):
 		message="Thăm nhà hoặc kết lượt"
 	if canvas.notice_time>canvas.clock: message=canvas.notice
 	if canvas.clock<12 or canvas.notice_time>canvas.clock or canvas.game.branch=="rescue":
 		var rect:=Rect2(x+4,312,499-x,34)
 		frame(rect,Color("61888c"))
-		center(rect,message,13,MIST)
+		center(rect,message,11 if x>310 else 13,MIST)
 
 func info(u:Dictionary):
 	var p:Dictionary=u.get("progression",{})
@@ -199,6 +201,7 @@ func settings():
 	button(Rect2(300,143,210,44),("Đầy đủ" if canvas.full_fx else "Giảm chuyển động")+"   ›","fx")
 	button(Rect2(300,195,210,44),zoom+"   ›","zoom")
 	text(128,264,"Chạm từng mục để đổi. Tự lưu trên thiết bị.",14,MIST)
+	button(Rect2(129,275,166,43),"Chuyển động","motion")
 	button(Rect2(305,275,205,43),"Quay lại","cancel")
 
 func roster():
@@ -229,18 +232,6 @@ func roster():
 	if ally=="": button(Rect2(233,280,193,48),"Mời "+u.name,"enlist",true)
 	button(Rect2(437,280,141,48),"Quay lại","cancel")
 
-func actions(u:Dictionary):
-	var acts: Array=[]
-	var home:Dictionary=canvas.game.available_visit(u.id)
-	if canvas.game.can_rescue(u.id): acts.append(["Cứu","rescue"])
-	if not home.is_empty(): acts.append([{"house":"Vào nhà","chest":"Mở rương","npc":"Nói chuyện"}[home.type],"visit"])
-	if not canvas.attack_ids().is_empty(): acts.append(["Đánh","attack"])
-	if int(u.progression.charges)>0 and not canvas.attack_ids(u.progression.skill).is_empty(): acts.append(["Kỹ năng","skill"])
-	acts.append_array([["Túi","item"],["Chờ","wait"],["Hủy","cancel"]])
-	var step:=400.0/acts.size()
-	for i in acts.size():
-		button(Rect2(235+i*step,303,step-5,46),acts[i][0],acts[i][1],i==0 and acts.size()>3)
-
 func inventory(u:Dictionary):
 	var p:Dictionary=u.progression
 	frame(Rect2(79,47,482,302),AMBER)
@@ -266,30 +257,10 @@ func inventory(u:Dictionary):
 	text(96,314,"%s   ×%d"%[canvas.Progress.SKILLS[p.skill].name,p.charges],14,JADE)
 	button(Rect2(389,289,151,44),"Quay lại","cancel")
 
-func forecast(u:Dictionary):
-	var f:Dictionary=canvas.game.forecast(u.id,canvas.target,canvas.skill)
-	var other:Dictionary=canvas.game.unit_snapshot(canvas.target)
-	frame(Rect2(103,69,434,223),AMBER)
-	var title:String="Giao chiến" if canvas.skill=="" else canvas.Progress.SKILLS[canvas.skill].name
-	center(Rect2(109,79,422,25),title,17,AMBER)
-	for i in 2:
-		var actor:Dictionary=u if i==0 else other
-		var strike:Dictionary=f.attack if i==0 else f.counter
-		var x:=121+i*213
-		portrait(Rect2(x,118,48,48),actor.id)
-		text(x+58,134,actor.name,15,JADE if i==0 else ROSE)
-		text(x+58,156,"HP %d/%d"%[actor.hp,actor.max_hp],13)
-		if strike.legal:
-			text(x,191,"Sát thương %d"%strike.damage,15)
-			text(x,213,"Trúng %d%%   Chí mạng %d%%"%[strike.hit,strike.crit],12,MIST)
-		else: text(x,191,"Không phản kích",14,MIST)
-	button(Rect2(120,232,187,43),"Tấn công","confirm",true)
-	button(Rect2(331,232,187,43),"Hủy","cancel")
-
 func rescue_ending(g) -> String:
 	var n:=0
 	for key in ["maerin","ilyra"]:
-		if g.unit_snapshot(key).get("hp",0)>0: n+=1
+		if g.display_unit(key).get("hp",0)>0: n+=1
 	return ["Cả hai đã gục ngã trong trận.","Chỉ một người vượt qua vòng vây.","Maerin và Ilyra thoát khỏi vòng vây."][n]
 
 func draw():
@@ -304,7 +275,7 @@ func draw():
 		var win:bool=g.can_advance()
 		frame(Rect2(89,80,462,196),AMBER)
 		center(Rect2(96,100,448,30),"Bến Sương đã an toàn" if win else "Thất bại",24,AMBER if win else ROSE)
-		center(Rect2(96,137,448,26),(rescue_ending(g) if g.rescued else "Cả nhóm ở lại bảo vệ làng.") if win else "Aren đã gục ngã trong trận chiến.",16)
+		center(Rect2(96,137,448,26),(rescue_ending(g) if g.rescued else "Cả nhóm ở lại bảo vệ làng.") if win else ("Không kịp cứu hai người." if g.failed_rescue() else "Aren đã gục ngã trong trận chiến."),16)
 		var result:="Đã mở khóa bản đồ 2   ·   %d/3 chiến tích   ·   Lượt %d"%[g.honors().count(true),g.round_number]
 		center(Rect2(96,164,448,24),result if win else "Thử lại để bảo vệ làng.",14,JADE)
 		button(Rect2(119,211,186,44),"Chơi lại","retry",true)
@@ -319,12 +290,16 @@ func draw():
 		text(109,262,"Đi cứu họ hay ở lại chặn quái trong làng?",15)
 		button(Rect2(108,282,204,44),"Đi giải cứu","accept",true)
 		button(Rect2(328,282,204,44),"Ở lại làng","decline")
+	elif canvas.mode=="profile": canvas.panel.profile()
+	elif canvas.mode=="trade": canvas.panel.trade()
+	elif canvas.mode=="atlas": canvas.panel.atlas()
+	elif canvas.mode=="motion": canvas.panel.motion()
 	elif canvas.mode=="menu": menu()
 	elif canvas.mode=="settings": settings()
 	elif canvas.mode=="roster": roster()
 	elif canvas.mode=="select": party()
 	elif canvas.mode=="inspect":
-		var u:Dictionary=g.unit_snapshot(canvas.selected)
+		var u:Dictionary=g.display_unit(canvas.selected)
 		var power:int=canvas.Progress.combat_projection(u,"").power
 		frame(Rect2(8,294,506,60),ROSE)
 		portrait(Rect2(15,301,46,46),u.id)
@@ -335,19 +310,18 @@ func draw():
 		var info_line:="Vùng nguy hiểm"+extra
 		if u.get("quarry","")!="":
 			var who:String=g.enemy_target(u.id)
-			info_line="Đuổi "+g.unit_snapshot(who).get("name","…")+extra
+			info_line="Đuổi "+g.display_unit(who).get("name","…")+extra
 		text(73,339,info_line,13,ROSE)
+		canvas.buttons.append({"rect":Rect2(8,294,506,60),"action":"profile"})
 		button(Rect2(527,303,105,44),"Đóng","cancel")
 	else:
-		var u:Dictionary=g.unit_snapshot(canvas.selected)
+		var u:Dictionary=g.display_unit(canvas.selected)
 		if canvas.mode=="inventory": inventory(u)
-		elif canvas.mode=="forecast": forecast(u)
+		elif canvas.mode=="forecast": canvas.panel.preview(u)
+		elif canvas.mode=="weapons": canvas.panel.weapons(u)
 		else:
-			info(u)
-			if canvas.mode=="action": actions(u)
-			else:
-				var desc:="Chọn ô sáng hoặc chạm lại để chờ"
-				if canvas.mode=="target": desc="Chọn mục tiêu viền đỏ"
-				frame(Rect2(237,308,286,37),Color("698c8e"))
-				center(Rect2(237,308,286,37),desc,14)
-				button(Rect2(532,304,99,44),"Hủy","cancel")
+			canvas.panel.summary(u)
+			if canvas.mode=="action": canvas.panel.orders(u)
+			elif canvas.mode=="target":
+				frame(Rect2(171,48,298,33),ROSE)
+				center(Rect2(171,48,298,33),"Chọn địch   ·   "+canvas.Progress.WEAPONS[canvas.panel.weapon].name,14,AMBER)
