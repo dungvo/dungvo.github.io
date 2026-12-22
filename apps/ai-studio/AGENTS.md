@@ -14,3 +14,6 @@ After changes:
 - Check the Graphify workflow status. Compare snapshots for structural changes and document intentional architecture decisions.
 - Treat connectivity metrics as review signals, not automatically as bugs or technical debt. Do not refactor solely to lower graph metrics.
 - Keep generated graph artifacts out of the source branch; the dedicated graphify-data branch is the publication target.
+
+## UI/UX skill
+For interface design, visual improvements and interactive visualization, read `skills/ui-ux-visualization/SKILL.md` before implementation. Follow its source ledger and quality checklist. For 3D, use the pinned upstream checkout explicitly; do not add runtime dependencies or redistribute assets without review.
