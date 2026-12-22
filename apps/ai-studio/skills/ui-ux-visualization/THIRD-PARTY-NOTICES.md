@@ -1,0 +1,2 @@
+# Notices
+Upstream first-party material: MIT, copyright (c) 2026 Viettranx. Preserve the upstream LICENSE when copying. BodyParts3D meshes: CC BY-SA 2.1 Japan; preserve attribution and applicable share-alike terms. Outfit and JetBrains Mono fonts: SIL OFL 1.1. Harness Village historical footage: redistribution rights unconfirmed; do not redistribute. Review asset-specific terms before use. This adapter contains no copied upstream assets.
