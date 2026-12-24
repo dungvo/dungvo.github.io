@@ -1,10 +1,10 @@
 {
-  "commit": "83d3e1c8959b2936a3726c859a70026f08ef6231",
-  "generated_at": "2026-12-24T03:10:07.697968+00:00",
+  "commit": "f82c514ad490a533cf06f708aa9954eae5fb60af",
+  "generated_at": "2026-12-24T04:13:57.960704+00:00",
   "engine": "graphifyy 0.9.130",
   "mode": "code-only",
-  "nodes": 371,
-  "edges": 576,
+  "nodes": 380,
+  "edges": 587,
   "source_files": [
     "architecture-graph.js",
     "customer-insight/download.js",
@@ -95,6 +95,10 @@
       "source": "insurance-universe.html",
       "start_line": 3
     },
+    "__inline__/knowledge/customer-data-to-action/presentation.html.script-1.js": {
+      "source": "knowledge/customer-data-to-action/presentation.html",
+      "start_line": 1
+    },
     "__inline__/motion-lab.html.script-1.js": {
       "source": "motion-lab.html",
       "start_line": 3
@@ -108,5 +112,5 @@
       "start_line": 9
     }
   },
-  "html_files": 20
+  "html_files": 21
 }
