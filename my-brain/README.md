@@ -1,5 +1,5 @@
 # MyBrain — Public Knowledge Hub
-Version 0.8.1 · 2026-12-19 · Public-safe knowledge layer.
+Version 0.9.1 · 2026-12-19 · Public-safe knowledge layer.
 
 MyBrain là bộ tài liệu kỹ thuật, tiêu chuẩn, skill, phương pháp làm việc và ví dụ có thể chia sẻ. Đây không phải hồ sơ cá nhân, mô hình AI được train, dịch vụ tự học hoặc kho dữ liệu của tổ chức. Bắt đầu với [AGENTS.md](AGENTS.md), [START.md](START.md) và [brain.json](brain.json).
 
@@ -23,3 +23,5 @@ Public là nguồn chính cho kiến thức kỹ thuật, framework, skill, temp
 ## Public Library
 [My Library](https://dungvo.github.io/my-brain/library/) chỉ dành cho nội dung được cấp phép công khai. Lệnh SAVE không mặc định là publish; nếu thiếu đối đích private hoặc quyền, báo chưa lưu. Nội dung yêu thích không tự trở thành rule, niềm tin hay nội dung release.
 
+## AI Engineering / Agent Skills
+Bắt đầu tại [Giới thiệu Agent Skills](engineering/README.md), đọc [hướng dẫn triển khai](engineering/INTEGRATION.md), dùng [mẫu phiên có bằng chứng](engineering/SESSION-TEMPLATE.md) và [outline 10 slide để chia sẻ](engineering/SLIDE-HIGHLIGHTS.md). Gói được pin tại root `.agents/`, có script đồng bộ theo profile cho repo mới. Bộ kiến thức công khai không chứa ngữ cảnh riêng tư hoặc dữ liệu doanh nghiệp. Chưa có benchmark về hiệu quả.
