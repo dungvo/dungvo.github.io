@@ -1,4 +1,4 @@
-# Graph Report - graphify-stage  (2026-12-15)
+# Graph Report - graphify-stage  (2026-12-24)
 
 ## Corpus Check
 - cluster-only mode — file stats not available
