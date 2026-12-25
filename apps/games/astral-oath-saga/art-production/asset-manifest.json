@@ -1,0 +1,727 @@
+{
+  "schema_version": 1,
+  "description": "Recovered original AOS art, byte-preserved. Map IDs only assigned where session and/or content supports association; unassigned assets await classification. Existing gameplay and canon unchanged.",
+  "base_commit": "6207902233734389d0d9f0f89bd3d8545eb14955",
+  "date": "2026-12-26",
+  "inventory": {
+    "downloaded_files": 44,
+    "excluded_user_uploads": 2,
+    "generated_files": 42,
+    "duplicate_generated_copies": 7,
+    "unique_generated": 35,
+    "already_present": 1,
+    "new_originals": 34
+  },
+  "assets": [
+    {
+      "path": "atelier/riposte.png",
+      "map_id": null,
+      "category": "combat",
+      "status": "already-present",
+      "sha256": "1b0a9437995935a45b12c5aac7447fc43f6f7ef933c0f97ae1682a72d4a3b8f9",
+      "git_blob_sha": "59f9418c076c9128a78d8c755f0944ed1388fc42",
+      "bytes": 1936102,
+      "width": 1254,
+      "height": 1254,
+      "format": "PNG",
+      "source_names": [
+        "Atlas 16 tư thế hành động JRPG.png"
+      ],
+      "source_created_dates": [
+        "2026-12-14"
+      ],
+      "existing_paths": [
+        "atelier/riposte.png",
+        "godot/assets/riposte.png"
+      ],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/combat/rpg-16-pose-atlas-a712f691ed.png",
+      "map_id": null,
+      "category": "combat",
+      "status": "recovered",
+      "sha256": "a712f691ed51ba1de8061c8a58d133e22bf1ed6d34cf1b56a17b35672c8317ee",
+      "git_blob_sha": "894a8d491a34834ca0f66f87b2ac67def222f4ff",
+      "bytes": 1805614,
+      "width": 1254,
+      "height": 1254,
+      "format": "PNG",
+      "source_names": [
+        "Atlas sprite RPG 16 tư thế.png"
+      ],
+      "source_created_dates": [
+        "2026-12-13"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/characters/four-hero-team-194c3fe6db.png",
+      "map_id": null,
+      "category": "characters",
+      "status": "recovered",
+      "sha256": "194c3fe6dbf715ddde530461ba11ce27bdc88977ed948ed0e46c7ee53f315c7f",
+      "git_blob_sha": "10f58986562e16164b6539b31223cab03e034c1d",
+      "bytes": 2280097,
+      "width": 1254,
+      "height": 1254,
+      "format": "PNG",
+      "source_names": [
+        "Biệt đội anh hùng fantasy pixel 4x4.png",
+        "Bộ sprite 16-bit bốn anh hùng.png"
+      ],
+      "source_created_dates": [
+        "2026-12-20"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/portraits/sixteen-tactical-portraits-0517a4ba05.png",
+      "map_id": null,
+      "category": "portraits",
+      "status": "recovered",
+      "sha256": "0517a4ba05d65992284461a5db9eee0a767398a3b13b8160087966703c056c7f",
+      "git_blob_sha": "15bbe1fc881bfefaf923ddd86c000ede68907d16",
+      "bytes": 2982152,
+      "width": 1254,
+      "height": 1254,
+      "format": "PNG",
+      "source_names": [
+        "Bảng 16 chân dung RPG chiến thuật.png"
+      ],
+      "source_created_dates": [
+        "2026-12-19"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/characters/chibi-tactical-sprites-8bf90eda99.png",
+      "map_id": null,
+      "category": "characters",
+      "status": "recovered",
+      "sha256": "8bf90eda99c44e5c090ad2421fd6bd1956c42e67981de4c51cdd2f0d50929b40",
+      "git_blob_sha": "b09c5d7cd1ec2b3454809061b42e7dace692ae89",
+      "bytes": 2751009,
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG",
+      "source_names": [
+        "Bảng sprite chibi chiến thuật fantasy.png"
+      ],
+      "source_created_dates": [
+        "2026-12-13"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/enemies/cavalry-sheet-902df32f06.png",
+      "map_id": null,
+      "category": "enemies",
+      "status": "recovered",
+      "sha256": "902df32f06ad031d0bd6c3f5dc27b00b5ca5abf2f09cc3bb1ce2ad7feab40a28",
+      "git_blob_sha": "7d7aee4c54b26d852046f7e4a5bdf48611c2f033",
+      "bytes": 2129420,
+      "width": 1254,
+      "height": 1254,
+      "format": "PNG",
+      "source_names": [
+        "Bảng sprite kỵ binh 16-bit.png"
+      ],
+      "source_created_dates": [
+        "2026-12-21"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/characters/four-character-sprites-092ff881c4.png",
+      "map_id": null,
+      "category": "characters",
+      "status": "recovered",
+      "sha256": "092ff881c49e11792db41dee2eb1ea16432a9219b9913c3324662f9743786b3e",
+      "git_blob_sha": "6582e7eaf0a89c2cd60cfe6180b2fc0bff6c2cec",
+      "bytes": 1637598,
+      "width": 1254,
+      "height": 1254,
+      "format": "PNG",
+      "source_names": [
+        "Bảng sprite pixel 16-bit bốn nhân vật.png"
+      ],
+      "source_created_dates": [
+        "2026-12-21"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/items/rpg-inventory-5x5-7f5c21fa02.png",
+      "map_id": null,
+      "category": "items",
+      "status": "recovered",
+      "sha256": "7f5c21fa0206f979db713319ae690b097dc392007e992e63207dddab89cc42dd",
+      "git_blob_sha": "de473bc6f6c2b20b4c3981c59d7c3af9cc07a8ca",
+      "bytes": 1958170,
+      "width": 1254,
+      "height": 1254,
+      "format": "PNG",
+      "source_names": [
+        "Bảng vật phẩm RPG pixel 5x5.png",
+        "Kho đồ RPG pixel 5x5.png"
+      ],
+      "source_created_dates": [
+        "2026-12-20"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/environment/sunset-harbor-8eb7f76081.png",
+      "map_id": null,
+      "category": "environment",
+      "status": "recovered",
+      "sha256": "8eb7f76081d4fd2ef34e3182a4d252a60df9e8f71351ea687c3ac37e7e570eae",
+      "git_blob_sha": "2cf765e904c69b28e8272f588c4442d2b82c5164",
+      "bytes": 2743314,
+      "width": 1983,
+      "height": 793,
+      "format": "PNG",
+      "source_names": [
+        "Bến cảng huyền ảo lúc hoàng hôn.png",
+        "Hoàng hôn trên bến cảng.png"
+      ],
+      "source_created_dates": [
+        "2026-12-20"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/combat/aren-sword-poses-f8bcd2dbcc.png",
+      "map_id": null,
+      "category": "combat",
+      "status": "recovered",
+      "sha256": "f8bcd2dbcca1ee28d6fbf43e91b0a9003aecbe0fb94bc6fa60c0786382eb5fd4",
+      "git_blob_sha": "e542294fcf7387fb3a12043f504239c5e419bfc7",
+      "bytes": 1080335,
+      "width": 1254,
+      "height": 1254,
+      "format": "PNG",
+      "source_names": [
+        "Bốn thế kiếm của hiệp sĩ Aren.png"
+      ],
+      "source_created_dates": [
+        "2026-12-14"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/bosses/four-monster-bosses-ad184a42d4.png",
+      "map_id": null,
+      "category": "bosses",
+      "status": "recovered",
+      "sha256": "ad184a42d4a00cb2380d9168faff6d3d4a9af57f9d838b742d6a31ed762914c5",
+      "git_blob_sha": "a177721f1b349e48e076dd4bb8340abf4f989dfb",
+      "bytes": 2386409,
+      "width": 1254,
+      "height": 1254,
+      "format": "PNG",
+      "source_names": [
+        "Bốn trùm quái vật pixel huyền thoại.png",
+        "Bộ sprite 16-bit: bốn trùm quái vật.png"
+      ],
+      "source_created_dates": [
+        "2026-12-20"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/vfx/magic-slash-effects-f070c16912.png",
+      "map_id": null,
+      "category": "vfx",
+      "status": "recovered",
+      "sha256": "f070c1691252115137ac6f26b597cb07e71af2d70aa34d03d8c00eef838a72eb",
+      "git_blob_sha": "bdea0f54b4439b07433ee8606943088cfffb808e",
+      "bytes": 2457964,
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG",
+      "source_names": [
+        "Bốn vệt chém ma pháp.png"
+      ],
+      "source_created_dates": [
+        "2026-12-14"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/environment/four-fantasy-battlefields-018d06f75c.png",
+      "map_id": null,
+      "category": "environment",
+      "status": "recovered",
+      "sha256": "018d06f75c7820ee950a72dd83ee19d004f992d934fe621c675f5e622661ae4b",
+      "git_blob_sha": "a541f16ffb2de8d865f4fc2c10132f559d5e6d4a",
+      "bytes": 3808318,
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG",
+      "source_names": [
+        "Bộ bản đồ bốn chiến trường giả tưởng.png"
+      ],
+      "source_created_dates": [
+        "2026-12-19"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/vfx/magic-effect-sheet-930e3d92dc.png",
+      "map_id": null,
+      "category": "vfx",
+      "status": "recovered",
+      "sha256": "930e3d92dc54490879d1714a1c7113ade60adced4fd398e1e61df9a926750977",
+      "git_blob_sha": "45154f7e81016b82fb49ee71d77e8e08fb543728",
+      "bytes": 2003633,
+      "width": 1254,
+      "height": 1254,
+      "format": "PNG",
+      "source_names": [
+        "Bộ hiệu ứng phép thuật huyền ảo.png"
+      ],
+      "source_created_dates": [
+        "2026-12-15"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/enemies/four-monster-sprites-79e3e8850f.png",
+      "map_id": null,
+      "category": "enemies",
+      "status": "recovered",
+      "sha256": "79e3e8850f34e0168d7e2273d453c0da135b58f33b99faf0d543268d2935fae7",
+      "git_blob_sha": "169ae21c694bbafe7517730011347d55ce533fac",
+      "bytes": 2186809,
+      "width": 1254,
+      "height": 1254,
+      "format": "PNG",
+      "source_names": [
+        "Bộ sprite 16-bit bốn quái vật.png",
+        "Bộ sprite RPG 16-bit bốn quái vật.png"
+      ],
+      "source_created_dates": [
+        "2026-12-20"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/P01-M001/npc-enemies/villagers-and-shadow-wolves-be074e5a7d.png",
+      "map_id": "P01-M001",
+      "category": "npc-enemies",
+      "status": "recovered",
+      "sha256": "be074e5a7d5fbba1ef7664a6d9d1cc325daf561a5464f477f4bfffd3d2202362",
+      "git_blob_sha": "7a47e3330b84d90ce550677ffc1cea7d897f5b14",
+      "bytes": 2534838,
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG",
+      "source_names": [
+        "Bộ sprite dân làng, sói bóng đêm.png"
+      ],
+      "source_created_dates": [
+        "2026-12-20"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/characters/tactical-fantasy-team-babe184bec.png",
+      "map_id": null,
+      "category": "characters",
+      "status": "recovered",
+      "sha256": "babe184bec1e7945af772bb26d0806b5d9593848f38ca4f128c1bd14f9462dc9",
+      "git_blob_sha": "733a3bb8bc07985ca671acda8770c6f01127649f",
+      "bytes": 2257460,
+      "width": 1254,
+      "height": 1254,
+      "format": "PNG",
+      "source_names": [
+        "Bộ sprite pixel chiến thuật fantasy.png",
+        "Dàn anh hùng pixel fantasy.png"
+      ],
+      "source_created_dates": [
+        "2026-12-20"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/environment/sunset-bridge-and-portraits-84f75304bc.png",
+      "map_id": null,
+      "category": "environment",
+      "status": "recovered",
+      "sha256": "84f75304bc01139e19286ffd9de3777c5cb04d9ca27df87d640d8581698d9a35",
+      "git_blob_sha": "8489661408d30d806f819cae48495bf3df332e87",
+      "bytes": 2929806,
+      "width": 1672,
+      "height": 941,
+      "format": "PNG",
+      "source_names": [
+        "Cầu hoàng hôn cùng ba chân dung.png"
+      ],
+      "source_created_dates": [
+        "2026-12-13"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/environment/purple-sunset-bridge-25dc0e6d56.png",
+      "map_id": null,
+      "category": "environment",
+      "status": "recovered",
+      "sha256": "25dc0e6d56a0a8a306acdad958bec6088a615fdfad76497ef74539467f1eb22a",
+      "git_blob_sha": "0791456f0b7d07d3116f7ad5b3fe119f30759f17",
+      "bytes": 2173710,
+      "width": 1983,
+      "height": 793,
+      "format": "PNG",
+      "source_names": [
+        "Cầu đá cổ dưới hoàng hôn tím.png"
+      ],
+      "source_created_dates": [
+        "2026-12-15"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/combat/red-scarf-knight-poses-cffa402f1c.png",
+      "map_id": null,
+      "category": "combat",
+      "status": "recovered",
+      "sha256": "cffa402f1cfba74169e8eb0f83cc25f26b310d0b05a1681765afb04bd06b7532",
+      "git_blob_sha": "7d6b2f77984ec8919fae0666ad25ccf4b4a9cd93",
+      "bytes": 1549116,
+      "width": 1448,
+      "height": 1086,
+      "format": "PNG",
+      "source_names": [
+        "Hiệp sĩ pixel với khăn choàng đỏ.png"
+      ],
+      "source_created_dates": [
+        "2026-12-19"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/environment/sunset-and-six-heroes-191466671b.png",
+      "map_id": null,
+      "category": "environment",
+      "status": "recovered",
+      "sha256": "191466671bee92f8205d5dfa12d73513f2c6c9c5928a662c9bcc84bfd0047329",
+      "git_blob_sha": "7c80d964abe7bb1a71c0d9a1e5f97b637f7c607a",
+      "bytes": 3472046,
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG",
+      "source_names": [
+        "Hoàng hôn pixel và sáu anh hùng.png"
+      ],
+      "source_created_dates": [
+        "2026-12-13"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/P01-M001/environment/coastal-fishing-village-a7afa64964.png",
+      "map_id": "P01-M001",
+      "category": "environment",
+      "status": "recovered",
+      "sha256": "a7afa64964b7bb2e88fcb5d2c2a1ebe7c50b0b95b9c049628200ec81a71ed765",
+      "git_blob_sha": "85407daec5a8c6890ed0893753991eb48264dc26",
+      "bytes": 4145183,
+      "width": 1448,
+      "height": 1086,
+      "format": "PNG",
+      "source_names": [
+        "Làng chài ven biển giữa đồng cỏ.png"
+      ],
+      "source_created_dates": [
+        "2026-12-20"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/characters/six-fantasy-heroes-4020ae9f90.png",
+      "map_id": null,
+      "category": "characters",
+      "status": "recovered",
+      "sha256": "4020ae9f901d5acad39e598b8a764949308963f15d468aa24ac386285b876454",
+      "git_blob_sha": "cf7ed77f3d849bb281f9d0757d72729faa1b7d6a",
+      "bytes": 2851624,
+      "width": 1254,
+      "height": 1254,
+      "format": "PNG",
+      "source_names": [
+        "Sáu anh hùng RPG huyền ảo.png"
+      ],
+      "source_created_dates": [
+        "2026-12-19"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/environment/valley-two-bridges-a65081c613.png",
+      "map_id": null,
+      "category": "environment",
+      "status": "recovered",
+      "sha256": "a65081c6136805243a5df552891230583108040dc1f4d991f36f2611bcad20a5",
+      "git_blob_sha": "f3c33546afd5cac8871f9f467ae6b29bd8dc7a59",
+      "bytes": 4091269,
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG",
+      "source_names": [
+        "Thung lũng xanh và hai cầu gỗ.png"
+      ],
+      "source_created_dates": [
+        "2026-12-13"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/items/temple-and-relics-7366f26a1a.png",
+      "map_id": null,
+      "category": "items",
+      "status": "recovered",
+      "sha256": "7366f26a1abbc19c5804ccbbbe69121c965a181499033c25755faacab9545bcb",
+      "git_blob_sha": "95e038aab20062e9c2ceaf68c004e1d7fd9f4bcc",
+      "bytes": 2898422,
+      "width": 1672,
+      "height": 941,
+      "format": "PNG",
+      "source_names": [
+        "Thánh điện cổ và bảo vật.png"
+      ],
+      "source_created_dates": [
+        "2026-12-13"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/vfx/combat-skill-showcase-e91d55f818.png",
+      "map_id": null,
+      "category": "vfx",
+      "status": "recovered",
+      "sha256": "e91d55f818210315c62a8b43a1675ce2d9a900ad87baf0da4e7b2924681f8945",
+      "git_blob_sha": "3d606718db507ce6c990864b39a966926a484aeb",
+      "bytes": 3145579,
+      "width": 1448,
+      "height": 1086,
+      "format": "PNG",
+      "source_names": [
+        "Trình Diễn Kỹ Năng Chiến Đấu.png"
+      ],
+      "source_created_dates": [
+        "2026-12-13"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/P01-M001/environment/eight-coastal-battle-stages-1323485787.png",
+      "map_id": "P01-M001",
+      "category": "environment",
+      "status": "recovered",
+      "sha256": "1323485787d20d330274cf8340cbc81c044abebde2e0d51d329b9a24700cb28e",
+      "git_blob_sha": "c60391238c36559d1bd5fbd5e9151c2edd2a21fb",
+      "bytes": 4024544,
+      "width": 1402,
+      "height": 1122,
+      "format": "PNG",
+      "source_names": [
+        "Tám đấu trường ven biển huyền ảo.png"
+      ],
+      "source_created_dates": [
+        "2026-12-21"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/reference/cau-tro-prototype-screen-13877277d8.png",
+      "map_id": null,
+      "category": "reference",
+      "status": "recovered",
+      "sha256": "13877277d80ac18247ed976f2b6cb0601a45de617fcbec0655473b1a44c15b17",
+      "git_blob_sha": "d100863cb76f2601d0eb7fcceed95db87e4c8d17",
+      "bytes": 89414,
+      "width": 820,
+      "height": 700,
+      "format": "PNG",
+      "source_names": [
+        "astral-oath-cau-tro(1).png",
+        "astral-oath-cau-tro.png"
+      ],
+      "source_created_dates": [
+        "2026-12-12"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/unassigned/characters/pixel-hero-combat-team-1586bd9e13.png",
+      "map_id": null,
+      "category": "characters",
+      "status": "recovered",
+      "sha256": "1586bd9e13ff81a08de0df22a016b618428cbfc961baa638822e6fbde337c396",
+      "git_blob_sha": "58a92b8a84deb207a4b042ca3a06748c65a38a81",
+      "bytes": 2836206,
+      "width": 1024,
+      "height": 1536,
+      "format": "PNG",
+      "source_names": [
+        "Đội hình anh hùng pixel chiến đấu.png"
+      ],
+      "source_created_dates": [
+        "2026-12-13"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/P01-M002/npc-enemies/concept-sheet-01-031413a98e.png",
+      "map_id": "P01-M002",
+      "category": "npc-enemies",
+      "status": "recovered",
+      "sha256": "031413a98e0e84d80384c7bfb11f001827169658837a5c816887b7df58dc1bf9",
+      "git_blob_sha": "28379795bbe10980ceaba7e0a12b5739c7b204e3",
+      "bytes": 3170307,
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG",
+      "source_names": [
+        "bảng_concept_sprite_astral_oath_saga.png"
+      ],
+      "source_created_dates": [
+        "2026-12-22"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/P01-M002/characters/starter-party-concept-02-2e4a81e4a7.png",
+      "map_id": "P01-M002",
+      "category": "characters",
+      "status": "recovered",
+      "sha256": "2e4a81e4a7a5610211f95c46fec4b5c8b1fe860923c004d9cc417463e3149cf4",
+      "git_blob_sha": "ae1fced9aebb4acbcd0eb027a06e38e156485ce7",
+      "bytes": 3387517,
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG",
+      "source_names": [
+        "bảng_nhân_vật_fantasy_và_sprite_pixel_art.png"
+      ],
+      "source_created_dates": [
+        "2026-12-22"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/P01-M002/characters/starter-party-concept-01-1d21bba8d8.png",
+      "map_id": "P01-M002",
+      "category": "characters",
+      "status": "recovered",
+      "sha256": "1d21bba8d8c583e29f252f85d09a7dfd5cf4e94b4db207a346b9c2eba880f6ee",
+      "git_blob_sha": "f17033cf7594da78e49d61be974ff5e46cb85792",
+      "bytes": 3085799,
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG",
+      "source_names": [
+        "bảng_sprite_ba_anh_hùng_rpg_pixel_art.png"
+      ],
+      "source_created_dates": [
+        "2026-12-22"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/P01-M002/npc-enemies/concept-sheet-02-73ea2b9c2d.png",
+      "map_id": "P01-M002",
+      "category": "npc-enemies",
+      "status": "recovered",
+      "sha256": "73ea2b9c2d4b73f43a33a94cf273510538093d1d24fe5a5fc2b25e215c71d4f6",
+      "git_blob_sha": "ab5205efaaa1e6d194bb54274ad4abde08f1bbe6",
+      "bytes": 3189982,
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG",
+      "source_names": [
+        "bảng_thiết_kế_nhân_vật_astral_oath_saga.png"
+      ],
+      "source_created_dates": [
+        "2026-12-22"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/P01-M002/combat/combat-vfx-items-02-fc39330a6b.png",
+      "map_id": "P01-M002",
+      "category": "combat",
+      "status": "recovered",
+      "sha256": "fc39330a6b644b93f1c4cc49b431712ca9a71a6bcc13215b80d538b9f0a5b5ea",
+      "git_blob_sha": "4f1276f7791faeb2d0fc6d579a5dd1572e81c2c0",
+      "bytes": 2598301,
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG",
+      "source_names": [
+        "bộ_sprite_vfx_và_vật_phẩm_pixel_art_rpg.png"
+      ],
+      "source_created_dates": [
+        "2026-12-22"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    },
+    {
+      "path": "art-production/P01-M002/combat/combat-vfx-items-01-209e5f9ffb.png",
+      "map_id": "P01-M002",
+      "category": "combat",
+      "status": "recovered",
+      "sha256": "209e5f9ffb783b1b3729e6ae11181bcaa2228d3632ffaf5891b03642bdb1d59e",
+      "git_blob_sha": "787ff2d5d91737d163e893ac33b54d79115b7ed0",
+      "bytes": 2334578,
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG",
+      "source_names": [
+        "hoja_de_animaciones_y_objetos_pixel_art.png"
+      ],
+      "source_created_dates": [
+        "2026-12-22"
+      ],
+      "existing_paths": [],
+      "usage": "reference-only; proposed art; not runtime integrated"
+    }
+  ]
+}
