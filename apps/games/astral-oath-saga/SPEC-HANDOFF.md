@@ -8,3 +8,9 @@
 - Giữ [HANDOFF.md](HANDOFF.md) làm lịch sử, [production.json](production.json) làm bảng nghiệm thu. [Quy trình từng lượt](specs/README.md) áp dụng cả khi chỉ có GitHub connector.
 
 **Mốc khởi tạo 26/12/2026** · Map 1 có hai đường thắng. Cần xử lý hiệu năng desktop và kiểm tra di động. Map 2–3 đang ở bước đề xuất. Không lấy mốc này thay cho CURRENT.
+
+## Phát hành Map 1 · 26/12/2026
+
+Chỉ đưa game lên GitHub Pages của chủ dự án tại [Bến Sương](https://dungvo.github.io/apps/games/astral-oath-saga/map-1/?v=6781ffcc). Không đưa bản chơi lên dịch vụ khác. Gửi link chơi trực tiếp, không yêu cầu tải HTML hoặc đăng nhập ChatGPT. Kiểm tra [build-info.json](map-1/build-info.json) trước khi báo phiên bản. Với bản mới, cập nhật tham số v, file game, thông tin build và liên kết cùng nhau.
+
+Bản Web 1.3 lấy từ [CI 51915143584](https://github.com/dungvo/dungvo.github.io/actions/runs/51915143584), mã gameplay `6781ffcc62afccff0e371e4b69cf61e542167f60`. Chỉ phát hành bản Web và cập nhật trang vào game. PR #175 tiếp tục quản lý mã nguồn và T004. Việc đưa lên Pages không đồng nghĩa nghiệm thu M1.
