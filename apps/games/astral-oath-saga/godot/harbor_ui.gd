@@ -65,7 +65,9 @@ func button(r:Rect2, title:String, key:String,hot:=false):
 func portrait(rect:Rect2,id:String):
 	canvas.draw_rect(rect.grow(1.5),COPPER)
 	canvas.draw_rect(rect,Color("172442"))
-	if Atlas.has(id):
+	if id in canvas.NAMES and canvas.game.display_unit(id).get("progression",{}).has("job"):
+		canvas.Ascension.face(canvas,id,rect)
+	elif Atlas.has(id):
 		Atlas.frame(canvas,id,0,Vector2(rect.get_center().x,rect.end.y-2),rect.size.y*.89)
 	elif NPC.has(id):
 		canvas.draw_texture_rect_region(CAST,rect,Rect2(NPC[id]*512+45,47,422,422))
@@ -257,8 +259,28 @@ func inventory(u:Dictionary):
 		var title:=label+" ×%d"%counts[j]
 		if counts[j]>0 and can_use[j]: button(r,title,["heal","tonic","manual"][j])
 		else: center(r,title,13,MIST)
-	text(96,314,"%s   ×%d"%[canvas.Progress.SKILLS[p.skill].name,p.charges],14,JADE)
+	text(96,314,"%s ×%d"%[canvas.Progress.skill_stats(u,p.skill).name,p.charges],13,JADE,145)
+	if u.id in canvas.NAMES and not p.has("job"):
+		button(Rect2(243,289,138,44),"Chuyển nghề","ascend",canvas.game.can_ascend(u.id))
 	button(Rect2(389,289,151,44),"Quay lại","cancel")
+
+func ascension_card(u:Dictionary):
+	var p:Dictionary=u.progression
+	var job:Array=canvas.Progress.CLASSES[u.id]
+	var ready:bool=canvas.game.can_ascend(u.id)
+	frame(Rect2(60,46,520,291),AMBER)
+	canvas.Ascension.face(canvas,u.id,Rect2(86,75,107,107))
+	text(214,89,"%s   ·   Cấp %d"%[u.name,p.level],16,MIST)
+	text(214,124,job[0],24,AMBER)
+	text(214,153,"Công +%d     Thủ +%d     HP +%d"%[job[1],job[2],job[3]],15)
+	text(214,179,canvas.Progress.SKILLS[p.skill].name+" II   ·   +1 lần dùng",14,JADE)
+	center(Rect2(72,194,496,26),"Ấn Sao dùng chung   ×%d    •    Yêu cầu cấp 2"%canvas.game.seals,15,AMBER)
+	var tip:String="Dùng 1 Ấn và kết thúc hành động của "+u.name+"."
+	if not ready:
+		tip="Đến nhà trưởng làng phía nam để nhận Ấn." if not canvas.game.visited.has("elder") else ("Ấn Sao đã được dùng." if canvas.game.seals==0 else "Hãy đạt cấp 2 rồi trở lại.")
+	center(Rect2(70,226,500,27),tip,15,PAPER)
+	button(Rect2(96,269,210,47),"Quay lại","cancel")
+	if ready: button(Rect2(332,269,210,47),"Dùng Ấn Sao","ascend_confirm",true)
 
 func rescue_ending(g) -> String:
 	var n:=0
@@ -314,6 +336,7 @@ func draw():
 		text(109,262,"Đi cứu họ hay ở lại chặn quái trong làng?",15)
 		button(Rect2(108,282,204,44),"Đi giải cứu","accept",true)
 		button(Rect2(328,282,204,44),"Ở lại làng","decline")
+	elif canvas.mode=="ascend": ascension_card(g.display_unit(canvas.selected))
 	elif canvas.mode=="profile": canvas.panel.profile()
 	elif canvas.mode=="trade": canvas.panel.trade()
 	elif canvas.mode=="atlas": canvas.panel.atlas()

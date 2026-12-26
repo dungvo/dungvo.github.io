@@ -1,4 +1,8 @@
 extends Node2D
+const Ascension = preload("res://ascension.gd")
+const PAPER = Color("fff7dc")
+const NAMES = {"aren":"Aren","lia":"Lia","neri":"Neri"}
+var ritual:=Ascension.new()
 const Data = preload("res://coastal_data.gd")
 const Rules = preload("res://coastal_turns.gd")
 const Characters = preload("res://character_art.gd")
@@ -94,6 +98,7 @@ func _ready():
 	tile=TILE_SIZES[zoom_index]
 	homes = Data.read().houses
 	hud=Presentation.new(self)
+	ritual.init(self)
 	panel=FieldPanel.new(self,hud)
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	reset()
@@ -122,6 +127,8 @@ func set_view(which: String):
 		JavaScriptBridge.eval("try{localStorage.setItem('aos.map1.view.v1','%s')}catch(e){}" % prefs)
 
 func reset():
+	ritual.id=""
+	ritual.audio.stop()
 	fork_state={}
 	_release_pointer()
 	panel.reset_choices()
@@ -155,6 +162,11 @@ func focus(c: Vector2i):
 	goal_camera=clamp_cam((Vector2(c)+Vector2(.5,.5))*tile-VIEW*.5)
 func _process(delta: float):
 	clock+=delta
+	if not ritual.id.is_empty():
+		if ritual.time<ritual.READY:
+			ritual.time=minf(ritual.READY,ritual.time+delta)
+			queue_redraw()
+		return
 	motion_phase+=delta
 	if game.can_advance() and not victory_saved:
 		victory_saved=true
@@ -175,7 +187,7 @@ func _process(delta: float):
 	var stamp:=[mode,game.phase,game.faction,locked,lines.size(),notice,selected,cursor,show_caption,notice_time>clock,game.branch,game.mission_result().mission_result]
 	if camera!=goal_camera or locked or paint_state!=stamp or next_idle<=clock:
 		paint_state=stamp
-		var static_panel:bool=mode in ["menu","settings","atlas","profile","inventory","weapons","trade","forecast","motion","action","roster"] or game.mission_result().mission_result!="pending"
+		var static_panel:bool=mode in ["menu","settings","atlas","profile","inventory","ascend","weapons","trade","forecast","motion","action","roster"] or game.mission_result().mission_result!="pending"
 		# Cached canvas commands still cost a full GPU frame unless the renderer
 		# can sleep. Keep moving scenes and transitions on the normal cadence.
 		quiet_panel=static_panel and not locked and camera==goal_camera
@@ -219,7 +231,7 @@ func _drag_pointer(pos: Vector2, threshold: float):
 	if not pressed or (not dragging and pos.distance_to(drag_start)<=threshold):
 		return
 	dragging = true
-	if lines.is_empty() and game.branch!="offered" and mode in ["select","move","target","inspect"]:
+	if ritual.id=="" and lines.is_empty() and game.branch!="offered" and mode in ["select","move","target","inspect"]:
 		goal_camera = clamp_cam(drag_camera+drag_start-pos)
 		# Direct manipulation must finish at the finger even on a slow frame.
 		camera = goal_camera
@@ -236,6 +248,10 @@ func _hover_index(at:Vector2) -> int:
 	return -1
 
 func _unhandled_input(event):
+	if ritual.id!="" and event is InputEventKey:
+		if event.pressed and not event.echo and event.keycode in [KEY_ENTER,KEY_ESCAPE,KEY_SPACE]:
+			click(Vector2.ZERO)
+		return
 	if quiet_panel and event is InputEventMouseMotion and not pressed and active_touch==null:
 		var old:=_hover_index(pointer)
 		pointer=event.position
@@ -298,6 +314,10 @@ func select_unit(id: String):
 		notice="Chọn ô sáng để đi. Chạm lại ô hiện tại để ra lệnh."
 func click(p: Vector2):
 	next_idle=0.0
+	if ritual.id!="":
+		ritual.click(p)
+		queue_redraw()
+		return
 	if locked: return
 	if not lines.is_empty():
 		lines.pop_front()
@@ -312,7 +332,7 @@ func click(p: Vector2):
 			command(action)
 			return
 	if game.branch=="offered" or game.mission_result().mission_result!="pending": return
-	if mode in ["action","profile","weapons","trade","atlas","motion","forecast","inventory"]:
+	if mode in ["ascend","action","profile","weapons","trade","atlas","motion","forecast","inventory"]:
 		if mode=="action" or p.x<20 or p.x>620: cancel()
 		return
 	if not Rect2(0,44,640,250).has_point(p) or not mode in ["select","move","target","inspect"]: return
@@ -366,7 +386,9 @@ func cancel():
 		mode="select"
 		return
 	if locked or selected=="": return
-	if mode=="inventory":
+	if mode=="ascend":
+		mode="inventory"
+	elif mode=="inventory":
 		panel.open_orders()
 	elif mode=="action":
 		game.cancel_move(selected)
@@ -387,7 +409,7 @@ func attack_ids(skill_id: String = "") -> Array:
 	return ids
 func command(action: String):
 	next_idle=0.0
-	if locked or panel.command(action): return
+	if locked or ritual.id!="" or panel.command(action): return
 	match action:
 		"menu": mode="menu"
 		"settings": mode="settings"
@@ -431,6 +453,16 @@ func command(action: String):
 			var f:=game.projected(selected,target,panel.weapon,skill)
 			if not f.is_empty() and f.attack.legal and game.equip_item(selected,panel.weapon):
 				perform_attack(selected,target,skill)
+		"ascend":
+			if mode=="inventory" and selected in NAMES: mode="ascend"
+		"ascend_confirm":
+			if mode!="ascend" or not selected in NAMES or not game.promote(selected): return
+			ritual.start(selected,false,false)
+			if not full_fx: ritual.time=ritual.READY
+			quiet_panel=false
+			if OS.has_feature("web"): OS.low_processor_usage_mode=prior_low_power
+			clear_selection()
+			queue_redraw()
 		"item": mode="inventory"
 		"heal":
 			if game.use_item(selected,"salve"): clear_selection()
@@ -818,9 +850,20 @@ func draw_range():
 			draw_rect(Rect2(p-Vector2.ONE*tile*.5,Vector2.ONE*tile),Color("ff433b77"))
 			draw_rect(Rect2(p-Vector2.ONE*tile*.5,Vector2.ONE*tile),Color("ff9a80"),false,2)
 
+# Adapter for the existing class theatre shared with Cầu Tro.
+func label(x:float,y:float,value:String,size:int,color:Color):
+	hud.text(x,y,value,size,color)
+
+func box(x:float,y:float,w:float,height:float,color:Color):
+	draw_rect(Rect2(x,y,w,height),color)
+	draw_rect(Rect2(x,y,w,height),GOLD,false,1.2)
+
 func _draw():
 	if game==null or hud==null: return
 	buttons.clear()
+	if ritual.id!="":
+		ritual.draw(self)
+		return
 	if not battle.is_empty():
 		Duel.draw(self,battle)
 		return

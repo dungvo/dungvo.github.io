@@ -71,13 +71,13 @@ static func face(c,who:String,rect:Rect2):
 	c.draw_rect(rect,Color("20344a"))
 	c.draw_texture_rect_region(Art,rect,region(Faces[Order.find(who)]))
 
-func start(who:String,demo:bool):
+func start(who:String,demo:bool,with_audio:bool=true):
 	if not id.is_empty() or not who in Order: return
 	id = who
 	index = Order.find(id)
 	time = 0
 	preview = demo
-	music(index)
+	if with_audio: music(index)
 
 func click(pos):
 	if not id.is_empty():

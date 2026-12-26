@@ -2,17 +2,19 @@
 
 [PR #175](https://github.com/dungvo/dungvo.github.io/pull/175) · `work/aos-sprint/map01-return-2612`
 
-**Làm tiếp** — Sửa godot/coastal.gd, test hover và đo ba bản trên cùng runner qua desktop_compare.py.
+**Làm tiếp** — Đọc phép đo rồi xác minh ảnh. Trong lúc chờ xử lý gói 07 độc lập theo plan T004.
 
-**Mã gameplay đã ghi nhận** — `0cbc7e3a99e419dd8c6058f0453edb9dfb1f8c97`. Kiểm tra lại HEAD và CI trước khi sửa.
+**Mã gameplay đã ghi nhận** — `42048d1ba2542a9be48a6fc8e55f8d2b5a6d00e9`. Kiểm tra lại HEAD và CI trước khi sửa.
 
-**Đã kiểm tra** — [CI 51881061790](https://github.com/dungvo/dungvo.github.io/actions/runs/51881061790) đạt 25 bộ Godot và Chrome desktop/touch. Web candidate ef86209b. Chưa merge.
+**Đã kiểm tra** — 5 test cục bộ đạt. Hover 120 lần trong một nút giảm 120 xuống 1 lần vẽ. CI 51912374411 đang đo.
 
-**Còn vướng** — Desktop trên hai runner khác nhau tăng từ 33,4 lên 66,7 ms trung vị. Safari thật chưa đo. Chưa nghiệm thu M1.
+**Còn vướng** — Chờ kết quả desktop cùng runner
 
 [Đặc tả](001-ben-suong/spec.md) · [Kế hoạch](001-ben-suong/plan.md) · [Việc cần làm](001-ben-suong/tasks.md) · [Lịch sử](../HANDOFF.md)
 
 ## Nhật ký phiên
+
+- T003 · doing · 5 test cục bộ đạt. Hover 120 lần trong một nút giảm 120 xuống 1 lần vẽ. CI 51912374411 đang đo. · Chờ kết quả desktop cùng runner · Tiếp T003 — Đọc phép đo rồi xác minh ảnh. Trong lúc chờ xử lý gói 07 độc lập theo plan T004.
 
 - T003 · 120 lần di chuột trong cùng một nút gây 120 lần vẽ. Chỉ vẽ khi đổi nút và cho renderer nghỉ ở bảng tĩnh. · Sửa godot/coastal.gd, test hover và đo ba bản trên cùng runner qua desktop_compare.py. · Đạt khi Giảm vẽ thừa, phản hồi ngay khi đổi nút, không kẹt khi thoát hồ sơ, kiểm tra p95.
 

@@ -11,3 +11,7 @@
 ## T004–T005
 
 Chạy test_coastal_touch, test_coastal_playthrough, test_coastal_fork và toàn bộ CI. Đối chiếu HANDOFF và production.py --check. Không tự xác nhận Safari hay owner. Không đổi save vì sửa hiệu năng. Khi quay lui, giữ lại phép đo và khôi phục riêng thay đổi gây lỗi.
+
+## T004 · Gói 07 · PROPOSED
+
+Khoảng trống đã xác minh trong lúc CI T003 chạy: coastal_turns chưa lưu Ấn, không có thao tác chuyển nghề từ Túi đồ. Chọn trao một Ấn Sao dùng chung tại nhà trưởng làng thay vì đặt trên boss cuối vì người chơi cần có cơ hội sử dụng trước khi thắng. Giữ điều kiện cấp 2, không bắt buộc chuyển nghề để qua màn. Tận dụng progression.gd và ascension.gd, lưu số Ấn, chặn xác nhận lặp, thử cả ba nhân vật, hủy xem trước, tải save cũ, quay lại lượt 5 và kiểm tra hình trong capture_sprint.
