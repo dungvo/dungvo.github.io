@@ -1,11 +1,10 @@
-# Little Realms • 26/12/2026
-[PR #176](https://github.com/dungvo/dungvo.github.io/pull/176) · little-realms/001-lotus-frontier → main. Kiểm tra HEAD hiện tại trước khi sửa. Gameplay 1d14883bbe69ae94900d4c6c0897f544a4191f51, spec 325bb0e2c9343628d5494119abb6683ecb6a1cd7. Chưa xác nhận triển khai.
+# Little Realms • 002 • 26/12/2026
+[PR #176](https://github.com/dungvo/dungvo.github.io/pull/176) · little-realms/001-lotus-frontier → main. Base 69d4f41fd90d762c055e3031fe8b91061488a853. Gameplay 2a9f068958e5b54c067551bc3b9d84d1d9d8144b. Kiểm tra HEAD mới nhất. Chưa xác nhận phát hành.
 
-## Phiên tiếp theo
-Chạy node specs/session.cjs. Ưu tiên T04 trên iPhone 13 mini, ngang và dọc. Từ Vòm Rễ Cổ lấy kính, lớn lên đến đài phun, thu nhỏ, mở bản đồ → Khám phá 6 đảo. Đo FPS trước và sau, thử kéo, cuộn bảng chọn, hủy tự đi, camera sát trụ, lưu và tải lại. So sánh WebGL và chế độ tiết kiệm. Ghi thiết bị và kết quả thật trước khi đánh dấu T04.
+## Phiên tiếp
+Chạy node specs/session.cjs và đối chiếu trạng thái PR. T04 cho 001 và 002 vẫn mở. Trên Safari iPhone, thử ngang và dọc, cuộn menu, camera, hiệu năng, chuyển ngày đêm WebGL và lưu khi ẩn trang. Kiểm tra đường vào qua bản đồ vườn và hồ. Từ đồng cỏ, khi có kính, lớn lên rồi thu nhỏ tại chỗ. Dùng bản đồ để rời đồng cỏ và tiếp tục nhiệm vụ. Đừng đổi khóa lưu hoặc đánh số lại các bit.
 
 ## Đã kiểm tra
-node tests/explore.cjs dùng DOM giả lập, chạy logic và bộ dựng CPU. Đọc save cũ, kiểm tra 9 cầu mới, hủy, dẫn đường qua 6 đảo, đủ 6 dấu (mặt nạ bit 63), bay, nạp lại, đi nhanh, trở về bến, đến gặp Lam. Đã xem sáu khung hình CPU 812×375. Chưa thử Safari, WebGL hoặc kết thúc toàn bộ câu chuyện. Giữ nguyên khóa lưu và bit đảo. Không đưa nhánh phụ vào điều kiện hoàn thành cốt truyện.
-
-## Ý tưởng sau T04
-Đề xuất 002 là đường xuống rễ sen từ Vịnh Chuông, có đường lên mặt hồ và tín hiệu ánh sáng dẫn lối. Chưa triển khai. Viết spec và kế hoạch trước khi làm.
+- node tests/meadow.cjs chạy với DOM giả lập, dựng CPU, đi bộ lần lượt 10 điểm, mở bay, đi nhanh, quay lại, chuyển cỡ, nạp save, tạm dừng, nghỉ và đồng hồ. 240 giây chơi nhỏ = 86400 giây tí hon = 5 giây sân. Khi lớn, thời gian sân đi theo giây chơi. Đồng hồ chỉ tính các bước mô phỏng đang chạy.
+- node tests/explore.cjs qua 6 đảo, 9 cầu, lưu cũ và đến Lam. Xem khung CPU 812×375 của 10 điểm. Chưa đo FPS hoặc kiểm tra Safari thật. Bản chạy thử riêng khởi đầu có kính ở đồng cỏ, dùng khóa lưu riêng. Repo vẫn bắt đầu tại làng.
+- Phạm vi 002 chọn đồng cỏ theo yêu cầu mở rộng và thời gian. Ý tưởng rễ sen dưới hồ ở 001 vẫn là đề xuất. Sau T04 có thể thêm hang kiến hoặc rễ sen trong spec 003. Chưa làm nội thất, mô phỏng sinh thái hay va chạm cho mọi vật trang trí.
