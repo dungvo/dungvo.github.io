@@ -1,4 +1,4 @@
-- [ ] T01 Tạo sáu đảo và hai vòng cầu
-- [ ] T02 Bản đồ, con dấu, đi nhanh và phần thưởng
-- [ ] T03 Kiểm thử tự động và tương thích lưu
+- [x] T01 Tạo sáu đảo và hai vòng cầu
+- [x] T02 Bản đồ, con dấu, đi nhanh và phần thưởng
+- [x] T03 Kiểm thử tự động và tương thích lưu
 - [ ] T04 Kiểm tra hình ảnh, cảm ứng và tốc độ trên iPhone
