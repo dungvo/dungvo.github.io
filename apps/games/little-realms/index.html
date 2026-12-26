@@ -145,9 +145,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overscro
  #notice{font-size:11px;padding:6px 10px}
 }
 
+#times{display:flex;flex-wrap:wrap;gap:3px 8px;width:fit-content;margin-top:5px;background:#102820cc;color:#ffeab5;padding:4px 8px;border-radius:9px;font:600 12px/1.3 system-ui;font-variant-numeric:tabular-nums}
+#bigTime{color:#bcf3ef}
+@media(max-width:900px){#times{font-size:10px;padding:3px 5px;gap:2px 5px}}
+@media(max-width:579px){#task{top:calc(var(--y) + 125px)}}
 </style></head><body>
 <canvas id="world" aria-label="Khu vườn 3D"></canvas><div id="shade"></div><div id="hud">
-<div id="area"><small id="sizeName">TÍ HON</small><div id="zone">Làng Rêu Xanh</div><div id="meter"><svg viewBox="0 0 24 24"><path d="M12 2C10 6 5 10 5 15a7 7 0 0014 0c0-5-5-9-7-13Z"/><path d="M9 13q-2 3 1 4" stroke="white"/></svg><span id="score">0 / 6</span><span id="height">0 cm</span></div><button aria-label="Bật đêm trăng" aria-pressed="false" id="night" title="Đêm trăng (N)"><svg viewBox="0 0 24 24"><path d="M20.8 15.3A9.4 9.4 0 0 1 8.6 3.1a9.3 9.3 0 1 0 12.2 12.2Z"/><path d="M17 2v7M13.5 5.5h7M21 10v3M19.5 11.5h3"/></svg></button></div>
+<div id="area"><small id="sizeName">TÍ HON</small><div id="zone">Làng Rêu Xanh</div><div id="meter"><svg viewBox="0 0 24 24"><path d="M12 2C10 6 5 10 5 15a7 7 0 0014 0c0-5-5-9-7-13Z"/><path d="M9 13q-2 3 1 4" stroke="white"/></svg><span id="score">0 / 6</span><span id="height">0 cm</span></div><button aria-label="Bật đêm trăng" aria-pressed="false" id="night" title="Đêm trăng (N)"><svg viewBox="0 0 24 24"><path d="M20.8 15.3A9.4 9.4 0 0 1 8.6 3.1a9.3 9.3 0 1 0 12.2 12.2Z"/><path d="M17 2v7M13.5 5.5h7M21 10v3M19.5 11.5h3"/></svg></button><div id="times"><span id="tinyTime"></span><span id="bigTime"></span></div></div>
 <div id="nav"><button id="shots" aria-label="Đổi cảnh" title="Đổi cảnh (1–6)"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 17 6-6 4 4 4-5 5 6"/><circle cx="8" cy="8" r="1"/></svg><small>Đổi cảnh</small></button><button id="lens" aria-label="Đổi tầm nhìn" title="Xa / gần (V)"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="4"/></svg></button><button id="sound" aria-label="Bật âm thanh"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path id="waves" d="M16 10l5 5m0-5-5 5"/></svg></button><button id="pause" aria-label="Tạm dừng"><svg viewBox="0 0 24 24"><path stroke-width="3.5" d="M8 5v14M16 5v14"/></svg></button><button id="mapBtn" aria-label="Bản đồ khu vườn"><canvas id="map" width="220" height="220"></canvas></button></div>
 <button id="task" aria-label="Dẫn đường">
  <svg viewBox="0 0 32 32" id="dial"><path d="m16 2 10 26-10-6-10 6z"/></svg>
@@ -1965,7 +1969,7 @@ function litDust(){
 const garden={chunks,trees,bridges,houses,blocks:[],logs:[],pads:[],motes:dustClouds};
 const regions=[garden,null,null,null];
 let land=garden;
-const otherSizes=['Tí hon · 34 mm','Người · 1,70 m','Tí hon · 34 mm','Vi mô · 8 µm'];
+const otherSizes=['Tí hon · 34 mm','Người · 1,70 m','Tí hon · 34 mm','Vi mô · 8 µm','Tí hon · 34 mm'];
 const gates=[
  {x:0,z:-45,name:'Lăng kính'},
  {x:0,z:-13.7,name:'Đài phun sen'},
@@ -1985,12 +1989,243 @@ function solidAt(x,z,y,margin=0){
  return land.blocks.find(b=>y<b.h&&y>b.low&&abs(b.x-x)<b.a+margin&&abs(b.z-z)<b.b+margin)
 }
 function rim(x,z){return max(abs(x)*1.10,abs(z))}
+// One shared timeline, expressed as seconds elapsed in the human garden.
+function tickTime(dt){
+ if(paused||document.hidden)return;
+ story.elapsed+=dt*(realm===1?1:5/240);
+}
+function tinyHour(){return (6+story.elapsed*24/5)%24}
+function timeText(t,seconds){
+ const pad=n=>String(floor(n)).padStart(2,'0');
+ return pad(t/3600%24)+':'+pad(t/60%60)+(seconds?':'+pad(t%60):'')
+}
+function timeHUD(){
+ const t=story.elapsed+1e-8;
+ txt('tinyTime','Ngày '+(floor(.25+t/5)+1)+' · '+timeText(21600+t*17280,false));
+ txt('bigTime','Sân '+timeText(21600+t,true))
+}
+function lightTarget(){
+ const h=realm===1?(6+story.elapsed/3600)%24:tinyHour();
+ return story.light===1?1:story.light===2?0:1-ease(4.75,7,h)+ease(17,19.5,h)
+}
+const stops=[
+ [0,123,'Cổng Rễ','Rễ cây đa đâm xuống như những chiếc cột chống trời.'],
+ [-98,128,'Đồi Bồ Công Anh','Những chiếc dù hạt chờ gió đi qua đồng cỏ.'],
+ [-164,38,'Tổ Kiến Đỏ','Ban ngày, kiến tha lá về tổ theo một đường mòn.'],
+ [-143,-88,'Rừng Nấm','Bóng mát dưới mũ nấm giữ lại những giọt sương.'],
+ [-64,-139,'Lưới Sương','Từng giọt nước bám vào các sợi tơ.'],
+ [48,-140,'Đồi Hoa Dại','Ban ngày, côn trùng tìm mật giữa những cánh hoa.'],
+ [152,-77,'Vòm Ốc Sên','Một chiếc vỏ ốc bỏ lại đủ lớn để trú mưa.'],
+ [160,49,'Bãi Đom Đóm','Sau hoàng hôn, đom đóm chớp sáng bên những ngọn cỏ.'],
+ [86,132,'Trại Hạt Dẻ','Những chiếc mũ hạt dẻ trở thành mái nhà.'],
+ [0,0,'Gốc Cổ Thụ','Theo những rễ nổi để trở về đường mòn quanh đồng.']
+].map(([x,z,name,line],i)=>({x,z,name,line,bit:1<<i}));
+const routes=stops.slice(0,9).map((a,i)=>[a,stops[(i+1)%9]]).concat([0,2,4,6,8].map(i=>[stops[i],stops[9]]));
+const found=a=>!!(story.field&a.bit);
+const fieldCount=()=>stops.filter(found).length;
+function soil(x,z){
+ const rimRise=ease(158,189,max(abs(x)*.9,abs(z)));
+ return 4+1.55*sin(x*.046)*cos(z*.053)+1.3*cos(.032*x+.045*z)+.51*sin(.132*z+.073*x)+rimRise*15
+}
+function pathGap(x,z){
+ let best=1e6;
+ for(const [a,b] of routes){
+  let dx=b.x-a.x,dz=b.z-a.z,t=clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz),0,1);
+  best=min(best,(x-a.x-dx*t)**2+(z-a.z-dz*t)**2)
+ }
+ return sqrt(best)
+}
+function fieldWorld(){
+ for(let x=-216;x<216;x+=24)for(let z=-192;z<192;z+=24){
+  const pt=(a,b)=>{
+   const u=a+.72*sin(3.7*a+5.1*b),v=b+.71*sin(1.2*a-4.2*b);
+   return [u,soil(u,v)-.06,v]
+  };
+  for(let i=x;i<x+24;i+=3)for(let j=z;j<z+24;j+=3){
+   const a=pt(i,j),b=pt(i,j+3),c=pt(i+3,j+3),d=pt(i+3,j);
+   const g=pathGap(i+1.5,j+1.5);
+   world.quad(a,b,c,d,paint(g<3?'bc9458':g<5?'9d9c50':pick(['688740','769448','718e45'])),norm(cross(sub(b,a),sub(d,a))))
+  }
+  chunk(x+12,z+12,28,156,null,'ground');
+  for(let j=0;j<25;j++){
+   let u=x+rr(0,24),v=z+rr(0,24),h=soil(u,v),g=pathGap(u,v);
+   if(g<4||stops.some(a=>hypot(a.x-u,a.z-v)<17))continue;
+   const size=g>9&&j%4===0?rr(6,15):rr(.7,3);
+   for(let i=0;i<4;i++)blade(world,[u,h-.22,v],i*2.4+j,size*.48,size*.064,size*rr(.65,1.2),pick(['a3b542','60943c','538341','c4bf59']),size*.2,false,3);
+   if(j%5===0)ball([u,h+.1,v],[1.6,.85,1.1],'97816b',6,3)
+  }
+  for(let i=0;i<65;i++){
+   const u=rr(x,x+24),v=rr(z,z+24),h=soil(u,v),gap=pathGap(u,v);
+   if(gap<2)continue;
+   if(i%5===0)ball([u,h,v],[.46,.22,.38],'a5895d',5,3);
+   else for(let j=0;j<3;j++)blade(world,[u,h-.16,v],i+2*j,.71,.14,rr(.55,1.35),j?'a3bd48':'659331',.14,false,2)
+  }
+  if(world.data.length)chunk(x+12,z+12,27,69,null,'wild')
+ }
+ // Objects left on the lawn, at the scale of the 34 mm traveller.
+ for(const [x,z] of [[-109,54],[105,-8],[69,99]]){
+  const y=soil(x,z);
+  if(x<0){
+   const at=t=>[x+t,y+1.2+.065*t,z-.21*t];
+   rod(at(-17),at(15),1.22,1.22,'e59e24',6);
+   rod(at(15),at(19),1.22,.23,'f4d598',6);rod(at(19),at(20),.23,.01,'35414b');
+   rod(at(-19),at(-17),1.25,1.25,'b7bec0');rod(at(-22),at(-19),1.18,1.18,'ed827c')
+  }else if(z<0){
+   rod([x,y-1,z],[x,y+2,z],7,7,'3e8ca1',32);
+   hoop(world,x,y+2,z,6.7,.38,'82e9df',false,32);
+   for(let i=0;i<36;i++)rod(ring(x,y-.6,z,7,i*TAU/36),ring(x,y+1.9,z,7,i*TAU/36),.19,.16,'57b7b8',4);
+   solid(x,z,6.3,6.3,y+2)
+  }else{
+   rod([x,y-.65,z],[x,y+.67,z],5,5,'d65b38',32);
+   hoop(world,x,y+.67,z,4.5,.31,'ff9b69',false,32);
+   for(let s of [-1,1])for(let d of [-1,1])ball([x+s*1.15,y+.69,z+d*1.15],[.55,.12,.55],'562f1e')
+  }
+  chunk(x,z,25,105)
+ }
+ for(const a of stops){
+  const {x,z,bit}=a,b=z-9,y=soil(x,b);
+  const stem=(u,v,h,r,c='68943f')=>{
+   let base=soil(u,v);
+   rod([u,base-.35,v],[u,base+h,v],r,r*.66,c,9);
+   return base+h
+  };
+  if(bit===1||bit===512){
+   const big=bit===512;
+   for(const s of [-1,1]){
+    let u=x+s*6,h=stem(u,b,big?42:16,big?4:2.3,'825034');
+    solid(u,b,big?3.6:2,3,h);
+    for(let k=0;k<7;k++){
+     let t=k*2.4;
+     strand(world,[u,y+5,b],[u+7*cos(t),y,b+7*sin(t)],[u+12*cos(t),y-2,b+12*sin(t)],.63,paint('865233'));
+     ball([u+7*cos(t),h+2*sin(t*2),b+7*sin(t)],[11,6,9],k%2?'508549':'7e9a34',9,5)
+    }
+   }
+   strand(world,[x-6,y+5,b],[x,y+20,b],[x+6,y+5,b],1.8,paint('78482f'),16)
+  }else if(bit===2||bit===32){
+   for(let i=0;i<14;i++){
+    let u=x+sin(i*2.4)*(7+i),v=b-abs(cos(i*2.4))*12,h=stem(u,v,rr(7,18),.23);
+    if(bit===2){
+     for(let j=0;j<46;j++){
+      const f=1-2*j/46,r=3*sqrt(1-f*f),e=[u+r*sin(j*2.4),h+3*f,v+r*cos(j*2.4)];
+      rod([u,h,v],e,.033,.018,'f7eec0',3);ball(e,[.35,.31,.35],'fff8db',5,3)
+     }
+    }else{
+     for(let j=0;j<12;j++)blade(world,[u,h,v],j*TAU/12,4,1.2,.9,i%2?'fff1dc':'ff9367',.58,true);
+     ball([u,h+.36,v],[1.45,.88,1.45],'ffb72f')
+    }
+   }
+  }else if(bit===4){
+   for(let k=0;k<5;k++)rod([x,y+k*1.65,b-4],[x,y+(k+1)*1.65,b-4],10-k*1.6,8.3-k*1.6,k%2?'ac6639':'be7747',18);
+   ball([x,y+1,b+4],[2.3,2.5,1.3],'36271f',12,7);solid(x,b-4,7,7,y+9)
+  }else if(bit===8||bit===256){
+   for(let i=-3;i<=3;i++){
+    let u=x+i*5,v=b-abs(i%2)*7,h=stem(u,v,rr(4,9),1.65,'edd29f');
+    solid(u,v,1.45,1.45,h);
+    if(bit===8){
+     ball([u,h,v],[4.8,2.9,4.8],i%2?'cb4929':'f4994a',14,7);
+     for(let k=0;k<11;k++)ball(ring(u,h+1.86,v,3.45,k*TAU/11),[.54,.39,.54],'fff2d4')
+    }else{
+     rod([u,h-2,v],[u,h+1,v],3.3,2.9,'aa6138',14);
+     ball([u,h+1,v],[4,2.2,4],'76422b',14,6);
+     ball([u,h-1,v+3.1],[.67,.94,.4],'ffe492')
+    }
+   }
+  }else if(bit===16){
+   for(let s of [-1,1])stem(x+10*s,b,21,.53);
+   const at=(j,r)=>[x+r*cos(j*TAU/16),y+10+r*sin(j*TAU/16),b];
+   for(let i=0;i<16;i++){
+    rod(at(i,0),at(i,10),.052,.034,'e7f8ed',4);
+    for(let r=1;r<=10;r++){
+     rod(at(i,r),at(i+1,r),.032,.032,'f4ffe6',4);
+     if((r+i)%3===0)ball(at(i,r),[.18,.28,.18],'a5f9fa')
+    }
+   }
+  }else if(bit===64){
+   const at=t=>[x+(.48*t+.3)*cos(t),y+7+(.48*t+.3)*sin(t),b];
+   for(let i=0;i<90;i++)rod(at(i*.19),at((i+1)*.19),.8+i*.011,.81+i*.011,i%4?'e49958':'ac6139',10);
+   solid(x,b,6,1.4,y+14)
+  }else{
+   for(let j=0;j<34;j++){
+    const [u,,v]=ring(x,0,z,rr(9,23),j*2.4);
+    if(abs(u-x)<5&&v>z)continue;
+    const h=stem(u,v,rr(4,11),.15);
+    ball([u,h,v],[.45,1.85,.45],'85432a')
+   }
+  }
+  hoop(world,x,soil(x,z)+.28,z,2,.085,'ffe599');
+  chunk(x,z,55,188)
+ }
+}
+const worker=model(m=>{
+ for(let j=-1;j<=1;j++){
+  ball([0,.29,j*.49],[.31,.3,j===1?.47:.28],'642c19',7,4,m);
+  for(let s of [-1,1]){
+   rod([0,.3,0],[s*.45,.37,j*.37],.05,.035,'442617',4,m);
+   rod([s*.45,.37,j*.37],[s*.61,0,j*.54],.035,.02,'442617',4,m)
+  }
+ }
+});
+function fieldLife(t){
+ for(const a of stops)if(!found(a)&&distance(a)<60)draw(gem,a.x,soil(a.x,a.z)+1.55+.16*sin(t*2),a.z,t);
+ const dark=nightLevel>.47;
+ for(let i=0;i<(dark?42:12);i++){
+  let a=stops[dark?7:2],u=a.x+((t*2+i*2)%24)-12,v=a.z+2+.7*sin(u*.7);
+  if(!dark&&distance(a)<44)draw(worker,u,soil(u,v)+.07,v,-1.57,.73);
+  const around=dark?stops[7]:stops[5];
+  if(distance(around)<56||i<5){
+   let c=distance(around)<56?around:p;
+   const x=c.x+14*cos(i*2.4+t*.22),z=c.z+10*sin(i*3.4+t*.29);
+   draw(dark?sunseed:insect,x,soil(x,z)+3+1.9*sin(i+t),z,t*.3,dark?.38+.25*sin(i+t*3):1.1)
+  }
+ }
+}
+function exploreField(){
+ back();
+ if(realm!==4)story.returnField={realm,at:remember()};
+ place(4,{x:0,z:128});saveNow();toast('Theo đường đất hoặc mở bản đồ chọn điểm đến.',4)
+}
+function leaveField(){
+ back();const r=story.returnField;
+ if(r&&[0,2].includes(r.realm))place(r.realm,r.at);else place(0,{x:0,z:-39});
+ saveNow()
+}
+function restUntil(hour){
+ const hours=(hour-tinyHour()+24)%24;
+ story.elapsed+=(hours||24)*5/24;
+ story.light=0;back();nightLevel=lightTarget();saveNow();timeHUD();
+ toast(hour===20?'Đêm xuống · Tìm đom đóm ở phía đông.':'Sáng rồi · Đàn kiến đã ra khỏi tổ.',4)
+}
+function fieldMenu(show){
+ show('Đại đồng cỏ · '+fieldCount()+'/10','Chọn nơi để đi bộ. Dấu ✓ mở đường về nhanh. Một ngày tí hon bằng 5 giây ngoài sân.');
+ for(const a of stops)option((found(a)?'✓ ':'◇ ')+a.name,()=>{
+  if(!found(a))return walkToPoint(a);
+  show(a.name,a.line);$('extras').replaceChildren();
+  option('Đi nhanh',()=>{back();place(4,a);saveNow()},true);
+  option('Đi bộ',()=>walkToPoint(a));option('Danh sách',()=>dialog('field'))
+ });
+ option('Nghỉ đến 20 giờ',()=>restUntil(20));
+ option('Nghỉ đến 7 giờ',()=>restUntil(7));
+ option('Dừng dẫn đường',()=>{destination=null;back()});
+ option('Rời đồng cỏ',leaveField)
+}
+function checkField(){
+ if(!p.ground||flying)return;
+ const a=stops.find(q=>distance(q)<2.5);
+ if(!a)return;
+ if(a===destination){destination=null;cancelPilot()}
+ if(!found(a)){
+  story.field|=a.bit;saveNow();note(693);
+  toast(fieldCount()===10?'Đã mở cánh bay trên đồng cỏ':a.name+' · '+a.line,4)
+ }
+}
+
 function highland(x,z){return 1.4*ease(58,90,rim(x,z))*(1.2+sin(x*.54)+cos(z*.3))+ease(76,96,rim(x,z))*12}
 function pavilionY(x,z){
  let d=hypot(x,z+17.8);
  return d<3.41?.075:d<3.92?.335:d<4.12?.118:0
 }
 function pave(x,z){
+ if(realm===4)return soil(x,z);
  if(realm===1)return pavilionY(x,z)+highland(x,z);
  if(realm===2){
    let y=-.58;
@@ -2020,7 +2255,7 @@ function newWorld(next){
  ({chunks,trees,houses,bridges}=land);
  if(fresh){
    const seed=rng,fs=forestSeed;rng=1107+realm*890;forestSeed=rng+89;
-   if(realm===1)neighbourhood();else if(realm===2)waterGarden();else pearlCity();
+   if(realm===4)fieldWorld();else if(realm===1)neighbourhood();else if(realm===2)waterGarden();else pearlCity();
    if(world.data.length)chunk(0,0,128,280);
    swirl();
    rng=seed;forestSeed=fs
@@ -2307,7 +2542,7 @@ function frontier(){
  link(pier,islands[2]);link(pier,islands[3]);
  rng=seed
 }
-function routeIsland(a){
+function walkToPoint(a){
  back();destination=a;
  if(flying){flying=false;p.glide=true}
  if(distance(a)>1.65)assist()
@@ -2324,10 +2559,10 @@ function checkIsland(){
 function islandMenu(show){
  show('Dấu ấn hồ sen · '+islands.filter(stamped).length+'/6','Đến vòng sáng giữa đảo để nhận dấu. Đủ sáu dấu mở cánh bay trên hồ. Chọn đảo đã khám phá để đi nhanh.');
  for(const a of islands)option((stamped(a)?'✓ ':'◇ ')+a.name,()=>{
-  if(!stamped(a))return routeIsland(a);
+  if(!stamped(a))return walkToPoint(a);
   show(a.name,a.line);$('extras').replaceChildren();
   option('Đi nhanh',()=>{back();place(2,a);saveNow()},true);
-  option('Đi bộ',()=>routeIsland(a));
+  option('Đi bộ',()=>walkToPoint(a));
   option('Các đảo',()=>dialog('islands'))
  });
  option('Theo nhiệm vụ',()=>{destination=null;back();if(objective().pt&&objective().d>objective().range)assist()});
@@ -2633,6 +2868,7 @@ function liveWorld(){
    draw(carp,24*cos(a),-.51+.082*sin(a*18),26*sin(a),-a,2.9)
   }
  }else{
+  if(realm===4){fieldLife(t);drawTrail();return}
   draw(dwellers[1],engineer.x,.16+sin(t*2.1)*.104,engineer.z,atan2(p.x,p.z-engineer.z),1.07);
   for(let j=0;j<20;j++){
     let a=j*2.4+t*.241,z=j%2?8.42:-1.32;
@@ -2676,6 +2912,7 @@ const keepsakes=[
  {x:-5,z:-24,title:'Bài hát đầu tiên',hint:'Bên trái vòm hải đăng',text:'Mỗi đốm sáng trên lưng cá voi là ký ức của một hành khách. Bạn có nghe giọng mình giữa những vì sao ấy?'}
 ];
 function checkKeepsake(){
+ if(realm===4)return;
  if(!story.finished||story.pages&(1<<realm)||!closer(keepsakes[realm],1.73)||!p.ground)return;
  story.pages|=1<<realm;note(921);saveNow();dialog('page')
 }
@@ -2746,9 +2983,14 @@ function dialog(type){
  $('back').textContent='Tiếp tục';
  const show=(name,s)=>{$('heading').textContent=name;$('desc').textContent=s};
  const go=()=>{back();assist()};
+ if(type==='field')fieldMenu(show);
+ if(type==='map'||type==='routes'){
+  if(realm===0||realm===2)option('Đến đại đồng cỏ',exploreField,true);
+  if(realm===4){option('10 điểm khám phá',()=>dialog('field'),true);option('Rời đồng cỏ',leaveField)}
+ }
  if(type==='islands')islandMenu(show);
  if(type==='map'){
-  show(['Bản đồ khu vườn','Phố Nắng','Quần đảo Lá Sen','Thành phố Lưu Quang'][realm],'Mũi tên là bạn. Theo vệt vàng đến mục tiêu.');
+  show(['Bản đồ khu vườn','Phố Nắng','Quần đảo Lá Sen','Thành phố Lưu Quang','Đại đồng cỏ'][realm],'Mũi tên là bạn. Theo vệt vàng đến mục tiêu.');
   if(realm===2)option('Khám phá 6 đảo',()=>dialog('islands'),true);
   map(true);option(objective().title,go,realm!==2)
  }
@@ -2766,7 +3008,7 @@ function dialog(type){
   if(realm===2)option('Khám phá 6 đảo',()=>dialog('islands'),true);
   option(obj.title,go,true);option('Bản đồ',()=>dialog('map'));
   if(story.finished)option('Ký ức cá voi · '+journalCount()+'/4',()=>dialog('memories'));
-  if(story.market)option('Đi tàu trên cao',()=>{back();goTrain()});
+  if(story.market&&realm!==4)option('Đi tàu trên cao',()=>{back();goTrain()});
   option('Khám phá khu vườn',()=>dialog('vistas'));option('Cách chơi',()=>dialog('pause'))
  }
  if(type==='vistas'){
@@ -2774,7 +3016,7 @@ function dialog(type){
    vistas.forEach((q,i)=>option(q.label,()=>{visit(i);saveNow()}))
  }
  if(type==='pause'){
-   show('Little Realms','Chạm mục tiêu để đi hoặc kéo cần bên trái. Vuốt để xoay, chụm để thu phóng. Nhảy hai lần để lượn. Đến gần cây để leo.\nWASD di chuyển, E tương tác, Q dẫn đường, G đổi cỡ, F vi mô, B bay, N đêm.\n'+(canSave?'Tự lưu trên trình duyệt này.':'Trình duyệt đang chặn lưu tiến độ.'));
+   show('Little Realms','Chạm mục tiêu để đi hoặc kéo cần bên trái. Vuốt để xoay, chụm để thu phóng. Nhảy hai lần để lượn. Đến gần cây để leo.\nWASD di chuyển, E tương tác, Q dẫn đường, G đổi cỡ, F vi mô, B bay, N đổi ánh sáng. Một ngày tí hon kéo dài 4 phút chơi, bằng 5 giây ngoài sân.\n'+(canSave?'Tự lưu trên trình duyệt này.':'Trình duyệt đang chặn lưu tiến độ.'));
    option('Sổ hành trình',()=>dialog('routes'));option('Về đầu khu này',()=>{back();refocus()});
    if(gpu)option(eco?'Đồ họa · Gọn':'Đồ họa · Đẹp',()=>{eco=!eco;quality=1;W=0;back();saveNow();toast(eco?'Đã giảm độ phân giải và hiệu ứng':'Đã bật đồ họa đầy đủ',2.2)})
  }
@@ -2826,7 +3068,7 @@ function dialog(type){
 }
 function refocus(){
  const starts=[{x:.25,z:-39,zoom:11.3,pitch:.054},{x:0,z:14.65},{x:0,z:15},{x:0,z:17}];
- place(realm,starts[realm]);saveNow()
+ place(realm,realm===4?{x:0,z:128}:starts[realm]);saveNow()
 }
 
 
@@ -2837,7 +3079,7 @@ const guide={x:-2.53,z:14.07};
 // Adventure progress and the lens. Distances are simulated locally in each layer.
 const slot='littleRealms/pearl/1',anchors=[{x:0,z:14.7},{x:0,z:-13.7}];
 const seeds=[{x:8,z:2.9},{x:13,z:5.31},{x:17,z:2.3}];
-const clean=()=>({stamps:0,lens:false,entered:false,met:false,market:false,farm:false,bell:false,awake:false,seeds:0,pages:0,finished:false});
+const clean=()=>({field:0,elapsed:0,light:0,stamps:0,lens:false,entered:false,met:false,market:false,farm:false,bell:false,awake:false,seeds:0,pages:0,finished:false});
 let story=clean(),pilot=null,shifting=null,lensFX=1,flying=false,flyHeight=9,soaring=false;
 let riding=false,rideAt=0;
 let restored=false,canSave=true,timeSaved=0,sourceTiny=2,exitPoint=null,stopAt=null,seenOpen=0;
@@ -2870,23 +3112,23 @@ function boot(){
  visit(0);
  try{
    const data=JSON.parse(localStorage.getItem(slot));
-   if(data&&[0,1,2,3].includes(data.realm)&&Number.isFinite(data.loc.x)&&Number.isFinite(data.loc.z)&&data.drops?.length===6){
+   if(data&&[0,1,2,3,4].includes(data.realm)&&Number.isFinite(data.loc.x)&&Number.isFinite(data.loc.z)&&data.drops?.length===6){
     eco=!!data.eco;story=Object.assign(clean(),data.story);sourceTiny=data.sourceTiny===0?0:2;
     exitPoint=data.exitPoint;stopAt=data.stopAt;place(data.realm,data.loc);
     drops.forEach((d,i)=>d.got=!!data.drops[i]);have=drops.filter(d=>d.got).length;won=have===6;
-    if(data.night&&gpu){switchLight();nightLevel=1}
+    if(data.night&&data.story.light===undefined)story.light=1;nightLevel=lightTarget()
     restored=true;toast('Tiếp tục hành trình · Chạm mục tiêu để đi',3)
    }
  }catch(e){canSave=false}
  $('shots').title='Sổ hành trình';$('shots').ariaLabel='Sổ hành trình';
  $('mapBtn').ariaLabel='Bản đồ và nhiệm vụ';
  $('mobileHelp').textContent='Kéo cần để đi · Vuốt để xoay';
- if(!restored)toast('Chạm « Lấy lăng kính » để tự đi',4.1);
+ if(!restored)toast('Mở bản đồ để đến Đại đồng cỏ hoặc chạm Lấy lăng kính.',5);
  hud();
 }
 function startAgain(){
  back();story=clean();exitPoint=stopAt=null;sourceTiny=2;visited.clear();drops.forEach(d=>d.got=false);have=0;won=false;
- visit(0);if(night)switchLight();nightLevel=0;saveNow();hud();
+ visit(0);nightLevel=lightTarget();saveNow();hud();
 }
 window.addEventListener('pagehide',saveNow);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
@@ -2918,11 +3160,19 @@ function advanceLens(dt){
  }
 }
 function shift(){
+ if(realm===4&&!paused&&!shifting){
+  if(!story.lens){leaveField();return}
+  stopAt={tiny:4,x:0,z:12,from:remember()};
+  shiftTo(1,{x:0,z:12},'Trở về sân nhà',true,'Thu nhỏ ngay tại đây để về đồng cỏ.');return
+ }
  if(!story.lens||paused||shifting)return;
  if(realm===3){
    shiftTo(sourceTiny,exitPoint||{x:0,z:14},sourceTiny===0?'Về khu vườn':'Trở lại lá sen',true,'Bạn đã trở về kích thước tí hon');return
  }
  if(realm===1){
+   if(stopAt?.tiny===4&&distance(stopAt)<1.74){
+    shiftTo(4,stopAt.from,'Đại đồng cỏ',false,'Bạn đã về đúng điểm dừng.');return
+   }
    let tiny=shore()?2:0;
    let landing=tiny?{x:0,z:15,zoom:9.78,pitch:.204}:{x:.25,z:-39,zoom:11.3,pitch:.054};
    if(stopAt&&stopAt.tiny===tiny&&distance(stopAt)<1.74)landing=stopAt.from;
@@ -2955,17 +3205,19 @@ function dive(){
  shiftTo(3,{x:0,z:17,pitch:.084,zoom:10.75},'Thành phố trong giọt sương',false,story.met?'Đã về bến tàu.':'Hãy tìm Lam, người giữ hải đăng.')
 }
 function fly(){
- if(paused||shifting||!(story.awake||won||lakeFlight())||p.climb)return;if(riding)leaveRide();
+ if(paused||shifting||!(story.awake||won||lakeFlight()||(realm===4&&story.field===1023))||p.climb)return;if(riding)leaveRide();
  cancelPilot();flying=!flying;flyHeight=max(10,p.y+1);p.ground=false;p.glide=true;p.v=0;
  if(flying){cam.pitch=.38;note(690);toast(story.pages===15?'Cưỡi cá voi · Chạm Hạ cánh để lượn xuống':'Lá bay · Chạm Hạ cánh để lượn xuống',2.8)}
 }
 $('resize').onclick=shift;$('micro').onclick=dive;$('air').onclick=fly;$('task').onclick=assist;
 function objective(){
  const want=(title,pt,range=2.21,cmd='act',label='Tương tác')=>({title,pt,range,cmd,label,d:pt?distance(pt):0});
+ if(realm===4)return destination?want(destination.name,destination,1.7,'fieldStop','Hạ cánh'):want('Đại đồng cỏ',null,0,'field','Chọn điểm đến');
  if(realm===2&&destination)return want(destination.name,destination,1.65,'island','Hạ cánh');
  if(riding)return want('Tàu trên không',null,0,'act','Xuống tàu');
  if(!story.lens)return want('Lấy lăng kính',gates[0],1.63,'gift','Nhận kính');
  if(realm===1){
+  if(stopAt?.tiny===4&&distance(stopAt)<1.74)return want('Về đồng cỏ',null,0,'grow','Thu nhỏ');
   if(shore())return want('Khám phá lá sen',null,0,'grow','Thu nhỏ');
   return want('Tới đài phun sen',gates[1],1.4,'grow','Thu nhỏ')
  }
@@ -2999,6 +3251,7 @@ function unlock(){
  toast('Đã nhận lăng kính · Chọn Lớn lên',3.5);saveNow()
 }
 function checkStory(dt){
+ if(realm===4)checkField();
  if(realm===2)checkIsland();
  if(!story.lens&&realm===0&&closer(gates[0],1.73))unlock();
  if(realm===3){
@@ -3044,6 +3297,8 @@ function context(){
 }
 const actions={off:'Xuống tàu',rail:'Lên tàu',keeper:'Ông Rêu',lam:'Gặp Lam',market:'Chỉnh âm',farm:'Gieo hạt',bell:'Đón gió',core:'Thắp đèn'};
 function perform(g){
+ if(g.cmd==='field')return dialog('field');
+ if(g.cmd==='fieldStop'){if(flying)fly();checkField();return}
  if(g.cmd==='island'){if(flying)fly();checkIsland();return}
  if(g.cmd==='act'){if(p.y>3&&realm===3&&!riding){flying=false;p.glide=false;toast('Chờ hạ cánh để tương tác',1.6)}else act()}
  else if(g.cmd==='gift')unlock();
@@ -3121,18 +3376,16 @@ function pinchSpan(){
  const [a,b]=fingers.values();
  return max(15,hypot(a.x-b.x,a.y-b.y))
 }
-const reveal=$('hud'),moonIcon=$('night').innerHTML;
+const reveal=$('hud');
 function switchLight(){
- if(!gpu||paused||shifting)return;
- night=night?0:1;
- $('night').setAttribute('aria-pressed',String(!!night));
- $('night').title=night?'Trở về ban ngày (N)':'Đêm trăng (N)';
- $('night').setAttribute('aria-label',night?'Trở về ban ngày':'Bật đêm trăng');
- $('night').innerHTML=night?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m8 0-2 2m5 6h-3m0 8-2-2m-6 5v-3m-8 0 2-2M1 12h3M4 4l2 2"/></svg>':moonIcon;
- note(night?495:655);saveNow()
+ if(paused||shifting)return;
+ story.light=(story.light+1)%3;
+ const name=['Tự động','Đêm trăng','Ban ngày'][story.light];
+ toast('Ánh sáng · '+name);saveNow()
 }
 $('night').onclick=switchLight;
-$('night').hidden=!gpu;
+$('night').title='Ánh sáng tự động / đêm / ngày (N)';
+$('night').setAttribute('aria-label',$('night').title);
 window.addEventListener('keydown',e=>{if(!e.repeat&&e.key.toLowerCase()==='n')switchLight()});
 let scenicStart=null;
 function scenicMode(){
@@ -3222,7 +3475,7 @@ function update(dt){
  }else{
   if(solidAt(p.x,oz,p.y,.23))p.x=ox;
   if(solidAt(p.x,p.z,p.y,.23))p.z=oz;
-  if(rim(p.x,p.z)>95){p.x=ox;p.z=oz;if(message<=0)toast('Sườn núi quá dốc · Mở bản đồ để về lại đường mòn',3)}
+  if(realm===4?abs(p.x)>200||abs(p.z)>175:rim(p.x,p.z)>95){p.x=ox;p.z=oz;if(message<=0)toast('Sườn núi quá dốc · Mở bản đồ để về lại đường mòn',3)}
  }
  for(let t of trees)collide(t.x,t.z,t.r+.48);
  for(let [x,z,r,y] of houses)if(p.y>=y-.7&&p.y<y+r*(realm===3?7.:3.1))collide(x,z,r+.24);
@@ -3282,7 +3535,7 @@ function gardenMap(full=false){
  if(full){m.fillStyle='#fffde1';m.font='bold 4.05px system-ui';m.textAlign='center';m.shadowColor='#153838';m.shadowBlur=5;
  m.fillText('Suối Đom Đóm',-12,-60);m.fillText('Vòm Rễ Cổ',0,-43);m.fillText('Bãi Cỏ Hoàng Hôn',0,40);
  for(let t of trees)m.fillText(t.name,t.x*1.7,t.z-t.r-2.3);m.fillText('Làng Rêu Xanh',0,25);m.fillText('Hồ Gương',25,15)}
- m.translate(p.x,p.z);m.rotate(cam.yaw);m.fillStyle='#ffebaa';m.strokeStyle='#143737';m.lineWidth=.38;m.beginPath();m.moveTo(0,-2.5);m.lineTo(1.65,1.8);m.lineTo(0,1.16);m.lineTo(-1.65,1.8);m.closePath();m.fill();m.stroke();m.restore()
+ m.translate(p.x,p.z);m.rotate(cam.yaw);if(realm===4&&full)m.scale(3,3);m.fillStyle='#ffebaa';m.strokeStyle='#143737';m.lineWidth=.38;m.beginPath();m.moveTo(0,-2.5);m.lineTo(1.65,1.8);m.lineTo(0,1.16);m.lineTo(-1.65,1.8);m.closePath();m.fill();m.stroke();m.restore()
 }
 
 // The same colliders are used to find a walkable route for touch navigation.
@@ -3312,7 +3565,7 @@ function walkTo(goal){
    }
    for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
     let x=a.x+dx,z=a.z+dz;
-    if(!dx&&!dz||abs(x)>94||abs(z)>(realm?94:125)||blocked(x,z)||dx&&dz&&blocked(a.x+.5*dx,a.z+.5*dz))continue;
+    if(!dx&&!dz||abs(x)>(realm===4?200:94)||abs(z)>(realm===4?175:realm?94:125)||blocked(x,z)||dx&&dz&&blocked(a.x+.5*dx,a.z+.5*dz))continue;
     let cost=a.cost+hypot(dx,dz)+(realm===2&&pave(x,z)<-.2?1.75:0);
     offer({x,z,cost,prev:a})
    }
@@ -3374,21 +3627,22 @@ function drawTrail(){
 }
 function txt(id,s){if($(id).textContent!==s)$(id).textContent=s}
 function hud(){
+ timeHUD();
  if(!realm)gardenHud();else{
-   const q=realm===1?(shore()?'Đài phun sen':p.z>6?'Sân nhà':p.z>-4?'Phố Nắng':'Công viên'):realm===2?islands.find(a=>distance(a)<7)?.name||(p.y<-.38?'Mặt nước':p.z<0?'Đảo Giọt Sương':'Quần đảo Lá Sen'):
+   const q=realm===4?(stops.find(a=>distance(a)<24)?.name||'Đường mòn'):realm===1?(shore()?'Đài phun sen':p.z>6?'Sân nhà':p.z>-4?'Phố Nắng':'Công viên'):realm===2?islands.find(a=>distance(a)<7)?.name||(p.y<-.38?'Mặt nước':p.z<0?'Đảo Giọt Sương':'Quần đảo Lá Sen'):
     (p.z<-20?'Hải đăng':p.z< -10?'Tháp Bầu Trời':p.z>6?'Bến Tinh Vân':p.x< -6?'Chợ Ánh Sáng':p.x>6?'Vườn Mạch':'Kênh Ngân Hà');
    txt('zone',q);txt('jumpTxt',p.ground?'Nhảy':p.glide?'Gập lá':'Lượn');$('action').hidden=true;
  }
  let a=context(),g=objective(),go=g.pt&&g.d>g.range;
  if(a){$('action').hidden=false;txt('action',a==='core'&&!story.bell?'Hải đăng':actions[a])}
  txt('sizeName',otherSizes[realm]);
- txt('score',realm===3?stations()+' / 3':realm===2?islands.filter(stamped).length+' / 6':have+' / 6');
- txt('height',realm===3?'Trạm':realm===2?'Dấu đảo':realm===0?max(0,Math.round(p.y*2))+' cm':'Sương');
- $('resize').hidden=!story.lens;$('micro').hidden=!story.lens||!(realm===2&&closer(gates[2],3.61)||story.entered&&(realm===0||realm===2));
- $('air').hidden=!(story.awake||won||lakeFlight())||!!p.climb;
- txt('resizeText',realm===1?'Thu nhỏ':'Lớn lên');txt('airText',flying?'Hạ cánh':story.pages===15?'Cưỡi cá':'Bay');
+ txt('score',realm===4?fieldCount()+' / 10':realm===3?stations()+' / 3':realm===2?islands.filter(stamped).length+' / 6':have+' / 6');
+ txt('height',realm===4?'Điểm':realm===3?'Trạm':realm===2?'Dấu đảo':realm===0?max(0,Math.round(p.y*2))+' cm':'Sương');
+ $('resize').hidden=realm!==4&&!story.lens;$('micro').hidden=!story.lens||!(realm===2&&closer(gates[2],3.61)||story.entered&&(realm===0||realm===2));
+ $('air').hidden=!(story.awake||won||lakeFlight()||(realm===4&&story.field===1023))||!!p.climb;
+ txt('resizeText',realm===4&&!story.lens?'Trở về':realm===1?'Thu nhỏ':'Lớn lên');txt('airText',flying?'Hạ cánh':story.pages===15?'Cưỡi cá':'Bay');
  if(flying)txt('jumpTxt','Hạ cánh');if(riding){txt('jumpTxt','Xuống');txt('zone','Tàu trên không')}
- const unit=realm===1?' m':realm===3?' µm':' cm',num=Math.max(1,Math.round(g.d*[1.7,.85,1.7,4][realm]));
+ const unit=realm===1?' m':realm===3?' µm':' cm',num=Math.max(1,Math.round(g.d*[1.7,.85,1.7,4,1.7][realm]));
  txt('mission',g.title);
  let info=g.cmd==='book'?'Mở sổ hành trình':go?(pilot?'Dừng đi':'Chạm để đi')+' · '+num+unit:'Chạm để '+g.label.toLocaleLowerCase('vi');
  txt('objective',info);
@@ -3401,8 +3655,8 @@ function hud(){
 function map(full=false){
  let el=$(full?'atlas':'map'),m=el.getContext('2d'),w=el.width,h=el.height;
  if(!realm)gardenMap(full);
- const k=!realm?(full?2.53:3.64):(full?(realm===2?4.35:5.72):4.53);
- if(realm){m.fillStyle=['','#526e49','#215568','#17384c'][realm];m.fillRect(0,0,w,h)}
+ const k=!realm?(full?2.53:3.64):(full?(realm===4?1.26:realm===2?4.35:5.72):4.53);
+ if(realm){m.fillStyle=['','#526e49','#215568','#17384c','#3d603b'][realm];m.fillRect(0,0,w,h)}
  m.save();m.translate(w/2,h/2);m.scale(k,k);
  if(!full){m.rotate(-cam.yaw);m.translate(-p.x,-p.z)}
  function dot(x,z,r,c){m.fillStyle=c;m.beginPath();m.arc(x,z,r,0,TAU);m.fill()}
@@ -3411,7 +3665,7 @@ function map(full=false){
  }
  function label(x,z,name){
    if(!full)return;
-   m.fillStyle='#fff9dc';m.font='600 2.54px system-ui';m.textAlign='center';m.shadowColor='#031920';m.shadowBlur=4;
+   m.fillStyle='#fff9dc';m.font=realm===4?'600 9px system-ui':'600 2.54px system-ui';m.textAlign='center';m.shadowColor='#031920';m.shadowBlur=4;
    m.fillText(name,x,z);m.shadowBlur=0
  }
  if(realm===1){
@@ -3428,6 +3682,12 @@ function map(full=false){
    label(a.x,a.z+4,(stamped(a)?'✓ ':'')+a.name)
   }
   dot(0,-6,1.51,'#88f8ef');label(0,-9,'Giọt sương');label(0,21,'Bến Lá Sen')
+ }else if(realm===4){
+  for(const [a,b] of routes)stripe(a.x,a.z,b.x,b.z,4,'#ac915d');
+  for(const a of stops){
+   dot(a.x,a.z,full?5:2,found(a)?'#a9fbb0':'#ffc258');
+   label(a.x,a.z-9,a.name)
+  }
  }else if(realm===3){
   stripe(-71,4,71,4,5,'#287d91');for(let a of [-14,0,14])stripe(a,1.5,a,6.5,3.5,'#ccb684');
   for(let b of land.houses)dot(b[0],b[1],b[2],'#6686b3');
@@ -3435,7 +3695,7 @@ function map(full=false){
   for(let b of circuits){dot(b.x,b.z,1.4,story[b.key]?'#98ffab':'#'+b.hue);label(b.x+(b.x<0?-2:2),b.z-2.7,b.txt)}
   dot(0,-25,1.7,'#ffd290');label(0,-29,'Hải đăng');label(0,13,'Bến tàu');dot(0,9,.86,'#dbabff')
  }
- if(story.finished&&!(story.pages&(1<<realm))){
+ if(realm!==4&&story.finished&&!(story.pages&(1<<realm))){
    let k=keepsakes[realm];dot(k.x,k.z,1.42,'#7a346a');dot(k.x,k.z,.94,'#ffb9ec')
  }
  let q=objective();
@@ -3445,7 +3705,7 @@ function map(full=false){
   if(!full&&q.d>20)dot(p.x+(a.x-p.x)*20/q.d,p.z+(a.z-p.z)*20/q.d,1.06,'#ffda5c')
  }
  if(realm){
-  m.translate(p.x,p.z);m.rotate(cam.yaw);m.fillStyle='#ffffea';m.strokeStyle='#24445b';m.lineWidth=.3;
+  m.translate(p.x,p.z);m.rotate(cam.yaw);if(realm===4&&full)m.scale(3,3);m.fillStyle='#ffffea';m.strokeStyle='#24445b';m.lineWidth=.3;
   m.beginPath();m.moveTo(0,-2.04);m.lineTo(1.33,1.46);m.lineTo(0,.72);m.lineTo(-1.33,1.46);m.closePath();m.fill();m.stroke()
  }
  m.restore()
@@ -3515,17 +3775,20 @@ function render(){
  let sun=p.z>26?project(X-15.2,Y+9,Z+31):project(X+17.1,Y+12.3,Z-31);
  if(!gpu&&sun){let [x,y]=sun,r=F*.52,g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#ffcf7992');g.addColorStop(.22,'#ffcb6338');g.addColorStop(1,'#fff26a00');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
  ctx.globalCompositeOperation='source-over';
+ if(!gpu&&nightLevel>.01){ctx.fillStyle='rgba(10,18,65,'+(.53*nightLevel)+')';ctx.fillRect(0,0,W,H)}
  map();hud()
 }
 boot();
 let last=0,cost=0;
+document.addEventListener('visibilitychange',()=>{last=0});
 function frame(ms){
- let dt=min(.3,(ms-last)/1000);last=ms;
- if(!paused){
+ let dt=last?min(.3,(ms-last)/1000):0;last=ms;
+ if(!paused&&!document.hidden){
+ tickTime(dt);night=lightTarget();
  let stamp=performance.now();clock+=dt;advanceLens(dt);
  if(nightLevel!==night){
     const rate=matchMedia('(prefers-reduced-motion: reduce)').matches?1:dt*1.53;
-    nightLevel=clamp(nightLevel+(night?rate:-rate),0,1)
+    nightLevel+=clamp(night-nightLevel,-rate,rate)
  }
  for(let remain=dt;remain>0&&!paused;remain-=1/75)update(min(1/75,remain));
  render();if($('loading'))$('loading').remove();cost=cost*.92+(performance.now()-stamp)*.08;
