@@ -10,6 +10,6 @@
   - [CI 51912374411](https://github.com/dungvo/dungvo.github.io/actions/runs/51912374411) · 26 bộ test và Chrome đạt. 9 lượt đo trên một runner, hồ sơ tĩnh p95 83,4 → 16,7 ms. Xem runtime/map01-desktop.
 
 - [ ] T004 [doing] Rà 12 gói M1, xử lý phần còn thiếu và kiểm tra chuyển lượt, chiến đấu, lưu/tải trên Web.
-  - [CI 51912815789](https://github.com/dungvo/dungvo.github.io/actions/runs/51912815789) · 27 bộ Godot, Chrome desktop và touch đạt. Rian nhận Ấn lượt 5, Aren chuyển nghề lượt 6. Thủ thắng lượt 8, cứu thắng lượt 10. Xem runtime/map01-seal.
+  - [CI 51915143584](https://github.com/dungvo/dungvo.github.io/actions/runs/51915143584) · 28 bộ Godot, Chrome desktop và touch đạt. Menu 7 lệnh, cứu Ilyra, chuyển nghề và tải lại giữ nghề, 0 Ấn. Godot 4.8 cứu Maerin lượt 14, thắng lượt 16. Xem runtime/map01-late.
 
 - [ ] T005 [blocked] Xác minh Safari vật lý, bằng chứng DoD và quyết định nghiệm thu M1 trước M2.

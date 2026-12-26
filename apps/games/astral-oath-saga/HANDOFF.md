@@ -147,3 +147,9 @@ PR #175. T003 source 42048d1ba2542a9be48a6fc8e55f8d2b5a6d00e9. [Measurement](run
 T004 gameplay ec31e159831df4de116bbabe499bf469736fe085. [CI](https://github.com/dungvo/dungvo.github.io/actions/runs/51912815789) passed 27 suites and Chrome desktop/touch. [Reproduction and results](runtime/map01-seal/README.md). PROPOSED shared seal from the elder. Level 2 Aren, Lia or Neri can spend it from inventory. Three silent rituals reuse Ascension. AI routes pass with and without promotion. Gameplay pack SHA-256 e26bd2be4505c7c5970e20d3caf2576ea60b157eab43cfd7c863c8ef8df423b7, engine and JS unchanged from motion. Rebuild standalone from an exact export with python3 tools/standalone_web.py EXPORT_DIR OUTPUT.html and node tools/verify_standalone.cjs EXPORT_DIR OUTPUT.html. Verifies embedded bytes and WASM compilation, not a standalone browser run.
 
 [12-package review](specs/001-ben-suong/review.md). M1 is doing. No local Git ancestry for production.py --check. Next follow specs/CURRENT.md and verify browser promotion, persistence, menu height and late rescue. No merge, deployment or M2 production.
+
+## 26/12/2026 · T004 · Bến Sương 1.3
+
+PR #175 · source 6781ffcc62afccff0e371e4b69cf61e542167f60 · [run 51915143584](https://github.com/dungvo/dungvo.github.io/actions/runs/51915143584) · [reproduction, screenshots and pack checksum](runtime/map01-late/README.md). Passed 28 Godot suites and desktop/touch Chrome. Two command pages above five orders. Late rescue follows the surviving runner. Verified browser save after promotion and reload. Separate local Godot 4.8 AI route rescued Maerin on turn 14 and won on turn 16. Standalone loader byte checks and WASM compilation passed. Browser tests used the CI export.
+
+Continue T004 via [CURRENT](specs/CURRENT.md) with tier II combat and frame timing. Local Git ancestry, physical Safari and owner acceptance remain open. No merge, deployment or Map 2 production.

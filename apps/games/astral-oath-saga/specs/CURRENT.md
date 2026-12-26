@@ -2,17 +2,19 @@
 
 [PR #175](https://github.com/dungvo/dungvo.github.io/pull/175) · `work/aos-sprint/map01-return-2612`
 
-**Làm tiếp** — Sửa field_panel, coastal, harbor_ui. Dùng save fixture từ Godot để thử chuyển nghề rồi lưu, tải qua Chrome cảm ứng.
+**Làm tiếp** — Đọc review.md gói 06. Thử kỹ năng II của cả ba nghề, xác nhận phản công và kết liễu, đo p95 riêng trong trận trước khi tối ưu.
 
-**Mã gameplay đã ghi nhận** — `ec31e159831df4de116bbabe499bf469736fe085`. Kiểm tra lại HEAD và CI trước khi sửa.
+**Mã gameplay đã ghi nhận** — `6781ffcc62afccff0e371e4b69cf61e542167f60`. Kiểm tra lại HEAD và CI trước khi sửa.
 
-**Đã kiểm tra** — [CI 51912815789](https://github.com/dungvo/dungvo.github.io/actions/runs/51912815789) · 27 bộ Godot, Chrome desktop và touch đạt. Rian nhận Ấn lượt 5, Aren chuyển nghề lượt 6. Thủ thắng lượt 8, cứu thắng lượt 10. Xem runtime/map01-seal.
+**Đã kiểm tra** — [CI 51915143584](https://github.com/dungvo/dungvo.github.io/actions/runs/51915143584) · 28 bộ Godot, Chrome desktop và touch đạt. Menu 7 lệnh, cứu Ilyra, chuyển nghề và tải lại giữ nghề, 0 Ấn. Godot 4.8 cứu Maerin lượt 14, thắng lượt 16. Xem runtime/map01-late.
 
-**Còn vướng** — Safari thật và duyệt M1 còn mở. Chưa kiểm tra được lịch sử Git cục bộ cho production.py. Chưa merge hoặc deploy.
+**Còn vướng** — Chưa kiểm tra Safari thật, lịch sử Git cục bộ và duyệt M1. Chưa merge hoặc deploy.
 
 [Đặc tả](001-ben-suong/spec.md) · [Kế hoạch](001-ben-suong/plan.md) · [Việc cần làm](001-ben-suong/tasks.md) · [Lịch sử](../HANDOFF.md)
 
 ## Nhật ký phiên
+
+- T004 · doing · [CI 51915143584](https://github.com/dungvo/dungvo.github.io/actions/runs/51915143584) · 28 bộ Godot, Chrome desktop và touch đạt. Menu 7 lệnh, cứu Ilyra, chuyển nghề và tải lại giữ nghề, 0 Ấn. Godot 4.8 cứu Maerin lượt 14, thắng lượt 16. Xem runtime/map01-late. · Chưa kiểm tra Safari thật, lịch sử Git cục bộ và duyệt M1. Chưa merge hoặc deploy. · Tiếp T004 — Đọc review.md gói 06. Thử kỹ năng II của cả ba nghề, xác nhận phản công và kết liễu, đo p95 riêng trong trận trước khi tối ưu.
 
 - T004 · Giữ menu dọc và chia trang khi có trên 5 lệnh. Dùng tên người còn sống cho chỉ dẫn và lời thoại. · Sửa field_panel, coastal, harbor_ui. Dùng save fixture từ Godot để thử chuyển nghề rồi lưu, tải qua Chrome cảm ứng. · Đạt khi Không đè HUD, chạm tới từng lệnh, lời thoại khớp người sống, tải lại giữ nghề và không hoàn Ấn.
 
