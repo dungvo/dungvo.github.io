@@ -1,0 +1,4 @@
+- [x] T01 Địa hình và camera
+- [x] T02 Đường xa và trại
+- [x] T03 Kiểm thử tự động
+- [ ] T04 Safari, WebGL, tốc độ và cảm ứng gồm 001 và 002

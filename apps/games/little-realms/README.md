@@ -7,3 +7,8 @@ Agent đọc [AGENTS](AGENTS.md) và [bàn giao](HANDOFF.md). Chạy node specs/
 Mở bản đồ từ khu vườn hoặc hồ sen, chọn Đến đại đồng cỏ. Chạm mục tiêu để chọn điểm đi bộ. Tìm đủ 10 điểm để mở bay tại đây. Khi có lăng kính, chọn Lớn lên rồi Thu nhỏ ở cùng vị trí để trở lại đồng cỏ. Chọn Rời đồng cỏ trong bản đồ để tiếp tục tuyến truyện.
 
 Ở kích thước nhỏ, 4 phút chơi tương ứng một ngày trong cỏ và 5 giây trên sân. Khi lớn lên, một giây chơi bằng một giây trên sân nên ngày tí hon vẫn tiếp diễn. Đồng hồ dừng trong menu và khi ẩn trang. N đổi chế độ sáng tự động, đêm, ngày. Chạy thêm node tests/meadow.cjs.
+
+## 003 • Theo chân trời
+Đến Đại đồng cỏ từ bản đồ vườn hoặc hồ. Chạm Đại đồng cỏ → Hành trình · Đi xa (hoặc phím T), chọn hướng. Nhân vật tự đi qua từng trạm. Kéo cần để ngắt. Chọn Hành trình trong bản đồ để cắm trại, quay về một trong ba trại gần nhất hoặc về Đồi ngắm cảnh. Nút đổi tầm nhìn (V) chuyển qua góc gần, rộng và toàn cảnh. Các lớp núi xa là phông nền, trạm và vùng đất bên dưới được tạo theo tọa độ. Địa hình không có tường biên đặt sẵn trong vùng này. Các khu truyện khác giữ giới hạn cũ.
+
+Chạy node tests/horizon.cjs cùng hai kiểm thử trước. Tham khảo thiết kế tại specs/003-horizon/plan.md.
