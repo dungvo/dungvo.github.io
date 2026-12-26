@@ -67,6 +67,7 @@ var homes := []
 var victory_saved := false
 var fork_state:Dictionary={}
 var steps := {}
+var stride:Dictionary={}
 
 func _ready():
 	if OS.has_feature("web"):
@@ -133,6 +134,7 @@ func reset():
 	battle = {}
 	actors.clear()
 	steps.clear()
+	stride.clear()
 	chase_intro=false
 	show_caption=""
 	locked = false
@@ -167,10 +169,11 @@ func _process(delta: float):
 	if camera.distance_to(goal_camera)<.25: camera=goal_camera
 	# Idle board animation and static modals do not need a full-rate UI pass.
 	# Touch, cursor, animation, targeting and panning always have priority.
-	var stamp:=[mode,game.phase,game.faction,locked,lines.size(),notice,selected,cursor,show_caption]
+	var stamp:=[mode,game.phase,game.faction,locked,lines.size(),notice,selected,cursor,show_caption,notice_time>clock,game.branch,game.mission_result().mission_result]
 	if camera!=goal_camera or locked or paint_state!=stamp or next_idle<=clock:
 		paint_state=stamp
-		next_idle=clock+(.05 if mode in ["select","move","target","inspect"] else .18)
+		var static_panel:=mode in ["menu","settings","atlas","profile","inventory","weapons","trade","forecast","motion","action","roster"] or game.mission_result().mission_result!="pending"
+		next_idle=INF if static_panel else clock+.05
 		queue_redraw()
 func _release_pointer():
 	active_touch = null
@@ -201,7 +204,7 @@ func _begin_pointer(pos: Vector2):
 	pressed = true
 	dragging = false
 	drag_start = pos
-	drag_camera = goal_camera
+	drag_camera = camera
 
 func _drag_pointer(pos: Vector2, threshold: float):
 	if not pressed or (not dragging and pos.distance_to(drag_start)<=threshold):
@@ -209,6 +212,9 @@ func _drag_pointer(pos: Vector2, threshold: float):
 	dragging = true
 	if lines.is_empty() and game.branch!="offered" and mode in ["select","move","target","inspect"]:
 		goal_camera = clamp_cam(drag_camera+drag_start-pos)
+		# Direct manipulation must finish at the finger even on a slow frame.
+		camera = goal_camera
+		queue_redraw()
 
 func _end_pointer(pos: Vector2, canceled: bool):
 	var activate := pressed and not dragging and not canceled
@@ -261,7 +267,7 @@ func _unhandled_input(event):
 			if not Rect2(64,TOP+48,512,VIEW.y-96).has_point(p): focus(cursor)
 func unit_at(c: Vector2i) -> String:
 	for id in game.ids():
-		var u:=game.unit_snapshot(id)
+		var u:=game.display_unit(id)
 		if u.hp>0 and u.cell==c: return id
 	return ""
 func select_unit(id: String):
@@ -527,11 +533,14 @@ func chase_paths(paths:Dictionary, seconds:float):
 			sequence.tween_method(pose_step.bind(id,path[i]-path[i-1]),Vector2(path[i-1])*tile,Vector2(path[i])*tile,seconds).set_delay(seconds*(i-1))
 	await sequence.finished
 	for id in paths:
+		stride.erase(id)
 		actors.erase(id)
 		steps.erase(id)
 	sequence=null
 
 func pose_step(v:Vector2,id:String,delta:Vector2i):
+	var previous:Vector2=actors.get(id,v)
+	stride[id]=float(stride.get(id,0.0))+previous.distance_to(v)/tile
 	actors[id]=v
 	steps[id]=delta
 
@@ -625,6 +634,7 @@ func animate_route(id:String,path:Array,seconds:float):
 		for i in range(1,path.size()):
 			travel.tween_method(pose_step.bind(id,path[i]-path[i-1]),Vector2(path[i-1])*tile,Vector2(path[i])*tile,seconds*steps_per_tile*walk_rate())
 		await travel.finished
+	stride.erase(id)
 	actors.erase(id)
 	steps.erase(id)
 
@@ -687,6 +697,8 @@ func draw_unit(u:Dictionary):
 	var moving:=actors.has(id)
 	if moving: p=actors[id]+Vector2(tile*.5,tile*.5+TOP)-camera
 	if not Rect2(-30,-30,700,420).has_point(p): return
+	# Drive the gait by ground distance so faster playback never slides.
+	var gait:=float(stride.get(id,0.0))
 	var enemy:bool=u.side=="enemy"
 	var tired:bool=u.side=="player" and u.state==Rules.UnitState.SPENT
 	var tint:=Color("a4a6b2") if tired else Color.WHITE
@@ -694,19 +706,26 @@ func draw_unit(u:Dictionary):
 	var guest:bool=u.side==Rules.GUEST
 	var scale_factor:=tile/32.0
 	if guest: color=Presentation.JADE
+	if id==selected and not moving:
+		var pulse:=.5+.5*sin(clock*4.2)
+		var foot:=p+Vector2(0,10)*scale_factor
+		draw_set_transform(foot,0,Vector2(1,.44))
+		draw_circle(Vector2.ZERO,tile*.67,Color(1,.78,.27,.12+.09*pulse))
+		draw_arc(Vector2.ZERO,tile*(.51+.09*pulse),0,TAU,28,GOLD,1.6,true)
+		draw_set_transform(Vector2.ZERO)
 	shadow(p+Vector2(0,10)*scale_factor,tile*.45,color)
 	if Atlas.has(id):
 		var side: int=-1 if enemy or guest else 1
 		if moving and steps[id].x!=0: side=signi(steps[id].x)
 		var rate:=8 if u.get("flying",false) else 13
-		var pose:=int(clock*rate)%2 if moving or u.get("flying",false) else 0
-		var lift:=absf(sin(clock*rate*PI))*2 if moving else 0.0
+		var pose:=int(gait*2)%2 if moving else (int(clock*rate)%2 if u.get("flying",false) else 0)
+		var lift:=absf(sin(gait*TAU))*2 if moving else 0.0
 		if moving and u.get("mounted",false):
-			pose=[0,1,2,3,2,1][int(motion_phase*13)%6]
-			lift=absf(sin(clock*13))*3.5
+			pose=[0,1,2,3,2,1][int(gait*2.5)%6]
+			lift=absf(sin(gait*PI))*3.5
 		if moving and id in Rules.RUNNERS:
-			pose=int(motion_phase*11)%4
-			lift=absf(sin(clock*17))*3
+			pose=int(gait*2.5)%4
+			lift=absf(sin(gait*TAU))*3
 		if u.get("flying",false): lift+=3+sin(clock*6)*2
 		if moving:
 			for j in 3:
@@ -722,21 +741,21 @@ func draw_unit(u:Dictionary):
 			hud.diamond(p+Vector2(0,-tile*1.14),3,Presentation.ROSE)
 	elif id=="shade01":
 		draw_set_transform(p,0,Vector2(-1,1)*scale_factor)
-		wolf(Rect2(-19,-21,38,33),int(moving and sin(clock*22)>0),tint)
+		wolf(Rect2(-19,-21,38,33),int(moving and sin(gait*TAU)>0),tint)
 		draw_set_transform(Vector2.ZERO)
 	else:
 		var frame:=0
 		var flip:=1
 		var bob:=0.0
 		if moving:
-			bob=absf(sin(clock*23))*3
+			bob=absf(sin(gait*TAU))*2.4
 			for j in 3:
 				var q:=fposmod(clock*4.6+j*.33,1.0)
 				var foot:=p-Vector2(steps[id])*(3+q*14)+Vector2(2-j*2,8-5*q)
 				draw_circle(foot,2.6-q,Color(1,.87,.66,.6*(1-q)))
 			if steps[id].y<0: frame=1
 			if steps[id].x!=0:
-				frame=2+int(clock*12)%2
+				frame=2+int(gait*2)%2
 				flip=signi(steps[id].x)
 		draw_set_transform(p,float(steps[id].x)*.12 if moving else 0.0,Vector2(flip,1)*scale_factor)
 		draw_texture_rect_region(Characters.MARCH,Rect2(-19,-26-bob,38,38),Characters.map_frame(family(id),frame),tint)
@@ -762,6 +781,7 @@ func draw_range():
 		var stops:Dictionary=options.get("stops",{})
 		for c in stops:
 			var v:=center(c)
+			if not Rect2(-18,15,676,308).has_point(v): continue
 			draw_rect(Rect2(v-Vector2.ONE*(tile-1)*.5,Vector2.ONE*(tile-1)),Color(.01,.57,.91,.38))
 			for d in Grid.DIRECTIONS:
 				if stops.has(c+d): continue
@@ -770,7 +790,7 @@ func draw_range():
 				draw_line(v+a+b,v+a-b,Color("8efaff"),1.6,true)
 		var over:=world_cell(pointer) if Rect2(0,45,640,249).has_point(pointer) else cursor
 		if stops.has(over):
-			var route:=Grid.path(options,game.unit_snapshot(selected).cell,over)
+			var route:=Grid.path(options,game.display_unit(selected).cell,over)
 			for i in range(1,route.size()):
 				draw_line(center(route[i-1]),center(route[i]),CREAM,2.5,true)
 				hud.diamond(center(route[i]),3,GOLD)
@@ -790,7 +810,10 @@ func _draw():
 	Weather.draw(self,Vector2(0,TOP)-camera,clock,game.branch,tile/32.0)
 	draw_range()
 	markers()
-	for id in game.ids(): draw_unit(game.display_unit(id))
+	# Keep moving sprites in front when crossing friendly tiles.
+	for id in game.ids():
+		if not actors.has(id): draw_unit(game.display_unit(id))
+	for id in actors: draw_unit(game.display_unit(id))
 	if lines.is_empty() and not locked and game.branch!="offered":
 		var p:=center(cursor)
 		for dx in [-1,1]:

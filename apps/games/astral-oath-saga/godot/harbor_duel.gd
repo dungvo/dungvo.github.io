@@ -39,6 +39,15 @@ static func draw(c, state: Dictionary):
 			var k:=.55+float(i%9)/9
 			var p:=Vector2(fposmod(i*67+c.clock*16*k,640),284-fposmod(i*47+c.clock*18*k,204))
 			c.draw_line(p,p+Vector2(1,1.5)*k,Color(1,.86,.53,.32+.24*sin(c.clock*3+i)),1.4,true)
+	# A warm rim at the horizon and a cooler near plane separate the fighters.
+	if c.full_fx:
+		var ground:=PackedVector2Array([Vector2(0,208),Vector2(640,208),Vector2(640,295),Vector2(0,295)])
+		var near:=Color("11153368")
+		c.draw_polygon(ground,PackedColorArray([Color.TRANSPARENT,Color.TRANSPARENT,near,near]))
+		if special:
+			var halo:=Color("ffca77")
+			halo.a=.26*flare
+			Cinema.texture(c,Cinema.BURST,Vector2(140+index*360+d*advance*226,198),Vector2(295,270),halo.a,t*.56,d,halo)
 	for i in [1-index,index]:
 		var u: Dictionary=pair[i]
 		var acting: bool=i==index
@@ -120,6 +129,10 @@ static func draw(c, state: Dictionary):
 		h.text(x+61,31,unit.name,15,h.AMBER,114)
 		h.text(x+176,31,"%d / %d"%[hp,unit.max_hp],14)
 		h.bar(x+61,41,190,10,float(hp)/unit.max_hp,accent)
+		if i!=index and event.hit and t>.5 and t<.96:
+			var trail:=lerpf(float(unit.hp),float(event.target_hp),smoothstep(.68,.96,t))
+			var width:=190.0*maxf(0,trail-hp)/unit.max_hp
+			if width>0: c.draw_rect(Rect2(x+61+190.0*hp/unit.max_hp,41,width,10),Color("ffe1a1"))
 	h.frame(Rect2(8,295,624,58))
 	var name: String=MOVES.get(a.id,"Công kích")
 	if event.skill_id!="": name=Progress.skill_stats(a,event.skill_id).name

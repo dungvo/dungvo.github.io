@@ -22,6 +22,10 @@ def play(browser, url, prefix=""):
         cv.wait_for(timeout=30000)
         page.locator("#status").wait_for(state="detached",timeout=120000)
         page.wait_for_timeout(5500)
+        backing=cv.evaluate("c=>[c.width,c.height]")
+        print(name,"render size",backing,flush=True)
+        if mobile:
+            assert 810<=backing[0]<=1220 and 374<=backing[1]<=564, backing
         rect=cv.bounding_box()
         scale=min(rect["width"]/640,rect["height"]/360)
         def xy(x,y):
