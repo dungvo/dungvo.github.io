@@ -1,3 +1,5 @@
+> **Tiếp tục phiên** · Đọc [SPEC-HANDOFF.md](SPEC-HANDOFF.md) và tra HEAD của PR đang mở trước. Các mục dưới đây là lịch sử theo thời điểm.
+
 # Handoff — 2026-12-12
 Base HEAD 836ed3f9cb4a74f7488159d744e2d57cccf3b860; commit hiện tại xác định bằng git log của file này (không tự ghi SHA chưa biết). Không có PR Astral Oath Saga khi kiểm tra; CI Pages của base xanh, không phải Godot test.
 Đã thêm WORLD-BIBLE.md (PROPOSED), mission_gate.gd và test 32 tổ hợp. Gate ưu tiên fail khi mất đơn vị bắt buộc hoặc team wipe, sau đó boss, sau đó alternate, rồi deadline; ưu tiên này là đề xuất cần hiển thị trong UI. Gate chưa nối vào gameplay; alternate_completed phải do objective tracker thực tế cung cấp, không phải lựa chọn tự do. Không có Godot executable trong môi trường; test GDScript chưa chạy.

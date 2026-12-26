@@ -7,6 +7,10 @@ description: Develop Astral Oath Saga (Tinh Thệ Ký) in Godot. Use for schedul
 
 Thư mục gốc của game là apps/games/astral-oath-saga/. Đọc AGENTS.md, PRODUCTION.md, production.json và HANDOFF.md tại đó. Áp dụng DEVELOPMENT-LOOP.md và các tài liệu dự án được chỉ định. Không áp dụng cho Eclipse. Đọc từ GitHub nếu máy không có checkout.
 
+## Bắt đầu mọi phiên Astral Oath Saga
+
+Mở [SPEC-HANDOFF.md](SPEC-HANDOFF.md) trước khi chọn việc. Xác minh PR, HEAD và CI trên GitHub. Đọc trạng thái **trên nhánh đang làm**, ghi ý tưởng, tiêu chí và kế hoạch trước khi sửa. Tiếp tục việc dở, kiểm thử, cập nhật tiến độ và bàn giao trước khi dừng. Áp dụng cả phiên thủ công và lịch tự động.
+
 1. Đối chiếu HEAD main, nhánh đang làm, PR, CI và bản web. Nếu nhánh có thay đổi chưa nhập, tiếp tục đúng nhánh và kiểm tra diff với main. Không chép đè cả godot/ từ bản cũ. Không merge nhánh xung đột. Xác nhận mã hiện hành trước khi dựa vào handoff cũ.
 2. Chạy python3 production.py hoặc đọc production.json theo thứ tự. Nối tiếp thẻ doing, sau đó chọn thẻ ready đầu tiên có đủ phụ thuộc. Chỉ một thẻ doing. Trước khi sửa, nêu thao tác người chơi, khác biệt nhìn thấy, điều kiện đạt và cảnh dùng lại được. Giới hạn một mục tiêu mỗi lượt. Chia thẻ lớn thành thay đổi có thể quan sát độc lập.
 3. Làm trong cảnh game chính. Với đồ họa, so cùng vị trí, độ phóng và thời điểm. Với đòn đánh, tách dữ liệu luật khỏi trình diễn. Giữ nhịp lấy đà, di chuyển, chạm, hồi thế. Kiểm tra trúng, trượt, phản kích và bỏ qua hoạt cảnh. Với màn chơi, kiểm tra đường thắng, thua, chơi lại, lưu và tải. Ý tưởng mới ghi PROPOSED. Không chuyển màn sau Game Over.
