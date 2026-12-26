@@ -47,3 +47,36 @@ func animate(delta,velocity,grounded):
   chain[2].rotation.x=-(chain[0].rotation.x+chain[1].rotation.x)*.86
   chain[3].rotation=Vector3(-.16-.55*swing,0,s*(.14 if grounded else .91))
   chain[4].rotation.x=.31+.27*walk
+
+var wings=[]
+func make_wings():
+ for s in [-1,1]:
+  var hinge=Node3D.new()
+  body.add_child(hinge)
+  hinge.position=Vector3(.09*s,1.29,.21)
+  hinge.visible=false
+  wings.append(hinge)
+  for i in 2:
+   var blade=MeshInstance3D.new()
+   var mesh=SphereMesh.new()
+   mesh.radial_segments=20
+   mesh.rings=10
+   blade.mesh=mesh
+   var tint=StandardMaterial3D.new()
+   tint.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+   tint.albedo_color=Color("c4ffebca" if i==0 else "ffe897dd")
+   tint.emission_enabled=true
+   tint.emission=tint.albedo_color
+   tint.emission_energy_multiplier=.5
+   blade.material_override=tint
+   blade.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+   hinge.add_child(blade)
+   blade.position=Vector3(.83*s,.36,0) if i==0 else Vector3(.59*s,-.16,.04)
+   blade.scale=Vector3(1.79,.23,.085) if i==0 else Vector3(1.28,.18,.075)
+   blade.rotation.z=s*(.42 if i==0 else -.27)
+
+func flap(active):
+ for i in wings.size():
+  wings[i].visible=active
+  if active:
+   wings[i].rotation.y=(1.-2.*i)*(.43+.68*sin(18.*time))
