@@ -149,13 +149,16 @@ func visit(id: String) -> Dictionary:
 func ids() -> Array:
 	return _units.keys()
 
-func save_snapshot() -> Dictionary:
-	if (phase != PLAYER and not can_advance()) or _animation_id != 0 or _moving_unit != "" or branch == "offered":
+# The fork is an in-memory return point. Never write an unresolved choice to disk.
+func save_snapshot(at_fork:bool=false) -> Dictionary:
+	if (phase != PLAYER and not can_advance()) or _animation_id != 0 or _moving_unit != "" or (branch == "offered" and not at_fork):
 		return {}
 	return {"version":1,"units":_units.duplicate(true),"round":round_number,"gold":_gold,"visited":visited.duplicate(),"branch":branch,"rescued":rescued,"rng":_rng.state,"unlocked_map2":can_advance()}
 
-func restore_snapshot(s: Dictionary) -> bool:
-	if s.get("version") != 1 or not s.has("units") or not s.units.has("aren") or not s.get("branch") in ["unseen","rescue","declined"]:
+func restore_snapshot(s: Dictionary, at_fork:bool=false) -> bool:
+	var branches:=["unseen","rescue","declined"]
+	if at_fork and s.get("round")==5: branches.append("offered")
+	if s.get("version") != 1 or not s.has("units") or not s.units.has("aren") or not s.get("branch") in branches:
 		return false
 	_units = s.units.duplicate(true)
 	round_number = int(s.round)

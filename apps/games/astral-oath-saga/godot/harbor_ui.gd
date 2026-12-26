@@ -187,7 +187,10 @@ func menu():
 	button(Rect2(174,238,140,44),"Tiếp viện","roster")
 	button(Rect2(325,238,140,44),"Quay lại","cancel")
 
-	button(Rect2(174,293,291,43),"Cài đặt","settings")
+	if FileAccess.file_exists("user://aos-coastal-clear.save"):
+		button(Rect2(174,293,140,43),"Cài đặt","settings")
+		button(Rect2(325,293,140,43),"Chiến tích","clear_record")
+	else: button(Rect2(174,293,291,43),"Cài đặt","settings")
 
 func settings():
 	frame(Rect2(104,42,432,290),AMBER)
@@ -273,15 +276,36 @@ func draw():
 		return
 	if g.mission_result().mission_result!="pending":
 		var win:bool=g.can_advance()
-		frame(Rect2(89,80,462,196),AMBER)
-		center(Rect2(96,100,448,30),"Bến Sương đã an toàn" if win else "Thất bại",24,AMBER if win else ROSE)
-		center(Rect2(96,137,448,26),(rescue_ending(g) if g.rescued else "Cả nhóm ở lại bảo vệ làng.") if win else ("Không kịp cứu hai người." if g.failed_rescue() else "Aren đã gục ngã trong trận chiến."),16)
-		var result:="Đã mở khóa bản đồ 2   ·   %d/3 chiến tích   ·   Lượt %d"%[g.honors().count(true),g.round_number]
-		center(Rect2(96,164,448,24),result if win else "Thử lại để bảo vệ làng.",14,JADE)
-		button(Rect2(119,211,186,44),"Chơi lại","retry",true)
-		if win: button(Rect2(325,211,196,44),"Lưu chiến dịch","save")
-		elif FileAccess.file_exists(canvas.SAVE): button(Rect2(325,211,196,44),"Tải lại","load")
-		if canvas.notice_time>canvas.clock: center(Rect2(185,185,270,24),canvas.notice,12,MIST)
+		var accent:=AMBER if win else ROSE
+		canvas.draw_rect(Rect2(0,0,640,360),Color("05111bb0"))
+		frame(Rect2(54,22,532,316),accent)
+		center(Rect2(100,32,440,22),"TINH THỆ KÝ     /     CHƯƠNG  I     •     BẾN SƯƠNG",12,accent)
+		center(Rect2(82,54,476,38),"Bến Sương đã an toàn" if win else "Thất bại",26,accent)
+		var outcome:=rescue_ending(g) if g.rescued else "Cả nhóm ở lại bảo vệ làng."
+		if not win: outcome="Không kịp cứu hai người." if g.failed_rescue() else "Aren đã gục ngã trong trận chiến."
+		center(Rect2(66,94,508,24),outcome,16)
+		var faces:=["aren","lia","neri"]
+		if g.rescued: faces.append_array(["maerin","ilyra"])
+		for i in faces.size():
+			var x:=320.0+(i-(faces.size()-1)*.5)*76
+			var u:Dictionary=g.display_unit(faces[i])
+			portrait(Rect2(x-24,128,48,48),faces[i])
+			center(Rect2(x-37,179,74,20),u.name if u.hp>0 else "Đã ngã",12,JADE if u.hp>0 else ROSE)
+		var marks:Array=g.honors()
+		if win:
+			for i in 3:
+				var x:=99+i*153
+				diamond(Vector2(x,214),5,AMBER if marks[i] else MIST)
+				text(x+11,219,["Thăm hai nhà","Toàn đội sống","Trong 10 lượt"][i],13,AMBER if marks[i] else MIST)
+		else: center(Rect2(66,202,508,24),"Che đường kỵ binh bằng kiếm sĩ và giữ cung thủ phía sau.",14,MIST)
+		var summary:="Lượt %d   •   %d vàng"%[g.round_number,g.gold()]
+		if win: summary+="   •   Đã mở khóa bản đồ 2"
+		center(Rect2(66,228,508,22),summary,14,JADE)
+		if canvas.notice_time>canvas.clock: center(Rect2(74,249,492,20),canvas.notice,12,MIST)
+		button(Rect2(76,275,147,44),"Chơi lại","retry")
+		if not canvas.fork_state.is_empty(): button(Rect2(235,275,170,44),"Trở về lượt 5","fork",true)
+		if win: button(Rect2(417,275,147,44),"Lưu chiến dịch","save")
+		elif FileAccess.file_exists(canvas.SAVE): button(Rect2(417,275,147,44),"Tải lại","load")
 	elif not canvas.lines.is_empty(): talk(canvas.lines[0])
 	elif g.branch=="offered":
 		frame(Rect2(86,184,468,159),AMBER)

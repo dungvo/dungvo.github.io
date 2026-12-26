@@ -65,6 +65,7 @@ var battle := {}
 var font := ThemeDB.fallback_font
 var homes := []
 var victory_saved := false
+var fork_state:Dictionary={}
 var steps := {}
 
 func _ready():
@@ -117,6 +118,7 @@ func set_view(which: String):
 		JavaScriptBridge.eval("try{localStorage.setItem('aos.map1.view.v1','%s')}catch(e){}" % prefs)
 
 func reset():
+	fork_state={}
 	_release_pointer()
 	panel.reset_choices()
 	game = Rules.new()
@@ -151,7 +153,8 @@ func _process(delta: float):
 	motion_phase+=delta
 	if game.can_advance() and not victory_saved:
 		victory_saved=true
-		save_game()
+		save_game("user://aos-coastal-clear.save")
+		if not FileAccess.file_exists(SAVE): save_game()
 	if not locked and lines.is_empty() and game.mission_result().mission_result=="pending" and game.branch!="offered" and mode in ["select","move","target","inspect"]:
 		if not dragging and not pressed and Rect2(0,TOP,640,VIEW.y).has_point(pointer):
 			var direction:=Vector2.ZERO
@@ -408,17 +411,29 @@ func command(action: String):
 		"heal":
 			if game.use_item(selected,"salve"): clear_selection()
 		"accept","decline":
-			game.choose_rescue(action=="accept")
+			if game.branch!="offered": return
+			fork_state=game.save_snapshot(true)
+			if not game.choose_rescue(action=="accept"): return
 			if action=="accept":
 				focus(Vector2i(24,14))
 				lines=["Aren: Chặn đoàn kỵ binh! Tiếp cận và chọn Cứu. Họ có thể trúng đòn!"]
 			else:
 				focus(game.unit_snapshot("golem").cell)
 				lines=["Lia: Đoàn kỵ binh đã đuổi họ về đường núi. Hai con quái khác đang vào làng!"]
+		"fork":
+			if fork_state.is_empty() or game.mission_result().mission_result=="pending": return
+			var fresh:=Rules.new()
+			if not fresh.restore_snapshot(fork_state,true): return
+			reset()
+			game=fresh
+			lines=[]
+			focus(game.unit_snapshot("ilyra").cell)
+			camera=goal_camera
 		"retry": reset()
 		"save":
 			if mode=="menu": mode="select"
 			save_game()
+		"clear_record": load_game("user://aos-coastal-clear.save")
 		"load": load_game()
 		_:
 			if action.begins_with("unit:"):
@@ -430,24 +445,26 @@ func command(action: String):
 				focus(game.unit_snapshot(id).cell)
 			elif action.begins_with("equip:"):
 				if game.equip_item(selected,action.substr(6)): panel.open_orders()
-func save_game():
+func save_game(path:String=SAVE):
 	var s:=game.save_snapshot()
 	if s.is_empty(): return
-	var f:=FileAccess.open(SAVE,FileAccess.WRITE)
+	var f:=FileAccess.open(path,FileAccess.WRITE)
 	if f:
 		f.store_var(s)
 		f.close()
 		notice="Đã lưu hành trình."
 	else: notice="Không thể lưu trận."
 	notice_time=clock+2.6
-func load_game():
-	if not FileAccess.file_exists(SAVE): return
-	var f:=FileAccess.open(SAVE,FileAccess.READ)
+func load_game(path:String=SAVE):
+	if not FileAccess.file_exists(path): return
+	var f:=FileAccess.open(path,FileAccess.READ)
 	if not f: return
 	var s=f.get_var(false)
 	if s is Dictionary:
 		var fresh:=Rules.new()
 		if fresh.restore_snapshot(s):
+			fork_state={}
+			victory_saved=fresh.can_advance()
 			game=fresh
 			clear_selection()
 			lines=[]
