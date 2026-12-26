@@ -11,7 +11,7 @@ const ROSE := Color("ff937c")
 const NIGHT := Color("0a1726")
 const COPPER := Color("bf9352")
 const NPC := {"Bác lái thuyền":0,"Bà lão":1,"Thợ rèn":2,"Trưởng làng":0,"Thầy thuốc":1}
-const SPEAKER := {"Aren":"aren","Lia":"lia","Neri":"neri","Hai người":"neri","Varen":"captain"}
+const SPEAKER := {"Maerin":"maerin","Ilyra":"ilyra","Aren":"aren","Lia":"lia","Neri":"neri","Hai người":"neri","Varen":"captain"}
 var canvas: Node2D
 var font := ThemeDB.fallback_font
 func _init(node: Node2D):
@@ -89,18 +89,24 @@ func talk(line:String):
 	if not line.contains(":"):
 		who="Rương gỗ"
 		content=line
-	var have:=SPEAKER.has(who) or NPC.has(who) or who=="Maerin"
+	var have:=SPEAKER.has(who) or NPC.has(who)
 	var offset:=112 if have else 36
 	var box:=Rect2(14,251,612,98)
 	frame(box,AMBER)
 	if have:
-		portrait(Rect2(26,262,75,75),"maerin" if who=="Maerin" else SPEAKER.get(who,who))
+		portrait(Rect2(26,262,75,75),SPEAKER.get(who,who))
 	text(offset,275,who,17,AMBER)
 	text(440,274,"Chạm để tiếp tục",13,JADE,162,HORIZONTAL_ALIGNMENT_RIGHT)
 	canvas.draw_line(Vector2(offset,282),Vector2(606,282),Color("8d835c"),1)
 	canvas.draw_multiline_string(font,Vector2(offset,303),content,HORIZONTAL_ALIGNMENT_LEFT,598-offset,16,2,PAPER)
 	var cue:=Vector2(604,328+sin(canvas.clock*5)*2)
 	canvas.draw_colored_polygon(PackedVector2Array([cue+Vector2(-5,-3),cue+Vector2(5,-3),cue+Vector2(0,4)]),AMBER)
+
+func rescue_goal(g) -> String:
+	var alive:Array=g.living_runners()
+	if alive.size()==1: return "Cứu "+str(g.display_unit(alive[0]).name)
+	if alive.is_empty(): return "Mất dấu hai người"
+	return "Giải vây cho cả hai" if g.pinned() else "Đuổi kịp hai người"
 
 func header():
 	var g=canvas.game
@@ -112,7 +118,7 @@ func header():
 	if remaining==0: goal="Thăm làng đến lượt 5"
 	if g.branch in ["declined","rescue"]:
 		goal="Còn %d địch"%remaining
-		if g.branch=="rescue" and not g.rescued: goal="Giải vây cho cả hai" if g.pinned() else "Đuổi kịp hai người"
+		if g.branch=="rescue" and not g.rescued: goal=rescue_goal(g)
 	if g.branch=="offered": goal="Tiếng kêu cứu"
 	frame(Rect2(9,8,343,35))
 	diamond(Vector2(25,25),8,COPPER)
@@ -151,7 +157,9 @@ func party():
 	button(Rect2(513,307,118,44),"Kết lượt","end",true)
 	var message:String="Chọn quân để di chuyển"
 	if canvas.game.round_number>1: message="Chạm địch xem tầm đánh"
-	if canvas.game.branch=="rescue" and not canvas.game.rescued: message="Đến sát họ để cứu"
+	if canvas.game.branch=="rescue" and not canvas.game.rescued:
+		var alive:Array=canvas.game.living_runners()
+		message="Đến cạnh "+str(canvas.game.display_unit(alive[0]).name)+" để cứu" if alive.size()==1 else "Đến sát họ để cứu"
 	if canvas.game.round_number<5 and canvas.game.ids().all(func(k): return canvas.game.display_unit(k).side=="player" or canvas.game.display_unit(k).hp<=0):
 		message="Thăm nhà hoặc kết lượt"
 	if canvas.notice_time>canvas.clock: message=canvas.notice
@@ -283,10 +291,9 @@ func ascension_card(u:Dictionary):
 	if ready: button(Rect2(332,269,210,47),"Dùng Ấn Sao","ascend_confirm",true)
 
 func rescue_ending(g) -> String:
-	var n:=0
-	for key in ["maerin","ilyra"]:
-		if g.display_unit(key).get("hp",0)>0: n+=1
-	return ["Cả hai đã gục ngã trong trận.","Chỉ một người vượt qua vòng vây.","Maerin và Ilyra thoát khỏi vòng vây."][n]
+	var alive:Array=g.living_runners()
+	if alive.size()==1: return "Chỉ "+str(g.display_unit(alive[0]).name)+" thoát khỏi vòng vây."
+	return "Cả hai đã gục ngã trong trận." if alive.is_empty() else "Maerin và Ilyra thoát khỏi vòng vây."
 
 func draw():
 	header()

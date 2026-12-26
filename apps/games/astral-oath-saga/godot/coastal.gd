@@ -442,7 +442,13 @@ func command(action: String):
 				clear_selection()
 		"rescue":
 			if game.rescue(selected):
+				var alive:=game.living_runners()
 				lines=["Aren: Lùi về phía sau! Chúng ta sẽ giữ đường về làng."]
+				if alive.size()==1:
+					if alive[0]=="ilyra":
+						lines=["Ilyra: Maerin bảo em cứ chạy… Em quay lại thì chẳng thấy ai nữa.","Aren: Ilyra, đi sát bên tôi. Đường về bến vẫn còn mở."]
+					else:
+						lines=["Maerin: Tôi đã hứa đưa Ilyra qua cầu. Giờ chỉ còn mình tôi.","Aren: Maerin, lùi về phía làng. Để chúng tôi giữ lối này."]
 				clear_selection()
 		"attack","skill":
 			if mode!="action": return
@@ -664,8 +670,14 @@ func enemy_turn():
 		if game.branch=="offered":
 			await reveal_chase()
 		elif game.branch=="rescue" and not game.rescued:
-			focus(game.unit_snapshot("maerin" if game.unit_snapshot("maerin").hp>0 else "ilyra").cell)
+			var alive:=game.living_runners()
+			if alive.is_empty():
+				locked=false
+				return
+			var runner:=game.display_unit(alive[0])
+			focus(runner.cell)
 			notice="Đang bị chặn! Đến sát để cứu." if game.pinned() else "Đến cạnh một người để cứu cả hai."
+			if alive.size()==1: notice="Đến cạnh "+str(runner.name)+" và chọn Cứu."
 			notice_time=clock+3.4
 	locked=false
 func dist(a: Vector2i,b: Vector2i)->int:

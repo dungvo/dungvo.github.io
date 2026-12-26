@@ -2,7 +2,7 @@
 
 [PR #175](https://github.com/dungvo/dungvo.github.io/pull/175) · `work/aos-sprint/map01-return-2612`
 
-**Làm tiếp** — Đọc review.md. Thử chuyển nghề và tải lại qua trình duyệt, kiểm tra menu nhiều lệnh trên màn hình nhỏ và lời thoại cứu muộn khi chỉ còn một người.
+**Làm tiếp** — Sửa field_panel, coastal, harbor_ui. Dùng save fixture từ Godot để thử chuyển nghề rồi lưu, tải qua Chrome cảm ứng.
 
 **Mã gameplay đã ghi nhận** — `ec31e159831df4de116bbabe499bf469736fe085`. Kiểm tra lại HEAD và CI trước khi sửa.
 
@@ -13,6 +13,8 @@
 [Đặc tả](001-ben-suong/spec.md) · [Kế hoạch](001-ben-suong/plan.md) · [Việc cần làm](001-ben-suong/tasks.md) · [Lịch sử](../HANDOFF.md)
 
 ## Nhật ký phiên
+
+- T004 · Giữ menu dọc và chia trang khi có trên 5 lệnh. Dùng tên người còn sống cho chỉ dẫn và lời thoại. · Sửa field_panel, coastal, harbor_ui. Dùng save fixture từ Godot để thử chuyển nghề rồi lưu, tải qua Chrome cảm ứng. · Đạt khi Không đè HUD, chạm tới từng lệnh, lời thoại khớp người sống, tải lại giữ nghề và không hoàn Ấn.
 
 - T004 · doing · [CI 51912815789](https://github.com/dungvo/dungvo.github.io/actions/runs/51912815789) · 27 bộ Godot, Chrome desktop và touch đạt. Rian nhận Ấn lượt 5, Aren chuyển nghề lượt 6. Thủ thắng lượt 8, cứu thắng lượt 10. Xem runtime/map01-seal. · Safari thật và duyệt M1 còn mở. Chưa kiểm tra được lịch sử Git cục bộ cho production.py. Chưa merge hoặc deploy. · Tiếp T004 — Đọc review.md. Thử chuyển nghề và tải lại qua trình duyệt, kiểm tra menu nhiều lệnh trên màn hình nhỏ và lời thoại cứu muộn khi chỉ còn một người.
 

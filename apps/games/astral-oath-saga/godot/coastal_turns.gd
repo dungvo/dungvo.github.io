@@ -103,6 +103,12 @@ func forecast(id: String, target_id: String, skill_id: String = "") -> Dictionar
 	if victim.get("side")==GUEST and _units.get(id,{}).get("side")!=ENEMY: return {}
 	return super.forecast(id,target_id,skill_id)
 
+func living_runners() -> Array:
+	var alive:=[]
+	for key in RUNNERS:
+		if _units.get(key,{}).get("hp",0)>0: alive.append(key)
+	return alive
+
 func can_rescue(id: String) -> bool:
 	if branch!="rescue" or rescued or phase!=PLAYER or not _can_act(id): return false
 	for key in RUNNERS:

@@ -224,6 +224,9 @@ def play(browser, url, prefix=""):
         c=color_at(returned,188,216)
         assert c[0]>180 and c[0]>c[2]+50, f"{name}: input locked after combat"
         print(name,"threat, skill forecast, battle HP, skip and control PASS",flush=True)
+        if mobile and not prefix:
+            from web_seal import play_seal
+            play_seal(page,url,tap,shot,same_pixels,xy)
         assert not errors, errors
         print(name,"PASS",flush=True)
         ctx.close()
