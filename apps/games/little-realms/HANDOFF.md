@@ -1,10 +1,11 @@
-# Little Realms • 003 • 26/12/2026
-[PR #176](https://github.com/dungvo/dungvo.github.io/pull/176) · little-realms/001-lotus-frontier → main. Base 4662d9d5f1a7fa97be4a940331be6b542dba2b4b. Gameplay a99d056f773c3ebc87b6600e75c3a2bcf65e51fc. Kiểm tra lại HEAD, PR và CI. Chưa xác nhận phát hành.
+# Little Realms • 004 • 26/12/2026
+[PR #176](https://github.com/dungvo/dungvo.github.io/pull/176) · little-realms/001-lotus-frontier → main. Base 25c9446df8b2787fccdee799e3e6f9fef7ea1c5f. Gameplay 8e021917efefc4a2d055a58b41f064ec1daa6543. Kiểm tra HEAD, CI và trạng thái PR trước phiên mới. Chưa xác nhận triển khai.
 
-## Phiên tiếp theo
-Chạy node specs/session.cjs. T04 của 001–003 vẫn mở. Kiểm tra Safari iPhone 13 mini, bố cục ngang và dọc, nút tầm nhìn V, kéo cần ngắt dẫn đường, cuộn danh sách trại, nạp lại. Đo FPS, thời gian dựng ô đầu và bộ nhớ WebGL qua nhiều vùng. Kiểm tra cây gần che camera, độ trễ khi tới ô mới, va chạm và đổi cỡ khi xa trung tâm. Mô hình trang trí có thể đi xuyên. Đường chân trời là phông nền. Tránh hứa vô hạn về độ chính xác tọa độ. Giữ khóa lưu và bit trước đây. Chỉ merge khi được phép.
+## Quyết định và phạm vi
+Godot 4.8, GDScript, Mobile là hướng chính theo tiêu chí miễn phí và khả năng đưa lên điện thoại. Mở godot/project.godot và F5. Bản đầu có đồng cỏ liên tục, nhân vật khớp, camera bốn khoảng cách và hai độ cao, xoay, cần cảm ứng, đi bộ tự động qua trạm, nhảy, một trại, đồng hồ và lưu cục bộ. Địa hình tính cao độ, vật trang trí chưa có đủ va chạm. Không nhầm với đầy đủ các tuyến web. Hai bản dùng khóa lưu riêng.
+Web vẫn có bốn vùng cốt truyện và đồng cỏ 003, nay thêm cùng nhân vật và camera. Dữ liệu web cũ đọc được. Bản thử độc lập mở trên đồi và dùng khóa riêng. 17 mesh được chuyển thành MeshLibrary gốc.
 
-## Bằng chứng
-- node tests/horizon.cjs chạy từ Đồi ngắm cảnh theo 4 hướng x 5 trạm. Vẫn đang di chuyển sau mỗi lượt. Tối đa 49 ô động, so sánh lại hình học ô cũ sau khi ra xa, mở lại 3 trại và đổi tầm nhìn. Bản chạy thử riêng bắt đầu ở đồi với kính, đã thử tự đi hướng đông. Repo bắt đầu ở làng.
-- node tests/meadow.cjs kiểm tra 10 điểm, thời gian, lưu, đổi cỡ. node tests/explore.cjs kiểm tra 6 đảo và Lam. Dùng DOM giả lập và bộ dựng CPU. Đã xem các khung 812×375, chưa kiểm tra WebGL hoặc thiết bị.
-- Lối vào qua bản đồ vườn hoặc hồ → Đại đồng cỏ → Hành trình. Tạo địa hình theo tọa độ, 8 kiểu cảnh, mưa theo ngày, hoa thay đổi kích thước, xóm kiến thêm nhà đến 7. Chưa có mô phỏng xã hội hay sinh thái đầy đủ. Ý tưởng 004 là các tuyến dọc thân cây, hang kiến hoặc rễ sen, chưa triển khai.
+## Bằng chứng và bước tiếp
+- Godot 4.8 --headless chạy từ bản ZIP giải nén, không lỗi. Bài --test mô phỏng thao tác cảm ứng, 3 trạm, 4 camera, tối đa 49 ô, nhảy, lưu, trại, thời gian. Mở project bình thường ở chế độ headless thêm 4 khung. Không có kết quả render Godot trên thiết bị. Chưa có bộ xuất, APK, IPA hoặc TestFlight.
+- Web đã chạy node tests/camera.cjs, tests/horizon.cjs, tests/meadow.cjs, tests/explore.cjs với DOM giả lập và CPU. Nhân vật cao lần lượt 111, 67, 31, 20 px tại 812×375 khi thử camera. Không suy rộng sang FPS hay Godot.
+- Ưu tiên T04 trên máy có màn hình và điện thoại. Kiểm tra vật liệu, tầm nhìn xuyên cây, camera khi chạy dốc, ngân sách bộ nhớ và nút ở vùng khuyết. Đối chiếu trên iPhone 13 mini, Android và Safari. Bước 005 đề xuất chuyển 10 điểm khám phá có tên và đường về từ web vào Godot, sau đó các tuyến khác. Chưa triển khai. Không đưa khóa ký lên Git.
