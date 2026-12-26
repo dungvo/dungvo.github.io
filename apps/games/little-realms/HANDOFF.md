@@ -1,3 +1,7 @@
+# 007 • GitHub Pages
+PR #176 • little-realms/001-lotus-frontier. Source 1b08115c23e8578baeee04557d0493b62663aa4a. Chủ dự án yêu cầu phát hành trên Pages.
+Bản Godot tại play/, bản nhẹ tại thư mục cha. Xem play/README.md trước khi thay bộ chạy. Đã kiểm tra gói PCK trên Godot 4.8 headless, 10 điểm, đồng hồ, camera, cảm ứng mô phỏng, trại, lưu cũ. Chưa xác nhận WebGL trên thiết bị thật. Phiên sau kiểm tra Pages, Safari và lưu sau tải lại. Giữ T04 của 006.
+
 # Little Realms • 006 • 26/12/2026
 [PR #176](https://github.com/dungvo/dungvo.github.io/pull/176) · little-realms/001-lotus-frontier → main. Base c50b9e5c77fae9ffd8d3a045205f54bf0a39416f. Gameplay 12133aecda74ec35629ee31451f9a81ad0c40521. Kiểm tra HEAD, PR và CI khi bắt đầu.
 

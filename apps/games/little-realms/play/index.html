@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#102e2c">
+<title>Little Realms · Ba mảnh nắng</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102e2c;color:#fff7db;font:16px/1.45 system-ui;text-align:center}canvas,main{position:fixed;inset:0;width:100%;height:100%;outline:0}canvas{touch-action:none}main{display:grid;place-content:center;padding:22px;background:radial-gradient(ellipse at 70% 115%,#8f984b,transparent 53%),radial-gradient(ellipse at 10% 0%,#337669,transparent 65%),#102e2c;overflow:auto}main[hidden]{display:none}section{max-width:36rem}small{letter-spacing:.24em;color:#ffe182;font-weight:700}h1{font:normal clamp(32px,7vw,66px) Georgia,serif;margin:.15em 0}progress{accent-color:#ffda72;width:min(100%,310px);height:10px}[hidden]{display:none}a{color:inherit;padding:10px;display:inline-block}p{margin:12px 0}#hint{font-size:14px;color:#e4f2d4}aside{display:none}@media(orientation:portrait){aside{display:block;position:fixed;bottom:12px;left:10%;width:80%;padding:6px;background:#102e2ce0;border-radius:12px;pointer-events:none}}
+</style>
+<canvas id="canvas" tabindex="0" aria-label="Little Realms"></canvas>
+<main><section><small>LITTLE REALMS &nbsp; / &nbsp; 006</small>
+<h1>Ba mảnh nắng</h1>
+<p id="hint">Kéo bên trái để đi, vuốt bên phải để nhìn quanh.<br>Chọn Lớn lên để tìm ba vòng sáng trong sân.</p>
+<progress max="100"></progress>
+<p id="state" role="status">Đang mở Godot Web…</p>
+<a href="../">Chơi bản nhẹ</a> <a href="./" hidden id="retry">Thử lại</a>
+<br><a style="font-size:12px" href="https://godotengine.org/license/">Godot Engine · MIT</a></section></main>
+<aside>Xoay ngang điện thoại để thấy đủ các nút</aside>
+<script src="../../astral-oath-saga/releases/lab-03/index.js"></script>
+<script>
+const panel=document.querySelector('main'),statusText=document.querySelector('#state'),bar=document.querySelector('progress'),screenGame=document.querySelector('canvas');
+const base='../../astral-oath-saga/releases/lab-03/index';
+let ready=false;
+function fail(message){
+ panel.hidden=false;statusText.textContent=message;bar.hidden=true;document.querySelector('#retry').hidden=false;
+}
+async function boot(){
+ if(!window.Engine||!window.DecompressionStream||Engine.getMissingFeatures({threads:false}).length){
+  fail('Không mở được Godot Web. Hãy thử Safari hoặc Chrome mới, hoặc chọn bản nhẹ.');return;
+ }
+ const engine=new Engine({canvas:screenGame,executable:'little-realms',canvasResizePolicy:2, persistentPaths:['/userfs'],args:['--main-pack','lens.pck'],
+ onPrint(...args){
+  console.log(...args);
+  if(args.join(' ').includes('LITTLE_REALMS_READY')){ready=true;panel.hidden=true;screenGame.focus()}
+ },onExit(){fail('Game đã đóng. Chọn Thử lại để mở lại.')},
+ onProgress(done,total){if(total>0){bar.value=Math.floor(done*100/total);statusText.textContent=bar.value>=100?'Đang dựng đồng cỏ…':'Đang tải Godot · '+bar.value+'%'}}});
+ async function data(){
+  const r=await fetch('lens006.bin');
+  if(!r.ok)throw Error('Game data '+r.status);
+  const pack=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  if(new DataView(pack).getUint32(0)!==0x47445043)throw Error('Pack');
+  await engine.preloadFile(pack,'lens.pck');
+ }
+ await Promise.all([engine.init(base),data()]);
+ await engine.start();
+ if(!ready)setTimeout(()=>{if(!ready)fail('Không dựng được cảnh. Hãy chọn bản nhẹ hoặc thử lại.')},12000);
+}
+boot().catch(e=>{console.error(e);fail('Tải game chưa thành công. Hãy thử lại hoặc chơi bản nhẹ.')});
+</script></html>
