@@ -1,3 +1,8 @@
+# 008 • Vòng quanh thế giới • 26/12/2026
+Nhánh little-realms/008-orbit. Base 7c97bd8e13436777bffbfda3fd05585b46234f48. Gameplay 0239e4a83859556bb5a9a6b01069b3e86afae724.
+Áp dụng cho index.html ở trang chính Little Realms. Bản Godot trong play/ vẫn là 006. Từ Bản đồ chọn Vòng quanh thế giới. Tự đi theo một trục ở đường 270, chu vi 21600, 12 chặng. Kéo cần để ngắt, mở lại để tiếp tục hoặc về nơi trước chuyến đi. Thế giới nối hai cặp cạnh, không phải mô phỏng địa cầu. Mỗi vùng có địa hình riêng, trung tâm giữ các nhiệm vụ cũ.
+Đã chạy node tests/orbit.cjs, horizon.cjs, meadow.cjs, explore.cjs và camera.cjs. Mô phỏng 20 lần qua rìa, khớp độ cao, 4 hướng tự đi, một vòng bằng phím, lưu và tiếp tục. Chưa đo hiệu năng trên điện thoại thật. Phiên sau kiểm tra Pages, vuốt camera và mức dùng bộ nhớ trên iOS, xem xét chuyển cơ chế sang Godot. Tài liệu cũ bên dưới.
+
 # 007 • GitHub Pages
 PR #176 • little-realms/001-lotus-frontier. Source 1b08115c23e8578baeee04557d0493b62663aa4a. Chủ dự án yêu cầu phát hành trên Pages.
 Bản Godot tại play/, bản nhẹ tại thư mục cha. Xem play/README.md trước khi thay bộ chạy. Đã kiểm tra gói PCK trên Godot 4.8 headless, 10 điểm, đồng hồ, camera, cảm ứng mô phỏng, trại, lưu cũ. Chưa xác nhận WebGL trên thiết bị thật. Phiên sau kiểm tra Pages, Safari và lưu sau tải lại. Giữ T04 của 006.
