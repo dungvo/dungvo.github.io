@@ -1,3 +1,5 @@
+> **Tiếp tục phiên** · Đọc [SPEC-HANDOFF.md](SPEC-HANDOFF.md) và tra HEAD của PR đang mở trước. Các mục dưới đây là lịch sử theo thời điểm.
+
 # Handoff — 2026-12-12
 Base HEAD 836ed3f9cb4a74f7488159d744e2d57cccf3b860; commit hiện tại xác định bằng git log của file này (không tự ghi SHA chưa biết). Không có PR Astral Oath Saga khi kiểm tra; CI Pages của base xanh, không phải Godot test.
 Đã thêm WORLD-BIBLE.md (PROPOSED), mission_gate.gd và test 32 tổ hợp. Gate ưu tiên fail khi mất đơn vị bắt buộc hoặc team wipe, sau đó boss, sau đó alternate, rồi deadline; ưu tiên này là đề xuất cần hiển thị trong UI. Gate chưa nối vào gameplay; alternate_completed phải do objective tracker thực tế cung cấp, không phải lựa chọn tự do. Không có Godot executable trong môi trường; test GDScript chưa chạy.
@@ -133,3 +135,7 @@ Camera follows a drag directly. Automatic focus still eases. Footfalls track dis
 Compare software-rendered browser animation frame intervals in ms from runs 51878482648 and 51881061790. Median / p95 for 812×375 touch improved from 116.7 / 183.3 to 83.3 / 116.7. Desktop 960×540 worsened from 33.4 / 66.6 to 66.7 / 133.3. Different hosted runners, not a controlled hardware comparison. Touch buffer is 1218×563 at DPR 3. Local 4.8 drag and menu measurements in runtime/map01-motion. Copy bench.gd to a scratch copy of godot and run godot --headless --fixed-fps 60 --script res://bench.gd there. Both branches of test_coastal_playthrough passed. No local git history for production.py --check.
 
 Keep M1 doing. Next compare both builds on the same desktop GPU, check text and rotation on physical iPhone, and review before publishing.
+
+## 26/12/2026 · Spec Kit và bàn giao phiên
+
+[Trạng thái hiện hành](specs/CURRENT.md) · [Quy trình](specs/README.md). Game giữ nguyên bản ef86209b. Việc kế tiếp T003, so sánh hiệu năng desktop cùng môi trường. Đã thử quy trình trên dữ liệu tạm bằng python3 specs/test_session.py và kiểm tra bằng python3 specs/session.py check. Đây là thay đổi công cụ, không tính nghiệm thu gameplay.
