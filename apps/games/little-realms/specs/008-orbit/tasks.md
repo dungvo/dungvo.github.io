@@ -1,0 +1,4 @@
+- [x] T01 Địa hình và di chuyển
+- [x] T02 Hành trình và lưu
+- [x] T03 Kiểm thử
+- [ ] T04 Thiết bị thật

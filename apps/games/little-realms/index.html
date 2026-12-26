@@ -2091,8 +2091,9 @@ const engineer={x:0,z:9,name:'Lam'};
 const core={x:0,z:-25,name:'Hải đăng'};
 function landBox(x,y,z,a,h,b,col,angle=0){box(world,[x,y,z],[a,h,b],material(col),angle)}
 function solid(x,z,a,b,h,low=-2){land.blocks.push({x,z,a,b,h,low})}
+function postBlock(x,z,r,h,low=-2){land.blocks.push({x,z,a:r,b:r,r,h,low})}
 function solidAt(x,z,y,margin=0){
- return land.blocks.find(b=>y<b.h&&y>b.low&&abs(b.x-x)<b.a+margin&&abs(b.z-z)<b.b+margin)
+ return land.blocks.find(b=>y<b.h&&y>b.low&&abs(b.x-x)<b.a+margin&&abs(b.z-z)<b.b+margin&&(!b.r||hypot(b.x-x,b.z-z)<b.r+margin))
 }
 function rim(x,z){return max(abs(x)*1.10,abs(z))}
 // One shared timeline, expressed as seconds elapsed in the human garden.
@@ -2143,10 +2144,10 @@ function noiseAt(i,j,n=0){
 const sector=x=>Math.round((x-30)/180);
 const outer=(i,j)=>max(abs(i),abs(j))>=2;
 function site(i,j){
- const k=floor(noiseAt(i,j)*zones.length);
+ const ii=wrap(i,120),jj=wrap(j,120),k=floor(noiseAt(ii,jj,realm+21)*zones.length);
  const suffix=['Mây','Ngọc','Gió','Sương','Nắng','Bạc','Mật','Lam','Mơ','Trăng','Sao','Thơm'];
- return {i,j,k,key:i+','+j,x:i*180+16+floor(noiseAt(i,j,1)*28),z:j*180+16+floor(noiseAt(i,j,2)*28),
- name:zones[k][0]+' '+suffix[floor(noiseAt(i,j,3)*suffix.length)]}
+ return {i,j,k,key:ii+','+jj,x:i*180+16+floor(noiseAt(ii,jj,1)*28),z:j*180+16+floor(noiseAt(ii,jj,2)*28),
+ name:zones[k][0]+' '+suffix[floor(noiseAt(ii,jj,3)*suffix.length)]}
 }
 function here(){return site(sector(p.x),sector(p.z))}
 function areaName(){
@@ -2161,9 +2162,84 @@ function roadNet(i,j){
  }
  return list
 }
+// A square torus. Keep mesh positions in the current chart and wrap only seeds
+// and samples. Both sides of the meridian therefore draw the same hills.
+const LAP=21600, HALF=LAP/2, CIRCUIT=270;
+const wrap=(v,n=LAP)=>v-n*floor(v/n+.5);
+function beyond(x,z){return max(abs(x)-112,abs(z)-(realm===0?144:112))}
 function soil(x,z){
+ const gap=beyond(x,z);
+ if(realm!==4&&gap<42){
+  const u=clamp(x,-112,112),v=clamp(z,realm? -112:-144,realm?112:144);
+  const shoreY=realm?highland(u,v)-(realm===2?.71:0):base(u,v);
+  return lerp(shoreY,rawSoil(x,z),ease(0,42,gap))
+ }
+ x=wrap(x);z=wrap(z);
+ const a=ease(HALF-240,HALF,abs(x))*.5,b=ease(HALF-240,HALF,abs(z))*.5;
+ const other=x-Math.sign(x)*LAP;
+ const line=v=>a?lerp(rawSoil(x,v),rawSoil(other,v),a):rawSoil(x,v);
+ return b?lerp(line(z),line(z-Math.sign(z)*LAP),b):line(z)
+}
+function foldPosition(){
+ const dx=wrap(p.x)-p.x,dz=wrap(p.z)-p.z;
+ if(!dx&&!dz)return;
+ p.x+=dx;p.z+=dz;
+ if(destination?.key){
+  destination.x+=dx;destination.z+=dz;
+  if(pilot)pilot.path=walkTo(destination)
+ }else if(pilot)pilot.path=walkTo(pilot.pt);
+ toast('Qua kinh tuyến xa · Đường vẫn nối về nhà',2.5)
+}
+function waystone(x,z,n,side){
+ const y=soil(x,z);
+ for(const s of [-1,1]){
+  const u=x+(side?4*s:0),v=z+(side?0:4*s),h=soil(u,v);
+  rod([u,h-.6,v],[u,y+6,v],.56,.28,'85532f',8);
+  ball([u,y+6,v],[.64,.78,.64],paint(n?'ffc857':'71ffdd',7),10,6)
+ }
+ const point=t=>[x+(side?4*cos(t):0),y+6+3*sin(t),z+(side?0:4*cos(t))];
+ for(let k=0;k<16;k++)rod(point(k*TAU/32),point((k+1)*TAU/32),.18,.18,'ffc162',6)
+}
+function roundMenu(show){
+ const trip=story.orbit;
+ show('Vòng quanh thế giới',((story.laps||0)?'Đã hoàn thành '+story.laps+' vòng. ':'')+'Từ cổng ngọc, đi qua 12 chặng rồi trở lại đúng cổng. Khoảng 45 phút tự đi. Kéo cần để khám phá, mở lại mục này để tiếp tục.');
+ if(trip){
+  if(trip.done<LAP)option('Tiếp tục · '+(100*trip.done/LAP).toFixed(1)+'%',()=>beginTrip(trip),true);
+  option('Về nơi trước chuyến đi',()=>{back();place(trip.realm,trip.home);story.orbit=null;saveNow()})
+ }
+ for(let i=0;i<4;i++)option((trip?'Đi lại từ đầu · ':'Khởi hành · ')+headings[i][0],()=>{
+  beginTrip({realm,home:trip?.realm===realm?trip.home:remember(),dir:i,done:0})
+ })
+ option('Về trung tâm khu này',()=>{back();refocus()})
+}
+let cruising=false;
+function tripPoint(o){
+ const [,dx,dz]=headings[o.dir];
+ return {x:dx?wrap(dx*o.done):CIRCUIT,z:dz?wrap(dz*o.done):CIRCUIT,yaw:o.dir*TAU/4}
+}
+function beginTrip(o){
+ back();place(o.realm,tripPoint(o));story.orbit=o;cruising=true;
+ toast('Cổng ngọc · '+headings[o.dir][0]+' · Kéo cần để dừng');saveNow()
+}
+function tripStep(dt){
+ const o=story.orbit,prior=floor(o.done/1800);
+ o.done=min(LAP,o.done+8*dt);
+ const pos=tripPoint(o);
+ p.x=pos.x;p.z=pos.z;p.face=pos.yaw;
+ if(o.done===LAP){
+  cruising=false;story.laps=(story.laps||0)+1;
+  toast('Đã về cổng ngọc · Trọn một vòng thế giới!',6);note(880);saveNow()
+ }else if(floor(o.done/1800)>prior){
+  toast('Cổng '+floor(o.done/1800)+' / 12 · '+areaName());note(590);saveNow()
+ }
+}
+
+function rawSoil(x,z){
  const d=ease(145,265,max(abs(x),abs(z)));
- return 4+32*Math.exp(-((x/60)**2+((z-214)/43)**2))+1.55*sin(x*.046)*cos(z*.053)+1.3*cos(.032*x+.045*z)+.51*sin(.132*z+.073*x)+d*(7+6*sin(.015*x+.016*z)*cos(z*.027)+4*cos(.023*x-.019*z))
+ const belt=ease(350,600,max(abs(x),abs(z)));
+ const ridge=sin(.0032*x+.0021*z+realm)*cos(.004*z-.0014*x);
+ const mountains=belt*ease(.16,.96,ridge)*(26+9*cos(x*.028+z*.019)+6*sin(.037*z));
+ return 4+mountains+32*Math.exp(-((x/60)**2+((z-214)/43)**2))+1.55*sin(x*.046)*cos(z*.053)+1.3*cos(.032*x+.045*z)+.51*sin(.132*z+.073*x)+d*(7+6*sin(.015*x+.016*z)*cos(z*.027)+4*cos(.023*x-.019*z))
 }
 function roadGap(paths,x,z){
  let best=1e6;
@@ -2210,28 +2286,33 @@ function village(a){
  if(k===5)ball([x,soil(x,z)-.28,z-11],[10,.62,7],'4ca7b2',22,6)
 }
 function tile(i,j){
- const old=rng;rng=floor(noiseAt(i,j,7)*4294967295);
+ const old=rng;rng=floor(noiseAt(wrap(i,360),wrap(j,360),7)*4294967295);
  const x=i*60,z=j*60,q=site(sector(x+30),sector(z+30)),wild=outer(q.i,q.j);
  const paths=roadNet(q.i,q.j),tone=wild?zones[q.k][1]:'779546';
  const parts=[],sprigs=[],rows=[];
+ parts.sprigs=sprigs;
+ const clip=realm!==4&&abs(x+30)<150&&abs(z+30)<180;
+ if(clip&&beyond(x+30,z+30)<=-30){rng=old;return parts}
+ const steps=clip?30:24;
  // Share edge colours and terrain normals between adjacent triangles.
  const earth=rgb('c89961'),grass=rgb(tone);
- for(let i=0;i<=24;i++){
+ for(let i=0;i<=steps;i++){
   const row=[]; rows.push(row);
-  for(let j=0;j<=24;j++){
-   const a=x+i*2.5,b=z+j*2.5, gap=roadGap(paths,a,b);
+  for(let j=0;j<=steps;j++){
+   const a=x+i*60/steps,b=z+j*60/steps, gap=min(abs(a-CIRCUIT),abs(b-CIRCUIT),roadGap(paths,a,b));
    const n=norm([soil(a-.5,b)-soil(a+.5,b),1,soil(a,b-.5)-soil(a,b+.5)]);
    const f=ease(1.1,5.4,gap+.56*sin(a*.48+b*.18));
    const shade=.99+.045*sin(a*.22)*cos(b*.18);
    const col=earth.map((v,k)=>lerp(v,grass[k],f)*shade);
    row.push([[a,soil(a,b)-.04,b],n,[a,b],[...col,30]]);
-   if(i&&j)world.panel(rows[i-1][j-1],rows[i-1][j],row[j],row[j-1],null)
+   if(i&&j&&(!clip||beyond(a-1,b-1)>0))world.panel(rows[i-1][j-1],rows[i-1][j],row[j],row[j-1],null)
   }
  }
  parts.push([world.finish(),x+30,z+30,50,213,null,'ground']);
  for(let n=0;n<195;n++){
   const u=x+rand()*60,v=z+rand()*60,h=soil(u,v);
-  const clearance=roadGap(paths,u,v);
+  if(realm!==4&&beyond(u,v)<1)continue;
+  const clearance=min(abs(u-CIRCUIT),abs(v-CIRCUIT),roadGap(paths,u,v));
   if(clearance<4||hypot(u-q.x,v-q.z)<15||stops.some(s=>hypot(s.x-u,s.z-v)<15)){
    if(clearance>1.6){
     for(let f=0;f<4;f++)blade(world,[u,h-.08,v],n+f*1.64,.32,.05,.19+.13*sin(f+n),'aec354',.07,false,3)
@@ -2244,6 +2325,8 @@ function tile(i,j){
   else for(let k=0;k<3;k++)blade(world,[u,h-.17,v],n+k*2,.56*l,.094*l,l*rr(.6,1.2),pick(['699140','b5b845','729d3d',tone]),.19*l,false,tall?3:2);
   if(n%9===0)ball([u,h+.12,v],[.67,.43,.53],'a58759',5,3)
  }
+ if(j===4&&i%30===0)waystone(x,CIRCUIT,i,false);
+ if(i===4&&j%30===0)waystone(CIRCUIT,z,j,true);
  parts.push([world.finish(),x+30,z+30,49,112,null,'wild']);
  if(wild&&floor(q.x/60)===i&&floor(q.z/60)===j){
   village(q);parts.push([world.finish(),q.x,q.z,55,190,null,'grove'])
@@ -2251,22 +2334,24 @@ function tile(i,j){
  parts.sprigs=sprigs;rng=old;return parts
 }
 function streamMeadow(){
+ if(!land.tiles){land.fixed=chunks.length;land.tiles=new Map();land.pending=[]}
+ const radius=realm===4?3:2;
  const i=floor(p.x/60),j=floor(p.z/60),map=land.tiles;
  if(i===land.col&&j===land.row&&!land.pending.length)return;
  if(i!==land.col||j!==land.row){
   land.col=i;land.row=j;land.pending=[];
-  for(const [key,t] of map)if(abs(t.i-i)>3||abs(t.j-j)>3){
+  for(const [key,t] of map)if(abs(t.i-i)>radius||abs(t.j-j)>radius){
    for(const [m] of t.parts)gpu?.discard(m);
    map.delete(key)
   }
-  for(let u=i-3;u<=i+3;u++)for(let v=j-3;v<=j+3;v++){
+  for(let u=i-radius;u<=i+radius;u++)for(let v=j-radius;v<=j+radius;v++){
    const key=u+','+v;
    if(!map.has(key))land.pending.push({i:u,j:v,key,r:hypot(u*60+30-p.x,v*60+30-p.z)})
   }
   land.pending.sort((a,b)=>b.r-a.r)
  }
  let budget=2;
- while(land.pending.length&&(budget-->0||land.pending.at(-1).r<130)){
+ while(land.pending.length&&(budget-->0||land.pending.at(-1).r<(realm===4?130:88))){
   const t=land.pending.pop();t.parts=tile(t.i,t.j);map.set(t.key,t)
  }
  chunks.length=land.fixed;
@@ -2393,14 +2478,16 @@ function panorama(){
   if(away<22&&f<cam.zoom+3&&abs(dx*cy+dz*sy)<7)continue;
   draw(grassFan,x,h,z,n,l*ease(3,10,away))
  }
+ if(realm!==4&&beyond(p.x,p.z)<12)return;
  draw(skyline,p.x,0,p.z);
- const i=floor(p.x/112),j=floor(p.z/112);
+ const i=floor(p.x/108),j=floor(p.z/108);
  for(let u=i-3;u<=i+3;u++)for(let v=j-3;v<=j+3;v++){
-  let x=u*112+43+noiseAt(u,v,17)*37,z=v*112+40+noiseAt(u,v,19)*40;
+  const a=wrap(u,200),b=wrap(v,200);
+  let x=u*108+43+noiseAt(a,b,17)*37,z=v*108+40+noiseAt(a,b,19)*40;
   let d=hypot(x-p.x,z-p.z);
   if(d>310||d<15)continue;
-  const size=(.75+.65*noiseAt(u,v,8))*ease(15,33,d)*(1-ease(240,310,d));
-  draw(noiseAt(u,v,10)>.45?highFlower:canopy,x,soil(x,z),z,u+v,size)
+  const size=(.75+.65*noiseAt(a,b,8))*ease(15,33,d)*(1-ease(240,310,d));
+  draw(noiseAt(a,b,10)>.45?highFlower:canopy,x,soil(x,z),z,a+b,size)
  }
 }
 
@@ -2418,7 +2505,7 @@ function fieldWorld(){
    rod([x,y-1,z],[x,y+2,z],7,7,'3e8ca1',32);
    hoop(world,x,y+2,z,6.7,.38,'82e9df',false,32);
    for(let i=0;i<36;i++)rod(ring(x,y-.6,z,7,i*TAU/36),ring(x,y+1.9,z,7,i*TAU/36),.19,.16,'57b7b8',4);
-   solid(x,z,6.3,6.3,y+2)
+   postBlock(x,z,6.9,y+2,y-1)
   }else{
    rod([x,y-.65,z],[x,y+.67,z],5,5,'d65b38',32);
    hoop(world,x,y+.67,z,4.5,.31,'ff9b69',false,32);
@@ -2437,7 +2524,7 @@ function fieldWorld(){
    const big=bit===512;
    for(const s of [-1,1]){
     let u=x+s*6,h=stem(u,b,big?42:16,big?4:2.3,'825034');
-    solid(u,b,big?3.6:2,3,h);
+    postBlock(u,b,big?3.6:2,h);
     for(let k=0;k<7;k++){
      let t=k*2.4;
      strand(world,[u,y+5,b],[u+7*cos(t),y,b+7*sin(t)],[u+12*cos(t),y-2,b+12*sin(t)],.63,paint('865233'));
@@ -2464,7 +2551,7 @@ function fieldWorld(){
   }else if(bit===8||bit===256){
    for(let i=-3;i<=3;i++){
     let u=x+i*5,v=b-abs(i%2)*7,h=stem(u,v,rr(4,9),1.65,'edd29f');
-    solid(u,v,1.45,1.45,h);
+    postBlock(u,v,1.45,h);
     if(bit===8){
      ball([u,h,v],[4.8,2.9,4.8],i%2?'cb4929':'f4994a',14,7);
      for(let k=0;k<11;k++)ball(ring(u,h+1.86,v,3.45,k*TAU/11),[.54,.39,.54],'fff2d4')
@@ -2567,13 +2654,13 @@ function checkField(){
  }
 }
 
-function highland(x,z){return 1.4*ease(58,90,rim(x,z))*(1.2+sin(x*.54)+cos(z*.3))+ease(76,96,rim(x,z))*12}
+function highland(x,z){return ease(64,108,rim(x,z))*(5+1.8*sin(x*.09)+1.5*cos(z*.11))}
 function pavilionY(x,z){
  let d=hypot(x,z+17.8);
  return d<3.41?.075:d<3.92?.335:d<4.12?.118:0
 }
 function pave(x,z){
- if(realm===4)return soil(x,z);
+ if(realm===4||beyond(x,z)>0)return soil(x,z);
  if(realm===1)return pavilionY(x,z)+highland(x,z);
  if(realm===2){
    let y=-.58;
@@ -2585,17 +2672,21 @@ function pave(x,z){
     let a=x-b.x,c=z-b.z,t=(a*b.u+c*b.v)/b.l;
     if(t>=-.02&&t<=1.02&&abs(a*b.v-c*b.u)<b.w)y=max(y,b.y+.24*sin(t*3.142))
    }
-   return max(y,highland(x,z)-.58)
+   return max(y,highland(x,z)-.71)
  }
  if(realm===3){
   let k=hypot(x-4,z-8.6);
   if(k<1.61)return .119*min(4,1+floor((1.61-k)/.22));
-  let canal=abs(z-4)<2.5&&abs(x)>2.2&&abs(abs(x)-14)>1.85;
+  let canal=abs(x)<104&&abs(z-4)<2.5&&abs(x)>2.2&&abs(abs(x)-14)>1.85;
   return highland(x,z)+(canal?-.52:0)
  }
  return base(x,z)
 }
 function newWorld(next){
+ if(next!==realm&&land.tiles){
+  for(const t of land.tiles.values())for(const [m] of t.parts)gpu?.discard(m);
+  land.tiles.clear();land.pending=[];land.row=land.col=null;chunks.length=land.fixed
+ }
  destination=null;realm=next;
  land=regions[realm];
  const fresh=!land;
@@ -2623,8 +2714,8 @@ function swirl(){
 }
 function terrain(tag,c){
  for(let x=-112;x<112;x+=16)for(let z=-112;z<112;z+=16){
-  let n=max(abs(x),abs(z))>54?10:2;
-  const e=(a,b)=>[a,highland(a,b)+(realm===2?-.71:realm===3?-.77:0),b];
+  let n=max(abs(x+8),abs(z+8))>54?8:2;
+  const e=(a,b)=>[a,highland(a,b)+(realm===2?-.71:realm===3&&max(abs(a),abs(b))<60?-.77:0),b];
   for(let i=0;i<n;i++)for(let j=0;j<n;j++){
    let l=16/n,a=x+i*l,b=z+j*l;
    world.quad(e(a,b),e(a,b+l),e(a+l,b+l),e(a+l,b),paint(c,tag),[0,1,0])
@@ -2958,7 +3049,7 @@ function waterGarden(){
  for(let y of [1.12,4.39,5])hoop(world,x,y,z,4.22+y*.16,.109,'efa84d',false,40);
  hoop(world,-14,2.82,16,1.93,.42,'fff6ce',true);
  for(let j=0;j<26;j++)ball(ring(x,3.1,z,4.77,j*TAU/26),[.31,.58,.31],'2159a3');
- chunk(x,z,9,154);solid(x,z,4,4,5);
+ chunk(x,z,9,154);postBlock(x,z,4,5);
  for(let j=0;j<13;j++){
   let [x,,z]=ring(0,0,-6,2.58,TAU*j/13);
   blade(world,[x,.043,z],TAU*j/13,1.32,.52,1.46,'ffc492',-.51,true,9);
@@ -3299,7 +3390,7 @@ function unlockAudio(){if(audio||muted)return;try{audio=new(window.AudioContext|
 function note(freq=550){if(!audio||muted)return;try{let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type='sine';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*1.5,t+.14);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.1,t+.035);g.gain.exponentialRampToValueAtTime(.0001,t+.45);o.connect(g).connect(audio.destination);o.start();o.stop(t+.46)}catch(e){}}
 function distance(t){return hypot(p.x-t.x,p.z-t.z)}
 function ground(x,z,y){
- if(realm)return pave(x,z);
+ if(realm||beyond(x,z)>0)return pave(x,z);
  let h=max(base(x,z),timber(x,z));
  if(water(x,z))h=-.31;
  if(creekDist(x,z)<.1)h=max(h,creekLevel(z)-.142);
@@ -3331,10 +3422,12 @@ function dialog(type){
  $('back').textContent='Tiếp tục';
  const show=(name,s)=>{$('heading').textContent=name;$('desc').textContent=s};
  const go=()=>{back();assist()};
+ if(type==='orbit')roundMenu(show);
  if(type==='camera')cameraMenu(show);
  if(type==='travel')travelMenu(show);
  if(type==='field')fieldMenu(show);
  if(type==='map'||type==='routes'){
+  option('Vòng quanh thế giới',()=>dialog('orbit'),true);
   if(realm===0||realm===2)option('Đến đại đồng cỏ',exploreField,true);
   if(realm===4){option('Hành trình',()=>dialog('travel'),true);option('10 điểm khám phá',()=>dialog('field'),true);option('Rời đồng cỏ',leaveField)}
  }
@@ -3831,7 +3924,7 @@ function update(dt){
  if(shifting)return;
  if(riding){rideTick(dt,f,s);return}
  if(hypot(f,s)>.08)cancelPilot();
- if(pilot){f=steer(dt);s=0}
+ if(cruising)f=1;else if(pilot){f=steer(dt);s=0}
  let mag=max(1,hypot(f,s));f/=mag;s/=mag;move=min(1,hypot(f,s));stride=lerp(stride,move,1-Math.exp(-15*dt));
  p.walk+=dt*stride*(pilot||keys.shift?13:10);
  if(p.climb){
@@ -3847,15 +3940,13 @@ function update(dt){
   const turn=atan2(-dx,-dz)-p.face;
   p.face+=atan2(sin(turn),cos(turn))*(1-Math.exp(-19*dt))
  }
- p.x+=speed*dx*dt;p.z+=speed*dz*dt;
- if(realm===0){
-  if(p.x>96)p.x-=192;else if(p.x< -96)p.x+=192;
-  if(p.z>127)p.z-=254;else if(p.z< -127)p.z+=254;
- }else{
+ if(cruising)tripStep(dt);else{p.x+=speed*dx*dt;p.z+=speed*dz*dt}
+ if(realm!==0){
   if(solidAt(p.x,oz,p.y,.23))p.x=ox;
   if(solidAt(p.x,p.z,p.y,.23))p.z=oz;
-  if(realm!==4&&rim(p.x,p.z)>95){p.x=ox;p.z=oz;if(message<=0)toast('Sườn núi quá dốc · Mở bản đồ để về lại đường mòn',3)}
+
  }
+ foldPosition();
  for(let t of trees)collide(t.x,t.z,t.r+.48);
  for(let [x,z,r,y] of houses)if(p.y>=y-.7&&p.y<y+r*(realm===3?7.:3.1))collide(x,z,r+.24);
  let height=ground(p.x,p.z,p.y);
@@ -3878,7 +3969,7 @@ function update(dt){
  d.got=true;have++;note(460+have*68);toast(have===1?'Giọt sương đầu tiên · Đến gần cây để leo':'Giọt sương  '+have+' / 6',2.4);
  if(have===6&&!won){won=true;dialog('win')}saveNow()
  }
- if(!realm&&first&&p.z<5&&p.z>-2){first=false;toast('Đến sát cây cổ thụ, chọn Leo cây',3)}
+ if(!realm&&first&&abs(p.x)<30&&p.z<5&&p.z>-2){first=false;toast('Đến sát cây cổ thụ, chọn Leo cây',3)}
  if(message>0&&(message-=dt)<=0)$('notice').textContent='';
 }
 function gardenHud(){
@@ -3924,7 +4015,7 @@ function blocked(x,z){
  houses.some(h=>h[3]<.62&&hypot(x-h[0],z-h[1])<h[2]+.55)
 }
 function walkTo(goal){
- if(realm===4&&distance(goal)>650&&hypot(p.x,p.z)>310){
+ if(distance(goal)>650&&hypot(p.x,p.z)>310){
   const f=min(270,max(60,hypot(p.x,p.z)-245))/distance(goal);
   return [{x:p.x+(goal.x-p.x)*f,z:p.z+(goal.z-p.z)*f,segment:true}]
  }
@@ -3949,15 +4040,16 @@ function walkTo(goal){
    }
    for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
     let x=a.x+dx,z=a.z+dz;
-    if(!dx&&!dz||realm!==4&&(abs(x)>94||abs(z)>(realm?94:125))||blocked(x,z)||dx&&dz&&blocked(a.x+.5*dx,a.z+.5*dz))continue;
+    if(!dx&&!dz||blocked(x,z)||dx&&dz&&blocked(a.x+.5*dx,a.z+.5*dz))continue;
     let cost=a.cost+hypot(dx,dz)+(realm===2&&pave(x,z)<-.2?1.75:0);
     offer({x,z,cost,prev:a})
    }
  }
  return [goal]
 }
-function cancelPilot(){pilot=null;stuck=0;distThen=999}
+function cancelPilot(){cruising=false;pilot=null;stuck=0;distThen=999}
 function assist(){
+ if(cruising){cancelPilot();saveNow();return}
  if(paused||shifting)return;
  let g=objective();
  if(!g.pt||g.d<=g.range){cancelPilot();perform(g);return}
@@ -3996,7 +4088,7 @@ function drawTrail(){
    if(!story.bell)draw(sunseed,2,6.1,-16,0,2.3)
  }
  const g=objective();
- if(!g.pt||reveal.hidden||shifting)return;
+ if(cruising||!g.pt||reveal.hidden||shifting)return;
  let d=g.d||1,dx=(g.pt.x-p.x)/d,dz=(g.pt.z-p.z)/d;
  for(let i=0;i<9;i++){
    let t=2+i*1.82+((clock*1.13)%1)*1.82;
@@ -4028,17 +4120,42 @@ function hud(){
  txt('resizeText',realm===4&&!story.lens?'Trở về':realm===1?'Thu nhỏ':'Lớn lên');txt('airText',flying?'Hạ cánh':story.pages===15?'Cưỡi cá':'Bay');
  if(flying)txt('jumpTxt','Hạ cánh');if(riding){txt('jumpTxt','Xuống');txt('zone','Tàu trên không')}
  const unit=realm===1?' m':realm===3?' µm':' cm',num=Math.max(1,Math.round(g.d*[1.7,.85,1.7,4,1.7][realm]));
+ if(beyond(p.x,p.z)>0)txt('zone',areaName()==='Đường mòn'?'Đồi ngoại ô':areaName());
+ if(cruising){
+  const o=story.orbit;
+  g={title:'Vòng thế giới · '+headings[o.dir][0],label:'Dừng',cmd:'orbit'};go=false;
+ }
  txt('mission',g.title);
  let info=g.cmd==='book'?'Mở sổ hành trình':go?(pilot?'Dừng đi':'Chạm để đi')+' · '+num+unit:'Chạm để '+g.label.toLocaleLowerCase('vi');
+ if(cruising)info='Dừng · '+(story.orbit.done*100/LAP).toFixed(1)+'% · Cổng '+floor(story.orbit.done/1800)+'/12';
  txt('objective',info);
  let l=g.title+' · '+info;
  if(currentStep!==l){currentStep=l;$('task').setAttribute('aria-label',l)}
- $('task').classList.toggle('running',!!pilot);
+ $('task').classList.toggle('running',!!pilot||cruising);
  $('dial').style.transform='rotate('+(go?atan2(g.pt.x-p.x,p.z-g.pt.z)-cam.yaw:0)+'rad)';
  if(move>.04)$('mobileHelp').hidden=true;
 }
+function frontierMap(m,w,h,full){
+ const scale=full?1.08:2.2,q=here();
+ m.save();m.fillStyle='#335437';m.fillRect(0,0,w,h);m.translate(w/2,h/2);
+ if(!full)m.rotate(-cam.yaw);
+ m.scale(scale,scale);m.translate(-p.x,-p.z);
+ m.lineWidth=4;m.strokeStyle='#b89a64';
+ for(const [a,b] of roadNet(q.i,q.j)){
+  m.beginPath();m.moveTo(a.x,a.z);m.lineTo(b.x,b.z);m.stroke()
+ }
+ m.fillStyle='#ecd287';m.fillRect(p.x-300,CIRCUIT-2,600,4);m.fillRect(CIRCUIT-2,p.z-300,4,600);
+ for(let i=q.i-2;i<=q.i+2;i++)for(let j=q.j-2;j<=q.j+2;j++){
+  if(!outer(i,j))continue;
+  const a=site(i,j);m.beginPath();m.arc(a.x,a.z,5,0,TAU);m.fill();
+  if(full){m.font='bold 13px system-ui';m.textAlign='center';m.fillText(a.name,a.x,a.z-11)}
+ }
+ m.translate(p.x,p.z);m.rotate(cam.yaw);
+ m.beginPath();m.moveTo(0,-9);m.lineTo(6,7);m.lineTo(0,4);m.lineTo(-6,7);m.closePath();m.fillStyle='#fff';m.fill();m.restore()
+}
 function map(full=false){
  let el=$(full?'atlas':'map'),m=el.getContext('2d'),w=el.width,h=el.height;
+ if((realm!==4&&beyond(p.x,p.z)>-34)||cruising)return frontierMap(m,w,h,full);
  if(!realm)gardenMap(full);
  const k=!realm?(full?2.53:3.64):(full?(realm===4?1.26:realm===2?4.35:5.72):4.53);
  if(realm){m.fillStyle=['','#526e49','#215568','#17384c','#3d603b'][realm];m.fillRect(0,0,w,h)}
@@ -4118,7 +4235,7 @@ function glow(x,y,z,r,c,dot=false){
  if(dot){ctx.fillStyle='#ffffc4';ctx.beginPath();ctx.arc(a,b,max(.9,rad*.14),0,TAU);ctx.fill()}
 }
 function render(){
- if(realm===4)streamMeadow();
+ streamMeadow();
  resize();cy=cos(cam.yaw);sy=sin(cam.yaw);
  const mix=easingView?ease(0,.35,easingView.t):1;
  const pitch=easingView?lerp(easingView.pitch,cam.pitch,mix):cam.pitch;
@@ -4133,18 +4250,18 @@ function render(){
  for(let i=.24;i<=zoom;i+=.15){
  let sideStep=min(1,W/H)*wide*i*.06*(p.y>9?.45:1);
  let x=p.x-sy*cp*i+sideStep*cy,z=p.z+cy*cp*i+sideStep*sy,y=focus+sp*i;
- if(y<max(realm?-.37:.21,(realm?pave(x,z):base(x,z))+.27)||solidAt(x,z,y,.13)||trees.some(t=>t!==behind&&hypot(x-t.x,z-t.z)<t.r+.28||t!==cutaway&&abs(y-t.h+.16)<.23&&hypot(x-t.x,z-t.z)<t.r+3.1)||houses.some(([a,b,r,h])=>y>h&&y<h+r*3.15&&hypot(a-x,b-z)<r*(y>h+r*1.6?1.8:1.08))){zoom=max(.19,i-.18);break}
+ if(y<max(realm?-.37:.21,pave(x,z)+.27)||solidAt(x,z,y,.13)||trees.some(t=>t!==behind&&hypot(x-t.x,z-t.z)<t.r+.28||t!==cutaway&&abs(y-t.h+.16)<.23&&hypot(x-t.x,z-t.z)<t.r+3.1)||houses.some(([a,b,r,h])=>y>h&&y<h+r*3.15&&hypot(a-x,b-z)<r*(y>h+r*1.6?1.8:1.08))){zoom=max(.19,i-.18);break}
  }
  if(!p.climb)focus=p.y+1.36+zoom*.128;
  const side=min(1,W/H)*wide*zoom*.06*(p.y>9?.45:1);
  X=p.x-sy*cp*zoom+side*cy;Y=focus+sp*zoom;Z=p.z+cy*cp*zoom+side*sy;
  if(gpu)gpu.start();else{sky();if(!realm)draw(poolMesh)}
- if(realm===4)panorama();
+ panorama();
  const visible=[];
  for(let [m,x,z,r,l,owner,part] of chunks){
  if((owner===behind&&part!=='deck')||(owner===cutaway&&part==='deck'))continue;
  let dx=x-X,dz=z-Z,forward=dx*sy-dz*cy;
- if(realm===4&&part!=='ground'&&part!=='wild'&&hypot(x-X,z-Z)<30&&forward<zoom-2&&abs(dx*cy+dz*sy)<14)continue;
+ if(part==='grove'&&hypot(x-X,z-Z)<30&&forward<zoom-2&&abs(dx*cy+dz*sy)<14)continue;
  if(eco&&((part==='tuft'||part==='wild')&&dx*dx+dz*dz>26*26||part==='backdrop'&&dx*dx+dz*dz>(66+r)*(66+r)))continue;
  if(dx*dx+dz*dz>l*l||forward<-r&&abs(sp)<.65||abs(dx*cy+dz*sy)>max(0,forward)*.55*W/F+1.48*r+abs(sp)*16)continue;
  visible.push([dx*dx+dz*dz,m])
