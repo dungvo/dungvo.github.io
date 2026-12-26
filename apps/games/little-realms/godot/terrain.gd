@@ -4,6 +4,7 @@ const RADIUS = 3
 const GRASS = preload("res://grass.gdshader")
 const EARTH = preload("res://earth.gdshader")
 var library={}
+var clearance: Callable
 var tiles={}
 var pending=[]
 var center=Vector2i(100000,100000)
@@ -116,9 +117,10 @@ func make_tile(id):
    size=rng.randf_range(.28,1.08 if kind==1 else .52)
   if edge<2.3 or (edge<4. and size>1.):continue
   if absf(u)<13 and absf(v-210)<18:continue
+  if size>2. and not clearance.call(Vector2(u,v)):continue
   var rotation_basis=Basis(Vector3.UP,rng.randf()*TAU).scaled(Vector3.ONE*size)
   groups[key].append(Transform3D(rotation_basis,Vector3(x,elevation(u,v)-.05,z)))
- if kind==2:
+ if kind==2 and clearance.call(Vector2(chunk.position.x+24,chunk.position.z+16)):
   for i in 4:
    var x=16.+i*5
    var z=16.+sin(i)*6

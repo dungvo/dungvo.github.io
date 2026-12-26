@@ -8,6 +8,15 @@ assert(src.includes('boot();'));
 // Build-time only. The Godot application loads a native MeshLibrary.
 eval(src.replace('boot();',`
 const catalog={...scout,canopy,highFlower,grassFan,worker,meadowBloom,antHut,trailCamp,gem,insect,skyline};
+if(process.argv.includes('--trails')){
+ newWorld(4);
+ for(const name of Object.keys(catalog))delete catalog[name];
+ stops.forEach((s,i)=>{
+  const row=chunks.find(c=>c[1]===s.x&&c[2]===s.z&&c[3]===55);
+  if(!row)throw Error(s.name);
+  catalog['stop'+i]=row[0];
+ });
+}
 const arrays=[];
 function put(n){const b=Buffer.alloc(4);b.writeUInt32LE(n);arrays.push(b)}
 put(Object.keys(catalog).length);

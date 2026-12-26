@@ -35,6 +35,6 @@ func _initialize():
   catalog.create_item(id)
   catalog.set_item_name(id,key)
   catalog.set_item_mesh(id,mesh)
- assert(ResourceSaver.save(catalog,"res://scout.res",ResourceSaver.FLAG_COMPRESS)==OK)
+ assert(ResourceSaver.save(catalog,"res://trails.res" if "--trails" in OS.get_cmdline_user_args() else "res://scout.res",ResourceSaver.FLAG_COMPRESS)==OK)
  print("Baked ",catalog.get_item_list().size()," meshes")
  quit()
