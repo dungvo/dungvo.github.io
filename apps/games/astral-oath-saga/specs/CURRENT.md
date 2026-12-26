@@ -1,18 +1,24 @@
-# M1 · Bến Sương · T003 · doing
+# M1 · Bến Sương · T004 · doing
 
 [PR #175](https://github.com/dungvo/dungvo.github.io/pull/175) · `work/aos-sprint/map01-return-2612`
 
-**Làm tiếp** — Đọc phép đo rồi xác minh ảnh. Trong lúc chờ xử lý gói 07 độc lập theo plan T004.
+**Làm tiếp** — Đọc review.md. Thử chuyển nghề và tải lại qua trình duyệt, kiểm tra menu nhiều lệnh trên màn hình nhỏ và lời thoại cứu muộn khi chỉ còn một người.
 
-**Mã gameplay đã ghi nhận** — `42048d1ba2542a9be48a6fc8e55f8d2b5a6d00e9`. Kiểm tra lại HEAD và CI trước khi sửa.
+**Mã gameplay đã ghi nhận** — `ec31e159831df4de116bbabe499bf469736fe085`. Kiểm tra lại HEAD và CI trước khi sửa.
 
-**Đã kiểm tra** — 5 test cục bộ đạt. Hover 120 lần trong một nút giảm 120 xuống 1 lần vẽ. CI 51912374411 đang đo.
+**Đã kiểm tra** — [CI 51912815789](https://github.com/dungvo/dungvo.github.io/actions/runs/51912815789) · 27 bộ Godot, Chrome desktop và touch đạt. Rian nhận Ấn lượt 5, Aren chuyển nghề lượt 6. Thủ thắng lượt 8, cứu thắng lượt 10. Xem runtime/map01-seal.
 
-**Còn vướng** — Chờ kết quả desktop cùng runner
+**Còn vướng** — Safari thật và duyệt M1 còn mở. Chưa kiểm tra được lịch sử Git cục bộ cho production.py. Chưa merge hoặc deploy.
 
 [Đặc tả](001-ben-suong/spec.md) · [Kế hoạch](001-ben-suong/plan.md) · [Việc cần làm](001-ben-suong/tasks.md) · [Lịch sử](../HANDOFF.md)
 
 ## Nhật ký phiên
+
+- T004 · doing · [CI 51912815789](https://github.com/dungvo/dungvo.github.io/actions/runs/51912815789) · 27 bộ Godot, Chrome desktop và touch đạt. Rian nhận Ấn lượt 5, Aren chuyển nghề lượt 6. Thủ thắng lượt 8, cứu thắng lượt 10. Xem runtime/map01-seal. · Safari thật và duyệt M1 còn mở. Chưa kiểm tra được lịch sử Git cục bộ cho production.py. Chưa merge hoặc deploy. · Tiếp T004 — Đọc review.md. Thử chuyển nghề và tải lại qua trình duyệt, kiểm tra menu nhiều lệnh trên màn hình nhỏ và lời thoại cứu muộn khi chỉ còn một người.
+
+- T004 · Kích hoạt chuyển nghề bằng Ấn tại nhà trưởng làng thay vì boss cuối. · Xác minh game từ đầu và ảnh của ba nghi thức theo kế hoạch gói 07. · Đạt khi Chỉ tiêu một Ấn, giữ save và qua được cả hai nhánh.
+
+- T003 · done · [CI 51912374411](https://github.com/dungvo/dungvo.github.io/actions/runs/51912374411) · 26 bộ test và Chrome đạt. 9 lượt đo trên một runner, hồ sơ tĩnh p95 83,4 → 16,7 ms. Xem runtime/map01-desktop. · Kéo và đánh còn chậm hơn bản fork ở một số chỉ số. Safari vật lý chưa đo. · Tiếp T004 — Xác minh chuyển nghề trong Bến Sương, sau đó rà từng mục còn lại.
 
 - T003 · doing · 5 test cục bộ đạt. Hover 120 lần trong một nút giảm 120 xuống 1 lần vẽ. CI 51912374411 đang đo. · Chờ kết quả desktop cùng runner · Tiếp T003 — Đọc phép đo rồi xác minh ảnh. Trong lúc chờ xử lý gói 07 độc lập theo plan T004.
 

@@ -139,3 +139,11 @@ Keep M1 doing. Next compare both builds on the same desktop GPU, check text and 
 ## 26/12/2026 · Spec Kit và bàn giao phiên
 
 [Trạng thái hiện hành](specs/CURRENT.md) · [Quy trình](specs/README.md). Game giữ nguyên bản ef86209b. Việc kế tiếp T003, so sánh hiệu năng desktop cùng môi trường. Đã thử quy trình trên dữ liệu tạm bằng python3 specs/test_session.py và kiểm tra bằng python3 specs/session.py check. Đây là thay đổi công cụ, không tính nghiệm thu gameplay.
+
+## 26/12/2026 · T003 desktop and T004 shared Star Seal
+
+PR #175. T003 source 42048d1ba2542a9be48a6fc8e55f8d2b5a6d00e9. [Measurement](runtime/map01-desktop/README.md) from [run 51912374411](https://github.com/dungvo/dungvo.github.io/actions/runs/51912374411). Same desktop software renderer, three interleaved trials per build. Static dossier callback p95 83.4 → 16.7 ms. Pan and duel were unchanged versus motion. Do not extrapolate this to gameplay FPS or real phones.
+
+T004 gameplay ec31e159831df4de116bbabe499bf469736fe085. [CI](https://github.com/dungvo/dungvo.github.io/actions/runs/51912815789) passed 27 suites and Chrome desktop/touch. [Reproduction and results](runtime/map01-seal/README.md). PROPOSED shared seal from the elder. Level 2 Aren, Lia or Neri can spend it from inventory. Three silent rituals reuse Ascension. AI routes pass with and without promotion. Gameplay pack SHA-256 e26bd2be4505c7c5970e20d3caf2576ea60b157eab43cfd7c863c8ef8df423b7, engine and JS unchanged from motion. Rebuild standalone from an exact export with python3 tools/standalone_web.py EXPORT_DIR OUTPUT.html and node tools/verify_standalone.cjs EXPORT_DIR OUTPUT.html. Verifies embedded bytes and WASM compilation, not a standalone browser run.
+
+[12-package review](specs/001-ben-suong/review.md). M1 is doing. No local Git ancestry for production.py --check. Next follow specs/CURRENT.md and verify browser promotion, persistence, menu height and late rescue. No merge, deployment or M2 production.
