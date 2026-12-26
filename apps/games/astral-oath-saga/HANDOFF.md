@@ -123,3 +123,13 @@ At the results screen, Trở về lượt 5 restores the unresolved choice inclu
 CI passed 25 suites including test_coastal_playthrough and test_coastal_fork, desktop and touch Chrome. Supplemental local 4.8 AI replay reached rescue on turn 7 and victory on turn 11, then returned to the fork and defended successfully on turn 8. A fresh process loaded both wins. To repeat, copy runtime/map01-return/replay.gd into a temporary project copy and run godot --headless --path <copy> --script res://replay.gd with a disposable XDG_DATA_HOME. The script writes saves. Local production.py --check cannot verify ancestry in a connector-only checkout. Keep M1 doing pending acceptance.
 
 Next review the ending and the two save slots on physical Safari. Confirm owner acceptance before publishing or beginning Map 2.
+
+## Bến Sương · Motion and touch · 26/12/2026
+
+PR #175 candidate source 0cbc7e3a99e419dd8c6058f0453edb9dfb1f8c97. [CI 51881061790](https://github.com/dungvo/dungvo.github.io/actions/runs/51881061790) passed 25 Godot 4.4.1 suites and Chrome desktop/touch. Web PCK SHA-256 d874601024ddace783a3ba84fc6d46fe230bcead9dcfd422451a1df0e563699b. Only HTML and PCK changed in the web export.
+
+Camera follows a drag directly. Automatic focus still eases. Footfalls track distance. Moving units render above allies. Selected units have a gold ground ring. Battles have foreground shading and a delayed gold HP trail. Budget the Web backing store separately from CSS layout and input. Static menus redraw on input and state changes.
+
+Compare software-rendered browser animation frame intervals in ms from runs 51878482648 and 51881061790. Median / p95 for 812×375 touch improved from 116.7 / 183.3 to 83.3 / 116.7. Desktop 960×540 worsened from 33.4 / 66.6 to 66.7 / 133.3. Different hosted runners, not a controlled hardware comparison. Touch buffer is 1218×563 at DPR 3. Local 4.8 drag and menu measurements in runtime/map01-motion. Copy bench.gd to a scratch copy of godot and run godot --headless --fixed-fps 60 --script res://bench.gd there. Both branches of test_coastal_playthrough passed. No local git history for production.py --check.
+
+Keep M1 doing. Next compare both builds on the same desktop GPU, check text and rotation on physical iPhone, and review before publishing.
