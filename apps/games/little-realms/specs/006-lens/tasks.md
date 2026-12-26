@@ -1,0 +1,4 @@
+- [x] T01 Sân, điều khiển và đổi cỡ
+- [x] T02 Nhiệm vụ, thời gian và bay
+- [x] T03 Hồi quy và đóng gói
+- [ ] T04 Kiểm tra trên thiết bị, gồm các phiên cũ

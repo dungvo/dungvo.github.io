@@ -1,0 +1,3 @@
+- [x] Build
+- [ ] Publish
+- [ ] Test iPhone

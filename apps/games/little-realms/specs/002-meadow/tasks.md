@@ -1,0 +1,4 @@
+- [x] T01 Đồng hồ kép và nhịp sinh hoạt
+- [x] T02 Đồng cỏ, bản đồ, lối đi và khám phá
+- [x] T03 Kiểm thử lưu, đi bộ và hồi quy
+- [ ] T04 Safari iPhone, WebGL, tốc độ, bố cục và cảm ứng (gồm 001 T04)

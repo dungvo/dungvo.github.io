@@ -1,0 +1,5 @@
+- [x] T01 Camera
+- [x] T02 Nhân vật và bề mặt
+- [x] T03 Kiểm thử
+- [ ] T04 Safari iPhone và hiệu năng WebGL, gồm các phiên trước
+- [x] T05 Dự án Godot chạy thật và kiểm thử headless

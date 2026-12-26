@@ -1,0 +1,4 @@
+- [x] T01 Mô hình và hoạt động địa phương
+- [x] T02 Bản đồ, dẫn đường, lưu
+- [x] T03 Kiểm thử trực tiếp Godot headless và ZIP
+- [ ] T04 Kiểm tra hình ảnh, cảm ứng, FPS và camera trên thiết bị thật
