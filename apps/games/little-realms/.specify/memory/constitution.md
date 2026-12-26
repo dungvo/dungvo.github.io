@@ -1,0 +1,2 @@
+# Little Realms • 1.0 • 26/12/2026
+Giữ cảm giác khám phá cùng một khu vườn ở nhiều kích thước. Mỗi địa danh phải có dấu hiệu nhận biết từ xa, lối đến và đường về. Nhánh phụ luôn tự nguyện. Giữ tiếng Việt, điều khiển cảm ứng và bàn phím, bản HTML độc lập, đường dựng hình dự phòng và khả năng đọc bản lưu cũ. Kiểm tra luồng chính cùng nội dung mới. Phân biệt kiểm thử logic, hình ảnh thực tế, thiết bị và phát hành.
