@@ -1,11 +1,11 @@
-# Little Realms • 005 • 26/12/2026
-[PR #176](https://github.com/dungvo/dungvo.github.io/pull/176) · little-realms/001-lotus-frontier → main. Base be701b82ac64809a41562e0f14c0b2eaff6a1edd. Gameplay ccb55ec9cf7883c9c5f41166b9f1e64a7a27e178. Đối chiếu HEAD, PR và CI trước khi tiếp tục.
+# Little Realms • 006 • 26/12/2026
+[PR #176](https://github.com/dungvo/dungvo.github.io/pull/176) · little-realms/001-lotus-frontier → main. Base c50b9e5c77fae9ffd8d3a045205f54bf0a39416f. Gameplay 12133aecda74ec35629ee31451f9a81ad0c40521. Kiểm tra HEAD, PR và CI khi bắt đầu.
 
 ## Đã thực hiện
-Hướng chính là Godot 4.8, GDScript và Mobile. Mở godot/project.godot, F5. Từ Đồi ngắm cảnh, mở Bản đồ hoặc M. Đã chuyển 10 mô hình theo đúng tọa độ, chọn và đi bộ lần đầu, lưu dấu, đi nhanh khi đã ghé, về đồi, nghỉ theo giờ, kiến ban ngày và đom đóm ban đêm. Tự đi theo trạm, camera, cắm trại, thời gian và lưu 004 vẫn còn. Không đổi HTML hoặc khóa lưu. Mô hình trang trí có thể đi xuyên. Lưới tìm đường tránh một số vật cản chính, chưa có va chạm vật lý toàn diện. Hồ sen, khu phố, thành phố vi mô và truyện đầy đủ vẫn chỉ có trên web.
+Godot 4.8 GDScript Mobile. Mở godot/project.godot rồi nhấn F5. G để đổi cỡ, 1–3 để đi trong sân tới Chậu đất, Vườn cúc, Hồ sao. G trong vòng sáng đưa người chơi tới gần điểm nhiệm vụ. R từ sân trở lại chỗ vừa rời đồng cỏ. Thu đủ ba mảnh theo hướng dẫn godot/README.md để mở B bay. Đồng cỏ giữ mười địa điểm, bản đồ, bốn camera, trại và các trạm. Mỗi ngày tí hon mất 240 giây chơi tương ứng 5 giây sân. Sân chạy 1:1. Giữ khóa lưu cũ. Không đổi HTML.
 
 ## Bằng chứng
-Đã chạy từ godot/ với --headless. Bài -- --test qua 10 điểm, đọc lưu cũ, dừng, dịch chuyển, thời gian, cảm ứng mô phỏng, nhảy và trại. --script routes_test.gd qua 100/100 tuyến gồm 90 tuyến có hướng giữa các điểm và 10 từ đồi. --script atlas_test.gd kiểm tra khung 812×375, vùng chạm và nút đi bộ. Đã giải nén ZIP độc lập và chạy lại bài chính cùng bản đồ. Không có kiểm chứng render Godot hay FPS thiết bị thật.
+Đã giải nén Little-Realms-Lens.zip và chạy lại bốn bài Godot headless. --script lens_test.gd kiểm tra hai đồng hồ, đổi cỡ, trở về, lưu sân, ba cổng, sai và đúng giờ, cánh bay và hạ cánh. --script routes_test.gd qua 100/100 tuyến. --script atlas_test.gd kiểm tra vùng chạm mô phỏng 812×375. -- --test qua bản lưu cũ, 10 điểm, nhảy, trại và camera. Chưa kiểm tra hình render, FPS hoặc thiết bị thật. Sân có biên, cổng chuyển cảnh sang các điểm có sẵn. Vật trang trí có thể đi xuyên. Khu phố, hồ sen và thành phố vi mô vẫn thuộc bản web.
 
 ## Phiên tiếp theo
-Chạy node specs/session.cjs, đọc godot/README.md. Ưu tiên T04 trên iPhone và Android, kiểm tra che khuất camera, độ rõ chữ, tốc độ tải và phản hồi cảm ứng. Sau đó đề xuất 006 chuyển lăng kính và đường từ đồng cỏ về sân nhà, giữ đúng thời gian khi đổi cỡ. Chưa làm bản cài điện thoại. Không tự merge hoặc deploy.
+Chạy node specs/session.cjs. Ưu tiên T04, kiểm tra che khuất camera sân và cánh, HUD khi bay, cảm ứng và tốc độ trên iPhone, Android. Nếu chưa có thiết bị, giữ T04 mở. Đề xuất spec 007 nối vùng hồ sen bằng lối đi mới, có chỗ đáp trên lá và mốc quay về sân. Không tự merge hoặc deploy.
