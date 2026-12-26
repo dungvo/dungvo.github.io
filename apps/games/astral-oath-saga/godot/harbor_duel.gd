@@ -131,7 +131,7 @@ static func draw(c, state: Dictionary):
 		h.bar(x+61,41,190,10,float(hp)/unit.max_hp,accent)
 		if i!=index and event.hit and t>.5 and t<.96:
 			var trail:=lerpf(float(unit.hp),float(event.target_hp),smoothstep(.68,.96,t))
-			var width:=190.0*maxf(0,trail-hp)/unit.max_hp
+			var width:float=190.0*maxf(0,trail-hp)/unit.max_hp
 			if width>0: c.draw_rect(Rect2(x+61+190.0*hp/unit.max_hp,41,width,10),Color("ffe1a1"))
 	h.frame(Rect2(8,295,624,58))
 	var name: String=MOVES.get(a.id,"Công kích")

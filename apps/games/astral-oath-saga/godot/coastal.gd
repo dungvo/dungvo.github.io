@@ -172,7 +172,7 @@ func _process(delta: float):
 	var stamp:=[mode,game.phase,game.faction,locked,lines.size(),notice,selected,cursor,show_caption,notice_time>clock,game.branch,game.mission_result().mission_result]
 	if camera!=goal_camera or locked or paint_state!=stamp or next_idle<=clock:
 		paint_state=stamp
-		var static_panel:=mode in ["menu","settings","atlas","profile","inventory","weapons","trade","forecast","motion","action","roster"] or game.mission_result().mission_result!="pending"
+		var static_panel:bool=mode in ["menu","settings","atlas","profile","inventory","weapons","trade","forecast","motion","action","roster"] or game.mission_result().mission_result!="pending"
 		next_idle=INF if static_panel else clock+.05
 		queue_redraw()
 func _release_pointer():
