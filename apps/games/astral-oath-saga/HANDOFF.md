@@ -115,3 +115,41 @@ Keep M1 doing. Review receipt CI, late rescue pathing, how best to guard Ilyra a
 Gameplay 5529eef18ed9ef27512fbffc866027f577bf8cb1 from 540219e9280b5033bd0db40718f5e9066718a6d8. Preview-only release 4ef82af771a4766f74962d587fc0490149256c08. PR #169 remains a draft. Vertical context menu, five dossier pages, atlas, weapon picker, compare and commit, adjacent supply transfers, eight battle stages with cover, sequential guest activations and incoming damage. North and south fords support flanks.
 Fixed panning on atlas dismissal, missing Web glyphs, lethal forecasts and forest vs meadow art. Local replays with faster walking and summaries matched all 83 checkpoints. The two guests can now take damage before rescue. If both fall before recruitment the rescue fails. After recruitment the outcome counts survivors. New troop positions, three spare weapon uses and cover values are PROPOSED.
 M1 remains doing. Check receipt CI, Safari frame timing, guest turns and terrain readability. Further work includes equipment variety, skill depth, optional class presentation, profiling on a physical phone and balancing. No Map 2 production before owner acceptance.
+
+## Bến Sương · Trở về lượt 5 · 26/12/2026
+
+[PR #175](https://github.com/dungvo/dungvo.github.io/pull/175) · [Godot 4.4.1 and Web](https://github.com/dungvo/dungvo.github.io/actions/runs/51878482648). Gameplay 43e7f4207b252df3fe1142e806fb644b4a035166. Candidate is in map-1. New index.pck SHA-256 3e843c40fcea74e9736c58a00ff5f90cf8668b892b397909d09b8fda1199e15b. WASM, JS, worklets and icons matched the previous exact CI export. The main game hub now leads with the coastal chapter. Older demos remain under the archive.
+
+At the results screen, Trở về lượt 5 restores the unresolved choice including RNG in memory. Restart, load and page refresh clear this checkpoint. Victory records use aos-coastal-clear.save and preserve an existing manual save. Explicit Lưu chiến dịch still replaces the manual slot. Open Hành trình → Chiến tích to load the latest clear. Map 2 remains a campaign flag only.
+
+CI passed 25 suites including test_coastal_playthrough and test_coastal_fork, desktop and touch Chrome. Supplemental local 4.8 AI replay reached rescue on turn 7 and victory on turn 11, then returned to the fork and defended successfully on turn 8. A fresh process loaded both wins. To repeat, copy runtime/map01-return/replay.gd into a temporary project copy and run godot --headless --path <copy> --script res://replay.gd with a disposable XDG_DATA_HOME. The script writes saves. Local production.py --check cannot verify ancestry in a connector-only checkout. Keep M1 doing pending acceptance.
+
+Next review the ending and the two save slots on physical Safari. Confirm owner acceptance before publishing or beginning Map 2.
+
+## Bến Sương · Motion and touch · 26/12/2026
+
+PR #175 candidate source 0cbc7e3a99e419dd8c6058f0453edb9dfb1f8c97. [CI 51881061790](https://github.com/dungvo/dungvo.github.io/actions/runs/51881061790) passed 25 Godot 4.4.1 suites and Chrome desktop/touch. Web PCK SHA-256 d874601024ddace783a3ba84fc6d46fe230bcead9dcfd422451a1df0e563699b. Only HTML and PCK changed in the web export.
+
+Camera follows a drag directly. Automatic focus still eases. Footfalls track distance. Moving units render above allies. Selected units have a gold ground ring. Battles have foreground shading and a delayed gold HP trail. Budget the Web backing store separately from CSS layout and input. Static menus redraw on input and state changes.
+
+Compare software-rendered browser animation frame intervals in ms from runs 51878482648 and 51881061790. Median / p95 for 812×375 touch improved from 116.7 / 183.3 to 83.3 / 116.7. Desktop 960×540 worsened from 33.4 / 66.6 to 66.7 / 133.3. Different hosted runners, not a controlled hardware comparison. Touch buffer is 1218×563 at DPR 3. Local 4.8 drag and menu measurements in runtime/map01-motion. Copy bench.gd to a scratch copy of godot and run godot --headless --fixed-fps 60 --script res://bench.gd there. Both branches of test_coastal_playthrough passed. No local git history for production.py --check.
+
+Keep M1 doing. Next compare both builds on the same desktop GPU, check text and rotation on physical iPhone, and review before publishing.
+
+## 26/12/2026 · Spec Kit và bàn giao phiên
+
+[Trạng thái hiện hành](specs/CURRENT.md) · [Quy trình](specs/README.md). Game giữ nguyên bản ef86209b. Việc kế tiếp T003, so sánh hiệu năng desktop cùng môi trường. Đã thử quy trình trên dữ liệu tạm bằng python3 specs/test_session.py và kiểm tra bằng python3 specs/session.py check. Đây là thay đổi công cụ, không tính nghiệm thu gameplay.
+
+## 26/12/2026 · T003 desktop and T004 shared Star Seal
+
+PR #175. T003 source 42048d1ba2542a9be48a6fc8e55f8d2b5a6d00e9. [Measurement](runtime/map01-desktop/README.md) from [run 51912374411](https://github.com/dungvo/dungvo.github.io/actions/runs/51912374411). Same desktop software renderer, three interleaved trials per build. Static dossier callback p95 83.4 → 16.7 ms. Pan and duel were unchanged versus motion. Do not extrapolate this to gameplay FPS or real phones.
+
+T004 gameplay ec31e159831df4de116bbabe499bf469736fe085. [CI](https://github.com/dungvo/dungvo.github.io/actions/runs/51912815789) passed 27 suites and Chrome desktop/touch. [Reproduction and results](runtime/map01-seal/README.md). PROPOSED shared seal from the elder. Level 2 Aren, Lia or Neri can spend it from inventory. Three silent rituals reuse Ascension. AI routes pass with and without promotion. Gameplay pack SHA-256 e26bd2be4505c7c5970e20d3caf2576ea60b157eab43cfd7c863c8ef8df423b7, engine and JS unchanged from motion. Rebuild standalone from an exact export with python3 tools/standalone_web.py EXPORT_DIR OUTPUT.html and node tools/verify_standalone.cjs EXPORT_DIR OUTPUT.html. Verifies embedded bytes and WASM compilation, not a standalone browser run.
+
+[12-package review](specs/001-ben-suong/review.md). M1 is doing. No local Git ancestry for production.py --check. Next follow specs/CURRENT.md and verify browser promotion, persistence, menu height and late rescue. No merge, deployment or M2 production.
+
+## 26/12/2026 · T004 · Bến Sương 1.3
+
+PR #175 · source 6781ffcc62afccff0e371e4b69cf61e542167f60 · [run 51915143584](https://github.com/dungvo/dungvo.github.io/actions/runs/51915143584) · [reproduction, screenshots and pack checksum](runtime/map01-late/README.md). Passed 28 Godot suites and desktop/touch Chrome. Two command pages above five orders. Late rescue follows the surviving runner. Verified browser save after promotion and reload. Separate local Godot 4.8 AI route rescued Maerin on turn 14 and won on turn 16. Standalone loader byte checks and WASM compilation passed. Browser tests used the CI export.
+
+Continue T004 via [CURRENT](specs/CURRENT.md) with tier II combat and frame timing. Local Git ancestry, physical Safari and owner acceptance remain open. No merge, deployment or Map 2 production.

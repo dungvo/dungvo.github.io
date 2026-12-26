@@ -22,6 +22,10 @@ def play(browser, url, prefix=""):
         cv.wait_for(timeout=30000)
         page.locator("#status").wait_for(state="detached",timeout=120000)
         page.wait_for_timeout(5500)
+        backing=cv.evaluate("c=>[c.width,c.height]")
+        print(name,"render size",backing,flush=True)
+        if mobile:
+            assert 810<=backing[0]<=1220 and 374<=backing[1]<=564, backing
         rect=cv.bounding_box()
         scale=min(rect["width"]/640,rect["height"]/360)
         def xy(x,y):
@@ -220,6 +224,9 @@ def play(browser, url, prefix=""):
         c=color_at(returned,188,216)
         assert c[0]>180 and c[0]>c[2]+50, f"{name}: input locked after combat"
         print(name,"threat, skill forecast, battle HP, skip and control PASS",flush=True)
+        if mobile and not prefix:
+            from web_seal import play_seal
+            play_seal(page,url,tap,shot,same_pixels,xy)
         assert not errors, errors
         print(name,"PASS",flush=True)
         ctx.close()
@@ -239,6 +246,12 @@ try:
                     verify_public_build(data)
                 finally:
                     verify_source(data)
+        if os.environ.get("AOS_COMPARE")=="1" or (
+            os.environ.get("GITHUB_REF")=="refs/heads/work/aos-sprint/map01-return-2612"
+            and subprocess.run(["git","diff","--quiet","HEAD^","HEAD","--","apps/games/astral-oath-saga/godot/tests/desktop_compare.py"]).returncode==1
+        ):
+            from desktop_compare import compare
+            compare(browser,web,out)
         browser.close()
 finally:
     server.terminate()
