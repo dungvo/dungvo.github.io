@@ -12,3 +12,8 @@ Mở bản đồ từ khu vườn hoặc hồ sen, chọn Đến đại đồng 
 Đến Đại đồng cỏ từ bản đồ vườn hoặc hồ. Chạm Đại đồng cỏ → Hành trình · Đi xa (hoặc phím T), chọn hướng. Nhân vật tự đi qua từng trạm. Kéo cần để ngắt. Chọn Hành trình trong bản đồ để cắm trại, quay về một trong ba trại gần nhất hoặc về Đồi ngắm cảnh. Nút đổi tầm nhìn (V) chuyển qua góc gần, rộng và toàn cảnh. Các lớp núi xa là phông nền, trạm và vùng đất bên dưới được tạo theo tọa độ. Địa hình không có tường biên đặt sẵn trong vùng này. Các khu truyện khác giữ giới hạn cũ.
 
 Chạy node tests/horizon.cjs cùng hai kiểm thử trước. Tham khảo thiết kế tại specs/003-horizon/plan.md.
+
+## 004 • Godot là hướng chính cho 3D mobile
+Mở [dự án](godot/README.md). Trên web chọn biểu tượng máy ảnh để chọn khoảng cách và độ cao. Chạy node tests/camera.cjs cùng ba kiểm thử cũ. Godot có bài kiểm tra riêng.
+
+Để dựng lại MeshLibrary từ hình học dùng chung khi thay đổi mô hình, từ godot/ chạy node bake.cjs rồi godot --headless --script bake.gd, xóa source.bin sau khi kiểm tra. Hai công cụ này chỉ cần khi cập nhật tài nguyên. Runtime sử dụng scout.res trực tiếp.
