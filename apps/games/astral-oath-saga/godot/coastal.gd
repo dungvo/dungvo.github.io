@@ -12,6 +12,8 @@ var hud: Presentation
 const FieldPanel=preload("res://field_panel.gd")
 var panel:FieldPanel
 var next_idle:=0.0
+var quiet_panel:=false
+var prior_low_power:=false
 var paint_state:=[]
 var cursor_hint:=""
 var recruit_index:=0
@@ -70,6 +72,7 @@ var steps := {}
 var stride:Dictionary={}
 
 func _ready():
+	prior_low_power=OS.low_processor_usage_mode
 	if OS.has_feature("web"):
 		cancel_listener = JavaScriptBridge.create_callback(_web_cancel)
 		JavaScriptBridge.get_interface("window").addEventListener("touchcancel",cancel_listener,true)
@@ -173,7 +176,12 @@ func _process(delta: float):
 	if camera!=goal_camera or locked or paint_state!=stamp or next_idle<=clock:
 		paint_state=stamp
 		var static_panel:bool=mode in ["menu","settings","atlas","profile","inventory","weapons","trade","forecast","motion","action","roster"] or game.mission_result().mission_result!="pending"
-		next_idle=INF if static_panel else clock+.05
+		# Cached canvas commands still cost a full GPU frame unless the renderer
+		# can sleep. Keep moving scenes and transitions on the normal cadence.
+		quiet_panel=static_panel and not locked and camera==goal_camera
+		if OS.has_feature("web"):
+			OS.low_processor_usage_mode=prior_low_power or quiet_panel
+		next_idle=INF if quiet_panel else clock+.05
 		queue_redraw()
 func _release_pointer():
 	active_touch = null
@@ -196,6 +204,7 @@ func _web_cancel(args: Array):
 			return
 
 func _exit_tree():
+	if OS.has_feature("web"): OS.low_processor_usage_mode=prior_low_power
 	if cancel_listener != null:
 		JavaScriptBridge.get_interface("window").removeEventListener("touchcancel",cancel_listener,true)
 		cancel_listener = null
@@ -221,7 +230,16 @@ func _end_pointer(pos: Vector2, canceled: bool):
 	_release_pointer()
 	if activate: click(pos)
 
+func _hover_index(at:Vector2) -> int:
+	for i in buttons.size():
+		if buttons[i].rect.has_point(at): return i
+	return -1
+
 func _unhandled_input(event):
+	if quiet_panel and event is InputEventMouseMotion and not pressed and active_touch==null:
+		var old:=_hover_index(pointer)
+		pointer=event.position
+		if old==_hover_index(pointer): return
 	next_idle=0.0
 	if locked:
 		if not battle.is_empty() and (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:

@@ -243,6 +243,12 @@ try:
                     verify_public_build(data)
                 finally:
                     verify_source(data)
+        if os.environ.get("AOS_COMPARE")=="1" or (
+            os.environ.get("GITHUB_REF")=="refs/heads/work/aos-sprint/map01-return-2612"
+            and subprocess.run(["git","diff","--quiet","HEAD^","HEAD","--","apps/games/astral-oath-saga/godot/tests/desktop_compare.py"]).returncode==1
+        ):
+            from desktop_compare import compare
+            compare(browser,web,out)
         browser.close()
 finally:
     server.terminate()
