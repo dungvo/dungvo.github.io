@@ -1,10 +1,10 @@
 extends Node
 # One scene at a time. Legacy slots are inputs only.
-const SCENES=[preload("res://dew.gd"),preload("res://mail.gd"),preload("res://leaf.gd"),preload("res://courier.gd"),preload("res://thread.gd"),preload("res://lantern.gd")]
-const SECTIONS=["trip","mail","leaf","courier","thread","village"]
-const NAMES=["Ba dấu chân sau mưa","Người đưa thư mắc kẹt","Chiếc lá rách đôi","Băng qua sân gạch","Sợi chỉ bắc qua vực","Đèn làng Thanh Diệp"]
-const THINGS=["Đèn hiên","Dây đeo","Bản đồ","Hồi âm","Bện đai","Đèn làng"]
-const INTRO=["Theo dấu chân tìm đèn cho Mộc.","Đèn soi thấy túi thư mắc trên rễ.","Dây của Mộc buộc được cờ lên lá.","Theo bản đồ, tìm đường đến nhà Hạ.","Hạ cất cuộn chỉ dưới hiên. Hãy tới khe lá.","Hạ đang đợi dầu đèn. Hãy tìm Mộc bên bến."]
+const SCENES=[preload("res://dew.gd"),preload("res://mail.gd"),preload("res://leaf.gd"),preload("res://courier.gd"),preload("res://thread.gd"),preload("res://lantern.gd"),preload("res://rescue.gd")]
+const SECTIONS=["trip","mail","leaf","courier","thread","village","rescue"]
+const NAMES=["Ba dấu chân sau mưa","Người đưa thư mắc kẹt","Chiếc lá rách đôi","Băng qua sân gạch","Sợi chỉ bắc qua vực","Đèn làng Thanh Diệp","Giải cứu trên tán lá"]
+const THINGS=["Đèn hiên","Dây đeo","Bản đồ","Hồi âm","Bện đai","Đèn làng","Lượn lá"]
+const INTRO=["Theo dấu chân tìm đèn cho Mộc.","Đèn soi thấy túi thư mắc trên rễ.","Dây của Mộc buộc được cờ lên lá.","Theo bản đồ, tìm đường đến nhà Hạ.","Hạ cất cuộn chỉ dưới hiên. Hãy tới khe lá.","Hạ đang đợi dầu đèn. Hãy tìm Mộc bên bến.","Mộc  “Có tiếng gọi trên ngọn lá. Theo mình!”"]
 const FILE="user://lr-journey-v1.cfg"
 var logbook=ConfigFile.new()
 var page=0
@@ -58,7 +58,7 @@ func load_story():
    print("JOURNEY_IMPORT ",i," ",n)
   if fresh and n>0:page=maxi(page,i+int(n==5))
   if i==origin:page=i+int(n==5)
- if web and int(web.storyEntry()) in [4,5]:page=int(web.storyEntry())
+ if web and int(web.storyEntry()) in [4,5,6]:page=int(web.storyEntry())
 
 func bridge_state():
  var raw=logbook.get_value("pages","4","")
@@ -183,14 +183,14 @@ func build_book():
  panel.add_theme_stylebox_override("panel",game.box("123935",25))
  var col=VBoxContainer.new()
  panel.add_child(col)
- col.add_theme_constant_override("separation",6)
+ col.add_theme_constant_override("separation",3)
  game.text_line(col,heading,29,"ffdc8b")
  game.text_line(col,ledger,22,"bce6cb")
  for i in SCENES.size():
   var line=Button.new()
   game.button(col,line,"",choose.bind(i))
   line.alignment=HORIZONTAL_ALIGNMENT_LEFT
-  line.custom_minimum_size=Vector2(800,65)
+  line.custom_minimum_size=Vector2(800,61)
   entries.append(line)
  game.button(col,Button.new(),"Trở lại  •  "+ "Hành trình của tôi",toggle_book,true)
 
@@ -244,7 +244,7 @@ func settle():
   if game.walking:continue
   if page==1 and game.move_kind!="":continue
   if page==2 and game.motion_kind!="":continue
-  if page==4 and game.anim!="":continue
+  if page in [4,6] and game.anim!="":continue
   break
  game.refresh(true)
 
@@ -280,7 +280,7 @@ func verify():
   game.menu.pressed.emit()
   await get_tree().process_frame
   await get_tree().process_frame
- assert(page==4 and badges()=="111100")
+ assert(page==4 and badges()=="1111000")
  game.set_process(false)
  for i in 5:
   game.guide()
@@ -306,7 +306,7 @@ func verify():
   game.guide()
   settle()
   game.guide()
-  assert(game.paused and badges()==("111110" if i==0 else "111111"))
+  assert(game.paused and badges()==("1111100" if i==0 else "1111111"))
   toggle_book()
   assert(cover.visible)
   toggle_book()
@@ -317,6 +317,13 @@ func verify():
    await get_tree().process_frame
    assert(page==5 and game.knows and game.equipped and game.span)
    exercise_village()
+   var saved_lamp=logbook.get_value("pages","5","")
+   game.menu.pressed.emit()
+   await get_tree().process_frame
+   await get_tree().process_frame
+   assert(page==6 and game.lit and game.trust==3 and game.knot and game.worn and game.span)
+   exercise_canopy()
+   assert(logbook.get_value("pages","5","")==saved_lamp)
    assert(logbook.get_value("pages","4","")==previous)
    launch(4)
    game.set_process(false)
@@ -388,7 +395,76 @@ func exercise_village():
   assert(game.trust()==3)
   village_act()
   village_act()
-  assert(game.stage==5 and badges()=="111111")
+  assert(game.stage==5 and badges()=="1111110")
   print("PASS P05 route ",scenario," ",entry)
   if scenario<3:replay()
  print("PASS P05 store, blossom press, bottle, carried seed, reload and light")
+
+func reload_rescue():
+ var data=logbook.encode_to_text()
+ logbook.clear()
+ var result=logbook.parse(data)
+ assert(result==OK)
+ launch(6)
+ game.set_process(false)
+
+func exercise_canopy():
+ for id in [1,2]:
+  game.set_process(false)
+  if id==2:
+   replay()
+   assert(game.learned and not game.rescued)
+  village_act()
+  assert(game.near_goal())
+  village_act()
+  assert(game.stage==1)
+  village_act(id==2)
+  assert(game.route==id and game.near_goal())
+  if id==2:
+   village_act()
+   reload_rescue()
+   assert(game.scraps==1)
+   village_act()
+   village_act()
+   village_act()
+  game.guide()
+  assert(game.anim==("rope" if id==1 else "leaf"))
+  game.advance(.14,Vector2.ZERO)
+  game.save_game()
+  reload_rescue()
+  assert(not game.rescued and game.stage==2)
+  village_act()
+  assert(game.rescued and game.stage==3)
+  village_act()
+  if id==1:
+   assert(not game.learned)
+   village_act()
+  assert(game.learned and game.anim=="")
+  game.vane=4.
+  game.guide()
+  game.advance(.02,Vector2.ZERO)
+  assert(game.anim=="wind")
+  for k in 480:game.advance(.01,Vector2.ZERO)
+  assert(game.anim=="glide")
+  game.save_game()
+  reload_rescue()
+  assert(game.learned and game.near_goal() and game.stage==3 and game.rescued)
+  game.guide()
+  for frame in 1200:
+   if game.stage==4:break
+   var x=0.
+   if id==2:
+    for ring in game.TreeTop.RINGS:
+     if game.hero.position.z>ring.z:
+      x=clampf(ring.x-game.hero.position.x,-1.,1.)
+      break
+   game.advance(.016,Vector2(x,0))
+  assert(game.stage==4 and (id==1 or game.rings()==3))
+  reload_rescue()
+  assert(game.stage==4 and game.moc.position.distance_to(game.hero.position)<3. and game.van.position.distance_to(game.hero.position)<3.)
+  village_act()
+  village_act()
+  assert(game.paused and game.stage==5 and badges()=="1111111")
+  reload_rescue()
+  assert(game.stage==5 and game.route==id and game.learned)
+  print("PASS P06 route ",id," with ",game.rings()," rings and badges ",badges())

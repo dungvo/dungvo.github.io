@@ -316,19 +316,7 @@ func face_lamp():
  hero.rotation.y=atan2(hero.position.x-Village.TOWER.x,hero.position.z-Village.TOWER.z)
 
 func waypoint():
- var p=hero.position
- var q=goal()
- var to=q-p
- if p.length()>16.5 and p.normalized().dot(q.normalized())<.966:return p.normalized()*14.
- if to.length_squared()<.02:return q
- var a=Village.TOWER-p
- var foot=p+to*clampf(a.dot(to)/to.length_squared(),0.,1.)
- if foot.distance_to(Village.TOWER)<2.87:
-  var r=p-Village.TOWER
-  var theta=r.signed_angle_to(q-Village.TOWER,Vector3.UP)
-  if r.length()<2.95:return Village.TOWER+r.normalized()*3.8
-  return Village.TOWER+r.normalized().rotated(Vector3.UP,clampf(theta,-.72,.72))*4.2
- return q
+ return grove.around_lamp(hero.position,goal())
 
 func advance(dt,motion):
  if paused:return

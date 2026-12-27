@@ -9,7 +9,7 @@ const {chromium}=require('playwright');
  t.on('pageerror',e=>errors.push(e.message));
  t.on('console',m=>{
   const s=m.text();
-  if(/P0[0-5]_|JOURNEY_|ERROR|Godot Engine|WARNING|WebGL/.test(s))console.log(Date.now()-start,s.slice(0,350));
+  if(/P0[0-6]_|JOURNEY_|ERROR|Godot Engine|WARNING|WebGL/.test(s))console.log(Date.now()-start,s.slice(0,350));
   if(/SCRIPT ERROR|ERROR:|shader compilation failed/i.test(s))errors.push(s);
   if(s.startsWith('Godot Engine'))starts++;
   events.push(s)
@@ -29,7 +29,10 @@ const {chromium}=require('playwright');
  }
  const url=process.env.GAME_URL||'http://localhost:8080/apps/games/little-realms/story/';
  const village=process.argv.includes('--village');
- const bottle=process.argv.includes('--bottle');
+ const previous=process.argv.includes('--oldlamp');
+ const bottle=process.argv.includes('--bottle')||previous;
+ const wing=process.argv.includes('--wing');
+ const quick=wing||process.argv.includes('--rope');
  const short=process.argv.includes('--bridge');
  const tap=async(msg,x=725,y=329)=>{
   await t.waitForTimeout(580);await t.touchscreen.tap(x,y);
@@ -68,8 +71,11 @@ const {chromium}=require('playwright');
   console.log('PASS P00-P03 entries, P01 to story, strap and reload');
   return
  }
+ if(quick){
+  await t.goto(url+'?p=6');await until('JOURNEY_READY 6 0',60000)
+ }else{
  if(village||bottle){
-  await t.goto(url+'?p=5');await until('JOURNEY_READY 5 0',45000)
+  await t.goto(previous?new URL('../releases/p05-r1/?p=5',url).href:url+'?p=5');await until('JOURNEY_READY 5 0',45000)
  }else{
  if(short){
   await t.goto(new URL('../releases/p04-r1/?p=4',url).href);await until('JOURNEY_READY 4 0',45000)
@@ -148,10 +154,57 @@ const {chromium}=require('playwright');
  await button('VISIT');await shot('THANKS');
  if(bottle){await button('AT 4 2',true);await button('VISIT')}
  await button('AT 4 0');await button('STEP 5');await shot('FINAL');
- await key('Enter','JOURNEY_BOOK 5 '+(short?'000011':(village||bottle?'000001':'111111')));
+ if(previous){
+  await t.goto(url);await until('JOURNEY_READY 5 5',45000);
+  await shot('RETURN')
+ }
+ await key('j','JOURNEY_BOOK 5 '+(short?'0000110':(village||bottle?'0000010':'1111110')));
  await shot('LEDGER');await key('Escape');
  await reload('JOURNEY_READY 5 5');
  if(errors.length)throw Error(errors[0]);
- console.log('PASS P05 light, village, restored oil, trust and journal')
+ console.log('PASS P05 light, village, restored oil, trust and journal');
+ await tap('P06_READY 0 0 0 false true 3',406,220);
+ await until('JOURNEY_SCENE 6 0')
+ }
+ const leaf=wing||previous;
+ const press=async (msg,high=false)=>{
+  await t.waitForTimeout(600);
+  await t.touchscreen.tap(725,high?278:329);
+  await until('P06_'+msg,48000)
+ };
+ const snap=async(label,ms=1400)=>{await t.waitForTimeout(ms);await shot(label)};
+ await snap('CANOPY');
+ if(quick&&!leaf)await press('GUARD',true);
+ await press('AT 0');await press('STEP 1');await snap('CALL');
+ await press('AT 2 0',leaf);
+ if(leaf){
+  await snap('SCRAPS');
+  await press('STEP 2 2 1');
+  await reload('P06_READY 2 2 1');
+  await press('AT 2 1');await press('STEP 2 2 2');await press('AT 2 2')
+ }
+ await snap('ANCHOR');
+ await press('CAST '+(leaf?'leaf':'rope'));
+ await snap('RESCUE',3400);
+ await until('P06_STEP 3',49000);
+ await snap('TOGETHER');
+ await press('AT 3');await press('LEARN');
+ await reload('P06_READY 3 '+(leaf?'2 2':'1 0')+' true');
+ await until('JOURNEY_READY 6 3');
+ await tap('P06_TEAM',600,329);await shot('TEAM');await key('Enter');
+ await snap('LAUNCH');
+ await press('ARMED');await until('P06_TAKEOFF',34000);
+ await snap('GLIDE',2400);
+ await until('P06_AIR',43000);await shot('AIR');
+ await until('P06_STEP 4',78000);await snap('LAND');
+ await reload('JOURNEY_READY 6 4');
+ await press('AT 4');await snap('HOME');
+ await press('STEP 5');await shot('SAFE');
+ const badge=quick?'0000001':short?'0000111':(village||bottle?'0000011':'1111111');
+ await key('Enter','JOURNEY_BOOK 6 '+badge);
+ await shot('BOOK');await key('Escape');
+ await reload('JOURNEY_READY 6 5');
+ if(errors.length)throw Error(errors[0]);
+ console.log('PASS P06 '+(leaf?'leaf':'rope')+', party, glide, reload, ending and book '+badge)
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
