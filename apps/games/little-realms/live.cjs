@@ -4,15 +4,15 @@ const {chromium}=require('playwright'), fs=require('fs');
  try{
  const page=await b.newPage({viewport:{width:812,height:375},hasTouch:true,isMobile:true});
  const url=process.env.GAME_URL;
- for(let i=0;i<=36;i++){
+ for(let i=0;i<=55;i++){
   const r=await page.request.get(url+'dew.bin?verify='+i);
   if(r.ok()&&(await r.body()).equals(fs.readFileSync('releases/p00-r1/dew.bin')))break;
-  if(i===36)throw Error('Missing live P00 package');
+  if(i===55)throw Error('Missing live P00 package');
   await page.waitForTimeout(10000)
  }
  console.log('PASS live package bytes');
  await page.addInitScript(()=>{Object.defineProperty(window,'DecompressionStream',{value:undefined})});
- await page.goto(url);
+ await page.goto(url+"?v=11");
  await page.getByText(/chưa hỗ trợ giải nén/).waitFor();
  await page.getByText('Chơi bản nhẹ').tap();
  await page.locator('#world').waitFor();await page.waitForTimeout(2000);

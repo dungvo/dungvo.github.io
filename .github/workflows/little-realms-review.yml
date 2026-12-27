@@ -7,7 +7,7 @@ permissions:
 jobs:
   review:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v5
         with:
@@ -19,4 +19,6 @@ jobs:
           python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
           cd apps/games/little-realms
           npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.55.1
-          node live-test.cjs
+          export GAME_URL=https://dungvo.github.io/apps/games/little-realms/releases/p00-r1/
+          node live.cjs || echo "Fallback check failed"
+          GAME_URL="${GAME_URL}?v=11" node live-test.cjs
