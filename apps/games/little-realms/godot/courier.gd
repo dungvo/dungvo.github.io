@@ -29,7 +29,7 @@ func _ready():
  super._ready()
  for child in get_children():
   if child is WorldEnvironment:
-   child.environment.fog_density=.021
+   child.environment.fog_density=.016
    child.environment.fog_light_color=Color("a4ccbc")
    child.environment.background_color=Color("ffdda0")
   if child is DirectionalLight3D:
@@ -78,12 +78,13 @@ func indicators():
   for q in pts:compass.draw_circle(q,4,c)
  for i in 3:
   var p=Yard.GOLD[i]
-  if not seeds&(1<<i):compass.draw_circle(origin+Vector2(-p.z-92,p.x+49),5,Color("ffdd50"))
+  if (seeds & (1<<i))==0:compass.draw_circle(origin+Vector2(-p.z-92,p.x+49),5,Color("ffdd50"))
  var at=origin+Vector2(-hero.position.z-92,hero.position.x+49)
  compass.draw_circle(at,10,Color("35262d"))
  compass.draw_circle(at,7,Color("fffdf4"))
  var font=ThemeDB.fallback_font
- compass.draw_string(font,origin+Vector2(-100,4),"Mộc                 Hạ",HORIZONTAL_ALIGNMENT_CENTER,210,18,Color("fffced"))
+ compass.draw_string(font,origin+Vector2(-96,6),"Mộc",HORIZONTAL_ALIGNMENT_LEFT,-1,20,Color("fffced"))
+ compass.draw_string(font,origin+Vector2(69,6),"Hạ",HORIZONTAL_ALIGNMENT_LEFT,-1,20,Color("fffced"))
  var wtxt="Gió mạnh" if wind>.43 else "Gió dịu"
  if waiting:wtxt="Chờ gió"
  compass.draw_string(font,origin+Vector2(-102,97),wtxt,HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("fff6d3"))
@@ -303,7 +304,7 @@ func advance(dt,motion):
  var dir=Vector3(motion.x,0,motion.y).rotated(Vector3.UP,yaw)
  var speed=6.8 if Input.is_key_pressed(KEY_SHIFT) or stick.length()>.78 else 3.08
  var outside=not Yard.sheltered(hero.position)
- var hold=walking and route==2 and stage in [2,3] and not outside and hero.position.distance_to(rest_pos)<5. and (cycle<5. or cycle>8.35) and goal().z<=-32. and goal().z>=-152. and absf(goal().z-rest_pos.z)>26. and absf(goal().z-rest_pos.z)<32.
+ var hold=walking and route==2 and index>0 and stage in [2,3] and not outside and hero.position.distance_to(rest_pos)<5. and (cycle<5. or cycle>8.35) and goal().z<=-32. and goal().z>=-152. and absf(goal().z-rest_pos.z)>26. and absf(goal().z-rest_pos.z)<32.
  if hold and not waiting:
   gust_stops+=1
   print("P03_WAIT ",stage," ",index)
@@ -356,7 +357,7 @@ func refresh(snap,dt=0.):
  if hint_time>0.:hint.text=notice
  cam_btn.text=["Góc gần","Góc xa","Góc cao"][mode]
  alternate.visible=choosing() and not paused
- action.text="Dừng đi" if walking else "Dẫn đường"
+ action.text="Dừng dẫn" if walking else "Dẫn đường"
  if choosing():
   title.text="Chọn lối đi" if stage==2 else "Chọn đường về"
   hint.text="Xanh tránh gió, cam qua sân."

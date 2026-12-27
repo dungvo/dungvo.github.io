@@ -21,8 +21,6 @@ var recipient=preload("res://explorer.gd").new()
 var sender=preload("res://explorer.gd").new()
 var ring
 var trail=[]
-var mailbox
-var shade_tint
 
 static func sheltered(p):
  if p.x<=-15. or p.z>=-37. or p.z<=-147.:return true
@@ -103,7 +101,11 @@ func houses():
  var door=stump+Vector3(0,0,8.48)
  oval(door,Vector3(4.3,4.,.85),"412920")
  oval(door+Vector3.BACK*.25,Vector3(3.68,3.77,.85),"ad6641")
- oval(door+Vector3(.68,1.46,.72),Vector3(.32,.16,.23),"ffcd4f")
+ oval(door+Vector3(1.04,.79,.72),Vector3(.32,.16,.23),"ffcd4f")
+ for i in range(-2,3):
+  var x=i*.57
+  var h=sqrt(3.26-x*x)
+  rod(door+Vector3(x,0,.707),door+Vector3(x,h,.707),.033,"633723")
  for side in [-1,1]:
   var w=door+Vector3(side*3.6,4.4,-.66)
   oval(w,Vector3(2.1,1.,.69),"ffeda4")
@@ -155,7 +157,15 @@ func setup(bank):
  for i in 170:
   var p=Vector3(rng.randf_range(-38.,36.),0,rng.randf_range(-187.,10.))
   oval(p,Vector3(.51,.058,.29)*rng.randf_range(.36,1.27),"c59d67")
- for g in groups.values():batch(g[0],g[1],g[2])
+ # The parent batches small groups across the entire garden. Cull per section
+ # so a nearby pole or mushroom stalk cannot disappear while its cap is visible.
+ for g in groups.values():
+  var sections={}
+  for pose in g[2]:
+   var key=floori(-pose.origin.z/32.)
+   if not sections.has(key):sections[key]=[]
+   sections[key].append(pose)
+  for section in sections.values():batch(g[0],g[1],section)
  groups.clear()
  add_child(bag)
  add_form("box",Vector3.ZERO,Vector3(.62,.43,.08),"fff3c8",Vector3.ZERO,bag)
@@ -216,6 +226,8 @@ func present(t,player,stage,goal,wind,mask):
  wind_mat.set_shader_parameter("push",wind)
  wind_mat.set_shader_parameter("phase",t)
  for f in flags:
+  f.visible=pos.distance_squared_to(f.position)<2025.
+  if not f.visible:continue
   f.rotation.z=-.98+.95*absf(wind)+.12*sin(t*4.+f.position.z)
   f.rotation.y=.23*sin(6.*t+f.position.z)
  for friend in [sender,recipient]:
