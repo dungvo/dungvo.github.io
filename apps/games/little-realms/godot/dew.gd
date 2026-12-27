@@ -38,6 +38,7 @@ var letter=Label.new()
 var menu=Button.new()
 var path="user://lr-p00-r1.cfg"
 var dry=false
+var slow_frames=0
 
 func _ready():
  var bank={}
@@ -222,10 +223,18 @@ func save_game():
  cfg.set_value("trip","yaw",yaw)
  cfg.set_value("trip","wide",far_view)
  valid=cfg.save(path)==OK
+ if OS.has_feature("web"):
+  var host=JavaScriptBridge.get_interface("window")
+  valid=host.saveDew(cfg.encode_to_text())
 
 func restore():
  var cfg=ConfigFile.new()
- if cfg.load(path)!=OK:return
+ var stored=""
+ if OS.has_feature("web"):
+  stored=JavaScriptBridge.get_interface("window").readDew()
+ if stored!="":
+  if cfg.parse(stored)!=OK:return
+ elif cfg.load(path)!=OK:return
  stage=clampi(int(cfg.get_value("trip","step",0)),0,5)
  var at=cfg.get_value("trip","pos",Vector3.ZERO)
  if at is Vector3 and at.is_finite() and at.length()<180:hero.position=Vector3(at.x,0,at.z)
@@ -296,10 +305,17 @@ func _input(ev):
 
 func _process(dt):
  if paused:return
- var delta=minf(dt,.1)
+ if OS.has_feature("web") and slow_frames<20:
+  slow_frames=maxi(0,slow_frames+(1 if dt>.048 else -1))
+  if slow_frames==20:
+   get_viewport().scaling_3d_scale=.76
+   print("P00_ADAPT")
+ var delta=minf(dt,.55 if walking else .13)
  var motion=stick+Input.get_vector("ui_left","ui_right","ui_up","ui_down")
  motion+=Vector2(float(Input.is_key_pressed(KEY_D))-float(Input.is_key_pressed(KEY_A)),float(Input.is_key_pressed(KEY_S))-float(Input.is_key_pressed(KEY_W)))
- advance(delta,motion.limit_length())
+ var steps=ceili(delta*35.)
+ for i in steps:
+  advance(delta/steps,motion.limit_length())
  refresh(false,delta)
 
 func is_pool(p):
@@ -348,7 +364,7 @@ func refresh(snap,dt=0.):
  camera.position=focus+Vector3(0,sin(tilt),cos(tilt)).rotated(Vector3.UP,orbit)*dist
  camera.look_at(focus,Vector3.UP)
  grove.animate(elapsed,hero,stage)
- status.text="P00   /   SAU MƯA      •      %d / 3 DẤU"%mini(3,stage)
+ status.text="P00 r1.1   /   SAU MƯA      •      %d / 3 DẤU"%mini(3,stage)
  title.text=LABELS[stage]
  hint.text=CLUES[stage]
  if hint_time>0.:
