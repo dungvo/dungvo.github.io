@@ -43,3 +43,11 @@ Từ thư mục Little Realms, chạy `godot --path godot Dew.tscn` để vào h
 - Đi bằng cần trái hay WASD, kéo nửa phải để xoay, V đổi tầm, Space tự đi một chặng. Esc mở trợ giúp và về mốc. Enter ở màn kết thúc để chơi lại.
 - Dựng Web với `python3 play/build.py --p00` từ nguồn 4.8. Mở releases/p00-r1/ qua HTTP từ gốc repo để lấy JS và WASM Godot 4.4.1 dùng chung ở astral-oath-saga/releases/lab-03/. Giữ tương thích cả hai phiên bản. Đóng gói riêng để không ghi vào play/lens006.bin.
 - Kiểm tra Chrome với Playwright 1.55.1 và Chrome đã cài. Chạy `GAME_URL=https://dungvo.github.io/apps/games/little-realms/releases/p00-r1/ node tests/public.cjs > review.log`. Nếu bỏ GAME_URL cần phục vụ gốc repo trên localhost:8080. Các dòng SHOT chứa ảnh JPEG chia đoạn theo từng mốc. Chạy trong ngữ cảnh trống, không thay bản lưu người dùng.
+
+## 010 • P01 • Người đưa thư mắc kẹt
+
+Từ thư mục Little Realms, chạy `godot --path godot Mail.tscn`. Cảnh này kế thừa điều khiển P00. Dùng cần trái hoặc WASD để đi, đẩy hết cần hoặc giữ Shift để chạy. Vuốt phải để nhìn, V đổi tầm. G tới vòng vàng, Space để nhảy, leo, lấy túi hoặc trả thư. Esc tạm dừng. Chọn Về mốc gần nhất nếu lạc. Đến nơi, Enter chơi lại.
+
+- `godot --headless --path godot Mail.tscn -- --test` kiểm tra đường chơi, rơi khỏi bậc, phục hồi và chơi lại.
+- `python3 play/build.py --p01` tạo releases/p01-r1/mail.bin. Giữ bộ chạy dùng chung của P00. Chạy `GAME_URL=https://dungvo.github.io/apps/games/little-realms/releases/p01-r1/ node tests/mail.cjs` bằng Chrome và Playwright như P00.
+- Ô user://lr-p01-r1.cfg và lr.p01.r1 lưu mốc an toàn gần nhất, trạng thái đã xuống lá, dây đeo và góc nhìn. Chỉ đọc mốc P00 để đổi lời chào. Không yêu cầu hoàn thành P00.

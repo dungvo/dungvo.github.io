@@ -1,3 +1,7 @@
+# 010 • P01 r1 • Người đưa thư mắc kẹt • 27/12/2026
+
+Nhánh little-realms/p01-mailbag. Bản thử riêng, giữ nguyên P00 và 008. [Hồ sơ P01](handoffs/P01.md). [Thử Chrome trên ứng viên](https://github.com/dungvo/dungvo.github.io/actions/runs/52040810903) qua chạm, leo, ngã, khôi phục và trao dây. Chờ thử trên Pages rồi cập nhật hồ sơ. Không nhập nhánh QA vào main. Chưa có kết quả nghiệm thu của chủ game.
+
 # 009 • P00 r1.1 • 27/12/2026
 
 [Chơi Ba dấu chân sau mưa](https://dungvo.github.io/apps/games/little-realms/releases/p00-r1/?v=11) · [Phiếu và ảnh](handoffs/P00.md) · [008 dự phòng](https://dungvo.github.io/apps/games/little-realms/?v=db153a37)

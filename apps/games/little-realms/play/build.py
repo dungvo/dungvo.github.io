@@ -3,11 +3,13 @@ import sys, subprocess, tempfile, shutil, base64, re
 from pathlib import Path
 root=Path(__file__).resolve().parent
 src=root.parent/'godot'
-p00='--p00' in sys.argv
+p01='--p01' in sys.argv
+p00='--p00' in sys.argv or p01
 with tempfile.TemporaryDirectory() as td:
  d=Path(td)
  names=['project.godot','Meadow.tscn','grass.gdshader','earth.gdshader','atlas.gd','explorer.gd','terrain.gd','trails.gd','yard.gd','meadow.gd','scout.res','trails.res']
  if p00:names=['project.godot','Dew.tscn','dew.gd','grove.gd','explorer.gd','scout.res','grass.gdshader','rain_path.gdshader']
+ if p01:names+=['Mail.tscn','mail.gd','root_hollow.gd','hollow.gdshader']
  for name in names:
   shutil.copy(src/name,d)
  shutil.copy(root/'convert.gd',d)
@@ -31,6 +33,7 @@ with tempfile.TemporaryDirectory() as td:
  import struct, hashlib, gzip
  if p00:
   p.write_text(p.read_text().replace('Meadow.tscn','Dew.tscn').replace('Little Realms - Đại đồng cỏ','Little Realms - P00'))
+ if p01:p.write_text(p.read_text().replace("Dew.tscn","Mail.tscn").replace("Little Realms - P00","Little Realms - P01"))
  files=[(p.name.encode(),p.read_bytes()) for p in sorted(d.iterdir()) if p.is_file() and not p.name.startswith('.')]
  files.append((b'.godot/global_script_class_cache.cfg',b'list=[]\n'))
  def pad(x):return x+b'\0'*(-len(x)%4)
@@ -43,4 +46,5 @@ with tempfile.TemporaryDirectory() as td:
   body+=pad(data)
  assert len(header)==offset
  out=root.parent/'releases/p00-r1/dew.bin' if p00 else root/'lens006.bin'
+ if p01:out=root.parent/"releases/p01-r1/mail.bin"
  out.write_bytes(gzip.compress(header+body,mtime=0))
