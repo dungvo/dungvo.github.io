@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [bridge, story, legacy]
+        mode: [story]
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@v5

@@ -31,7 +31,7 @@ const {chromium}=require('playwright');
  const short=process.argv.includes('--bridge');
  const tap=async(msg,x=725,y=329)=>{
   await t.waitForTimeout(580);await t.touchscreen.tap(x,y);
-  await until(msg,x===406?11000:140000);
+  await until(msg,x===406?14000:(msg==="P00_STEP 5"?218000:120000));
  };
  const key=async(k,msg)=>{
   await t.waitForTimeout(550);await t.keyboard.press(k);

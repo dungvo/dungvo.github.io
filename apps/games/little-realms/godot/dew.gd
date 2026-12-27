@@ -341,7 +341,11 @@ func advance(dt,motion):
   var ahead=Grove.point(move_toward(hero.position.z,target.z,3.))
   dir=hero.position.direction_to(ahead)
   yaw=lerp_angle(yaw,atan2(-dir.x,-dir.z),1.-exp(-dt*4.2))
- vel=vel.lerp(dir*(2.05 if walking else 3.9),1.-exp(-dt*11.))
+ var pace=2.05
+ if journey:
+  pace=8.3 if stage==4 else 6.2
+  if hero.position.distance_to(target)<3.5:pace=3.4
+ vel=vel.lerp(dir*(pace if walking else 3.9),1.-exp(-dt*11.))
  hero.position+=vel*dt
  if is_pool(hero.position):
   checkpoint()
@@ -373,6 +377,8 @@ func refresh(snap,dt=0.):
  camera.position=focus+Vector3(0,sin(tilt),cos(tilt)).rotated(Vector3.UP,orbit)*dist
  camera.look_at(focus,Vector3.UP)
  grove.animate(elapsed,hero,stage)
+ if journey:
+  grove.light.visible=grove.lamp.position.distance_squared_to(hero.position)<484.
  status.text="P00 r1.1   /   SAU MƯA      •      %d / 3 DẤU"%mini(3,stage)
  title.text=LABELS[stage]
  hint.text=CLUES[stage]
