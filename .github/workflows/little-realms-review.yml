@@ -19,5 +19,4 @@ jobs:
           python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
           cd apps/games/little-realms
           npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.55.1
-
           node tests/mail.cjs
