@@ -2,9 +2,9 @@
 
 [Chơi P03](https://dungvo.github.io/apps/games/little-realms/releases/p03-r1/) · [Phiếu và ảnh](handoffs/P03.md) · [Quay về P02](https://dungvo.github.io/apps/games/little-realms/releases/p02-r1/)
 
-- Nhánh little-realms/p03-courier. Bản thử eb62dab8879bed65639165de78fe99a4413fd705 trên little-realms/p03-visual-review. Chỉ đưa trò chơi, kiểm thử và tài liệu vào main.
+- Nhánh little-realms/p03-courier, [PR #186](https://github.com/dungvo/dungvo.github.io/pull/186). Gameplay ca222a8d56c4479f1ff88c16e99edec8ff8cdee1. Main 5c811afcdae725b70d7b139cab28beb634dc1e4b. [Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/52047596368) • [Chrome công khai](https://github.com/dungvo/dungvo.github.io/actions/runs/52047998254). Nhánh little-realms/p03-visual-review chỉ dùng để kiểm thử.
 - Nguồn Godot 4.8 trong godot/Courier.tscn, Web 4.4.1. Xem godot/README.md. Ô lr.p03.r1 lưu hành trình và từng mốc. Đọc bản đồ P02, giữ nguyên ô cũ.
-- Đang làm. Sau khi Pages triển khai, mở URL mới trên Chrome sạch, kiểm tra tải lại, hoàn thành và chơi lại, lưu ảnh và điền phiếu. Chưa kiểm tra Safari iPhone thật. Bên dưới là lịch sử.
+- Sẵn sàng nghiệm thu. Chờ phản hồi về điều khiển, gió đẩy ngang và tải lại ở đường râm trên Safari iPhone thật. Xử lý lỗi chặn trước P04 • Sợi chỉ bắc qua vực. Bên dưới là lịch sử.
 
 # 011 • P02 r1 • Chiếc lá rách đôi • 27/12/2026
 
