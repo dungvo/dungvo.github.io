@@ -8,6 +8,8 @@ var pin=-1
 var route=[]
 var gem=false
 var opened=false
+const Haven=preload("res://havens.gd")
+var tasks=[0,0,0]
 var seeds=0
 var lit=false
 var branch=""
@@ -50,7 +52,7 @@ func _ready():
    child.environment.fog_light_color=Color("aedcd1")
    child.environment.background_color=Color("ffe59a")
   if child is DirectionalLight3D:
-   child.light_energy=.74
+   child.light_energy=.61
    child.rotation_degrees=Vector3(-51,41,0)
    child.directional_shadow_max_distance=85.
  refresh(true)
@@ -97,11 +99,43 @@ func local_target():
   if nearby(id):return id
  return -1
 
+func active_district():
+ var i=Map.district(where())
+ return i if i>=0 and (seeds & (1<<i))==0 and pin<0 else -1
+
+func help_resident(i):
+ if big:
+  resize_here()
+  return
+ if not close_to_mark():
+  walk_to_goal()
+  return
+ if tasks[i]>=3:
+  collect(i)
+  return
+ if i==2 and tasks[i]==2 and Haven.wind(elapsed)<.38:
+  say("Chờ gió thổi ngang lá cờ đỏ.")
+  print("GARDEN_WAIT_WIND")
+  return
+ tasks[i]+=1
+ print("GARDEN_TASK ",i," ",tasks[i])
+ if tasks[i]==3:say("Về vòng sáng nhận hạt gió!")
+ save_game()
+
+func collect(i):
+ if (seeds & (1<<i))!=0:return
+ seeds|=1<<i
+ say("Đủ hạt gió! Chạy nhanh hơn." if seeds==7 else Haven.FINISH[i])
+ print("GARDEN_GIFT ",i," ",seeds)
+ save_game()
+
 func target_valid():
  return pin!=-1 or not Map.inside(where())
 
 func goal():
  if pin!=-1:return Map.grounded(Map.PINS[pin],big)
+ var i=active_district()
+ if i>=0:return Map.xyz(Haven.spot(i,tasks[i]) if tasks[i]<3 else Map.LOOT[i])
  if arrived:return Gap.B if backwards else Gap.MEET
  return Gap.PORCH if stage==2 else Gap.A
 
@@ -161,7 +195,7 @@ func at_site(i,grow=false):
  big=grow
  factor=36. if big else 1.
  arrived=q.y<=-43.
- yaw=0. if i!=5 else PI
+ yaw=0.
  hero.rotation.y=yaw
  resume()
  refresh(true)
@@ -212,6 +246,9 @@ func save_game():
  var cfg=ConfigFile.new()
  var values={"step":stage,"arrived":arrived,"back":backwards,"p":hero.position,"yaw":yaw,"pitch":pitch,"view":mode,"large":big,"taken":taken,"span":built,"knot":braid,"worn":worn,"skill":learned,"depot":stored,"pearl":gem,"wheel":opened,"dew":seeds,"way":branch,"work":work,"pin":pin}
  for k in values:cfg.set_value("thread",k,values[k])
+ cfg.set_value("thread","mushrooms",tasks[0])
+ cfg.set_value("thread","honey",tasks[1])
+ cfg.set_value("thread","kite",tasks[2])
  valid=journey.record(cfg)
  save_time=elapsed
 
@@ -236,6 +273,9 @@ func restore():
  gem=cfg.get_value("thread","pearl",false)==true
  opened=gem and cfg.get_value("thread","wheel",false)==true
  seeds=int(cfg.get_value("thread","dew",0))&7
+ for i in 3:
+  tasks[i]=clampi(int(cfg.get_value("thread",["mushrooms","honey","kite"][i],0)),0,3)
+  if seeds & (1<<i):tasks[i]=3
  branch=cfg.get_value("thread","way","")
  work=clampi(int(cfg.get_value("thread","work",4 if built else 0)),0,4)
  pin=clampi(int(cfg.get_value("thread","pin",-1)),-1,Map.PINS.size()-1)
@@ -374,6 +414,10 @@ func guide():
   pin=-1
   return
  hint_time=0.
+ var region=active_district()
+ if region>=0:
+  help_resident(region)
+  return
  var k=local_target()
  if k!=-1 and (pin==-1 or pin==k):
   local_action(k)
@@ -530,6 +574,9 @@ func advance(dt,motion):
     reset_input()
     var at=pin
     pin=-1
+    if at in [7,8,9,5,14,15,16]:yaw=0.
+    elif at==13:yaw=PI
+    if at==9:pitch=.26
     save_game()
     print("P04_AT ",stage)
     print("GARDEN_AT ",at)
@@ -552,10 +599,7 @@ func advance(dt,motion):
   save_game()
  if not big:
   for i in Map.LOOT.size():
-   if not (seeds & (1<<i)) and here.distance_to(Map.LOOT[i])<1.97:
-    seeds|=1<<i
-    say("Đủ hạt gió! Chạy nhanh hơn." if seeds==7 else "Có hạt gió! Tìm đủ ba để chạy nhanh.")
-    save_game()
+   if tasks[i]==3 and here.distance_to(Map.LOOT[i])<1.97:collect(i)
  if vel.length()>.07:
   after_move=true
   if elapsed-save_time>.85:save_game()
@@ -578,7 +622,7 @@ func refresh(snap,dt=0.):
  var arm=dist*lerpf(factor,3.8*factor/6.5,large)+side*6.
  var angle=tilt+side*.19
  var offset=side*.99
- if stage>=4 and not arrived:offset+=.31*(1.-large)*(1.-side)
+
  var axis=Vector3(0,sin(angle),cos(angle)).rotated(Vector3.UP,orbit+offset)
  var under=Map.inside(where())
  if under:arm=minf(arm,8.)
@@ -621,7 +665,7 @@ func refresh(snap,dt=0.):
  if under:
   title.text="Theo đèn xanh"
   hint.text="Ngã ba giữa cống dẫn vào xóm."
-  if Map.PORT.has_point(where()):hint.text="Nhặt ngọc để chạy guồng nước."
+  if Map.PORT.has_point(where()):hint.text="Nhặt ngọc để chạy guồng nước." if not gem else ("Sen đã nối hai bờ phía tây." if opened else "Gắn ngọc vào guồng nước.")
  if k!=-1:
   title.text=Map.NAMES[k]
   if k in [7,13]:
@@ -633,6 +677,18 @@ func refresh(snap,dt=0.):
   else:
    hint.text="Làm nhiệm vụ hoặc đi tiếp tùy bạn."
    action.text="Vào "+Map.NAMES[k]
+ var i=active_district()
+ if i>=0:
+  var task=tasks[i]
+  title.text=Map.NAMES[14+i]+"   "+str(task)+"/3"
+  hint.text=Haven.TIPS[i][task] if task<3 else "Đến vòng sáng nhận hạt gió."
+  action.text="Nhận hạt" if task==3 else Haven.ACTIONS[i][task]
+  if not close_to_mark():action.text="Đi theo dấu"
+  if big:
+   hint.text="Thu nhỏ ở đây để gặp cư dân."
+   action.text="Thu nhỏ"
+  elif i==2 and task==2 and close_to_mark():
+   action.text="Thả diều!" if Haven.wind(elapsed)>=.38 else "Chờ gió"
  if pin>=0:
   title.text=Map.NAMES[pin]
   action.text="Đi tiếp"

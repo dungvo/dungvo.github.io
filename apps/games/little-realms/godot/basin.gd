@@ -10,7 +10,7 @@ const CROSS=Rect2(60,-29,38,12)
 const PORT=Rect2(94,-48,51,50)
 const LOTUS=-66.
 const SITES=[Vector2(-42,91),Vector2(-112,43),Vector2(118,73),Vector2(-94,118),Vector2.ZERO,Vector2(-11,-89),Vector2(-96,-135)]
-const NAMES=["Hiên gỗ","Rễ cổ thụ","Bờ lá rách","Sân gạch","Cuống lá","Thanh Diệp","Tán lá cao","Cửa cống","Xóm Lân Tinh","Guồng nước","Lối sen","Bến của Hạ","Kho chỉ","Cửa bên kia"]
+const NAMES=["Hiên gỗ","Rễ cổ thụ","Bờ lá rách","Sân gạch","Cuống lá","Thanh Diệp","Tán lá cao","Cửa cống","Xóm Lân Tinh","Guồng nước","Lối sen","Bến của Hạ","Kho chỉ","Cửa bên kia","Rừng Nấm Đèn","Vườn Mật","Đồng Diều"]
 const MOUTH=Vector2(60,26)
 const FORK=Vector2(60,-23)
 const PEARL=Vector2(116,-32)
@@ -18,9 +18,9 @@ const WHEEL=Vector2(132,-10)
 const EXIT=Vector2(60,-72)
 const FERRY=Vector2(0,-54)
 const STORE=Vector2(0,78)
-const PINS=[SITES[0],SITES[1],SITES[2],SITES[3],SITES[4],SITES[5],SITES[6],MOUTH,PEARL,WHEEL,Vector2(LOTUS,3),FERRY,STORE,EXIT]
-const MEETING=11
 const LOOT=[Vector2(-130,-74),Vector2(124,116),Vector2(112,-144)]
+const PINS=[SITES[0],SITES[1],SITES[2],SITES[3],SITES[4],SITES[5],SITES[6],MOUTH,PEARL,WHEEL,Vector2(LOTUS,3),FERRY,STORE,EXIT,LOOT[0],LOOT[1],LOOT[2]]
+const MEETING=11
 const HUBS=[MOUTH,EXIT,FORK,Vector2(101,-23),Vector2(60,16),Vector2(60,-62),Vector2(24,30),Vector2(24,-76),Vector2(LOTUS,3),Vector2(LOTUS,-49),Vector2(0,5),FERRY]
 
 static func flat(p):
@@ -50,7 +50,14 @@ static func level(p,big):
 static func grounded(p,big):
  return xyz(p,level(p,big))
 
+static func district(p):
+ for i in LOOT.size():
+  if LOOT[i].distance_squared_to(p)<529.:return i
+ return -1
+
 static func zone(p):
+ var i=district(p)
+ if i>=0:return NAMES[14+i]
  if PORT.has_point(p):return "Xóm Lân Tinh"
  if CROSS.has_point(p):return "Nhánh nước xanh"
  if inside(p):return "Cống dưới tường"

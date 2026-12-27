@@ -1,5 +1,6 @@
 extends "res://ravine.gd"
 const Map=preload("res://basin.gd")
+var havens=preload("res://havens.gd").new()
 var pearl=Node3D.new()
 var wheel=Node3D.new()
 var path_lilies=Node3D.new()
@@ -78,6 +79,11 @@ func tunnel():
   for side in [42.,112.]:
    block(Vector3(side,4.25,z-s*.55),Vector3(24. if side==42. else 92.,9.,1.),"764738")
   block(Vector3(60,16.,z-s*.6),Vector3(16,15,1),"874231")
+  for j in 26:
+   var p=Vector3(37.+j*4.5,26.7,z+s*.72)
+   if absf(p.x-60)<9.:continue
+   for k in range(1,3+(j*17)%9):
+    oval(p+Vector3(sin(k)*.81,-k*1.7,0),Vector3(2.83,3.55,.95),"739338" if k%2 else "538044",sin(j+k)*.77)
   ramp(s)
  for i in 17:
   var pos=Vector3(32.9,10.8,-65.1+5.2*i)
@@ -128,6 +134,9 @@ func tunnel():
   var d=rng.randf_range(1.,5.2)
   line(p,p-Vector3.UP*d,.09,"6e9575")
   oval(p-Vector3.UP*d,Vector3(.32,.8,.34),"93ffdc" if i%3 else "ffeda4")
+ for j in 32:
+  var a=Vector3(96+j*1.45,-8.02,-23.+2.8*sin(j*.42))
+  oval(a,Vector3(2.68,.19,1.93),"638582" if j%2 else "517276")
  for i in 13:
   var a=i*TAU/13.
   var to=Vector3(cos(a),sin(a),0)*3.4
@@ -135,8 +144,8 @@ func tunnel():
   add_form("box",to,Vector3(.79,1.3,1.77),"c66c33" if i%2 else "fbbe4b",Vector3(0,0,a),wheel)
  for s in [-1,1]:add_form("ring",Vector3(0,0,.76*s),Vector3(3,.62,3),"fbcc78",Vector3(PI*.5,0,0),wheel)
  oval(Vector3.ZERO,Vector3(1,1,2),"93ffdc",0.,wheel)
- wheel.position=Vector3(132,-4.5,-12.4)
- for j in 2:oval(Vector3(116,-7.82+j*.37,-32),Vector3(2.-.61*j,.52,2.-.61*j),"88a996")
+ wheel.position=Vector3(132,-4.5,-13.9)
+ for j in 2:oval(Vector3(116,-7.82+j*.37,-34.2),Vector3(2.-.61*j,.52,2.-.61*j),"88a996")
  oval(Vector3.ZERO,Vector3(.88,1.18,.88),"93ffdc",0.,pearl)
  add_form("ring",Vector3.ZERO,Vector3(.82,.59,.82),"ffeda4",Vector3(0,.4,.48),pearl)
  shine=OmniLight3D.new()
@@ -152,6 +161,8 @@ func tunnel():
 
 func landscape(bank):
  for obj in [pearl,wheel,path_lilies,host,lamp_flame]:add_child(obj)
+ add_child(havens)
+ havens.build(self,bank)
  water_at(Vector3(-70,-.46,-23),206.,40.4)
  deck(Vector2(-162,-3),Vector2(33,146),-.16,"799f46")
  deck(Vector2(-162,-184),Vector2(33,-43),-.16,"509253")
@@ -175,6 +186,10 @@ func landscape(bank):
   oval(Vector3(0,1,0),Vector3(.68,1.21,.72),"ffcd4f",0.,prize)
   add_form("ring",Vector3.ZERO,Vector3(1.65,1,1.65),"ffeda4",Vector3.ZERO,prize)
   cache.append(prize)
+ for i in 8:
+  var pos=Vector3((-1. if i%2 else 1.)*(9.+i*.81),0,4.+i*3)
+  blossom(pos+Vector3.UP*(3.6+i*.38),"ffb057" if i%3 else "fff1ba",2.6,true)
+  oval(pos+Vector3.UP*2.,Vector3(4,.31,1.7),"679532",.5 if i%2 else -.5)
  for i in 3:wake.append(add_form("ring",Vector3.ZERO,Vector3.ONE,"a6f8dc",Vector3.ZERO,self))
  for i in [0,1,2,3,5,6,7,13]:
   board(Map.xyz(Map.PINS[i]),Map.NAMES[i])
@@ -209,22 +224,37 @@ func landscape(bank):
  oval(leaf,Vector3(27,.25,40),"469760")
  line(leaf,leaf+Vector3.UP*7,.21,"633c2e")
  block(leaf+Vector3(2.,6.1,0),Vector3(4,1.84,.2),"dc482e")
+ for j in 52:
+  var a=j*TAU/52.
+  var p=Vector3(cos(a)*224.,0,sin(a)*231.)
+  var top=p+Vector3.UP*rng.randf_range(59.,118.)
+  line(p,top,12.,"6e5035")
+  oval(top,Vector3(97,79,93),"397a63" if j%2 else "327855")
  for i in 120:
   var edge=[Vector3(-164,0,140-i*2.72),Vector3(164,0,140-i*2.72),Vector3(-158+i*2.68,0,-186),Vector3(-158+i*2.68,0,148)]
   for at in edge:
-   var h=15.+4.*sin(float(i)*1.78)
+   var h=15.+4.*sin(float(i)*1.78)+6.*cos(i*.29)
    block(at+Vector3.UP*h*.5,Vector3(11,h,11),"407049")
    oval(at+Vector3.UP*h,Vector3(14,10,13),"6ca339" if i%2 else "498c44")
-   if i%13==0:oval(at+Vector3.UP*39,Vector3(68,58,64),"427e51")
+   if i%13==0:oval(at+Vector3.UP*(31+sin(i)*11.),Vector3(51,43,57),"427e51")
  for i in 86:
   var p=Vector3(rng.randf_range(-153,28),-.46,rng.randf_range(-42,-4))
   if absf(p.x+66)<6 or absf(p.x)<8:continue
   var s=rng.randf_range(1.,5.)
   oval(p,Vector3(1.,.14,1.22)*s,"518b49")
   if i%4==0:blossom(p+Vector3.UP*.49,"ff717d",s*.64,false)
- for i in 400:
+ for j in 7:
+  var origin=Map.xyz(Map.SITES[j])
+  var end=Vector3(0,0,22. if origin.z>0 else -79.)
+  if j in [2,6]:end.x=60.
+  if j==4:continue
+  for k in 50:
+   var p=origin.lerp(end,k/50.)+Vector3(1.6*sin(k*.38),-.15,2.*cos(k*.22))
+   if not Map.WALL.has_point(Map.flat(p)) and not Map.stream(Map.flat(p)):
+    oval(p,Vector3(6.,.34,6.),"a4b558" if j%2 else "9daf50")
+ for i in 540:
   var p=Vector3(rng.randf_range(-155,155),0,rng.randf_range(-179,136))
-  if Map.WALL.grow(5.).has_point(Map.flat(p)) or Map.stream(Map.flat(p)) or absf(p.x)<8. or (p.x> -55. and p.x<49. and p.z>55.):continue
+  if Map.district(Map.flat(p))>=0 or Map.WALL.grow(5.).has_point(Map.flat(p)) or Map.stream(Map.flat(p)) or absf(p.x)<8. or (p.x> -55. and p.x<49. and p.z>55.):continue
   if i%6==0:
    var pos=p+Vector3.UP*rng.randf_range(4.,14.)
    blossom(pos,["fff2bc","ff9842","ff7275"][i%5%3],rng.randf_range(2.,5.1),true)
@@ -241,13 +271,14 @@ func landscape(bank):
    oval(a,Vector3(1.25,.09,.98),"ffdb89")
 
 func update_world(c):
+ havens.animate(c)
  var t=c.elapsed
  var p=c.hero.position
  var q=Map.flat(p)
  var under=Map.inside(q)
  path_lilies.visible=c.opened
  pearl.visible=not c.gem
- pearl.position=Vector3(116,-6.43+sin(t*2.)*.21,-32)
+ pearl.position=Vector3(116,-6.43+sin(t*2.)*.21,-34.2)
  pearl.rotation.y=t
  if c.opened:wheel.rotation.z+=c.frame_dt
  lamp_flame.visible=c.lit
@@ -256,7 +287,7 @@ func update_world(c):
  for i in motes.size():
   motes[i].visible=under
   if under:motes[i].position=p+Vector3(cos(i*1.85)*5.,2.3+sin(t+i*4.)*2.,sin(i*2.3)*5.)
- for i in cache.size():cache[i].visible=(c.seeds & (1<<i))==0
+ for i in cache.size():cache[i].visible=c.tasks[i]==3 and (c.seeds & (1<<i))==0
  for i in wake.size():
   wake[i].visible=c.big and p.y<-.4
   var u=fposmod(t*.85+i/3.,1.)
