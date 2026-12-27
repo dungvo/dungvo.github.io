@@ -6,3 +6,6 @@ Sau khi làm, chạy kiểm thử, kiểm tra diff, cập nhật tasks và HANDO
 
 ## Hướng chính từ 004
 Phát triển 3D mobile trong godot/ bằng Godot 4.8, GDScript và Mobile renderer. Mở godot/README.md trước khi sửa. Giữ web làm bản tham chiếu cốt truyện và bản chơi dự phòng trong lúc chuyển đổi. Không mặc định tính năng web đã có ở Godot. Đừng đưa thông tin ký ứng dụng vào Git. Kiểm thử Godot headless và ghi riêng bằng chứng chạy thiết bị.
+
+## Quy trình phase từ 009
+Đọc PHASES.md và bàn giao mới nhất. Khi có PR kế hoạch Little Realms mới hơn main, kiểm tra head và trạng thái của PR trước khi lên kế hoạch trùng. Mỗi phase phải có hành trình chơi được trên GitHub Pages, đường về bản ổn định, kiểm thử và hồ sơ riêng handoffs/Pxx.md. Chạy node specs/review.cjs Pxx trước khi báo sẵn sàng. Lệnh này chỉ kiểm tra hồ sơ. Nếu còn lỗi chặn hoặc thiếu link đã chơi thử thì giữ Đang làm. Không dùng bản cũ làm bằng chứng cho bản mới. Không tự nhận người chơi đã duyệt. Ghi việc dở vào HANDOFF.md sau mọi phiên.

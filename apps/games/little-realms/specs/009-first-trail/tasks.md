@@ -1,0 +1,8 @@
+- [x] Đọc bàn giao 008 và xác định bản dự phòng
+- [x] Lập lộ trình và quy trình nghiệm thu
+- [ ] T01 Chẩn đoán lỗi khởi động Godot Web trên thiết bị mục tiêu
+- [ ] T02 Dựng hiên, ba dấu chân, đèn và điều kiện về đích
+- [ ] T03 Cảm ứng, camera, lưu sau dấu thứ hai, phục hồi, chơi lại
+- [ ] T04 Kiểm thử tự động, hồi quy và bản chạy riêng
+- [ ] T05 Chơi từ URL phát hành, ghi bằng chứng, thử bản cũ
+- [ ] T06 Ghi handoffs/P00.md và cập nhật HANDOFF.md, gửi link nghiệm thu
