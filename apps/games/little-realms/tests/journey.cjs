@@ -116,7 +116,7 @@ const {chromium}=require('playwright');
   await until('JOURNEY_READY 4 5');
   await shot('HANDOFF')
  }
- await key('Enter','P05_READY 0 false true true true');
+ await tap('P05_READY 0 false true true true',406,220);
  await until('JOURNEY_SCENE 5 0 '+(short?'000010':'111110'))
  }
  const button=async (msg,upper=false)=>{
@@ -140,7 +140,7 @@ const {chromium}=require('playwright');
  }
  await key('b','P05_BAG');await shot('STORE');await key('Enter');
  await reload('JOURNEY_READY 5 4');
- await button('AT 4 0');await shot('COLD');await button('LIGHT');
+ await button('AT 4 0');await t.waitForTimeout(1400);await shot('COLD');await button('LIGHT');
  await t.waitForTimeout(1900);await shot('LIT');
  await reload('P05_READY 4 true');
  await until('JOURNEY_READY 5 4');
