@@ -1,6 +1,10 @@
 # 010 • P01 r1 • Người đưa thư mắc kẹt • 27/12/2026
 
-Nhánh little-realms/p01-mailbag. Bản thử riêng, giữ nguyên P00 và 008. [Hồ sơ P01](handoffs/P01.md). [Thử Chrome trên ứng viên](https://github.com/dungvo/dungvo.github.io/actions/runs/52040810903) qua chạm, leo, ngã, khôi phục và trao dây. Chờ thử trên Pages rồi cập nhật hồ sơ. Không nhập nhánh QA vào main. Chưa có kết quả nghiệm thu của chủ game.
+[Chơi P01](https://dungvo.github.io/apps/games/little-realms/releases/p01-r1/) · [Phiếu và ảnh](handoffs/P01.md) · [Quay lại P00](https://dungvo.github.io/apps/games/little-realms/releases/p00-r1/?v=11)
+
+- Nhánh little-realms/p01-mailbag, [PR #182](https://github.com/dungvo/dungvo.github.io/pull/182). Gameplay cc4f7ffcfad6586163f13e5ee17a221b58dbd38b. Main d6294f1d6655189ed51182b62bd4db4afa3ad872. [Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/52041070169) và [Chrome trên URL thật](https://github.com/dungvo/dungvo.github.io/actions/runs/52041363892). Nhánh little-realms/p01-visual-review chỉ dành cho QA.
+- Nguồn Godot 4.8 trong godot/Mail.tscn. Xem godot/README.md. Web 4.4.1. Ô lr.p01.r1 riêng, tải lại theo mốc an toàn. Nhận biết P00 đã trao đèn, giữ nguyên dữ liệu cũ.
+- Sẵn sàng nghiệm thu. Chưa có xác nhận trên iPhone. Phiên sau đối chiếu phản hồi về camera sát thân cây, chạy kết hợp vuốt, tải lại khi cầm túi. Nếu có lỗi chặn thì sửa P01 trước P02 • Chiếc lá rách đôi. Bên dưới là lịch sử.
 
 # 009 • P00 r1.1 • 27/12/2026
 
