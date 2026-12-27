@@ -36,7 +36,17 @@ func build_tree():
    if k==3:continue
    oval(Vector3(x,top-.05,block.end.z),Vector3(.59,.105,.41),mat_leaves[i%3])
   if k==3:break
-  add_form("box",Vector3(p.x,top-.08,p.z),Vector3(block.size.x+.06,.16,block.size.z),"6b9d40")
+  add_form("box",Vector3(p.x,top-.07,p.z),Vector3(block.size.x+.06,.16,block.size.z),"66933c")
+  for side in [-1,1]:
+   var edge=block.end.x if side==1 else block.position.x
+   for j in 4:
+    var pos=Vector3(edge+side*(.08+j*.26),0,p.z+.24*j)
+    var h=top*(.89-j*.15)
+    oval(pos,Vector3(1.24,h,3.7),["774126","884629","924f31","613622"][j],-.11*side)
+    oval(pos+Vector3.UP*h*.96,Vector3(1.18,.16,2.76),"78a239",-.15*side)
+   for j in 6:
+    var leaf=Vector3(edge-side*.18,top-.35-j*.14,block.end.z+.15)
+    oval(leaf,Vector3(.23,.16,.12),mat_leaves[j%3],side*(.45 if j%2 else -.48))
   for i in 52:
    var q=Vector3(rng.randf_range(block.position.x,block.end.x),top,rng.randf_range(block.position.z,block.end.z))
    oval(q,Vector3(.34,.017,.19),mat_leaves[i%3])
@@ -77,12 +87,16 @@ func setup(bank):
  floor_mesh.material_override=soil
  add_child(floor_mesh)
  build_tree()
+ for i in 24:
+  var a=TAU*i/24.
+  var leaf_pos=Vector3(13*cos(a),11.9+1.7*sin(a*5.),-5+14*sin(a))
+  oval(leaf_pos,Vector3(9,2.1,7),["376e43","498541","7d9e37"][i%3],.3*sin(a))
  var grass=[]
  var bloom=[]
  for i in 790:
   var p=Vector3(rng.randf_range(-23,23),0,rng.randf_range(-22,17))
-  if absf(p.x)<11 and p.z<9 and p.z> -17:continue
-  var h=rng.randf_range(2.,8.)
+  if absf(p.x)<12.6 and p.z<12.2 and p.z> -17:continue
+  var h=rng.randf_range(2.,7.)
   if i%7==0:bloom.append(Transform3D(Basis(Vector3.UP,i)*.75,p))
   else:grass.append(Transform3D(Basis(Vector3.UP,i)*h,p))
  for i in 550:
@@ -140,7 +154,7 @@ func present(t,player,step,goal,floor_y,boat):
  parcel.rotation.y=sin(t)*.34
  parcel.scale=Vector3.ONE*1.45
  if step==4:
-  parcel.transform=player.transform*Transform3D(Basis.IDENTITY,Vector3(0,1.18,.36))
+  parcel.transform=player.transform*Transform3D(Basis.IDENTITY*.78,Vector3(0,1.16,.36))
  elif step==5:
   parcel.position=FRIEND+Vector3(.6,1.,0)
   parcel.scale=Vector3.ONE

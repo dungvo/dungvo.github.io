@@ -6,6 +6,7 @@ const TASK=["Nhảy lên rễ thấp","Bám rễ thứ hai","Leo lên cửa sổ
 const VERB=["Nhảy","Bám rễ","Leo lên","Lấy túi","Đi lá","Trả thư"]
 const WAIT=Vector3(4.35,5.4,-14.2)
 var mode=0
+var dual_seen=false
 var guide_btn=Button.new()
 var rise=0.
 var grounded=true
@@ -29,6 +30,14 @@ func _ready():
  hero.add_child(glow)
  grove.rod(Vector3(-.31,1.49,.28),Vector3(.33,.91,.28),.083,"ffcd4f",glow)
  super._ready()
+ for child in get_children():
+  if child is WorldEnvironment:
+   child.environment.fog_density=.009
+   child.environment.fog_light_color=Color("79a894")
+   child.environment.background_color=Color("ffe1a0")
+  if child is DirectionalLight3D:
+   child.light_energy=.64
+   child.rotation_degrees=Vector3(-52,58,0)
  if OS.has_feature("web") and not dry:
   await RenderingServer.frame_post_draw
   if hero.body and grove.parcel.is_inside_tree():print("P01_RENDERED ",stage," ",landed)
@@ -129,8 +138,10 @@ func _unhandled_input(ev):
   if ev.keycode==KEY_G:
    guide()
    return
- if ev is InputEventScreenDrag and ev.index==look_id and finger>=0:
-  if not stick.is_zero_approx():print("P01_DUAL")
+ if ev is InputEventScreenDrag and ev.index==look_id and finger>=0 and not dual_seen:
+  if not stick.is_zero_approx():
+   dual_seen=true
+   print("P01_DUAL")
  super._unhandled_input(ev)
 
 func goal():
@@ -179,7 +190,9 @@ func earn(n):
  walking=false
  save_game()
  print("P01_STEP ",stage)
- if bonus:show_menu()
+ if bonus:
+  refresh(true)
+  show_menu()
 
 func animate_route(dt):
  progress=minf(1.,progress+dt/float({"jump":.69,"climb":1.18,"ride":4.6}[move_kind]))
@@ -242,7 +255,10 @@ func advance(dt,motion):
  var dir=Vector3(motion.x,0,motion.y).rotated(Vector3.UP,yaw)
  var speed=5.94 if Input.is_key_pressed(KEY_SHIFT) or stick.length()>.78 else 3.14
  if walking:
-  var to=goal()-hero.position
+  var waypoint=goal()
+  if stage==0 and hero.position.z< -5. and absf(hero.position.x)>2.55:
+   waypoint=Vector3(signf(hero.position.x)*3.2,0,-4.6)
+  var to=waypoint-hero.position
   to.y=0
   if to.length()<.19:
    walking=false
@@ -274,6 +290,12 @@ func advance(dt,motion):
   checkpoint()
   hint_time=2.1
 
+func clearance(focus,back,limit):
+ for b in Hollow.BLOCKS:
+  var hit=b.grow(.17).intersects_segment(focus,focus+back*limit)
+  if hit!=null:limit=minf(limit,focus.distance_to(hit))
+ return limit
+
 func refresh(snap,dt=0.):
  var f=1. if snap else 1.-exp(-dt*10.)
  orbit=lerp_angle(orbit,yaw,f)
@@ -281,13 +303,21 @@ func refresh(snap,dt=0.):
  var focus=hero.position+Vector3.UP*1.44
  var back=Vector3(0,sin(tilt),cos(tilt)).rotated(Vector3.UP,orbit)
  var limit=float([6.25,10.6,8.4][mode])
- for b in Hollow.BLOCKS:
-  var hit=b.grow(.17).intersects_segment(focus,focus+back*limit)
-  if hit!=null:limit=minf(limit,focus.distance_to(hit))
- camera_arm=minf(limit,lerpf(camera_arm,limit,f))
+ var available=clearance(focus,back,limit)
+ # Bend the boom sideways near bark. Keep the player in frame at all times.
+ if available<2.95:
+  for i in range(1,13):
+   for sign_dir in [-1,1]:
+    var alternative=Vector3(0,.54,.842).rotated(Vector3.UP,orbit+sign_dir*i*PI/12.)
+    var room=clearance(focus,alternative,limit)
+    if room>available:
+     back=alternative
+     available=room
+    if available>=3.35:break
+   if available>=3.35:break
+ camera_arm=minf(available,lerpf(camera_arm,available,f))
  camera.position=focus+back*maxf(.1,camera_arm)
  camera.look_at(focus,Vector3.UP)
- hero.visible=camera_arm>.85
  var mark=goal()
  grove.present(elapsed,hero,stage,mark,surface(hero.position),boat)
  glow.visible=bonus
@@ -295,11 +325,13 @@ func refresh(snap,dt=0.):
  status.text="P01  r1   /   GỐC CÂY     •     %d / 5"%stage
  title.text="Trả thư cho Mộc" if landed and not bonus else TASK[stage]
  hint.text="Đi tới vòng vàng hoặc chọn Dẫn đường."
+ if stage==0:hint.text="Đẩy hết cần để chạy tới vòng vàng."
  if stage==0 and history:hint.text="Đèn đã sáng! Giúp Mộc lấy lại túi thư."
  if near_goal():hint.text="Chạm "+VERB[5 if landed else stage]+" hoặc nhấn Space."
  if walking:hint.text="Kéo cần để tự đi."
  if move_kind=="ride":hint.text="Theo gió xuống bến cờ đỏ."
  if hint_time>0.:hint.text="Đã về mốc an toàn. Thử lại nhé!"
+ if bonus:hint.text="Đã trả thư • Hẹn gặp bên kia suối!"
  if not valid:hint.text="Máy chưa cho phép lưu tiến độ."
  action.text=VERB[5 if landed else stage] if near_goal() else "Nhảy"
  guide_btn.text="Dừng đi" if walking else "Dẫn đường"
@@ -340,7 +372,13 @@ func test_run():
     yaw=i*PI/16.
     refresh(true)
     assert(camera.position.y>surface(camera.position))
- assert(paused and bonus and stage==5)
+ assert(paused and bonus and stage==5 and "5 / 5" in status.text)
+ for block in Hollow.BLOCKS:
+  hero.position=Vector3(0,0,block.end.z+.23)
+  hero.position.y=surface(hero.position)
+  yaw=PI
+  refresh(true)
+  assert(camera_arm>=2.95)
  restore()
  assert(bonus)
  resume()
