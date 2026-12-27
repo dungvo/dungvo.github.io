@@ -18,7 +18,7 @@ var shade
 var pollen=[]
 var moth=Node3D.new()
 var wings=[]
-var pads_bg=[]
+var bug=Node3D.new()
 var ball_mat=StandardMaterial3D.new()
 
 func local(p):
@@ -61,13 +61,22 @@ func garden(bank):
  plane.material_override=soil
  add_child(plane)
  var grass=[]
- var trees=[]
+ # Leave an unobstructed camera orbit around the playable shore.
+ for i in 34:
+  var a=TAU*i/34.
+  var p=Vector3(cos(a)*21.,0,sin(a)*21.)
+  oval(p,Vector3(13.,rng.randf_range(3.,7.),9.),["507957","36665b","739041"][i%3])
+  p*=.76
+  var h=rng.randf_range(3.,6.)
+  line(p,p+Vector3.UP*h,.32,"805538")
+  for j in 4:
+   oval(p+Vector3(1.6*cos(j*1.59),h+.7*sin(i+j),1.4*sin(j*1.59)),Vector3(5.,1.85,4.),["5d8a40","8aae42","34774d","4e8b3f"][j])
  for i in 1000:
   var a=rng.randf_range(0,TAU)
   var d=rng.randf_range(1.,2.1)
   var p=Vector3(7.4*cos(a),0,6.3*sin(a))*d
-  if i%13==0:trees.append(Transform3D(Basis(Vector3.UP,a)*rng.randf_range(.12,.44),p))
-  else:grass.append(Transform3D(Basis(Vector3.UP,i)*rng.randf_range(.39,2.35),p))
+  if p.length()<9.:continue
+  grass.append(Transform3D(Basis(Vector3.UP,i)*rng.randf_range(.39,1.74),p))
  for i in 210:
   var q=Vector3(rng.randf_range(-5.7,5.7),0,rng.randf_range(1.26,5.9))
   if i%4==0:grass.append(Transform3D(Basis(Vector3.UP,i)*.17,q))
@@ -75,7 +84,10 @@ func garden(bank):
  var wind=ShaderMaterial.new()
  wind.shader=preload("res://grass.gdshader")
  batch(bank.grassFan,wind,grass)
- batch(bank.canopy,null,trees)
+ for i in 34:
+  var p=Vector3(rng.randf_range(-6.6,6.6),0,5.24+rng.randf_range(.0,.57))
+  var size=rng.randf_range(.27,.64)
+  blossom(p+Vector3.UP*(.24+size),"ff9079" if i%3 else "ffda57",size,true)
  for i in 44:
   var p=Vector3(rng.randf_range(-6.,6.),0,-4.2-rng.randf_range(0.,1.9))
   var size=rng.randf_range(.36,1.36)
@@ -89,7 +101,7 @@ func garden(bank):
   if i%2:blossom(p+Vector3.UP*.07,"ff8592",size*.62,false)
  for i in 38:
   var p=Vector3((5.1+rng.randf_range(-.5,.6))*(1 if i%2 else -1),0,rng.randf_range(-4.,1.6))
-  var h=rng.randf_range(.62,2.1)
+  var h=rng.randf_range(.55,1.41)
   line(p,p+Vector3.UP*h,.019,"7b903e")
   oval(p+Vector3.UP*h,Vector3(.081,.22,.081),"aa5b32")
  for g in groups.values():batch(g[0],g[1],g[2])
@@ -130,24 +142,39 @@ func make_blade():
   if p.z<0 and p.z>-.5 and p.x>0:continue
   if p.distance_to(STEM)<.27:continue
   if p.distance_to(MAP)<.35:continue
-  var size=rng.randf_range(.015,.069)
+  var size=rng.randf_range(.012,.055)
   var ball=oval(p+Vector3.UP*size*.38,Vector3(1,.4,1)*size,"6ccdc5",0.,blade)
   ball.material_override=ball_mat
   oval(p+Vector3(-.22,.69,.06)*size,Vector3(.21,.077,.18)*size,"fffbd8",0.,blade)
  blade.add_child(pin)
  line(Vector3.ZERO,Vector3.UP*.16,.007,"683c1c",pin)
+ pin.scale=Vector3.ONE*.65
  add_form("box",Vector3(.046,.132,0),Vector3(.092,.055,.007),"dc382c",Vector3.ZERO,pin)
  add_form("box",Vector3(.044,.132,.005),Vector3(.024,.024,.009),"ffeda4",Vector3(0,0,.785),pin)
  oval(Vector3.UP*.164,Vector3(.018,.009,.018),"ffcd4f",0.,pin)
  blade.add_child(dew)
- dew.position=DROP
+ dew.position=DROP+Vector3(.056,0,-.03)
  oval(Vector3.UP*.034,Vector3(.082,.039,.082),"ffcd4f",0.,dew)
  oval(Vector3(-.016,.056,.019),Vector3(.021,.009,.012),"fffbd8",0.,dew)
  blade.add_child(paper)
- paper.position=MAP
+ paper.position=MAP+Vector3(.027,0,-.079)
+ paper.scale=Vector3.ONE*.72
  add_form("box",Vector3.UP*.028,Vector3(.089,.059,.006),"ffdf8f",Vector3(-.29,0,.06),paper)
  for side in [-1,1]:
   line(Vector3(-.016,.028-.012*side,.006),Vector3(.016,.028+.012*side,.006),.004,"bd402c",paper)
+ for j in 3:
+  var q=Vector3(-.039,.015+j*.01,.009)
+  line(q,q+Vector3(.014,.006,0),.002,"774523",paper)
+ for i in [-1,1]:
+  oval(Vector3(i*.044,.029,.001),Vector3(.009,.033,.011),"bc833d",0.,paper)
+ blade.add_child(bug)
+ oval(Vector3(0,.015,0),Vector3(.074,.022,.085),"c12e1a",0.,bug)
+ oval(Vector3(0,.012,.037),Vector3(.051,.017,.037),"231f28",0.,bug)
+ for side in [-1,1]:
+  for i in 3:
+   oval(Vector3(.016*side,.033-abs(i-1)*.003,-.026+i*.019),Vector3(.009,.003,.01),"292128",0.,bug)
+   line(Vector3(.016*side,.014,-.026+i*.024),Vector3(.044*side,.002,-.026+i*.024),.004,"251e2c",bug)
+  oval(Vector3(.012*side,.018,.054),Vector3(.007,.004,.006),"fffbd8",0.,bug)
  blade.add_child(roof)
  roof.position=MAP
  for i in 13:
@@ -173,8 +200,10 @@ func setup(bank):
  for i in 21:pollen.append(oval(Vector3.ZERO,Vector3.ONE*.003,"fffbd8",0.,blade))
 
 func present(t,player,step,mark,goal,k):
+ bug.position=Vector3(-.29+.046*sin(t*.8),0,.23+.13*cos(t*.48))
+ bug.rotation.y=.73*sin(t*.48)
  pin.visible=step>0
- pin.position=mark
+ pin.position=mark+Vector3(-.063,0,-.019)
  paper.visible=step<3
  dew.visible=step==1
  dew.position.y=.008+.007*sin(3*t)

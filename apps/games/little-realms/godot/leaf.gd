@@ -14,7 +14,7 @@ var heading=0.
 var facing=0.
 var mode=0
 var has_strap=false
-var assist=Button.new()
+var compass=Control.new()
 var resize_btn=Button.new()
 var toast=""
 var saving=0.
@@ -33,7 +33,7 @@ func _ready():
  super._ready()
  for child in get_children():
   if child is WorldEnvironment:
-   child.environment.fog_density=.026
+   child.environment.fog_density=.019
    child.environment.fog_light_color=Color("91c9b4")
    child.environment.background_color=Color("ffe2aa")
   if child is DirectionalLight3D:
@@ -49,12 +49,10 @@ func interface_ui():
  action.pressed.disconnect(guide)
  action.pressed.connect(interact)
  action.custom_minimum_size=Vector2(220,85)
- button(hud,assist,"Dẫn đường",guide)
- assist.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
- assist.grow_horizontal=Control.GROW_DIRECTION_BEGIN
- assist.grow_vertical=Control.GROW_DIRECTION_BEGIN
- assist.position-=Vector2(51,150)
- assist.custom_minimum_size=Vector2(220,74)
+ hud.add_child(compass)
+ compass.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ compass.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ compass.draw.connect(draw_compass)
  button(hud,resize_btn,"Thu nhỏ",change_size)
  resize_btn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
  resize_btn.grow_horizontal=Control.GROW_DIRECTION_BEGIN
@@ -64,9 +62,19 @@ func interface_ui():
  cam_btn.custom_minimum_size.x=164
  rest.custom_minimum_size.x=118
 
+func draw_compass():
+ if stage>=5 or close_enough() or motion_kind!="":return
+ var target=(goal()-hero.position).rotated(Vector3.UP,-orbit)
+ var d=Vector2(target.x,target.z).normalized()
+ var center=Vector2(compass.size.x*.5,62.)
+ compass.draw_circle(center,32,Color("102b29de"))
+ compass.draw_arc(center,31,0,TAU,40,Color("ffe5929c"),2,true)
+ var arrow=PackedVector2Array([center+d*22.,center-d*13.+d.orthogonal()*12.,center-d*7.,center-d*13.-d.orthogonal()*12.])
+ compass.draw_colored_polygon(arrow,Color("ffdc77"))
+
 func show_menu():
  super.show_menu()
- assist.hide()
+ compass.hide()
  resize_btn.hide()
  letter.text="CHIẾC LÁ RÁCH ĐÔI   /   P02\n\nĐi bằng cần trái, vuốt phải để nhìn.\nTheo đom đóm đến vòng vàng.\nWASD đi  •  V góc máy  •  G dẫn đường\nC đổi cỡ  •  Space hành động  •  Esc nghỉ" if stage<5 else "MẢNH BẢN ĐỒ   /   01\n\nLá đã trôi qua ao, cờ vẫn bên đường gân cũ.\nDưới ánh sương, dòng chữ của Mộc hiện ra.\n\n“Qua sân gạch, cứ đi theo bóng cây.”\n\nĐã mở đường  •  Sân gạch"
 
@@ -87,7 +95,7 @@ func resume():
   save_game()
  paused=false
  modal.hide()
- for b in [rest,cam_btn,assist,action,resize_btn]:b.show()
+ for b in [rest,cam_btn,compass,action,resize_btn]:b.show()
  refresh(true)
 
 func checkpoint():
@@ -332,8 +340,8 @@ func refresh(snap,dt=0.):
  hero.scale=Vector3.ONE*factor
  orbit=lerp_angle(orbit,yaw,f)
  tilt=lerpf(tilt,pitch,f)
- var focus=hero.position+Vector3.UP*(1.08*factor)
- view_range=lerpf(view_range,float([4.3 if not tiny else 5.55,7.42,6.55][mode]),f)
+ var focus=hero.position+Vector3.UP*(.97*factor)
+ view_range=lerpf(view_range,float([4.95 if not tiny else 5.75,7.42,6.55][mode]),f)
  var eye=Vector3(0,sin(tilt),cos(tilt)).rotated(Vector3.UP,orbit)
  camera.near=maxf(.001,factor*.039)
  camera.position=focus+eye*view_range*factor
@@ -355,21 +363,22 @@ func refresh(snap,dt=0.):
  if stage==4 and tiny:hint.text="Dấu đỏ vẫn nằm trên chiếc lá này."
  if surface=="NƯỚC":hint.text="Nước nông • Dẫn đường để lên lá."
  if walking:hint.text="Kéo cần để tự đi."
+ if not has_strap and not walking and not close_enough() and not wrong_size() and stage==0:hint.text="Đi theo mũi tên hoặc chọn Dẫn đường."
  if exit_needed:hint.text="Cánh hoa quá thấp. Chọn Ra ngoài."
  if hint_time>0.:hint.text=toast
  if not valid:hint.text="Không lưu được trên thiết bị này."
  cam_btn.text=["Góc gần","Góc xa","Góc cao"][mode]
  resize_btn.text="Lớn lên" if tiny else "Thu nhỏ"
- assist.text="Dừng đi" if walking else "Dẫn đường"
+ compass.queue_redraw()
  action.text=VERBS[stage]
- if not close_enough():action.text="Đi tới dấu"
+ if not close_enough():action.text="Dẫn đường"
  if wrong_size() and (stage!=3 or not grove.under(hero.position)):action.text=resize_btn.text
  if exit_needed or (stage==3 and grove.under(hero.position)):action.text="Ra ngoài"
  if walking:action.text="Dừng đi"
  if motion_kind!="":
   action.text="Qua ao…" if motion_kind=="move" else "Đổi cỡ…"
- for b in [assist,resize_btn,action]:b.disabled=motion_kind!=""
- assist.disabled=motion_kind!="" or (close_enough() and not walking)
+ for b in [resize_btn,action]:b.disabled=motion_kind!=""
+ resize_btn.visible=not paused and motion_kind=="" and action.text!=resize_btn.text
 
 func test_run():
  set_process(false)

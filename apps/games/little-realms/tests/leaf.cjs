@@ -46,8 +46,8 @@ const {chromium}=require('playwright');
  const press=async (x,y,msg)=>{
   await t.waitForTimeout(500);await t.touchscreen.tap(x,y);await until(msg,42000);
  };
- const guide=i=>press(728,277,'P02_AT '+i+' leaf');
- const scale=v=>press(618,329,'P02_SIZE '+v+' leaf');
+ const guide=i=>press(731,329,'P02_AT '+i+' leaf');
+ const scale=v=>press(731,329,'P02_SIZE '+v+' leaf');
  const act=i=>press(731,329,'P02_STEP '+i);
  await guide(0);await act(1);await scale(true);await shot('TINY');
  await guide(1);await act(2);await guide(2);await shot('MAP');
