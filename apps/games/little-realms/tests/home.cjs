@@ -9,7 +9,7 @@ const {chromium}=require('playwright');
  t.on('pageerror',e=>errors.push(e.message));
  t.on('console',m=>{
   const s=m.text();
-  if(/GARDEN_|P0[0-6]_|JOURNEY_|ERROR|Godot Engine|WARNING|WebGL/.test(s))console.log(Date.now()-start,s.slice(0,350));
+  if(/HOME_|GARDEN_|P0[0-6]_|JOURNEY_|ERROR|Godot Engine|WARNING|WebGL/.test(s))console.log(Date.now()-start,s.slice(0,350));
   if(/SCRIPT ERROR|ERROR:|shader compilation failed/i.test(s))errors.push(s);
   if(s.startsWith('Godot Engine'))starts++;
   events.push(s)
