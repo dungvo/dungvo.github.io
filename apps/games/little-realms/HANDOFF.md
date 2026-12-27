@@ -1,6 +1,10 @@
 # 011 • P02 r1 • Chiếc lá rách đôi • 27/12/2026
 
-Nhánh little-realms/p02-torn-leaf. [Phiếu P02](handoffs/P02.md). Thử riêng trong releases/p02-r1/. Giữ nguyên P01, P00 và 008. Dùng user://lr-p02-r1.cfg hoặc lr.p02.r1 trên Web. Kiểm tra đường dẫn công khai và ghi bằng chứng sau khi phát hành. Không nhập nhánh QA vào main.
+[Chơi P02](https://dungvo.github.io/apps/games/little-realms/releases/p02-r1/) · [Phiếu và ảnh](handoffs/P02.md) · [Quay về P01](https://dungvo.github.io/apps/games/little-realms/releases/p01-r1/)
+
+- Nhánh little-realms/p02-torn-leaf, [PR #184](https://github.com/dungvo/dungvo.github.io/pull/184). Gameplay 86a109659574e6e3adc259d9ff071b0edcbb2a7d. Main 82bb1efb228791b5a7910b4cf5a19fdac786605f. [Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/52043317830) • [Chrome công khai](https://github.com/dungvo/dungvo.github.io/actions/runs/52043750240). Giữ riêng nhánh little-realms/p02-visual-review.
+- Nguồn Godot 4.8 trong godot/Leaf.tscn, Web 4.4.1. Xem godot/README.md. Ô lr.p02.r1 lưu vật chủ, vị trí, hướng, cỡ, cờ và mốc. Khôi phục ngay trước hoạt cảnh nếu thoát khi đang đổi cỡ hoặc đẩy lá. Đọc dây đeo P01, không sửa ô trước.
+- Sẵn sàng nghiệm thu. Chưa có kết quả Safari trên iPhone thật. Tiếp nhận phản hồi về camera, đổi cỡ và tải lại ở bờ xa. Sửa lỗi chặn trước P03 • Băng qua sân gạch. Bên dưới là lịch sử.
 
 # 010 • P01 r1 • Người đưa thư mắc kẹt • 27/12/2026
 
