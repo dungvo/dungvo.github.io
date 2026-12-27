@@ -6,5 +6,6 @@ console.log(read('../HANDOFF.md'));
 for(const name of ['spec','plan','tasks']){
  const data=read(id+'/'+name+'.md');
  if(!data)throw Error(name);
- console.log(name==='tasks'?data.split('\n').filter(x=>x.startsWith('- [ ]')).join('\n')||'Hoàn tất':data);
+ console.log(name==='tasks'?data.split('\n').filter(x=>x.startsWith('- [ ]')).join('\n')||'Đã đánh dấu hết tác vụ. Kiểm tra hồ sơ bàn giao trước khi kết luận.':data);
 }
+console.log('Xem PHASES.md và handoffs. Lệnh đối chiếu hồ sơ: node specs/review.cjs Pxx');

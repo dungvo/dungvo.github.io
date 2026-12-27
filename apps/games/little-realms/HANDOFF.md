@@ -1,3 +1,10 @@
+# 009 • P00 đang lập kế hoạch • 27/12/2026
+Nhánh little-realms/009-playable-phases. Base db153a3747824fe02476ee3daf148d7c7102b977. Đọc [PHASES.md](PHASES.md) và specs/009-first-trail. Không có thay đổi gameplay trong bản kế hoạch này.
+- Bản chơi ổn định [008](https://dungvo.github.io/apps/games/little-realms/?v=db153a37), PR #177 đã merge, [Pages #560](https://github.com/dungvo/dungvo.github.io/actions/runs/51977227646) thành công. Đã chạy lại 5 bài Node của 008, mã thoát 0. Việc thử điện thoại thật của 008 vẫn mở.
+- /play/ là Godot 006. Phiên trước đã gặp thông báo lỗi mở Godot Web. Chưa xác nhận nguyên nhân. Không gọi 006 là P00. Giữ bản web chính hoạt động.
+- Việc tiếp theo là T01. Tái hiện lỗi, ghi rõ điều kiện thiếu, kiểm tra phiên bản WASM và gói, sau đó hoàn thành hành trình đèn của Mộc. Không bắt đầu P01 khi P00 chưa chơi và nghiệm thu được.
+- Cuối phiên cập nhật tệp này. Khi có bản thật, tạo handoffs/P00.md theo mẫu, chạy node specs/review.cjs P00. Các mục phía dưới là lịch sử.
+
 # 008 • Vòng quanh thế giới • 26/12/2026
 Nhánh little-realms/008-orbit. Base 7c97bd8e13436777bffbfda3fd05585b46234f48. Gameplay 0239e4a83859556bb5a9a6b01069b3e86afae724.
 Áp dụng cho index.html ở trang chính Little Realms. Bản Godot trong play/ vẫn là 006. Từ Bản đồ chọn Vòng quanh thế giới. Tự đi theo một trục ở đường 270, chu vi 21600, 12 chặng. Kéo cần để ngắt, mở lại để tiếp tục hoặc về nơi trước chuyến đi. Thế giới nối hai cặp cạnh, không phải mô phỏng địa cầu. Mỗi vùng có địa hình riêng, trung tâm giữ các nhiệm vụ cũ.

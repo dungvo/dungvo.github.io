@@ -1,0 +1,93 @@
+# Little Realms • Kế hoạch phát hành từng phần
+27/12/2026 · Kế hoạch đề xuất, chưa phải danh sách tính năng đã phát hành.
+
+[Bản chơi 008](https://dungvo.github.io/apps/games/little-realms/?v=db153a37) · [Bàn giao](HANDOFF.md) · [Việc đầu tiên](specs/009-first-trail/tasks.md) · [Mẫu nghiệm thu](handoffs/TEMPLATE.md)
+
+**Mỗi phase thêm một hành trình có thể tự chơi từ đầu đến cuối.** Người nghiệm thu mở một liên kết trên điện thoại và có thể vào thẳng cảnh mới. Không cần cài Godot, chạy lệnh, đăng nhập ChatGPT hoặc chơi lại các chương cũ. Ngoài lối thử nhanh phải kiểm tra cả lối vào từ bản lưu thật.
+
+## Định hướng giữ xuyên suốt
+Ưu tiên cuộc sống tí hon, khám phá và tình bạn. Dự kiến 75% tí hon, 10% người, 15% vi mô. Người thường không bay bằng lá. Tí hon chỉ lượn khi có độ cao và gió. Vi mô dùng phương tiện riêng. Chuyển tỉ lệ theo cùng vật chủ. Thay đổi ở vườn phải có dấu vết khi trở lại. Mỗi nơi có mốc nhìn, đường đến, cách quay về. Chặn bằng vật thể nhìn thấy, không dùng rìa vô hình. Không ép chiến đấu.
+
+Bản 008 giữ chế độ khám phá nối vòng. Trong cốt truyện mới, khu vườn người lớn có giới hạn tự nhiên. Không bê nguyên vòng lặp cảnh vào vườn thật. Giữ nhịp một ngày tí hon bằng 5 giây ngoài vườn trong 240 giây chơi ở tầm nhỏ. Cỡ 5 mm là giả thuyết thử ở P02, chưa thay bản lưu 34 mm. Các con số về số bộ lạc và tổng giờ chơi là mục tiêu dài hạn.
+
+## Trạng thái
+- **Đang làm** khi còn thiếu đường chơi hoặc còn lỗi chặn. Mỗi phiên kết thúc ghi việc dở và cách tái hiện.
+- **Sẵn sàng nghiệm thu** khi bản mới đã phát hành riêng, đã chơi qua URL thật và có bàn giao. Gửi chủ game liên kết, ba thao tác, kết quả mong đợi và vấn đề còn lại.
+- **Đạt** khi có kết quả nghiệm thu khớp phiên bản. Ghi rõ người thử, máy và bằng chứng. Phân biệt kết quả kỹ thuật với xác nhận của chủ game. Không tự ghi chủ game đã duyệt. Nếu có lỗi chặn, mở lại phase, sửa và kiểm tra lại trước khi chuyển.
+- Chỉ thay bản ổn định khi đã được phép phát hành. Không để phiên sau bắt đầu bằng suy đoán. Nếu phần việc quá lớn, tách thành các bản nhỏ và áp dụng cùng điều kiện bàn giao cho từng bản.
+
+## Lộ trình 13 phase
+Thời gian dưới đây là thời gian cho lượt nghiệm thu nhanh, không phải ước lượng công phát triển. Thứ tự ưu tiên từ P00 đến P07. Các phase sau được điều chỉnh theo kết quả chơi thực tế.
+
+### P00 · Ba dấu chân sau mưa · 3–5 phút
+**Làm** sửa khởi động Godot Web và dựng một đoạn chơi tí hon có điểm đầu, điểm cuối.  
+**Thử** từ hiên theo hai dấu chân → đóng rồi mở lại → tìm dấu thứ ba, mang đèn về hiên.  
+**Đạt khi** mở lại đúng mốc, thấy lời nhắn của Mộc, nhận đèn một lần và có thể chơi lại sạch. Thử cả máy thiếu WebGL để kiểm tra đường lui. [Chi tiết](specs/009-first-trail/spec.md).
+
+### P01 · Người đưa thư mắc kẹt · 5 phút
+**Làm** đi, chạy, nhảy, bám rễ, leo thấp, camera gần/xa/nâng cao và cứu hộ khi ngã.  
+**Thử** nhìn lên rễ → trèo lấy túi thư → xuống bằng lối khác và trả túi.  
+**Đạt khi** nhân vật nhìn rõ khi sát cây, không xuyên đất, trượt chân vẫn thử lại được. Dùng được cần chạm và vuốt nhìn đồng thời. Người đưa thư tặng dây đeo.
+
+### P02 · Chiếc lá rách đôi · 5–8 phút
+**Làm** một góc vườn có lá, đất và nước. Ghi điểm trên vật chủ, hướng nhìn và khoảng trống khi lớn lên.  
+**Thử** đánh dấu lá ở tầm người → thu nhỏ tìm mảnh bản đồ bên vết rách → di chuyển lá, thu lại và tìm dấu.  
+**Đạt khi** dấu đi cùng lá, đất vẫn là đất và nước vẫn là nước. Lớn lên trong hốc phải thấy lối thoát. Không có nút bay ở tầm người.
+
+### P03 · Băng qua sân gạch · 8 phút
+**Làm** rừng cỏ, sân trống, gốc cây, đường râm, gió và mốc trú chân. Tải cảnh quanh nhân vật.  
+**Thử** giao thư từ bãi cỏ qua sân → đi đường râm hoặc chờ gió dịu → tìm đường về.  
+**Đạt khi** cả hai cách tới được đích, cỏ nghiêng báo gió, không chặn giữa nền trống. Đi qua ranh giới vùng và tải lại vẫn nhận ra đường cũ.
+
+### P04 · Sợi chỉ bắc qua vực · 8–10 phút
+**Làm** balo, dụng cụ, vật liệu, trang bị, kỹ năng và công trình.  
+**Thử** gặp khe lá → về hiên lấy chỉ, căng giữa hai cuống → thu nhỏ, bện đai và trượt qua khe.  
+**Đạt khi** tháo chỉ làm mất cầu nhưng còn kỹ năng. Balo đầy có thể gửi đồ, không mất vật phẩm nhiệm vụ. Lưu khi đang đeo đai rồi mở lại.
+
+### P05 · Đèn làng Thanh Diệp · 10 phút
+**Làm** làng đầu tiên, nhà, kho, ba cư dân có mục đích riêng, trao đổi và trạng thái tin cậy.  
+**Thử** gặp Mộc → tìm dầu đèn bằng trao đổi hoặc thu nhặt → thắp đèn làng.  
+**Đạt khi** đèn sáng thật, lời thoại đổi, kho ghi đúng giao dịch. Vào làng với dầu có sẵn cũng hoàn thành được.
+
+### P06 · Giải cứu trên tán lá · 10 phút
+**Làm** Mộc đồng hành, kỹ năng lượn, móc gai dùng để cứu hộ và tự vệ, phản ứng theo hành động.  
+**Thử** tìm người mắc kẹt → dùng dây cứu hoặc ghép lá đón gió → cùng trở về làng.  
+**Đạt khi** mỗi nhánh có phản ứng khác, Mộc không bị bỏ kẹt và kỹ năng chỉ trao một lần. Hoàn thành được mà không tấn công.
+
+### P07 · Ngọn đèn trở về · 15 phút thử nhanh, 30–45 phút chơi liền
+**Làm** nối P00–P06 thành chương một có mở đầu và kết thúc. Để người chơi quyết định có tiết lộ thân phận với Mộc.  
+**Thử** bắt đầu từ bản lưu trắng → giải cứu → xem cảnh cả làng đón người về và mở lại sau đoạn kết.  
+**Đạt khi** không cần chế độ nhà phát triển, hai lựa chọn được ghi nhớ, có thể tiếp tục khám phá sau kết chương. Bắt buộc kiểm tra thêm một lượt nguyên chương.
+
+### P08 · Đường tới bến sen · 10–15 phút
+**Làm** một tuyến thủy, một tuyến trên cành, bộ lạc nước và Lam. Thêm các vùng tiếp theo bằng những chuyến riêng.  
+**Thử** gặp dòng nước → đi bè hoặc dùng cầu dây từ P04 → cứu thuyền và học bơi.  
+**Đạt khi** Lam nhận ra cách người chơi đã đến, có thể quay về bằng kỹ năng mới. Không phải học lại đai trượt.
+
+### P09 · Vì sao cổ thụ héo? · 12–15 phút
+**Làm** mở vi mô qua điều tra. Một khoang mạch cây, tàu, bến và cộng đồng đầu tiên.  
+**Thử** nhìn lá héo ở tầm người → cùng Nhiên lần theo nhánh khô ở tầm nhỏ → vào vi mô, khơi thông dòng chảy và trở ra.  
+**Đạt khi** đúng nhánh cây có nước lại, làng đổi sinh hoạt, chồi xuất hiện sau thời gian đã báo. Tải lại giữa ba tỉ lệ không làm đảo ngược kết quả. Chuyến bay có đường về.
+
+### P10 · Mùa các thế giới gặp nhau · 10–15 phút
+**Làm** thêm cộng đồng bằng dữ liệu có mã ổn định. Biến cố giọt nước rơi, lịch hai thế giới và hậu quả có thể theo dấu.  
+**Thử** đặt đĩa hứng hoặc để giọt xuống hồ → theo tín hiệu tìm lại cảng → gặp cùng hoa tiêu.  
+**Đạt khi** hai vị trí có lịch sử khác nhau. Lưu trước, sau lúc rơi không sinh hai cảng. Thêm một bộ lạc không làm mất kỹ năng cũ. Không phạt người đóng game.
+
+### P11 · Bí mật sau cổng rừng · 10–15 phút
+**Làm** mở thêm tuyến người thường, điều tra nhật ký của ông, dùng công cụ đời thường và tạo bóng lên vườn.  
+**Thử** tìm gương ở hiên → chỉnh ánh sáng → trở lại tầm nhỏ đọc dấu đường và nhận thư.  
+**Đạt khi** hướng gương có hệ quả, vẫn chơi tiếp được nếu chọn sai. Mở đường ra rừng là mốc mở rộng sau V1.
+
+### P12 · Hai nhà thám hiểm · 15 phút trên hai máy
+**Làm** thử hợp tác riêng sau V1, mời bạn, quyền của chủ vườn, đồng bộ vật chủ và khôi phục kết nối.  
+**Thử** gặp nhau ở tầm người → một người đỡ lá, người kia thu nhỏ tìm tín hiệu → ngắt kết nối rồi vào lại.  
+**Đạt khi** cùng thấy đúng trạng thái lá, khách không phá được vườn khi chưa có quyền, không nhân đôi đồ. Bản offline vẫn chơi được khi máy chủ không hoạt động.
+
+## Kiểm tra chung trước khi bàn giao
+1. Chốt phạm vi trong spec, plan, tasks. Giữ đường dẫn bản ổn định. Tạo bản thử riêng theo phiên bản, ví dụ thư mục releases/p00-r1/. Chỉ dùng URL có thật sau khi triển khai. In mã bản trên màn hình. Không dùng tham số URL thay cho việc lưu bản cũ.
+2. Mở URL từ phiên mới, không cần đăng nhập. Thử điều khiển, camera, tạm dừng và trở về. Thử thao tác sai, phục hồi, lưu giữa đường, mở lại, hoàn thành, chơi lại. Kiểm tra bằng chuột/phím và cảm ứng. Ghi riêng giả lập và điện thoại thật. Ưu tiên Safari iPhone 13 mini nằm ngang. Chưa thử máy thật thì ghi rõ, không tuyên bố đạt trên máy đó.
+3. Kiểm tra luồng cũ và bản lưu trước. Sao lưu trước khi chuyển đổi định dạng. Ô thử nhanh tách riêng. Lỗi không mở, màn hình đen, mất điều khiển, kẹt nhiệm vụ, mất lưu hoặc mất đường về đều chặn bàn giao hoàn tất.
+4. Đính kèm bằng chứng theo phiên bản. Nếu chưa deploy được thì ghi Đang làm và đường dẫn ổn định cũ. Khi hỏng, chuyển lối vào về bản đã kiểm chứng, giữ bản lưu và phát hành bản sửa mới. Không hoàn tác công việc khác trong repo.
+5. Sao chép mẫu thành handoffs/Pxx.md, cập nhật HANDOFF.md và tasks. Chạy node specs/session.cjs rồi node specs/review.cjs Pxx. Lệnh thứ hai chỉ kiểm tra hồ sơ. Ghi nhận xét của chủ game đúng nguyên văn khi có. Nếu đổi mã sau kiểm thử phải ghi phiên bản mới và thử lại.
+6. Bàn giao cho người chơi gồm link trực tiếp, phiên bản, mục tiêu mới, cách thử trong ba bước, kết quả cần thấy, lỗi còn lại và link quay lui. Bàn giao cho agent thêm SHA, PR, CI, nguồn lưu, thay đổi dữ liệu và bước đầu tiên phiên sau.
