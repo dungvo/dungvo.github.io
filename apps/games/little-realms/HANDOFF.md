@@ -1,10 +1,10 @@
 # 015 • P06 r1 • Giải cứu trên tán lá • 27/12/2026
 
-[Chơi liền P00–P06](https://dungvo.github.io/apps/games/little-realms/story/) · [Thử ngay P06](https://dungvo.github.io/apps/games/little-realms/story/?p=6) · [Phiếu P06](handoffs/P06.md) · [Quay về P05](https://dungvo.github.io/apps/games/little-realms/releases/p05-r1/)
+[Chơi liền P00–P06](https://dungvo.github.io/apps/games/little-realms/story/) · [Thử ngay P06](https://dungvo.github.io/apps/games/little-realms/story/?p=6) · [Phiếu và ảnh P06](handoffs/P06.md) · [Quay về P05](https://dungvo.github.io/apps/games/little-realms/releases/p05-r1/)
 
-- Nhánh little-realms/p06-canopy. Gói Web thử tại eb952c85a3dee2aa685403edf9970c10e416b1b7 trên nhánh little-realms/p06-browser-test. [Chrome](https://github.com/dungvo/dungvo.github.io/actions/runs/52080547977).
+- Nhánh little-realms/p06-canopy, [PR #192](https://github.com/dungvo/dungvo.github.io/pull/192). Gameplay 6b97f1fdc240e4014fa24bbe85444119e02ab0f3. Main 334c9c017d34f5d36ae12c8c00c7d55d1c0c0179. [Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/52081173131) • [Chơi trên Chrome](https://github.com/dungvo/dungvo.github.io/actions/runs/52081556924). Nhánh little-realms/p06-browser-test chỉ dùng để kiểm thử.
 - Cùng Mộc cứu Vân bằng dây hoặc ghép lá, lượn qua các vòng phấn và về quảng trường. Cảnh Journey.tscn dùng mục rescue của pages/6, đọc lại đèn, tin cậy và đai từ P04–P05. Xem godot/README.md và specs/015-canopy.
-- Đang làm. Chờ thử URL công khai và ghi ảnh vào handoffs/P06.md. Cần kiểm tra Safari trên máy thật. Bên dưới là lịch sử.
+- Sẵn sàng nghiệm thu. Cả năm lượt trên Pages đã qua, gồm P00 đến P06 với sổ 7/7. Phiếu P06 có 16 ảnh. Tiếp theo kiểm tra Safari trên iPhone thật và phản hồi của chủ game trước P07 • Ngọn đèn trở về. Bên dưới là lịch sử.
 
 # 014 • P05 r1 • Đèn làng Thanh Diệp • 27/12/2026
 
