@@ -4,5 +4,5 @@
 - [x] T03 Điều hướng và nối nhiệm vụ
 - [x] T04 Ba miền tí hon và kiểm tra zoom hai chiều
 - [x] T05 Hồi quy, hình ảnh và bản lưu
-- [ ] T06 Phát hành và thử đường công khai
+- [x] T06 Phát hành và thử đường công khai
 - [ ] T07 Safari trên iPhone thật và phản hồi người chơi

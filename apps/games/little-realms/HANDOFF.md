@@ -1,10 +1,11 @@
 # 016 • Vườn sau mưa • P04 r2 • 27/12/2026
 
-[Ra vườn](https://dungvo.github.io/apps/games/little-realms/story/?p=4) · [Từ hiên](https://dungvo.github.io/apps/games/little-realms/story/?p=0) · [Bản P06 r1](https://dungvo.github.io/apps/games/little-realms/releases/p06-r1/) · [Quy tắc zoom](DESIGN-SCALE.md)
+[Ra vườn](https://dungvo.github.io/apps/games/little-realms/story/?p=4) · [Từ hiên](https://dungvo.github.io/apps/games/little-realms/story/?p=0) · [Phiếu và ảnh P04 r2](handoffs/P04.md) · [Bản P06 r1](https://dungvo.github.io/apps/games/little-realms/releases/p06-r1/) · [Quy tắc zoom](DESIGN-SCALE.md)
 
-- Đang làm trên little-realms/016-open-garden. Kiểm tra triển khai trước khi dùng các liên kết mới. Đọc [kế hoạch](specs/016-open-garden/plan.md), [điều khiển](godot/README.md) và [kiểm thử](.agents/skills/README.md).
-- Vườn chung có 17 mốc, chỗ lội, cống ngầm, guồng và lối sen, ba xứ có hạt gió. Các nhiệm vụ ngoài vườn mở cảnh cận và có nút Ra vườn. Giữ bản lưu cũ khi nâng cấp.
-- Tiếp theo đối chiếu Pages, chụp ảnh thật, cập nhật handoffs/P04.md và kiểm tra trên iPhone thật. Bên dưới là lịch sử.
+- Nhánh little-realms/016-open-garden, [PR #194](https://github.com/dungvo/dungvo.github.io/pull/194). Gameplay 367f8593ae801efd340e691c40f3cfc796232466. Main ba1a3500fc68dc56f33ac2812bf29c9cbbedbd00. [Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/52111762763) · [Chơi trực tiếp trên Chrome](https://github.com/dungvo/dungvo.github.io/actions/runs/52112153929). Các nhánh little-realms/016-browser-* chỉ dùng để kiểm thử.
+- Mở rộng chính P04 thành vườn chung. Lội qua bãi cạn, bện đai hoặc theo cống vào Xóm Lân Tinh lấy ngọc mở lối sen. Mở Bản đồ, thử ba xứ 15–17 ở cả hai cỡ. Thu đủ ba hạt gió để chạy nhanh hơn khi điều khiển bằng tay ở cỡ tí hon.
+- Đọc [kế hoạch](specs/016-open-garden/plan.md), [điều khiển và lưu](godot/README.md) và [bộ kiểm tra](.agents/skills/README.md). Vườn lưu trong lr.journey.v1, pages/4, nhóm thread. Bản dự phòng lưu riêng ở lr.journey.p06.r1 sau nâng cấp. Các nhiệm vụ cận cảnh vẫn có chuyển cảnh và nút Ra vườn. Bản nhẹ 008 giữ nguyên.
+- Sẵn sàng nghiệm thu. Tám lượt trên Pages qua kiểm tra. Tiếp theo thử Safari iPhone thật, đối chiếu góc máy sát hàng rào và hỏi người chơi về kích thước, thời gian đi, độ dễ tìm và nhịp chuyển sang nhiệm vụ trước khi lên P07. Bên dưới là lịch sử.
 
 # 015 • P06 r1 • Giải cứu trên tán lá • 27/12/2026
 
