@@ -2,9 +2,9 @@
 
 [Chơi liền P00–P04](https://dungvo.github.io/apps/games/little-realms/story/) · [Thử ngay P04](https://dungvo.github.io/apps/games/little-realms/story/?p=4) · [Phiếu và ảnh](handoffs/P04.md) · [Quay về P03](https://dungvo.github.io/apps/games/little-realms/releases/p03-r1/)
 
-- Nhánh little-realms/journey-p04. Bản kiểm tra f9e2ad255927bc79ca373a4d9929869f5abf6275 trên little-realms/journey-p04-check. Workflow thử nghiệm tách khỏi main.
+- Nhánh little-realms/journey-p04, [PR #188](https://github.com/dungvo/dungvo.github.io/pull/188). Gameplay 1430781acf4538e91d0674cf0a738150a4f2015c. Main 2b2e1779f878447d0aab46f8732a79d3adbc64ad. [Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/52050968849) • [Ba lượt thử trên Chrome](https://github.com/dungvo/dungvo.github.io/actions/runs/52051373820). Nhánh little-realms/journey-p04-check chỉ dùng để kiểm thử.
 - Godot 4.8 trong godot/Journey.tscn. Web 4.4.1 dùng gói story/journey.bin. Ô lr.journey.v1 lưu phần hiện tại, trạng thái từng phần, trang bị và kỷ vật. Bốn ô cũ chỉ được đọc. Xem godot/README.md.
-- Đang làm. Sau khi Pages triển khai, thử URL công khai từ đầu và lối vào trực tiếp, lưu ảnh, đối chiếu sổ hành trình rồi chốt phiếu. Chưa kiểm tra Safari trên iPhone thật. Bên dưới là lịch sử.
+- Sẵn sàng nghiệm thu. P00 đến P04 chạy trong cùng một bản. Cần kiểm tra đổi cảnh, lưu khi đeo đai và zoom lúc lớn lên trên iPhone. Sửa lỗi chặn trước P05 • Đèn làng Thanh Diệp. Nối tiếp từ cuộc gặp Hạ ở cổng làng. Bên dưới là lịch sử.
 
 # 012 • P03 r1 • Băng qua sân gạch • 27/12/2026
 
