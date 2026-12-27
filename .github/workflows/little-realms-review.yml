@@ -1,7 +1,7 @@
 name: Little Realms browser check
 on:
   push:
-    branches: [little-realms/016-browser-a]
+    branches: [little-realms/016-browser-b]
 permissions:
   contents: read
 jobs:
