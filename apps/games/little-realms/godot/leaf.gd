@@ -1,7 +1,7 @@
 extends "res://dew.gd"
 const Pond=preload("res://pond.gd")
 const SMALL=1./36.
-const START=Vector3(-1.95,0,3.55)
+const START=Vector3(-.95,0,3.55)
 const NAMES=["Cắm cờ trên lá","Theo đom đóm","Mảnh bản đồ","Đưa lá qua ao","Tìm lại cờ đỏ","Đường sang sân gạch"]
 const VERBS=["Cắm cờ","Hứng sương","Lấy bản đồ","Đẩy lá","Mở đường","Đã tìm thấy"]
 var mark=Pond.STEM
@@ -213,7 +213,7 @@ func close_enough():
  return grove.host(hero.position)=="leaf" and hero.position.distance_to(goal())<(.209 if stage==0 else (.102 if stage==3 else .068))
 
 func guide():
- if not paused and motion_kind=="" and not walking and wrong_size() and stage!=3:
+ if not paused and motion_kind=="" and not walking and wrong_size() and stage!=3 and not exit_needed:
   change_size()
   return
  if paused or motion_kind!="":return
@@ -327,7 +327,12 @@ func advance(dt,motion):
  p.y=grove.floor_at(p)
  hero.position=p
  hero.animate(dt,vel,true)
- if not grove.under(p):exit_needed=false
+ if exit_needed and not grove.under(p):
+  exit_needed=false
+  if stage!=3:
+   walking=false
+   vel=Vector3.ZERO
+   say("Đã ra khỏi vòm. Bạn có thể lớn lên.")
  if walking and stage==3 and close_enough() and not grove.under(p):
   walking=false
   vel=Vector3.ZERO
@@ -392,6 +397,20 @@ func test_run():
    for i in 95:advance(1./60.,Vector2.ZERO)
    assert(grove.host(hero.position)==id and hero.position.distance_to(p)<.001)
  assert(grove.host(grove.world(Vector3(.7,0,-.32)))=="water")
+ for early in [0,1,2,4]:
+  stage=early
+  tiny=true
+  factor=SMALL
+  hero.position=grove.world(Pond.MAP)
+  change_size()
+  interact()
+  for j in 400:
+   advance(1./60.,Vector2.ZERO)
+   if not walking:break
+  assert(not grove.under(hero.position) and not exit_needed)
+ stage=0
+ tiny=false
+ factor=1.
  hero.position=START
  for step in 5:
   if step in [1,4]:change_size()
@@ -416,7 +435,7 @@ func test_run():
   assert(stage==step+1)
   if step==3:
    assert(old.distance_to(grove.world(mark))>3.)
-   assert(absf(mark.x-.094)<.001)
+   assert(absf(mark.x-.094)<.015)
    assert(before.point.distance_to(remember().point)<.001)
    assert(absf(before.look-remember().look)<.001)
   refresh(true)

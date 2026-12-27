@@ -31,7 +31,8 @@ func move_leaf(t):
 func host(p):
  var q=local(p)
  if Geometry2D.is_point_in_polygon(Vector2(q.x,q.z),shape):return "leaf"
- if absf(p.x)<5.4 and absf(p.z+1.4)<2.57:return "water"
+ var edge=Vector2(maxf(absf(p.x)-3.75,0.),maxf(absf(p.z+1.4)-.92,0.))
+ if edge.length()<1.65+.107*sin(3.1*p.x+p.z)+.059*cos(4.6*p.z-1.3*p.x):return "water"
  return "soil"
 func floor_at(p):
  return blade.position.y if host(p)=="leaf" else 0.
@@ -85,8 +86,8 @@ func garden(bank):
  wind.shader=preload("res://grass.gdshader")
  batch(bank.grassFan,wind,grass)
  for i in 34:
-  var p=Vector3(rng.randf_range(-6.6,6.6),0,5.24+rng.randf_range(.0,.57))
-  var size=rng.randf_range(.27,.64)
+  var p=Vector3(rng.randf_range(-6.6,6.6),0,5.24+rng.randf_range(-.48,1.15))
+  var size=rng.randf_range(.21,.55)
   blossom(p+Vector3.UP*(.24+size),"ff9079" if i%3 else "ffda57",size,true)
  for i in 44:
   var p=Vector3(rng.randf_range(-6.,6.),0,-4.2-rng.randf_range(0.,1.9))
@@ -99,6 +100,13 @@ func garden(bank):
   var size=rng.randf_range(.37,1.12)
   oval(p,Vector3(1.45,.027,1.36)*size,"246c4c")
   if i%2:blossom(p+Vector3.UP*.07,"ff8592",size*.62,false)
+ for i in 88:
+  var a=TAU*i/88.
+  var p=Vector3(3.75*signf(cos(a))+1.72*cos(a),0,-1.4+.92*signf(sin(a))+1.72*sin(a))
+  if i%2:p.x=sin(i*7.)*3.87
+  if absf(p.x)<3.2 and p.z>0.:continue
+  var size=rng.randf_range(.11,.42)
+  oval(p,Vector3(1.6,.39,1.1)*size,["527471","94886a","91a14c","a08e74"][i%4],.05)
  for i in 38:
   var p=Vector3((5.1+rng.randf_range(-.5,.6))*(1 if i%2 else -1),0,rng.randf_range(-4.,1.6))
   var h=rng.randf_range(.55,1.41)
