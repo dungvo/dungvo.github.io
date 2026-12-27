@@ -1,10 +1,11 @@
 # 017 • P04 r3 • Nhà dưới vòm cam • 27/12/2026
 
-[Đi từ sân trước](https://dungvo.github.io/apps/games/little-realms/story/?home=1) · [Mở tiếp](https://dungvo.github.io/apps/games/little-realms/story/) · [Vườn r2 dự phòng](https://dungvo.github.io/apps/games/little-realms/releases/p04-r2/)
+[Đi từ sân trước](https://dungvo.github.io/apps/games/little-realms/story/?home=1) · [Mở tiếp](https://dungvo.github.io/apps/games/little-realms/story/) · [Hồ sơ và ảnh](handoffs/P04.md) · [Vườn r2 dự phòng](https://dungvo.github.io/apps/games/little-realms/releases/p04-r2/)
 
-- Đang làm trên little-realms/017-homestead. Kiểm tra trạng thái triển khai trước khi dùng các liên kết mới. Đọc [phạm vi](specs/017-homestead/spec.md), [kế hoạch](specs/017-homestead/plan.md) và [hướng dẫn](godot/README.md).
-- Nhà và sân vườn 2.000 m² trên cùng bản đồ. Nhà tôi hoặc H mở 12 mốc, Bản đồ hoặc M mở 17 điểm cũ. Hai cửa cùng một trục. Mỗi phòng có đồ dùng có thể tương tác. Nhóm home của P04 ghi các thay đổi trong nhà.
-- Sau khi triển khai, cần thử trên Pages, đối chiếu ảnh, cập nhật phiếu P04 và thử trên iPhone. Bên dưới là lịch sử.
+- Nhánh little-realms/017-homestead, [PR #196](https://github.com/dungvo/dungvo.github.io/pull/196). Gameplay 3f3fa7eeb5e0afd8404128ec16483376c00a74ae. Main a60357eef49b73a50f0a2c53712c1299a693682f. [Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/52120120273) · [Thử trực tiếp trên Chrome](https://github.com/dungvo/dungvo.github.io/actions/runs/52120496435). Các nhánh little-realms/017-browser-* chỉ dùng để chạy kiểm tra.
+- Mở rộng một cảnh P04 thành khu đất 40 × 50 m. Từ sân đi qua phòng khách, phòng ngủ, phòng tắm, bếp, phòng nghiên cứu, vườn cam và chòi. Tại mỗi điểm trong số 2–8 có một tương tác. Dùng Nhà tôi hoặc H để chọn 12 mốc, mốc 11 về vùng cũ. Bản đồ hoặc M vẫn có 17 mốc nhỏ.
+- Xem [hướng dẫn](godot/README.md), [kế hoạch](specs/017-homestead/plan.md) và [cách zoom](DESIGN-SCALE.md). Giữ dữ liệu trong lr.journey.v1, pages/4, nhóm home lưu items và eyes. Sau nâng cấp, đường lùi P04 r2 dùng lr.home.backup riêng. Mở liên kết xem nhà sẽ đưa nhân vật về sân ở cỡ người, còn story/ giữ chỗ đang chơi.
+- Sẵn sàng nghiệm thu. Tám lượt trên Pages đều qua. Tiếp theo kiểm tra trên Safari iPhone thật, đặc biệt góc nhìn khi qua khung cửa và hiệu năng trên máy, rồi đối chiếu phản hồi của chủ game. Bên dưới là lịch sử.
 
 # 016 • Vườn sau mưa • P04 r2 • 27/12/2026
 
