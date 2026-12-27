@@ -1,3 +1,11 @@
+# 017 • P04 r3 • Nhà dưới vòm cam • 27/12/2026
+
+[Đi từ sân trước](https://dungvo.github.io/apps/games/little-realms/story/?home=1) · [Mở tiếp](https://dungvo.github.io/apps/games/little-realms/story/) · [Vườn r2 dự phòng](https://dungvo.github.io/apps/games/little-realms/releases/p04-r2/)
+
+- Đang làm trên little-realms/017-homestead. Kiểm tra trạng thái triển khai trước khi dùng các liên kết mới. Đọc [phạm vi](specs/017-homestead/spec.md), [kế hoạch](specs/017-homestead/plan.md) và [hướng dẫn](godot/README.md).
+- Nhà và sân vườn 2.000 m² trên cùng bản đồ. Nhà tôi hoặc H mở 12 mốc, Bản đồ hoặc M mở 17 điểm cũ. Hai cửa cùng một trục. Mỗi phòng có đồ dùng có thể tương tác. Nhóm home của P04 ghi các thay đổi trong nhà.
+- Sau khi triển khai, cần thử trên Pages, đối chiếu ảnh, cập nhật phiếu P04 và thử trên iPhone. Bên dưới là lịch sử.
+
 # 016 • Vườn sau mưa • P04 r2 • 27/12/2026
 
 [Ra vườn](https://dungvo.github.io/apps/games/little-realms/story/?p=4) · [Từ hiên](https://dungvo.github.io/apps/games/little-realms/story/?p=0) · [Phiếu và ảnh P04 r2](handoffs/P04.md) · [Bản P06 r1](https://dungvo.github.io/apps/games/little-realms/releases/p06-r1/) · [Quy tắc zoom](DESIGN-SCALE.md)

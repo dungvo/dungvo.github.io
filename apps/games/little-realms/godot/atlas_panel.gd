@@ -1,6 +1,9 @@
 extends Control
 const Map=preload("res://basin.gd")
 const ORDER=[7,8,9,13,11,10,0,1,2,3,5,6,4,12,14,15,16]
+const Plan=preload("res://estate.gd")
+var estate=false
+var caption=Label.new()
 var player
 var list=[]
 var msg=Label.new()
@@ -34,7 +37,7 @@ func build(c):
  var back=Button.new()
  c.button(frame,back,"Đóng",c.toggle_map,true)
  back.position=Vector2(878,505)
- var caption=Label.new()
+
  c.text_line(frame,caption,20,"bee8d3")
  caption.position=Vector2(557,588)
  caption.text="Chọn nơi để đi bộ  •  15–17 là các xứ tí hon"
@@ -42,10 +45,21 @@ func build(c):
 
 func choose(id):
  player.toggle_map()
- player.set_pin(id)
+ player.set_pin(17+ORDER.find(id) if estate else id)
 
-func display():
+func display(home=false):
+ estate=home
  show()
+ for i in list.size():list[i].visible=not home or i<Plan.ROOMS.size()
+ if home:
+  msg.text="NHÀ DƯỚI VÒM CAM   /   40 × 50 m   •   "+Map.zone(player.where())
+  caption.text="Chọn điểm để đi bộ  •  Kéo cần để tự đi"
+  for i in Plan.ROOMS.size():
+   list[i].text=str(i+1)+"   "+Plan.ROOMS[i]+("  •" if i in range(1,8) and player.things.has(Plan.FLAGS[i-1]) else "")
+  paper.queue_redraw()
+  print("HOME_PLAN")
+  return
+ caption.text="Chọn nơi để đi bộ  •  15–17 là các xứ tí hon"
  var flags=player.seeds
  msg.text="VƯỜN SAU MƯA    •    "+Map.zone(Map.flat(player.hero.position))+"    /    "+("Người" if player.big else "Tí hon")
  msg.text+="    •    "+("Sen đã nở" if player.opened else ("Đã có ngọc" if player.gem else "Tìm ngọc dưới cống"))
@@ -60,6 +74,9 @@ func mark(p):
  return (p-Vector2(Map.WEST,Map.NORTH))*1.52+Vector2(12,7)
 
 func draw_map():
+ if estate:
+  draw_home()
+  return
  var font=ThemeDB.fallback_font
  paper.draw_style_box(player.box("326b50",0),Rect2(0,0,507,505))
  paper.draw_rect(Rect2(mark(Vector2(Map.WEST,-43)),Vector2(300,61)),Color("288e9d"))
@@ -78,8 +95,37 @@ func draw_map():
   var pos=mark(Map.PINS[ORDER[i]])
   paper.draw_circle(pos,17,Color("ffc254" if i>=14 else ("f2dc9c" if i>=6 else "8fe2d4")))
   paper.draw_string(font,pos+Vector2(-16,7),str(i+1),HORIZONTAL_ALIGNMENT_CENTER,32,20,Color("153632"))
- var start=mark(Map.flat(player.hero.position))
+ var start=mark(Map.flat(player.hero.position)).clamp(Vector2(9,9),Vector2(495,494))
  var d=Vector2(-sin(player.yaw),-cos(player.yaw))
  paper.draw_circle(start,11,Color("712e22"))
  paper.draw_colored_polygon(PackedVector2Array([start+d*18.,start-d*8.+d.orthogonal()*9.,start-d*8.-d.orthogonal()*9.]),Color("ff6a41"))
  paper.draw_string(font,Vector2(8,533),"Mũi tên cam là bạn   •   Dấu tròn là nơi đã xong",HORIZONTAL_ALIGNMENT_LEFT,500,20,Color("d7ebc8"))
+
+func pos(v):
+ return (v-Plan.LAND.position)*10.+Vector2(53.,0.)
+
+func draw_home():
+ Plan.prepare()
+ var font=ThemeDB.fallback_font
+ paper.draw_rect(Rect2(53,0,400,500),Color("52845c"))
+ paper.draw_rect(Rect2(53,0,400,500),Color("dbb877"),false,5)
+ for tr in Plan.trees:
+  var center=pos(Vector2(tr[0],tr[1]))
+  paper.draw_circle(center,14.,Color("295d47"))
+  paper.draw_circle(center-Vector2(2,2),10.,Color("9bc455" if tr[2]==1 else "689e43"))
+  if tr[2]==1:paper.draw_circle(center,3.,Color("ffaf42"))
+ paper.draw_rect(Rect2(pos(Vector2(-9.,-21)),Vector2(40,420)),Color("c79764"))
+ paper.draw_rect(Rect2(pos(Plan.HOUSE.position),Plan.HOUSE.size*10),Color("faf0d6"))
+ for r in Plan.walls:paper.draw_rect(Rect2(pos(r.position),r.size*10),Color("744431"))
+ paper.draw_rect(Rect2(pos(Plan.SHADE.position),Plan.SHADE.size*10),Color("255461"))
+ paper.draw_rect(Rect2(pos(Vector2(-4.45,-5.1)),Vector2(89,91)),Color("306648"))
+ paper.draw_rect(Rect2(pos(Vector2(-4.45,-1.2)),Vector2(89,14)),Color("86dfec"))
+ for i in Plan.SPOTS.size():
+  var pt=pos(Plan.SPOTS[i])
+  paper.draw_circle(pt,12.5,Color("ffc467" if i>=1 and i<=7 else "fff5be"))
+  paper.draw_string(font,pt+Vector2(-15,6),str(i+1),HORIZONTAL_ALIGNMENT_CENTER,30,17,Color("143431"))
+ var a=pos(player.where()/Plan.U)
+ var v=Vector2(-sin(player.yaw),-cos(player.yaw))
+ paper.draw_circle(a,7,Color("8f3032"))
+ paper.draw_colored_polygon(PackedVector2Array([a+v*13,a-v*7+v.orthogonal()*8,a-v*7-v.orthogonal()*8]),Color("ff6b47"))
+ paper.draw_string(font,Vector2(10,531),"Bạn ở mũi tên đỏ   •   Số 11 về vườn tí hon",HORIZONTAL_ALIGNMENT_CENTER,500,21,Color("e2f2ce"))

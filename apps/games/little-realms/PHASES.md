@@ -100,3 +100,7 @@ Thời gian dưới đây là thời gian cho lượt nghiệm thu nhanh, không
 
 ## Điều chỉnh theo phản hồi 27/12/2026
 Ưu tiên mở vườn ở P04 r2 trước kết chương. Các chặng kể chuyện cần đi được từ khu vườn. Lối qua nước có thể bỏ qua nhiệm vụ bện dây. Tiếp tục dùng [quy tắc zoom hai chiều](DESIGN-SCALE.md) cho các vùng mới.
+
+## Nhà của nhân vật • 017
+
+[Đi từ sân trước](https://dungvo.github.io/apps/games/little-realms/story/?home=1) để khám phá ở cỡ người. Khu đất 40 × 50 m dùng chung nền chơi với khu vườn nhỏ. Giữ trục cổng, cửa trước, sảnh, cửa sau và vườn cam đi được hai chiều. Trên sơ đồ Nhà tôi, mốc 11 trở về vườn cũ.
