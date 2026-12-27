@@ -63,7 +63,7 @@ func put(kind,pos,dimensions,col,rot=Vector3.ZERO):
   var mesh=shape(kind)
   mesh.material=mat(col)
   groups[id]=[mesh,[]]
- groups[id][1].append(Transform3D(Basis.from_euler(rot).scaled_local(dimensions),pos))
+ groups[id][1].append(Transform3D(Basis.from_euler(rot)*Basis.from_scale(dimensions),pos))
 
 func block(pos,dimensions,col,rot=Vector3.ZERO):
  put("box",pos,dimensions,col,rot)

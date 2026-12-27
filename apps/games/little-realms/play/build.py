@@ -1,16 +1,20 @@
 """From little-realms run python3 play/build.py with Godot 4.8 on PATH."""
-import subprocess, tempfile, shutil, base64, re
+import sys, subprocess, tempfile, shutil, base64, re
 from pathlib import Path
 root=Path(__file__).resolve().parent
 src=root.parent/'godot'
+p00='--p00' in sys.argv
 with tempfile.TemporaryDirectory() as td:
  d=Path(td)
- for name in ['project.godot','Meadow.tscn','grass.gdshader','earth.gdshader','atlas.gd','explorer.gd','terrain.gd','trails.gd','yard.gd','meadow.gd','scout.res','trails.res']:
+ names=['project.godot','Meadow.tscn','grass.gdshader','earth.gdshader','atlas.gd','explorer.gd','terrain.gd','trails.gd','yard.gd','meadow.gd','scout.res','trails.res']
+ if p00:names=['project.godot','Dew.tscn','dew.gd','grove.gd','explorer.gd','scout.res','grass.gdshader','rain_path.gdshader']
+ for name in names:
   shutil.copy(src/name,d)
  shutil.copy(root/'convert.gd',d)
  subprocess.run(['godot','--headless','--path',td,'--script','convert.gd'],check=True)
  (d/'convert.gd').unlink()
  for key in ['scout','trails']:
+  if not (d/(key+'.res')).exists():continue
   (d/(key+'.res')).unlink()
   p=d/(key+'.tres')
   # Portable text mesh library, including older web runtimes.
@@ -25,7 +29,10 @@ with tempfile.TemporaryDirectory() as td:
  p.write_text(p.read_text().replace('"4.8", "Mobile"','"4.4", "GL Compatibility"').replace('="mobile"','="gl_compatibility"').replace('msaa_3d=1','msaa_3d=0').replace('size=2048','size=1024'))
  # Godot pack format v2, relative paths, absolute offsets, no encryption.
  import struct, hashlib, gzip
+ if p00:
+  p.write_text(p.read_text().replace('Meadow.tscn','Dew.tscn').replace('Little Realms - Đại đồng cỏ','Little Realms - P00'))
  files=[(p.name.encode(),p.read_bytes()) for p in sorted(d.iterdir()) if p.is_file() and not p.name.startswith('.')]
+ files.append((b'.godot/global_script_class_cache.cfg',b'list=[]\n'))
  def pad(x):return x+b'\0'*(-len(x)%4)
  header=struct.pack('<4sIIIIIQ64xI',b'GDPC',2,4,4,0,0,0,len(files))
  offset=len(header)+sum(40+len(pad(n)) for n,_ in files)
@@ -35,4 +42,5 @@ with tempfile.TemporaryDirectory() as td:
   header+=struct.pack('<I',len(name))+name+struct.pack('<QQ16sI',offset+len(body),len(data),hashlib.md5(data).digest(),0)
   body+=pad(data)
  assert len(header)==offset
- (root/'lens006.bin').write_bytes(gzip.compress(header+body,mtime=0))
+ out=root.parent/'releases/p00-r1/dew.bin' if p00 else root/'lens006.bin'
+ out.write_bytes(gzip.compress(header+body,mtime=0))
