@@ -1,0 +1,30 @@
+name: Little Realms house review
+on:
+  push:
+    branches: [little-realms/017-browser-a]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [walk, rooms, lab, yard]
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            apps/games/little-realms
+            apps/games/astral-oath-saga/releases/lab-03
+          persist-credentials: false
+      - run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
+          cd apps/games/little-realms
+          npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.55.1
+          export GAME_URL=http://localhost:8080/apps/games/little-realms/story/
+          case ${{ matrix.mode }} in
+            stream|canal|old|edge|honey|kite|mushroom|ford) node tests/garden.cjs ${{ matrix.mode }} ;;
+            *) node tests/home.cjs ${{ matrix.mode }} ;;
+          esac
