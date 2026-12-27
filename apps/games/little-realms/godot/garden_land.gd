@@ -1,5 +1,6 @@
 extends "res://ravine.gd"
 const Map=preload("res://basin.gd")
+var home=preload("res://homestead.gd").new()
 var havens=preload("res://havens.gd").new()
 var pearl=Node3D.new()
 var wheel=Node3D.new()
@@ -163,7 +164,7 @@ func landscape(bank):
  for obj in [pearl,wheel,path_lilies,host,lamp_flame]:add_child(obj)
  add_child(havens)
  havens.build(self,bank)
- water_at(Vector3(-70,-.46,-23),206.,40.4)
+ water_at(Vector3(-62,-.46,-23),200.,40.4)
  deck(Vector2(-162,-3),Vector2(33,146),-.16,"799f46")
  deck(Vector2(-162,-184),Vector2(33,-43),-.16,"509253")
  deck(Vector2(33,21),Vector2(163,146),-.16,"789e40")
@@ -224,20 +225,11 @@ func landscape(bank):
  oval(leaf,Vector3(27,.25,40),"469760")
  line(leaf,leaf+Vector3.UP*7,.21,"633c2e")
  block(leaf+Vector3(2.,6.1,0),Vector3(4,1.84,.2),"dc482e")
- deck(Vector2(-520,-520),Vector2(520,520),-21.,"377548")
- for j in 52:
-  var a=j*TAU/52.
-  var p=Vector3(cos(a)*397.,0,sin(a)*411.)
-  var top=p+Vector3.UP*rng.randf_range(59.,93.)
-  line(p,top,12.,"6e5035")
-  oval(top,Vector3(97,79,93),"397a63" if j%2 else "327855")
- for i in 120:
-  var edge=[Vector3(-164,0,140-i*2.72),Vector3(164,0,140-i*2.72),Vector3(-158+i*2.68,0,-186),Vector3(-158+i*2.68,0,148)]
-  for at in edge:
-   var h=15.+4.*sin(float(i)*1.78)+6.*cos(i*.29)
-   block(at+Vector3.UP*h*.5,Vector3(11,h,11),"407049")
-   oval(at+Vector3.UP*h,Vector3(14,10,13),"6ca339" if i%2 else "498c44")
-   if i%13==0:oval(at+Vector3.UP*(31+sin(i)*11.),Vector3(51,43,57),"427e51")
+ add_child(home)
+ home.build()
+ # Cap the now accessible outer side of the brick culvert.
+ block(Vector3(158.,9.,-23.),Vector3(1.,36.,88.),"ac6748")
+ block(Vector3(-162.,-3.,-23.),Vector3(.36,6.,40.),"57724a")
  for i in 86:
   var p=Vector3(rng.randf_range(-153,28),-.46,rng.randf_range(-42,-4))
   if absf(p.x+66)<6 or absf(p.x)<8:continue

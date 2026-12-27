@@ -25,6 +25,7 @@ var garden=Button.new()
 var gate=-1
 var grow_outside=false
 var reopen=false
+var home_start=false
 var from_garden=false
 
 func _ready():
@@ -69,6 +70,10 @@ func load_story():
   var requested=int(web.storyEntry())
   if requested in [0,1,2,3,4,5,6]:
    page=requested
+   from_garden=false
+  home_start=int(web.homeEntry())==1
+  if home_start:
+   page=4
    from_garden=false
   reopen=page==4 and requested==4
 
@@ -129,7 +134,10 @@ func launch(i):
  if page>=3 and earned(2):
   game.grove.add_form("box",Vector3(.34,1.03,.22),Vector3(.23,.37,.12),"fff0bb",Vector3(0,0,-.25),game.hero)
  if page==4:
-  if gate>=0:
+  if home_start:
+   home_start=false
+   game.arrive_home()
+  elif gate>=0:
    game.at_site(gate,gate==2 and grow_outside)
    if gate!=2 and grow_outside:game.resize_here()
   elif reopen and game.stage==5:game.continue_here()
