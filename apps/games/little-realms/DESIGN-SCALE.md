@@ -17,3 +17,15 @@ Từ tầm người, chọn một cây nấm ngay trước chân rồi thu nhỏ
 - Mỗi lần thêm khu mới, chụp trước, giữa và sau một lượt đổi cỡ. Thử cả lượt ngược sau khi đi sang vị trí khác, đóng mở lại và kiểm tra hướng nhìn, vị trí, vật thể, trạng thái đã thay đổi. Kiểm tra riêng trường hợp máy bị tường che. Đối chiếu bằng ảnh và bằng thử nghiệm Godot.
 
 Áp dụng cho bản đồ chung P04 r2 và các địa danh tiếp theo. P02 giữ neo trên lá di động. Các cảnh nhiệm vụ cận cảnh rời được chuyển đổi dần, ưu tiên giữ bản lưu.
+
+## Góc máy mẫu cho các lần phát triển sau
+
+Trong Vườn Mật, người chơi đứng tại mốc 16, quay về tổ ong. Từ tầm người hãy lấy chân tường và hàng cây làm mốc. Khi máy tiến xuống, hoa tím ở bên trái và tổ ong ngay trước mặt dần lộ rõ. Mơ đang đứng bên vòng sáng. Sau khi giúp Mơ và nhận hạt, người chơi có thể lớn lại tại vòng sáng. Đối chiếu với [các ảnh trên bản chơi](handoffs/P04.md) trước khi thay tỷ lệ hay góc máy.
+
+| Tầm người | Đang thu nhỏ |
+| --- | --- |
+| ![Góc nhìn từ trên cao](handoffs/garden-honey-wide.jpg) | ![Máy tiến gần tổ ong](handoffs/garden-honey-zoom.jpg) |
+| **Tầm tí hon** | **Sau khi lớn lại** |
+| ![Gặp Mơ](handoffs/garden-honey-close.jpg) | ![Vườn sau khi giúp Mơ](handoffs/garden-honey-after.jpg) |
+
+Trong [bài thử đổi cỡ](godot/garden_check.gd), kiểm tra cả khi nhân vật đang quay ngang. Giữ nguyên cảnh, vị trí, hướng thân, góc phương vị và trường nhìn qua từng khung hình của hoạt ảnh. Các góc gần, xa và cao vẫn do người chơi chọn. Mốc 16 sát hàng rào, cần kiểm tra cả trường hợp lá che một phần chân khi góc máy thấp.
