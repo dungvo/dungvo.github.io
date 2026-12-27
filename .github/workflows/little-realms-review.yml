@@ -7,24 +7,16 @@ permissions:
 jobs:
   review:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
-          sparse-checkout: apps/games/little-realms
+          sparse-checkout: |
+            apps/games/little-realms
+            apps/games/astral-oath-saga/releases/lab-03
           persist-credentials: false
       - run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
           cd apps/games/little-realms
-          npm install --no-save playwright@1.55.1
-          node - <<'JS'
-          (async()=>{
-            const b=await require("playwright").chromium.launch({channel:"chrome",args:["--enable-unsafe-swiftshader"]})
-            const t=await b.newPage()
-            t.on("console",m=>console.log(m.text().slice(0,240)))
-            t.on("pageerror",e=>console.log(String(e)))
-            await t.goto('https://dungvo.github.io/apps/games/little-realms/play/')
-            await t.waitForTimeout(12000)
-            console.log(await t.evaluate(()=>[typeof Engine,window.Engine?.getMissingFeatures({threads:false}),document.body.innerText]))
-            await b.close()
-          })()
-          JS
+          npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.55.1
+          node tests/public.cjs
