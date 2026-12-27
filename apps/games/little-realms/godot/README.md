@@ -59,3 +59,11 @@ Từ thư mục Little Realms, chạy `godot --path godot Leaf.tscn`. Chơi bằ
 - Đặt cờ gần cuống, thu nhỏ và hứng sương. Theo mép khe tới bản đồ. Tìm chỗ trống trước khi lớn lên. Đưa lá qua ao, thu nhỏ và tìm lại cờ.
 - Tỉ lệ thử 1/36, không đổi đơn vị trong các bản cũ. Vị trí cờ, điểm đứng và hướng người trên lá tính theo hệ tọa độ của lá. Đất và nước dùng tọa độ thế giới. Khi tải lại giữa hoạt cảnh sẽ trở về mốc ngay trước hoạt cảnh. Ô riêng user://lr-p02-r1.cfg và lr.p02.r1. P01 chỉ được đọc để kiểm tra dây đeo.
 - Chạy `godot --headless --path godot Leaf.tscn -- --test`. Dựng riêng bằng `python3 play/build.py --p02`, giải nén releases/p02-r1/leaf.bin để thử gói. Giữ runtime Web dùng chung như P00. Kiểm tra Web bằng `GAME_URL=https://dungvo.github.io/apps/games/little-realms/releases/p02-r1/ node tests/leaf.cjs`.
+
+## 012 • P03 • Băng qua sân gạch
+
+Từ thư mục Little Realms chạy `godot --path godot Courier.tscn`. Kéo trái đi, đẩy hết cần để chạy, vuốt phải nhìn. Dùng WASD, Shift, V, Esc và Enter như P02. Space hoặc nút vàng để đi tới mục tiêu hoặc tương tác. Tại ngã ba và sau khi trao thư, chọn 1 đi đường râm hoặc 2 băng qua sân. Có thể tự đi, kéo cần để ngắt dẫn đường.
+
+- Mốc xanh dưới tán cây tránh gió. Ở mốc cam, chế độ dẫn đường chờ đủ thời gian yên gió để đi tiếp. Kéo cần nếu muốn tự canh. Mũi tên chỉ hướng theo góc máy. Bản đồ góc phải giữ hướng từ nhà Mộc đến nhà Hạ. Ba hạt nắng nằm ngoài tuyến tự đi.
+- Ô user://lr-p03-r1.cfg và lr.p03.r1 lưu tiến độ, đường đi, đường về, vùng, mốc, hướng nhìn, thời gian gió và hạt. Vị trí vùng tính từ tọa độ. Đọc P02 để nhận biết mảnh bản đồ, không yêu cầu chơi lại. Khi mở lại, chọn Dẫn đường để tiếp tục hoặc tự đi.
+- Dùng `godot --headless --path godot Courier.tscn -- --test` và `python3 play/build.py --p03`. Thử trình duyệt bằng `GAME_URL=https://dungvo.github.io/apps/games/little-realms/releases/p03-r1/ node tests/courier.cjs` với Chrome và Playwright như P00. Dùng chung JS và WASM Godot 4.4.1, mã nguồn Godot 4.8.
