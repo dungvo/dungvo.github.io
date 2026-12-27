@@ -1,10 +1,10 @@
 extends Node
 # One scene at a time. Legacy slots are inputs only.
-const SCENES=[preload("res://dew.gd"),preload("res://mail.gd"),preload("res://leaf.gd"),preload("res://courier.gd"),preload("res://thread.gd")]
-const SECTIONS=["trip","mail","leaf","courier","thread"]
-const NAMES=["Ba dấu chân sau mưa","Người đưa thư mắc kẹt","Chiếc lá rách đôi","Băng qua sân gạch","Sợi chỉ bắc qua vực"]
-const THINGS=["Đèn hiên","Dây đeo","Bản đồ","Hồi âm","Bện đai"]
-const INTRO=["Theo dấu chân tìm đèn cho Mộc.","Đèn soi thấy túi thư mắc trên rễ.","Dây của Mộc buộc được cờ lên lá.","Theo bản đồ, tìm đường đến nhà Hạ.","Hạ cất cuộn chỉ dưới hiên. Hãy tới khe lá."]
+const SCENES=[preload("res://dew.gd"),preload("res://mail.gd"),preload("res://leaf.gd"),preload("res://courier.gd"),preload("res://thread.gd"),preload("res://lantern.gd")]
+const SECTIONS=["trip","mail","leaf","courier","thread","village"]
+const NAMES=["Ba dấu chân sau mưa","Người đưa thư mắc kẹt","Chiếc lá rách đôi","Băng qua sân gạch","Sợi chỉ bắc qua vực","Đèn làng Thanh Diệp"]
+const THINGS=["Đèn hiên","Dây đeo","Bản đồ","Hồi âm","Bện đai","Đèn làng"]
+const INTRO=["Theo dấu chân tìm đèn cho Mộc.","Đèn soi thấy túi thư mắc trên rễ.","Dây của Mộc buộc được cờ lên lá.","Theo bản đồ, tìm đường đến nhà Hạ.","Hạ cất cuộn chỉ dưới hiên. Hãy tới khe lá.","Hạ đang đợi dầu đèn. Hãy tìm Mộc bên bến."]
 const FILE="user://lr-journey-v1.cfg"
 var logbook=ConfigFile.new()
 var page=0
@@ -45,7 +45,7 @@ func load_story():
   blocked=true
   logbook.clear()
  var fresh=not logbook.has_section_key("book","current")
- page=clampi(int(logbook.get_value("book","current",0)),0,4)
+ page=clampi(int(logbook.get_value("book","current",0)),0,SCENES.size()-1)
  var origin=int(web.storyFrom()) if web else -1
  for i in 4:
   var legacy="user://lr-p0%d-r1.cfg"%i
@@ -58,7 +58,13 @@ func load_story():
    print("JOURNEY_IMPORT ",i," ",n)
   if fresh and n>0:page=maxi(page,i+int(n==5))
   if i==origin:page=i+int(n==5)
- if web and int(web.storyEntry())==4:page=4
+ if web and int(web.storyEntry()) in [4,5]:page=int(web.storyEntry())
+
+func bridge_state():
+ var raw=logbook.get_value("pages","4","")
+ var cfg=ConfigFile.new()
+ if raw!="":cfg.parse(raw)
+ return cfg
 
 func snapshot():
  return logbook.get_value("pages",str(page),"")
@@ -78,7 +84,7 @@ func capture(i,raw,n):
 
 func sun():
  var bits=int(logbook.get_value("book","sun",0))
- return (bits&1)+((bits>>1)&1)+((bits>>2)&1)
+ return maxi(0,(bits&1)+((bits>>1)&1)+((bits>>2)&1)-int(logbook.get_value("book","spent",0)))
 
 func persist():
  logbook.set_value("book","current",page)
@@ -118,14 +124,14 @@ func launch(i):
 
 func badges():
  var marks=""
- for i in 5:marks+="1" if earned(i) else "0"
+ for i in SCENES.size():marks+="1" if earned(i) else "0"
  return marks
 
 func prepare_menu(done):
  var again_btn=game.menu.get_parent().get_node_or_null("Again")
  if again_btn:again_btn.visible=done
  if not done:return
- game.menu.text="Tiếp  ›  "+NAMES[page+1] if page<4 else "Xem hành trình"
+ game.menu.text="Tiếp  ›  "+NAMES[page+1] if page<SCENES.size()-1 else "Xem hành trình"
  if not game.menu.get_parent().has_node("Again"):
   var again=Button.new()
   game.button(game.menu.get_parent(),again,"Chơi lại phần này",replay)
@@ -139,7 +145,7 @@ func menu_pressed():
 
 func forward():
  if locked or game.stage!=5:return
- if page==4:toggle_book()
+ if page==SCENES.size()-1:toggle_book()
  else:switch_to(page+1)
 
 func replay():
@@ -177,14 +183,14 @@ func build_book():
  panel.add_theme_stylebox_override("panel",game.box("123935",25))
  var col=VBoxContainer.new()
  panel.add_child(col)
- col.add_theme_constant_override("separation",10)
+ col.add_theme_constant_override("separation",6)
  game.text_line(col,heading,29,"ffdc8b")
  game.text_line(col,ledger,22,"bce6cb")
- for i in 5:
+ for i in SCENES.size():
   var line=Button.new()
   game.button(col,line,"",choose.bind(i))
   line.alignment=HORIZONTAL_ALIGNMENT_LEFT
-  line.custom_minimum_size=Vector2(780,74)
+  line.custom_minimum_size=Vector2(800,65)
   entries.append(line)
  game.button(col,Button.new(),"Trở lại  •  "+ "Hành trình của tôi",toggle_book,true)
 
@@ -201,9 +207,9 @@ func toggle_book():
  game.reset_input()
  game.save_game()
  game.process_mode=Node.PROCESS_MODE_DISABLED
- heading.text="TỪ HIÊN NHÀ ĐẾN KHE LÁ     •     "+str(badges().count("1"))+"/5"
+ heading.text="HÀNH TRÌNH THANH DIỆP     •     "+str(badges().count("1"))+"/"+str(SCENES.size())
  ledger.text="Chọn một chặng để đi tiếp   •   Hạt nắng mang về  %d/3"%sun() if game.valid else "Máy chưa lưu được hành trình."
- for i in 5:
+ for i in SCENES.size():
   var n=progress_of(logbook.get_value("pages",str(i),""),i)
   var info="Chưa đi" if n<0 else "Mốc %d/5"%n
   if earned(i):info=THINGS[i]+("  •  %d/5"%n if n<5 else "  •  Đã xong")
@@ -274,7 +280,7 @@ func verify():
   game.menu.pressed.emit()
   await get_tree().process_frame
   await get_tree().process_frame
- assert(page==4 and badges()=="11110")
+ assert(page==4 and badges()=="111100")
  game.set_process(false)
  for i in 5:
   game.guide()
@@ -300,10 +306,20 @@ func verify():
   game.guide()
   settle()
   game.guide()
-  assert(game.paused and badges()=="11111")
+  assert(game.paused and badges()==("111110" if i==0 else "111111"))
   toggle_book()
   assert(cover.visible)
   toggle_book()
+  if i==0:
+   var previous=logbook.get_value("pages","4","")
+   game.menu.pressed.emit()
+   await get_tree().process_frame
+   await get_tree().process_frame
+   assert(page==5 and game.knows and game.equipped and game.span)
+   exercise_village()
+   assert(logbook.get_value("pages","4","")==previous)
+   launch(4)
+   game.set_process(false)
   replay()
   settle()
   game.guide()
@@ -324,3 +340,55 @@ func verify():
  assert(game.stage==0 and earned(0))
  print("PASS JOURNEY 0-4, keepsakes, storage, equipped reload, zip, return, dismantle, rebuild and replay")
  get_tree().quit()
+
+
+func village_act(other=false):
+ if other:game.other()
+ else:game.guide()
+ settle()
+ assert(not game.walking)
+
+func exercise_village():
+ for scenario in 4:
+  game.set_process(false)
+  if scenario==3:
+   logbook.set_value("book","sun",1)
+   assert(sun()==1)
+  if scenario==2:
+   village_act(true)
+   village_act()
+   assert(game.oil and game.stage==0)
+   launch(5)
+   game.set_process(false)
+   assert(game.oil)
+  village_act()
+  village_act()
+  if scenario!=2:
+   assert(game.stage==1)
+   village_act(scenario==1)
+   for turn in 8:
+    if game.oil:break
+    village_act()
+  assert(game.stage==4 and game.oil and not game.lit)
+  var entry=game.account()
+  launch(5)
+  game.set_process(false)
+  assert(game.account()==entry and game.oil)
+  village_act()
+  village_act()
+  assert(game.lit and not game.oil)
+  launch(5)
+  game.set_process(false)
+  assert(game.lit and game.grove.light.light_energy>0. and not game.oil)
+  assert(sun()==0)
+  for turn in 2:
+   if game.trust()==3:break
+   village_act(true)
+   village_act()
+  assert(game.trust()==3)
+  village_act()
+  village_act()
+  assert(game.stage==5 and badges()=="111111")
+  print("PASS P05 route ",scenario," ",entry)
+  if scenario<3:replay()
+ print("PASS P05 store, blossom press, bottle, carried seed, reload and light")

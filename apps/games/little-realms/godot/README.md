@@ -72,8 +72,18 @@ Từ thư mục Little Realms chạy `godot --path godot Courier.tscn`. Kéo tr�
 
 Chạy `godot --path godot Journey.tscn` từ thư mục Little Realms. Thử từ đầu đến cuối với `godot --headless --path godot Journey.tscn -- --test`. Lệnh này giữ bài thử trong bộ nhớ. Dựng gói dùng chung bằng `python3 play/build.py --story`. Từ gốc repo dùng máy chủ HTTP ở cổng 8080 hoặc truyền GAME_URL là đường dẫn kết thúc bằng /story/. Dùng Chrome và Playwright như P00.
 
-- `node tests/journey.cjs` chơi từ P00 đến P04. `--bridge` đi thẳng P04 với hồ sơ trống. `--legacy` mở từng bản rời, hoàn thành P01 và dùng liên kết sang P02.
+- `node tests/journey.cjs` chơi từ P00 đến phần mới nhất. `--bridge` bắt đầu từ bản lưu P04 tạo trên bản phát hành cũ. `--legacy` mở từng bản rời, hoàn thành P01 và dùng liên kết sang P02.
 - Chọn Hành trình hoặc J để xem các phần. Nút vàng ở đoạn kết hoặc Enter dẫn sang phần sau. Có thể quay lại phần đã hoàn thành từ sổ rồi chơi lại, kỷ vật đã nhận được giữ riêng. Mở story/?p=4 để thử khe lá trực tiếp. Các lối thử trực tiếp không tặng thành tích phần trước.
 - Ở P04, dùng Space hoặc nút vàng để đi và hành động. Gửi cánh hoa vào kho khi túi đầy, lấy chỉ, bắc cầu, thu nhỏ, bện và đeo đai. B mở ba lô. Nút Quay về bờ cũ ở màn kết cho trượt ngược. Tại cuống đầu, mở ba lô để tháo chỉ.
 - Bản Web lưu lr.journey.v1 trên cùng tên miền và trình duyệt. Godot nguồn dùng user://lr-journey-v1.cfg. Lần đầu sao chép mốc của từng bản cũ đã chơi, ưu tiên phần xa nhất có tiến độ. Những lần sau mở lại phần gần nhất. Vào từ liên kết của một bản rời có thể nhập tiến độ cao hơn từ chính phần đó. Không ghi vào ô rời. Không đồng bộ sang máy khác.
 - Khi thêm phần tiếp, đăng ký cảnh trong journey.gd, cập nhật sổ, thêm vào gói story và thử cả đường nối từ phần trước. Giữ riêng đường thử nhanh để nghiệm thu.
+
+## 014 • P05 • Đèn làng Thanh Diệp
+
+Từ cuối P04 chọn Tiếp, hoặc mở `story/?p=5`. Dùng cần trái hoặc WASD, vuốt phải để nhìn. Nút vàng hoặc Space dẫn đường và tương tác. E chọn nút phía trên, B mở Sổ kho, J xem Hành trình, V thay đổi góc nhìn, Esc nghỉ. Kéo cần hoặc vuốt để ngắt dẫn đường. Chọn Dừng và Về mốc gần nhất để về bến cùng số đồ đang có.
+
+- Tìm Mộc, chọn Đổi ở kho hoặc Tự hái hoa. Hạ nhận một hạt nắng, ưu tiên hạt đã mang về từ P03. Khi túi trống, nhặt một hạt tại làng. Sim ép dầu từ hai bông hoa. Chọn Dầu ở bến trước khi gặp Mộc để tìm chai và đi thẳng đến đèn sau khi nói chuyện.
+- Đến đèn, thắp sáng, có thể ghé người còn lại trước khi Báo tin cho Mộc. Mỗi cư dân được ghi nhận tin cậy một lần. Nút Chơi lại phần này đặt lại nhiệm vụ trong làng. Hạt đã đổi không được cấp lại, vẫn có hạt rơi tại làng.
+- Trong `lr.journey.v1`, mốc P05 lưu ở `pages/5` với nhóm `village`. P03 lưu mặt nạ hạt đã tìm ở `book/sun`, số hạt đã dùng ở `book/spent`. Lần đổi ghi số hạt đã dùng và dầu nhận được trong cùng lần lưu. P05 đọc kỹ năng, đai và cầu từ `pages/4`. Lối thử nhanh không mở khóa chặng cũ. Bản dự phòng `releases/p04-r1/` dùng cùng ô hành trình. Chỉ mở một bản ở một thời điểm.
+- Từ thư mục Little Realms chạy `godot --headless --path godot Journey.tscn -- --test` rồi `godot --headless --path godot --script "$PWD/tests/village_routes.gd"`. Lệnh thứ hai thử đường đi từ vị trí trên nhiều vòng quanh làng và chân đèn. Dựng như 013 bằng `python3 play/build.py --story`. Giải nén gói bằng `gzip -dc story/journey.bin > /tmp/journey.pck`, thử lại với `godot --headless --main-pack /tmp/journey.pck -- --test`.
+- Dùng `GAME_URL=https://dungvo.github.io/apps/games/little-realms/story/ node tests/journey.cjs --story` cho cả sáu chặng. Đổi cờ thành `--bridge` để hoàn thành P04 cũ rồi dùng bản lưu đó vào P05, `--village` để đổi hạt tại làng, `--bottle` để nhặt dầu trước khi gặp Mộc, hoặc `--legacy` để kiểm tra các lối vào cũ P00–P03. Mỗi lượt tạo hồ sơ Chrome mới.

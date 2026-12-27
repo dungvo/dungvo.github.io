@@ -5,9 +5,9 @@
 
 **Mỗi phase thêm một hành trình có thể tự chơi từ đầu đến cuối.** Người nghiệm thu mở một liên kết trên điện thoại và có thể vào thẳng cảnh mới. Không cần cài Godot, chạy lệnh, đăng nhập ChatGPT hoặc chơi lại các chương cũ. Ngoài lối thử nhanh phải kiểm tra cả lối vào từ bản lưu thật.
 
-## Chơi liền mạch từ P04
+## Chơi liền mạch
 
-[Hành trình P00–P04](https://dungvo.github.io/apps/games/little-realms/story/) · [Tới khe lá](https://dungvo.github.io/apps/games/little-realms/story/?p=4)
+[Hành trình P00–P05](https://dungvo.github.io/apps/games/little-realms/story/) · [Tới khe lá](https://dungvo.github.io/apps/games/little-realms/story/?p=4) · [Đến làng](https://dungvo.github.io/apps/games/little-realms/story/?p=5)
 
 Người chơi đi tiếp ngay từ đoạn kết và mở Hành trình để chọn chặng, xem mốc và kỷ vật. Các bản cũ còn dùng để thử riêng và có lối sang bản chung. Khi mở phần mới, nối thẳng vào chặng trước và kiểm tra cả một lượt liên tục. P07 sẽ bổ sung kết chương và lựa chọn của người chơi.
 
