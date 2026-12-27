@@ -1,0 +1,29 @@
+name: Little Realms browser check
+on:
+  push:
+    branches: [little-realms/016-browser-story]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [story]
+    timeout-minutes: 19
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            apps/games/little-realms
+            apps/games/astral-oath-saga/releases/lab-03
+          persist-credentials: false
+      - run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
+          cd apps/games/little-realms
+          npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.55.1
+          case ${{ matrix.mode }} in
+            story|rope|wing|legacy|oldlamp) node tests/journey.cjs --${{ matrix.mode }} ;;
+            *) node tests/garden.cjs ${{ matrix.mode }} ;;
+          esac
