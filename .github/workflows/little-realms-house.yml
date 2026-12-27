@@ -1,7 +1,7 @@
 name: Little Realms house review
 on:
   push:
-    branches: [little-realms/017-browser-b]
+    branches: [little-realms/017-browser-c]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [rooms, lab, walk, yard, return]
+        mode: [walk, rooms, lab, yard, stream]
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@v5
