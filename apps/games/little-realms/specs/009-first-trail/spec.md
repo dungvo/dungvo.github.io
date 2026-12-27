@@ -1,5 +1,5 @@
 # 009 • P00 • Ba dấu chân sau mưa
-Trạng thái lập kế hoạch. Chưa có bản P00 để nghiệm thu.
+Bản r1 có cảnh riêng trong releases/p00-r1/. Theo dõi tình trạng nghiệm thu tại HANDOFF.md.
 
 Trong 3–5 phút, người chơi tí hon xuất phát từ hiên, lần theo ba dấu chân trên đất ẩm, tìm đèn của Mộc và mang về hiên. Sau dấu thứ hai có thể thoát rồi vào lại. Cuối chuyến, hiện lời nhắn của Mộc và nút đi lại. Kỹ năng leo cây, chiến đấu và thế giới trực tuyến nằm ngoài P00.
 

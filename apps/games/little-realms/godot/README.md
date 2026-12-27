@@ -35,3 +35,11 @@ Meadow.tscn dùng meadow.gd cho vòng chơi, HUD và lưu. terrain.gd tạo đ�
     godot --headless --path . --script lens_test.gd
 
 Bản lưu kiểm thử tách riêng và tự xóa. Kiểm tra hiển thị thật trên iPhone và Android trước khi phát hành. Tài liệu [Android](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html), [iOS](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_ios.html) và [giấy phép Godot](https://godotengine.org/license/). Khi phân phối kèm engine cần giữ thông báo bản quyền, giấy phép và thông tin thư viện liên quan.
+
+## 009 • P00 • Ba dấu chân sau mưa
+
+Từ thư mục Little Realms, chạy `godot --path godot Dew.tscn` để vào hiên hoặc thêm `--headless` trước --path và `-- --test` ở cuối để kiểm tra nhiệm vụ. Cảnh mặc định Meadow.tscn vẫn mở bản trước. P00 dùng ô riêng user://lr-p00-r1.cfg.
+
+- Đi bằng cần trái hay WASD, kéo nửa phải để xoay, V đổi tầm, Space tự đi một chặng. Esc mở trợ giúp và về mốc. Enter ở màn kết thúc để chơi lại.
+- Dựng Web với `python3 play/build.py --p00` từ nguồn 4.8. Mở releases/p00-r1/ qua HTTP từ gốc repo để lấy JS và WASM Godot 4.4.1 dùng chung ở astral-oath-saga/releases/lab-03/. Giữ tương thích cả hai phiên bản. Đóng gói riêng để không ghi vào play/lens006.bin.
+- Kiểm tra Chrome với Playwright 1.55.1 và Chrome đã cài. Chạy `GAME_URL=https://dungvo.github.io/apps/games/little-realms/releases/p00-r1/ node tests/public.cjs > review.log`. Nếu bỏ GAME_URL cần phục vụ gốc repo trên localhost:8080. Các dòng SHOT chứa ảnh JPEG chia đoạn theo từng mốc. Chạy trong ngữ cảnh trống, không thay bản lưu người dùng.
