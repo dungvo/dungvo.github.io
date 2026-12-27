@@ -1,3 +1,7 @@
+# 011 • P02 r1 • Chiếc lá rách đôi • 27/12/2026
+
+Nhánh little-realms/p02-torn-leaf. [Phiếu P02](handoffs/P02.md). Thử riêng trong releases/p02-r1/. Giữ nguyên P01, P00 và 008. Dùng user://lr-p02-r1.cfg hoặc lr.p02.r1 trên Web. Kiểm tra đường dẫn công khai và ghi bằng chứng sau khi phát hành. Không nhập nhánh QA vào main.
+
 # 010 • P01 r1 • Người đưa thư mắc kẹt • 27/12/2026
 
 [Chơi P01](https://dungvo.github.io/apps/games/little-realms/releases/p01-r1/) · [Phiếu và ảnh](handoffs/P01.md) · [Quay lại P00](https://dungvo.github.io/apps/games/little-realms/releases/p00-r1/?v=11)

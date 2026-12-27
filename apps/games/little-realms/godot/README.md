@@ -51,3 +51,11 @@ Từ thư mục Little Realms, chạy `godot --path godot Mail.tscn`. Cảnh nà
 - `godot --headless --path godot Mail.tscn -- --test` kiểm tra đường chơi, rơi khỏi bậc, phục hồi và chơi lại.
 - `python3 play/build.py --p01` tạo releases/p01-r1/mail.bin. Giữ bộ chạy dùng chung của P00. Chạy `GAME_URL=https://dungvo.github.io/apps/games/little-realms/releases/p01-r1/ node tests/mail.cjs` bằng Chrome và Playwright như P00.
 - Ô user://lr-p01-r1.cfg và lr.p01.r1 lưu mốc an toàn gần nhất, trạng thái đã xuống lá, dây đeo và góc nhìn. Chỉ đọc mốc P00 để đổi lời chào. Không yêu cầu hoàn thành P00.
+
+## 011 • P02 • Chiếc lá rách đôi
+
+Từ thư mục Little Realms, chạy `godot --path godot Leaf.tscn`. Chơi bằng cần trái và vuốt phải. WASD đi, Shift chạy, V đổi góc, C đổi cỡ, G dẫn đường, Space hành động, Esc nghỉ, Enter tiếp tục hoặc chơi lại. Nếu đi xa, chọn Dừng rồi Về mốc gần nhất.
+
+- Đặt cờ gần cuống, thu nhỏ và hứng sương. Theo mép khe tới bản đồ. Tìm chỗ trống trước khi lớn lên. Đưa lá qua ao, thu nhỏ và tìm lại cờ.
+- Tỉ lệ thử 1/36, không đổi đơn vị trong các bản cũ. Vị trí cờ, điểm đứng và hướng người trên lá tính theo hệ tọa độ của lá. Đất và nước dùng tọa độ thế giới. Khi tải lại giữa hoạt cảnh sẽ trở về mốc ngay trước hoạt cảnh. Ô riêng user://lr-p02-r1.cfg và lr.p02.r1. P01 chỉ được đọc để kiểm tra dây đeo.
+- Chạy `godot --headless --path godot Leaf.tscn -- --test`. Dựng riêng bằng `python3 play/build.py --p02`, giải nén releases/p02-r1/leaf.bin để thử gói. Giữ runtime Web dùng chung như P00. Kiểm tra Web bằng `GAME_URL=https://dungvo.github.io/apps/games/little-realms/releases/p02-r1/ node tests/leaf.cjs`.
