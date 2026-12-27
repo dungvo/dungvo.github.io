@@ -348,6 +348,10 @@ func advance(dt,motion):
  vel=vel.lerp(dir*(pace if walking else 3.9),1.-exp(-dt*11.))
  hero.position+=vel*dt
  if is_pool(hero.position):
+  if journey:
+   hero.position-=vel*dt
+   journey.outside()
+   return
   checkpoint()
   hint_time=0.
   return
@@ -385,7 +389,7 @@ func refresh(snap,dt=0.):
  if hint_time>0.:
   hint.text="Hãy tìm dấu theo thứ tự." if wrong else ("Đã lấy đèn! Giờ về hiên." if stage==4 else "Đã ghi dấu · "+CLUES[stage])
  if not valid:hint.text="Máy chưa cho phép lưu tiến độ."
- if absf(hero.position.x)>19. or hero.position.z>10. or hero.position.z< -125.:hint.text="Nước sâu sẽ đưa bạn về mốc gần nhất."
+ if absf(hero.position.x)>19. or hero.position.z>10. or hero.position.z< -125.:hint.text="Đi tiếp để ra vườn ở hiên gỗ." if journey else "Nước sâu sẽ đưa bạn về mốc gần nhất."
  if stage<5:
   var target=Grove.point(Grove.PRINTS[stage])
   action.text=("Dừng đi" if walking else "Dẫn đường")+"  ·  "+str(ceili(hero.position.distance_to(target)))+" bước"

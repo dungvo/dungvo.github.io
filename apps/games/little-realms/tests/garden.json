@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "checks": [
+    {"name": "garden", "script": "res://garden_check.gd", "success_marker": "PASS garden routes, scale, state and exits", "timeout": 35}
+  ]
+}

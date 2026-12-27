@@ -1,0 +1,303 @@
+extends "res://ravine.gd"
+const Map=preload("res://basin.gd")
+var havens=preload("res://havens.gd").new()
+var pearl=Node3D.new()
+var wheel=Node3D.new()
+var path_lilies=Node3D.new()
+var lamp_flame=Node3D.new()
+var cache=[]
+var motes=[]
+var host=preload("res://explorer.gd").new()
+var beacons=[]
+var wake=[]
+var shine
+
+func block(at,extent,hue,base=null):
+ return add_form("box",at,extent,hue,Vector3.ZERO,base)
+
+func deck(a,b,y,c):
+ block(Vector3((a.x+b.x)*.5,y-.5,(a.y+b.y)*.5),Vector3(b.x-a.x,1,b.y-a.y),c)
+
+func board(p,name_at):
+ var x=Node3D.new()
+ add_child(x)
+ x.position=p
+ var label=Label3D.new()
+ label.text=name_at
+ label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+ label.font_size=48
+ label.outline_size=14
+ label.modulate=Color("ffefb0")
+ label.outline_modulate=Color("123638")
+ label.pixel_size=.0115
+ label.position.y=3.37
+ label.visibility_range_end=36.
+ x.add_child(label)
+ var ring_mesh=add_form("ring",Vector3(0,.1,0),Vector3(1.6,1.,1.6),"ffeda4",Vector3.ZERO,x)
+ beacons.append(ring_mesh)
+
+func water_at(p,w,h):
+ var water=MeshInstance3D.new()
+ water.mesh=PlaneMesh.new()
+ water.mesh.size=Vector2(w,h)
+ water.position=p
+ var mat=ShaderMaterial.new()
+ mat.shader=preload("res://lagoon.gdshader")
+ water.material_override=mat
+ add_child(water)
+
+func ramp(sign_z):
+ for j in 20:
+  var a=Vector2(60,-23+sign_z*(44.-j))
+  var b=a-Vector2(0,sign_z)
+  var start=Map.grounded(a,false)
+  var end=Map.grounded(b,false)
+  var pos=(start+end)*.5
+  var rot=Vector3(-atan((end.y-start.y)/(end.z-start.z)),0.,0.)
+  add_form("box",pos-Vector3.UP*.13,Vector3(12.3,.28,start.distance_to(end)+.08),"486164" if j%4 else "719395",rot)
+  for side in [-1,1]:
+   if j%3==0:oval(pos+Vector3(4.8*side,.17,0),Vector3(.59,.24,.65),"93ffdc")
+   add_form("box",pos+Vector3(5.76*side,.46,0),Vector3(.6,.8,1.23),"315861",rot)
+
+func tunnel():
+ # The wall contains a sloping trunk, a T junction and a chamber, all in one scene.
+ for s in [-1,1]:
+  var z=-23.+s*44.
+  for j in 9:
+   var y=j*3.+1.44
+   for k in 14:
+    var x=37.5+9.*k
+    if j<3 and absf(x-60)<11.:continue
+    block(Vector3(x,y,z),Vector3(8.87,2.93,.94),["a65a41","bd7956","be6b4c","915440"][(j*17+k*7)%4])
+  for side in [-1,1]:
+   var p=Vector3(60.+side*6.7,0,z+s*.6)
+   block(p+Vector3.UP*4.45,Vector3(1.55,9.,2.),"d9ab79")
+   for i in 2:oval(p+Vector3(0,2.+4.*i,s*1.3),Vector3(.69,.89,.69),"ffeda4")
+   for k in 4:
+    var a=(k+.5)*PI/8.
+    add_form("box",p+Vector3(side*(cos(a)*6.7-6.7),2.2+sin(a)*6.7,0),Vector3(1.65,2.66,2.),"f3ce8d" if k%2 else "daa06c",Vector3(0,0,side*a))
+  for side in [42.,112.]:
+   block(Vector3(side,4.25,z-s*.55),Vector3(24. if side==42. else 92.,9.,1.),"764738")
+  block(Vector3(60,16.,z-s*.6),Vector3(16,15,1),"874231")
+  for j in 26:
+   var p=Vector3(37.+j*4.5,26.7,z+s*.72)
+   if absf(p.x-60)<9.:continue
+   for k in range(1,3+(j*17)%9):
+    oval(p+Vector3(sin(k)*.81,-k*1.7,0),Vector3(2.83,3.55,.95),"739338" if k%2 else "538044",sin(j+k)*.77)
+  ramp(s)
+ for i in 17:
+  var pos=Vector3(32.9,10.8,-65.1+5.2*i)
+  block(pos,Vector3(1.,32.,5.13),"a56040" if i%2 else "ac7252")
+  var h=rng.randf_range(3.,21.)
+  line(pos+Vector3(-.65,16.,0),pos+Vector3(-.65,16.-h,0),.32,"3f6638")
+  for j in int(h*.66):oval(pos+Vector3(-.75,15.-j*1.5,0),Vector3(.88,3.,2.),"68933f",.24)
+ block(Vector3(95,26.7,-23),Vector3(126,1,88),"687d42")
+ block(Vector3(60,7,-23),Vector3(12,1,88),"34454e")
+ block(Vector3(104,.7,-23),Vector3(79,1,12),"163846")
+ block(Vector3(119.5,7.,-23.),Vector3(51,1,50),"193b48")
+ block(Vector3(53,-1,-23),Vector3(2,20,88),"275155")
+ for s in [-1,1]:
+  block(Vector3(67,-1,-23+25*s),Vector3(2,20,38),"225053")
+  block(Vector3(80,-6,-23+7*s),Vector3(28,14,2),"265458")
+  block(Vector3(93,-1,-23+15.5*s),Vector3(2,18,19),"235052")
+  block(Vector3(119.5,-1,-23+26*s),Vector3(51,18,2),"194249")
+ block(Vector3(146,-1,-23),Vector3(2,18,50),"143749")
+ deck(Vector2(54,-47),Vector2(66,1),-8.02,"32585b")
+ deck(Vector2(66,-29),Vector2(94,-17),-8.02,"34606b")
+ deck(Map.PORT.position,Map.PORT.end,-8.06,"2b5960")
+ for k in 15:
+  var at=Vector3(60,-8.,-44+k*3)
+  if k%2==1:
+   block(at+Vector3.UP*12,Vector3(12,1,1.35),"376b66")
+  for side in [-1,1]:
+   if side==1 and absf(at.z+23)<6:continue
+   var p=at+Vector3(side*5.89,0,0)
+   block(p+Vector3.UP*5.8,Vector3(.73,12,1.1),"427576")
+   oval(p+Vector3(0,1.85,0),Vector3(1.08,.41,.68),"93ffdc")
+ for j in 10:
+  block(Vector3(68+3*j,-8,-23),Vector3(2.92,.1,7),"8d674b" if j%2 else "ab7b58")
+  for side in [-1,1]:
+   oval(Vector3(68+3*j,-6.,-23+side*5.56),Vector3(.76,1.3,.63),"ffcd4f")
+ # Bioluminescent cistern. A raised wooden quay crosses the two gutters.
+ for side in [-1,1]:
+  water_at(Vector3(79,-7.95,-23+side*4.8),26.,2.36)
+  for i in 6:
+   var home=Vector3(98.+i*8.,-8,-23.+21.*side)
+   cottage(home,.84+float(i%3)*.23)
+   for j in 7:
+    var foot=home+Vector3(-2.9+j,-.12,-5.*side)
+    var cap=foot+Vector3.UP*rng.randf_range(.7,2.65)
+    line(foot,cap,.104,"5c9b94")
+    oval(cap,Vector3(.9,.49,.92),"93ffdc" if j%3 else "ffeda4")
+ for i in 52:
+  var p=Vector3(rng.randf_range(94.,144.),5.9,rng.randf_range(-48.,1.))
+  var d=rng.randf_range(1.,5.2)
+  line(p,p-Vector3.UP*d,.09,"6e9575")
+  oval(p-Vector3.UP*d,Vector3(.32,.8,.34),"93ffdc" if i%3 else "ffeda4")
+ for j in 32:
+  var a=Vector3(96+j*1.45,-8.02,-23.+2.8*sin(j*.42))
+  oval(a,Vector3(2.68,.19,1.93),"638582" if j%2 else "517276")
+ for i in 13:
+  var a=i*TAU/13.
+  var to=Vector3(cos(a),sin(a),0)*3.4
+  line(Vector3.ZERO,to,.16,"ffb536",wheel)
+  add_form("box",to,Vector3(.79,1.3,1.77),"c66c33" if i%2 else "fbbe4b",Vector3(0,0,a),wheel)
+ for s in [-1,1]:add_form("ring",Vector3(0,0,.76*s),Vector3(3,.62,3),"fbcc78",Vector3(PI*.5,0,0),wheel)
+ oval(Vector3.ZERO,Vector3(1,1,2),"93ffdc",0.,wheel)
+ wheel.position=Vector3(132,-4.5,-13.9)
+ for j in 2:oval(Vector3(116,-7.82+j*.37,-34.2),Vector3(2.-.61*j,.52,2.-.61*j),"88a996")
+ oval(Vector3.ZERO,Vector3(.88,1.18,.88),"93ffdc",0.,pearl)
+ add_form("ring",Vector3.ZERO,Vector3(.82,.59,.82),"ffeda4",Vector3(0,.4,.48),pearl)
+ shine=OmniLight3D.new()
+ shine.light_color=Color("93ffdc")
+ shine.omni_range=14.
+ shine.light_energy=1.9
+ add_child(shine)
+ for i in 21:
+  motes.append(oval(Vector3.ZERO,Vector3.ONE*.093,"93ffdc",0.,self))
+ board(Vector3(65,-8,-23),"Xóm Lân Tinh   ›")
+ board(Vector3(116,-8,-32),"Ngọc nước")
+ board(Vector3(132,-8,-10),"Guồng nước")
+
+func landscape(bank):
+ for obj in [pearl,wheel,path_lilies,host,lamp_flame]:add_child(obj)
+ add_child(havens)
+ havens.build(self,bank)
+ water_at(Vector3(-70,-.46,-23),206.,40.4)
+ deck(Vector2(-162,-3),Vector2(33,146),-.16,"799f46")
+ deck(Vector2(-162,-184),Vector2(33,-43),-.16,"509253")
+ deck(Vector2(33,21),Vector2(163,146),-.16,"789e40")
+ deck(Vector2(33,-184),Vector2(163,-67),-.16,"559758")
+ deck(Vector2(-161,-3),Vector2(33,-2.9),-.08,"e2bd75")
+ deck(Vector2(-161,-43.08),Vector2(33,-43),-.08,"e2bd75")
+ tunnel()
+ host.assemble(bank)
+ host.position=Vector3(101,-8,-21)
+ host.rotation.y=-PI*.5
+ oval(Vector3(0,2.,0),Vector3(1.4,.56,1.45),"93ffdc",0.,host)
+ for i in 8:
+  var at=Vector3(-66,-.17,-4.5-i*5.35)
+  oval(at,Vector3(9,.45,8),"8eb744" if i%2 else "53943a",0.,path_lilies)
+  oval(at+Vector3(.52,.23,0),Vector3(.8,.22,.87),"93ffdc",0.,path_lilies)
+ for i in 3:
+  var prize=Node3D.new()
+  add_child(prize)
+  prize.position=Map.xyz(Map.LOOT[i])
+  oval(Vector3(0,1,0),Vector3(.68,1.21,.72),"ffcd4f",0.,prize)
+  add_form("ring",Vector3.ZERO,Vector3(1.65,1,1.65),"ffeda4",Vector3.ZERO,prize)
+  cache.append(prize)
+ for i in 8:
+  var pos=Vector3((-1. if i%2 else 1.)*(9.+i*.81),0,4.+i*3)
+  blossom(pos+Vector3.UP*(3.6+i*.38),"ffb057" if i%3 else "fff1ba",2.6,true)
+  oval(pos+Vector3.UP*2.,Vector3(4,.31,1.7),"679532",.5 if i%2 else -.5)
+ for i in 3:wake.append(add_form("ring",Vector3.ZERO,Vector3.ONE,"a6f8dc",Vector3.ZERO,self))
+ for i in [0,1,2,3,5,6,7,13]:
+  board(Map.xyz(Map.PINS[i]),Map.NAMES[i])
+ # Landmarks visible from the other bank.
+ for i in 8:
+  var a=i*TAU/8.
+  var at=Map.xyz(Map.SITES[5])+Vector3(18*cos(a),0,18*sin(a))
+  cottage(at,1.36 if i%2 else 1.)
+ for k in 2:
+  var center=Vector3(-11,1.+k*1.23,-95)
+  for i in 12:
+   var a=TAU*i/12.+k*.31
+   var p=center+Vector3(cos(a),0,sin(a))*(2.-k*.65)
+   add_form("seed",p,Vector3(4.-k,.56,1.26),"ff8e7e" if k else "e74954",Vector3(0,-a,.72))
+ for i in 3:oval(Vector3(-11,3.7+i*1.1,-95),Vector3(2.72-i,.99,2.72-i),"ffeda4",0.,lamp_flame)
+ for i in 10:
+  var z=60.+6*i
+  block(Vector3(-4,-1.21,z),Vector3(107.,2.5,5.87),"b67542" if i%2 else "9b6038")
+  for s in [-1,1]:oval(Vector3(43*s,.13,z),Vector3(1.7,.27,1.7),"755337")
+ for i in 8:
+  for j in 6:block(Vector3(-124.+8.8*i,-.13,101.+6*j),Vector3(8.61,.27,5.8),"c88c64" if (i+j)%2 else "d8996a")
+ for i in [1,6]:
+  var p=Map.xyz(Map.SITES[i])+Vector3(0,0,-12)
+  line(p,p+Vector3(0,42,-7),11.,"785238")
+  for j in 9:
+   var a=j*TAU/9.
+   var tip=p+Vector3(cos(a)*18,29.+j*.7,sin(a)*18)
+   line(p+Vector3.UP*21.,tip,3.7,"684233")
+   oval(tip,Vector3(31,12,29),"409754" if j%2 else "7fae3e",.09)
+   line(p+Vector3.UP*9.,p+Vector3(cos(a)*13,0,sin(a)*8),2.35,"895132")
+ var leaf=Map.xyz(Map.SITES[2])
+ oval(leaf,Vector3(27,.25,40),"469760")
+ line(leaf,leaf+Vector3.UP*7,.21,"633c2e")
+ block(leaf+Vector3(2.,6.1,0),Vector3(4,1.84,.2),"dc482e")
+ deck(Vector2(-520,-520),Vector2(520,520),-21.,"377548")
+ for j in 52:
+  var a=j*TAU/52.
+  var p=Vector3(cos(a)*397.,0,sin(a)*411.)
+  var top=p+Vector3.UP*rng.randf_range(59.,93.)
+  line(p,top,12.,"6e5035")
+  oval(top,Vector3(97,79,93),"397a63" if j%2 else "327855")
+ for i in 120:
+  var edge=[Vector3(-164,0,140-i*2.72),Vector3(164,0,140-i*2.72),Vector3(-158+i*2.68,0,-186),Vector3(-158+i*2.68,0,148)]
+  for at in edge:
+   var h=15.+4.*sin(float(i)*1.78)+6.*cos(i*.29)
+   block(at+Vector3.UP*h*.5,Vector3(11,h,11),"407049")
+   oval(at+Vector3.UP*h,Vector3(14,10,13),"6ca339" if i%2 else "498c44")
+   if i%13==0:oval(at+Vector3.UP*(31+sin(i)*11.),Vector3(51,43,57),"427e51")
+ for i in 86:
+  var p=Vector3(rng.randf_range(-153,28),-.46,rng.randf_range(-42,-4))
+  if absf(p.x+66)<6 or absf(p.x)<8:continue
+  var s=rng.randf_range(1.,5.)
+  oval(p,Vector3(1.,.14,1.22)*s,"518b49")
+  if i%4==0:blossom(p+Vector3.UP*.49,"ff717d",s*.64,false)
+ for j in 7:
+  var origin=Map.xyz(Map.SITES[j])
+  var end=Vector3(0,0,22. if origin.z>0 else -79.)
+  if j in [2,6]:end.x=60.
+  if j==4:continue
+  for k in 50:
+   var p=origin.lerp(end,k/50.)+Vector3(1.6*sin(k*.38),-.15,2.*cos(k*.22))
+   if not Map.WALL.has_point(Map.flat(p)) and not Map.stream(Map.flat(p)):
+    oval(p,Vector3(6.,.34,6.),"a4b558" if j%2 else "9daf50")
+ for i in 540:
+  var p=Vector3(rng.randf_range(-155,155),0,rng.randf_range(-179,136))
+  if Map.district(Map.flat(p))>=0 or Map.WALL.grow(5.).has_point(Map.flat(p)) or Map.stream(Map.flat(p)) or absf(p.x)<8. or (p.x> -55. and p.x<49. and p.z>55.):continue
+  if i%6==0:
+   var pos=p+Vector3.UP*rng.randf_range(4.,14.)
+   blossom(pos,["fff2bc","ff9842","ff7275"][i%5%3],rng.randf_range(2.,5.1),true)
+   oval(p.lerp(pos,.5),Vector3(4.9,.29,2.4),"699e37",.36)
+  else:
+   for k in 5:
+    var d=(k-2)*.43
+    oval(p+Vector3(d,.36,0),Vector3(.37,1.16,.55),"8dbe36" if i%2 else "468343",-d*.52)
+ # Coloured stepping stones on the two approaches to the culvert.
+ for side in [-1,1]:
+  for i in 27:
+   var a=Vector3(2.,0.,-23+side*36.).lerp(Vector3(60.,0.,-23+side*47.),i/27.)
+   a.z+=side*sin(i*.13)*6.
+   oval(a,Vector3(1.25,.09,.98),"ffdb89")
+
+func update_world(c):
+ havens.animate(c)
+ var t=c.elapsed
+ var p=c.hero.position
+ var q=Map.flat(p)
+ var under=Map.inside(q)
+ path_lilies.visible=c.opened
+ pearl.visible=not c.gem
+ pearl.position=Vector3(116,-6.43+sin(t*2.)*.21,-34.2)
+ pearl.rotation.y=t
+ if c.opened:wheel.rotation.z+=c.frame_dt
+ lamp_flame.visible=c.lit
+ shine.visible=under
+ shine.position=p+Vector3.UP*2.92
+ for i in motes.size():
+  motes[i].visible=under
+  if under:motes[i].position=p+Vector3(cos(i*1.85)*5.,2.3+sin(t+i*4.)*2.,sin(i*2.3)*5.)
+ for i in cache.size():cache[i].visible=c.tasks[i]==3 and (c.seeds & (1<<i))==0
+ for i in wake.size():
+  wake[i].visible=c.big and p.y< -.4
+  var u=fposmod(t*.85+i/3.,1.)
+  wake[i].position=Vector3(p.x,-.4,p.z)
+  wake[i].scale=Vector3(1.+u*11.,.18,1.+u*11.)
+ for i in trail.size():
+  var dest=c.waypoint() if c.walking else c.goal()
+  var dir=Map.flat(dest)-q
+  var d=(i+fposmod(t*.84,1.))*1.64*sqrt(c.factor)
+  var at=q+dir.normalized()*d
+  trail[i].visible=ring.visible and d<dir.length()-1. and Map.allows(at,c.big,c.opened)
+  if trail[i].visible:trail[i].position=Map.grounded(at,c.big)+Vector3.UP*.14

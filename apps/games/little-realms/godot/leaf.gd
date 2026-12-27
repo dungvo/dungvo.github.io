@@ -329,6 +329,9 @@ func advance(dt,motion):
    p=grove.world(local+Vector3(signf(local.x-Pond.MAP.x+.00001)*dt,0,0))
   else:p=hero.position
  if absf(p.x)>6.3 or p.z< -4.43 or p.z>5.8:
+  if journey:
+   journey.outside()
+   return
   checkpoint()
   say("Đã về mốc bên trong vườn.")
   return

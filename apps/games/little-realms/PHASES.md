@@ -7,7 +7,7 @@
 
 ## Chơi liền mạch
 
-[Hành trình P00–P06](https://dungvo.github.io/apps/games/little-realms/story/) · [Tới khe lá](https://dungvo.github.io/apps/games/little-realms/story/?p=4) · [Đến làng](https://dungvo.github.io/apps/games/little-realms/story/?p=5) · [Lên tán lá](https://dungvo.github.io/apps/games/little-realms/story/?p=6)
+[Hành trình P00–P06](https://dungvo.github.io/apps/games/little-realms/story/?p=0) · [Vườn sau mưa](https://dungvo.github.io/apps/games/little-realms/story/?p=4) · [Đến làng](https://dungvo.github.io/apps/games/little-realms/story/?p=5) · [Lên tán lá](https://dungvo.github.io/apps/games/little-realms/story/?p=6)
 
 Người chơi đi tiếp ngay từ đoạn kết và mở Hành trình để chọn chặng, xem mốc và kỷ vật. Các bản cũ còn dùng để thử riêng và có lối sang bản chung. Khi mở phần mới, nối thẳng vào chặng trước và kiểm tra cả một lượt liên tục. P07 sẽ bổ sung kết chương và lựa chọn của người chơi.
 
@@ -97,3 +97,6 @@ Thời gian dưới đây là thời gian cho lượt nghiệm thu nhanh, không
 4. Đính kèm bằng chứng theo phiên bản. Nếu chưa deploy được thì ghi Đang làm và đường dẫn ổn định cũ. Khi hỏng, chuyển lối vào về bản đã kiểm chứng, giữ bản lưu và phát hành bản sửa mới. Không hoàn tác công việc khác trong repo.
 5. Sao chép mẫu thành handoffs/Pxx.md, cập nhật HANDOFF.md và tasks. Chạy node specs/session.cjs rồi node specs/review.cjs Pxx. Lệnh thứ hai chỉ kiểm tra hồ sơ. Ghi nhận xét của chủ game đúng nguyên văn khi có. Nếu đổi mã sau kiểm thử phải ghi phiên bản mới và thử lại.
 6. Bàn giao cho người chơi gồm link trực tiếp, phiên bản, mục tiêu mới, cách thử trong ba bước, kết quả cần thấy, lỗi còn lại và link quay lui. Bàn giao cho agent thêm SHA, PR, CI, nguồn lưu, thay đổi dữ liệu và bước đầu tiên phiên sau.
+
+## Điều chỉnh theo phản hồi 27/12/2026
+Ưu tiên mở vườn ở P04 r2 trước kết chương. Các chặng kể chuyện cần đi được từ khu vườn. Lối qua nước có thể bỏ qua nhiệm vụ bện dây. Tiếp tục dùng [quy tắc zoom hai chiều](DESIGN-SCALE.md) cho các vùng mới.

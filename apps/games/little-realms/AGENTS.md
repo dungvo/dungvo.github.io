@@ -9,3 +9,6 @@ Phát triển 3D mobile trong godot/ bằng Godot 4.8, GDScript và Mobile rende
 
 ## Quy trình phase từ 009
 Đọc PHASES.md và bàn giao mới nhất. Khi có PR kế hoạch Little Realms mới hơn main, kiểm tra head và trạng thái của PR trước khi lên kế hoạch trùng. Mỗi phase phải có hành trình chơi được trên GitHub Pages, đường về bản ổn định, kiểm thử và hồ sơ riêng handoffs/Pxx.md. Chạy node specs/review.cjs Pxx trước khi báo sẵn sàng. Lệnh này chỉ kiểm tra hồ sơ. Nếu còn lỗi chặn hoặc thiếu link đã chơi thử thì giữ Đang làm. Không dùng bản cũ làm bằng chứng cho bản mới. Không tự nhận người chơi đã duyệt. Ghi việc dở vào HANDOFF.md sau mọi phiên.
+
+## Vườn và kiểm thử từ 016
+Đọc DESIGN-SCALE.md mỗi khi sửa góc nhìn, nhân vật, đổi cỡ hoặc tạo địa danh. Giữ quy tắc thu nhỏ và phóng lớn ngay trong cùng khung cảnh của chủ game. Khi sửa địa hình, chuyển vùng, vật thể hoặc bản lưu, đọc .agents/skills/godot-procedural-worlds/SKILL.md và dùng cùng dữ liệu cho địa hình và điều hướng. Trước khi chốt thay đổi Godot, đọc .agents/skills/godot-game-verification/SKILL.md, dùng lệnh và nguồn trong .agents/skills/README.md. Kiểm tra riêng URL thật, ảnh và bản lưu cũ. Các tài liệu này chỉ dùng trong quá trình phát triển, không đóng vào gói game.

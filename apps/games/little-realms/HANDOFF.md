@@ -1,3 +1,11 @@
+# 016 • Vườn sau mưa • P04 r2 • 27/12/2026
+
+[Ra vườn](https://dungvo.github.io/apps/games/little-realms/story/?p=4) · [Từ hiên](https://dungvo.github.io/apps/games/little-realms/story/?p=0) · [Bản P06 r1](https://dungvo.github.io/apps/games/little-realms/releases/p06-r1/) · [Quy tắc zoom](DESIGN-SCALE.md)
+
+- Đang làm trên little-realms/016-open-garden. Kiểm tra triển khai trước khi dùng các liên kết mới. Đọc [kế hoạch](specs/016-open-garden/plan.md), [điều khiển](godot/README.md) và [kiểm thử](.agents/skills/README.md).
+- Vườn chung có 17 mốc, chỗ lội, cống ngầm, guồng và lối sen, ba xứ có hạt gió. Các nhiệm vụ ngoài vườn mở cảnh cận và có nút Ra vườn. Giữ bản lưu cũ khi nâng cấp.
+- Tiếp theo đối chiếu Pages, chụp ảnh thật, cập nhật handoffs/P04.md và kiểm tra trên iPhone thật. Bên dưới là lịch sử.
+
 # 015 • P06 r1 • Giải cứu trên tán lá • 27/12/2026
 
 [Chơi liền P00–P06](https://dungvo.github.io/apps/games/little-realms/story/) · [Thử ngay P06](https://dungvo.github.io/apps/games/little-realms/story/?p=6) · [Phiếu và ảnh P06](handoffs/P06.md) · [Quay về P05](https://dungvo.github.io/apps/games/little-realms/releases/p05-r1/)

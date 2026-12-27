@@ -332,6 +332,9 @@ func advance(dt,motion):
   speed=5.8
  vel=vel.lerp(dir*speed,1.-exp(-dt*13.))
  var p=hero.position+vel*dt
+ if p.length()>19.4 and motion.length()>.1:
+  journey.outside()
+  return
  if safe(p):hero.position=p
  else:
   vel=Vector3.ZERO

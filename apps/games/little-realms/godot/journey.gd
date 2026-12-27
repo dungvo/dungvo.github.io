@@ -21,6 +21,11 @@ var web
 var locked=false
 var testing=false
 var blocked=false
+var garden=Button.new()
+var gate=-1
+var grow_outside=false
+var reopen=false
+var from_garden=false
 
 func _ready():
  testing="--test" in OS.get_cmdline_user_args()
@@ -58,7 +63,14 @@ func load_story():
    print("JOURNEY_IMPORT ",i," ",n)
   if fresh and n>0:page=maxi(page,i+int(n==5))
   if i==origin:page=i+int(n==5)
- if web and int(web.storyEntry()) in [4,5,6]:page=int(web.storyEntry())
+ if fresh and page==0 and not logbook.has_section("pages"):page=4
+ from_garden=logbook.get_value("book","local",false)==true
+ if web:
+  var requested=int(web.storyEntry())
+  if requested in [0,1,2,3,4,5,6]:
+   page=requested
+   from_garden=false
+  reopen=page==4 and requested==4
 
 func bridge_state():
  var raw=logbook.get_value("pages","4","")
@@ -88,6 +100,7 @@ func sun():
 
 func persist():
  logbook.set_value("book","current",page)
+ logbook.set_value("book","local",from_garden)
  if testing:return true
  if blocked:return false
  if web:return web.writeJourney(logbook.encode_to_text())
@@ -115,10 +128,19 @@ func launch(i):
   game.grove.add_form("box",Vector3(0,1.26,.237),Vector3(.091,.86,.06),"b9552c",Vector3(0,0,-.71),game.hero)
  if page>=3 and earned(2):
   game.grove.add_form("box",Vector3(.34,1.03,.22),Vector3(.23,.37,.12),"fff0bb",Vector3(0,0,-.25),game.hero)
+ if page==4:
+  if gate>=0:
+   game.at_site(gate,gate==2 and grow_outside)
+   if gate!=2 and grow_outside:game.resize_here()
+  elif reopen and game.stage==5:game.continue_here()
+  gate=-1
+  reopen=false
+  from_garden=false
  game.valid=persist()
  clock=4.5 if game.stage==0 else 0.
- book.text="Hành trình  •  P0%d"%page
- tag.text=INTRO[page]
+ book.text="Hành trình  •  P0%d"%page if page!=4 else "Hành trình"
+ tag.text=INTRO[page] if page!=4 else ""
+ if page==4:clock=0.
  locked=false
  print("JOURNEY_SCENE ",page," ",game.stage," ",badges())
 
@@ -136,7 +158,8 @@ func prepare_menu(done):
   var again=Button.new()
   game.button(game.menu.get_parent(),again,"Chơi lại phần này",replay)
   again.name="Again"
- if page==4:game.menu.get_parent().get_node("Again").text="Quay về bờ cũ"
+ if page==4:game.menu.get_parent().get_node("Again").text="Quay về bờ cũ" if game.worn else "Khám phá tiếp"
+ elif from_garden:game.menu.text="Ra vườn  •  "+("Đi tìm "+NAMES[page+1] if page<6 else "Đi tiếp")
  print("JOURNEY_END ",page," ",badges())
 
 func menu_pressed():
@@ -145,7 +168,8 @@ func menu_pressed():
 
 func forward():
  if locked or game.stage!=5:return
- if page==SCENES.size()-1:toggle_book()
+ if from_garden and page!=4:outside()
+ elif page==SCENES.size()-1:toggle_book()
  else:switch_to(page+1)
 
 func replay():
@@ -153,6 +177,17 @@ func replay():
  game.resume()
  clock=3.
  print("JOURNEY_AGAIN ",page)
+
+func outside(grow=false):
+ if locked or page==4:return
+ if page==1 and game.move_kind!="" or page==2 and game.motion_kind!="" or page==6 and game.anim!="":return
+ gate=page
+ grow_outside=grow or (page==2 and not game.tiny)
+ switch_to(4)
+
+func visit(i):
+ from_garden=true
+ switch_to(i)
 
 func switch_to(i):
  if locked:return
@@ -167,6 +202,8 @@ func build_book():
  add_child(layer)
  layer.layer=8
  game.button(layer,book,book.text,toggle_book)
+ game.button(layer,garden,"Ra vườn",outside)
+ garden.custom_minimum_size=Vector2(150,72)
  book.custom_minimum_size=Vector2(234,72)
  game.text_line(layer,tag,24,"fff0c8")
  tag.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -196,7 +233,9 @@ func build_book():
 
 func choose(i):
  if i==page:toggle_book()
- else:switch_to(i)
+ else:
+  from_garden=false
+  switch_to(i)
 
 func toggle_book():
  if locked:return
@@ -222,6 +261,10 @@ func toggle_book():
 
 func _input(e):
  if e is InputEventKey and e.pressed and not e.echo:
+  if page!=4 and not cover.visible and (e.keycode==KEY_R or (e.keycode==KEY_C and page!=2)):
+   outside(e.keycode==KEY_C)
+   get_viewport().set_input_as_handled()
+   return
   if e.keycode==KEY_J or (cover.visible and e.keycode in [KEY_ESCAPE,KEY_ENTER]):
    toggle_book()
    get_viewport().set_input_as_handled()
@@ -231,7 +274,9 @@ func _process(dt):
  var view=get_viewport().get_visible_rect().size
  var open=game.paused
  book.position=Vector2(view.x-book.size.x-49.,24) if open else Vector2((view.x-book.size.x)*.5,view.y-118)
- book.visible=not cover.visible
+ book.visible=not cover.visible and not (page==4 and game.atlas.visible)
+ garden.visible=page!=4 and not cover.visible
+ garden.position=Vector2(view.x-201.,view.y-116.) if open else Vector2(view.x-530.,24.)
  tag.visible=clock>0. and not open and not cover.visible
  if tag.visible:
   tag.position=Vector2((view.x-tag.size.x)*.5,view.y-199)

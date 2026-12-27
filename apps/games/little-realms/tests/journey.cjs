@@ -80,7 +80,7 @@ const {chromium}=require('playwright');
  if(short){
   await t.goto(new URL('../releases/p04-r1/?p=4',url).href);await until('JOURNEY_READY 4 0',45000)
  }else{
-  await t.goto(url);await until('JOURNEY_READY 0 0',45000);
+  await t.goto(url+'?p=0');await until('JOURNEY_READY 0 0',45000);
   for(let i=0;i<5;i++)await tap('P00_STEP '+(i+1));
   await shot('LETTER');
   await tap('JOURNEY_SCENE 1 0 10000',406,220);

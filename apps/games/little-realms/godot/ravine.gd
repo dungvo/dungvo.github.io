@@ -123,45 +123,13 @@ func cottage(p,s):
  for side in [-1,1]:
   oval(p+Vector3(side*1.33,2.,1.81)*s,Vector3(.84,.88,.47)*s,"ffeda4")
 
+func landscape(_bank):pass
+
 func setup(bank):
  rng.seed=507
- var water=MeshInstance3D.new()
- water.mesh=PlaneMesh.new()
- water.mesh.size=Vector2(1500,1500)
- water.position.y=-18.
- var mat=ShaderMaterial.new()
- mat.shader=preload("res://lagoon.gdshader")
- water.material_override=mat
- add_child(water)
+ landscape(bank)
  island(false)
  island(true)
- for side in [-1,1]:
-  for k in 30:
-   var sz=rng.randf_range(4.,17.)
-   var p=Vector3(side*rng.randf_range(22.,91.),-17.6,rng.randf_range(-128.,98.))
-   if absf(p.x)<35. and p.z>0.:p.x+=side*20.
-   oval(p,Vector3(1.32,.1,1.)*sz,"2f6946" if k%2 else "49924d")
-   if k%3==0:blossom(p+Vector3.UP*sz*.14,"ff8f89",sz*.46,true)
-   if k%4==0:
-    blossom(p+Vector3.UP*rng.randf_range(20.,45.),["ff734c","fff6c6","ffb437"][k%3],sz*.84,true)
-  for i in 14:
-   var z=i*8.-78.
-   var x=(width(z)+2.)*side
-   if z> -43. and z< -3.:x=(13.+i*.67)*side
-   var h=rng.randf_range(5.,15.)
-   var base=Vector3(x,0,z)
-   line(base-Vector3.UP*18.,base+Vector3.UP*h,.46,"498456")
-   blossom(base+Vector3.UP*h,"ffb14d" if i%2 else "ffeeb6",rng.randf_range(2.9,5.4),false)
-   oval(base+Vector3.UP*h*.52,Vector3(7.,.48,3.8),"629e45",-.51*side)
- for i in 44:
-  var a=i*2.4
-  var foot=Vector3(187*cos(a),-18,172*sin(a))
-  var top=foot+Vector3.UP*rng.randf_range(44.,115.)
-  line(foot,top,8.,"514832")
-  oval(top,Vector3(83,56,88),"397a63" if i%2 else "327855")
- for i in 9:
-  add_form("box",Vector3(0,-1.2,61.+6*i),Vector3(106,2.5,5.87),"b67542" if i%2 else "9b6038")
-  for side in [-1,1]:oval(Vector3(43*side,.13,61.+6*i),Vector3(1.7,.27,1.7),"755337")
  for p in [A,B]:stake(p)
  for i in 5:
   cottage(Vector3(8.*(i-2),0,-64.+4.*sin(i*1.7)),rng.randf_range(1.15,1.94))
@@ -224,10 +192,11 @@ func update_gap(c):
  for i in light_beads.size():light_beads[i].position=point(fposmod(i/11.+c.elapsed*.16,1.))
  ha.rotation.y=atan2(ha.position.x-p.x,ha.position.z-p.z)
  var g=c.goal()
- ring.visible=c.anim=="" and c.stage<5
+ ring.visible=c.anim=="" and c.stage<5 and c.target_valid()
  ring.position=g+Vector3.UP*.13
  ring.scale=Vector3.ONE*lerpf(1.57,7.,(f-1.)/35.)
  shade.position=p+Vector3.UP*.07
+ if c.big and p.y<0.:shade.position.y=-.44
  shade.scale=Vector3(.91,.009,.57)*f
  shade.visible=not sliding
  for i in trail.size():

@@ -290,6 +290,9 @@ func advance(dt,motion):
  if grounded:
   p.y=floor_y
   rise=0.
+ if journey and (absf(p.x)>11.65 or p.z>9.55 or p.z< -17.55):
+  journey.outside()
+  return
  hero.position=p
  hero.animate(dt,vel,grounded)
  if grounded and stage==0 and floor_y>1.:earn(1)
