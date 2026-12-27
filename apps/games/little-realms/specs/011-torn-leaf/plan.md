@@ -1,0 +1,2 @@
+# Kế hoạch
+Dùng một thế giới Godot 3D. Cùng đường viền đa giác tạo hình lá và xác định điểm đứng. Chuyển đổi tỉ lệ liên tục quanh chân người chơi. Ghi vị trí và hướng tương đối với vật chủ. Lưu trạng thái ổn định trước hoạt cảnh, sau khi cập bến và sau mỗi mốc. Giữ bản Web cũ. Kiểm tra trên nguồn 4.8, gói chuyển đổi, Chrome với hai ngón tay mô phỏng và URL Pages. Hiệu chỉnh theo ảnh, ghi bản bàn giao riêng.
