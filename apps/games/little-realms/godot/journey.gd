@@ -129,7 +129,9 @@ func launch(i):
  if page>=3 and earned(2):
   game.grove.add_form("box",Vector3(.34,1.03,.22),Vector3(.23,.37,.12),"fff0bb",Vector3(0,0,-.25),game.hero)
  if page==4:
-  if gate>=0:game.at_site(gate,grow_outside)
+  if gate>=0:
+   game.at_site(gate,gate==2 and grow_outside)
+   if gate!=2 and grow_outside:game.resize_here()
   elif reopen and game.stage==5:game.continue_here()
   gate=-1
   reopen=false

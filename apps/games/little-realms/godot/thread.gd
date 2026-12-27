@@ -133,9 +133,10 @@ func target_valid():
  return pin!=-1 or not Map.inside(where())
 
 func goal():
- if pin!=-1:return Map.grounded(Map.PINS[pin],big)
+ if pin!=-1:return Map.grounded(Map.PINS[pin],big,opened)
  var i=active_district()
  if i>=0:return Map.xyz(Haven.spot(i,tasks[i]) if tasks[i]<3 else Map.LOOT[i])
+ if big and stage==0 and not arrived:return Gap.MEET
  if arrived:return Gap.B if backwards else Gap.MEET
  return Gap.PORCH if stage==2 else Gap.A
 
@@ -144,7 +145,7 @@ func close_to_mark():
 
 func waypoint():
  if route.is_empty():return goal()
- return Map.grounded(route[0],big)
+ return Map.grounded(route[0],big,opened)
 
 func toggle_map():
  if atlas.visible:
@@ -281,7 +282,7 @@ func restore():
  pin=clampi(int(cfg.get_value("thread","pin",-1)),-1,Map.PINS.size()-1)
  var at=cfg.get_value("thread","p",Gap.START)
  if at is Vector3 and at.is_finite() and Map.allows(Map.flat(at),big,opened):
-  hero.position=Map.grounded(Map.flat(at),big)
+  hero.position=Map.grounded(Map.flat(at),big,opened)
  else:hero.position=Gap.MEET if arrived else Gap.START
  hero.rotation.y=yaw
  print("P04_RESTORE ",stage," ",worn," ",learned," ",built," ",stored)
@@ -297,7 +298,7 @@ func show_menu():
  map_button.hide()
  menu.get_parent().get_node("Rescue").visible=not pouch and stage<5 and anim==""
  depot.visible=pouch and hero.position.distance_to(Gap.PORCH)<10.
- remove.visible=pouch and not arrived and built and stage==4 and close_to_mark() and anim==""
+ remove.visible=pouch and not arrived and built and stage==4 and where().length()<2. and anim==""
  if pouch:
   inventory()
  elif stage==5:
@@ -444,8 +445,10 @@ func guide():
   else:start("slide")
   return
  if stage==0:
-  if big:step(2)
-  else:step(1)
+  if big:
+   set_pin(11)
+   return
+  step(1)
  elif stage==1:
   if big:step(2)
   else:resize_here()
@@ -467,10 +470,7 @@ func guide():
   built=true
   step(4)
  elif stage==4:
-  if arrived:
-   if backwards:start("slide")
-   else:step(5)
-  elif big:start("shrink")
+  if big:resize_here()
   elif not braid:start("weave")
   elif not worn:
    worn=true
@@ -500,8 +500,7 @@ func transition(dt):
   for side in [-1,1]:hero.parts[side][3].rotation.x=1.24+.37*sin(17.*timer+side)
  else:
   factor=pow(36.,t if anim=="grow" else 1.-t)
-  # Keep the view aligned to the same bank during a manual size change.
-  hero.rotation.y=yaw
+  # Keep the traveller facing the way they were walking, even after strafing.
  if x<1.:return
  var kind=anim
  anim=""
@@ -529,7 +528,7 @@ func transition(dt):
 func move_to(q):
  var old=where()
  if not Map.allows(q,big,opened):return false
- hero.position=Map.grounded(q,big)
+ hero.position=Map.grounded(q,big,opened)
  if q.y<=-43. and not Map.inside(q):
   if not arrived:
    arrived=true
@@ -561,8 +560,14 @@ func advance(dt,motion):
  if walking:
   var delta=route[0]-where()
   direction=delta.normalized()
-  yaw=lerp_angle(yaw,atan2(-direction.x,-direction.y),1.-exp(-dt*6.))
   speed=31. if big else 10.7
+  var facing=atan2(-direction.x,-direction.y)
+  var landmark=pin in [7,8,9,5,13,14,15,16] or (pin==-1 and active_district()>=0)
+  # Turn on approach, before the player can start a size change at the landmark.
+  if route.size()==1 and landmark:
+   var near=1.-smoothstep(.34,1.23,delta.length()/speed)
+   facing=lerp_angle(facing,PI if pin==13 else 0.,near)
+  yaw=lerp_angle(yaw,facing,1.-exp(-dt*6.))
   var dest=where().move_toward(route[0],speed*dt)
   vel=Map.xyz(direction*speed)
   if not move_to(dest):
@@ -574,8 +579,9 @@ func advance(dt,motion):
     reset_input()
     var at=pin
     pin=-1
-    if at in [7,8,9,5,14,15,16]:yaw=0.
-    elif at==13:yaw=PI
+    if landmark:
+     yaw=PI if at==13 else 0.
+     hero.rotation.y=yaw
     if at==9:pitch=.26
     save_game()
     print("P04_AT ",stage)
@@ -614,7 +620,8 @@ func refresh(snap,dt=0.):
  var large=log(factor)/log(36.)
  var slide=anim=="slide"
  var side=(sin(PI*clampf(timer/7.6,0.,1.)) if slide else 0.)
- orbit=lerp_angle(orbit,yaw,smooth)
+ if anim not in ["grow","shrink"]:
+  orbit=lerp_angle(orbit,yaw,smooth)
  tilt=lerpf(tilt,lerpf(pitch,.72,large),smooth)
  dist=lerpf(dist,float([6.5,10.,13.][mode]),smooth)
  hero.scale=Vector3.ONE*factor
@@ -631,6 +638,9 @@ func refresh(snap,dt=0.):
    var distance=arm*i/28.
    var sample=focus+axis*distance
    var q=Map.flat(sample)
+   if sample.y<21. and (absf(q.x)>156. or q.y>140. or q.y< -178.):
+    arm=maxf(1.2,distance-.45)
+    break
    var roof=6.2 if Map.PORT.has_point(q) else (-.24 if Map.CROSS.has_point(q) and not Map.PIPE.has_point(q) else 6.)
    if Map.WALL.grow(.45).has_point(q) and (not Map.conduit(q) or sample.y>roof or sample.y<Map.level(q,false)+.25):
     arm=maxf(.75,distance-.61)
@@ -661,7 +671,8 @@ func refresh(snap,dt=0.):
  if not close_to_mark():action.text="Dẫn đường" if stage>0 or arrived else "Đến cuống lá"
  if big and not arrived and stage==0:
   title.text="Bãi cạn"
-  hint.text="Đi thẳng qua nước để gặp Hạ."
+  hint.text="Lội qua nước để gặp Hạ."
+  action.text="Lội qua nước"
  if under:
   title.text="Theo đèn xanh"
   hint.text="Ngã ba giữa cống dẫn vào xóm."
@@ -689,6 +700,11 @@ func refresh(snap,dt=0.):
    action.text="Thu nhỏ"
   elif i==2 and task==2 and close_to_mark():
    action.text="Thả diều!" if Haven.wind(elapsed)>=.38 else "Chờ gió"
+ elif Map.district(where())>=0:
+  var district=Map.district(where())
+  title.text=Map.NAMES[14+district]+"  •  Đã giúp"
+  hint.text=Haven.FINISH[district]
+  if stage==0 and not arrived and big:action.text="Tới bến Hạ"
  if pin>=0:
   title.text=Map.NAMES[pin]
   action.text="Đi tiếp"

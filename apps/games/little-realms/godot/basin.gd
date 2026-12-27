@@ -42,13 +42,16 @@ static func allows(p,big,open):
  if WALL.has_point(p):return conduit(p)
  return not stream(p) or (open and lily(p))
 
-static func level(p,big):
+static func level(p,big,open=false):
  if inside(p):return -8.*smoothstep(0.,20.,minf(21.-p.y,p.y+67.))
- if big and stream(p):return -6.*smoothstep(0.,10.,minf(-3.-p.y,p.y+43.))
+ if big and stream(p):
+  var depth=-6.*smoothstep(0.,10.,minf(-3.-p.y,p.y+43.))
+  if open:depth*=smoothstep(2.6,9.,absf(p.x-LOTUS))
+  return depth
  return 0.
 
-static func grounded(p,big):
- return xyz(p,level(p,big))
+static func grounded(p,big,open=false):
+ return xyz(p,level(p,big,open))
 
 static func district(p):
  for i in LOOT.size():

@@ -29,8 +29,8 @@ func board(p,name_at):
  label.outline_size=14
  label.modulate=Color("ffefb0")
  label.outline_modulate=Color("123638")
- label.pixel_size=.014
- label.position.y=4.75
+ label.pixel_size=.0115
+ label.position.y=3.37
  label.visibility_range_end=36.
  x.add_child(label)
  var ring_mesh=add_form("ring",Vector3(0,.1,0),Vector3(1.6,1.,1.6),"ffeda4",Vector3.ZERO,x)
@@ -213,21 +213,22 @@ func landscape(bank):
   for j in 6:block(Vector3(-124.+8.8*i,-.13,101.+6*j),Vector3(8.61,.27,5.8),"c88c64" if (i+j)%2 else "d8996a")
  for i in [1,6]:
   var p=Map.xyz(Map.SITES[i])+Vector3(0,0,-12)
-  line(p,p+Vector3(0,62,-7),11.,"785238")
+  line(p,p+Vector3(0,42,-7),11.,"785238")
   for j in 9:
    var a=j*TAU/9.
-   var tip=p+Vector3(cos(a)*18,44.+j*1.3,sin(a)*18)
+   var tip=p+Vector3(cos(a)*18,29.+j*.7,sin(a)*18)
    line(p+Vector3.UP*21.,tip,3.7,"684233")
-   oval(tip,Vector3(46,18,39),"409754" if j%2 else "7fae3e",.09)
+   oval(tip,Vector3(31,12,29),"409754" if j%2 else "7fae3e",.09)
    line(p+Vector3.UP*9.,p+Vector3(cos(a)*13,0,sin(a)*8),2.35,"895132")
  var leaf=Map.xyz(Map.SITES[2])
  oval(leaf,Vector3(27,.25,40),"469760")
  line(leaf,leaf+Vector3.UP*7,.21,"633c2e")
  block(leaf+Vector3(2.,6.1,0),Vector3(4,1.84,.2),"dc482e")
+ deck(Vector2(-520,-520),Vector2(520,520),-21.,"377548")
  for j in 52:
   var a=j*TAU/52.
-  var p=Vector3(cos(a)*224.,0,sin(a)*231.)
-  var top=p+Vector3.UP*rng.randf_range(59.,118.)
+  var p=Vector3(cos(a)*397.,0,sin(a)*411.)
+  var top=p+Vector3.UP*rng.randf_range(59.,93.)
   line(p,top,12.,"6e5035")
   oval(top,Vector3(97,79,93),"397a63" if j%2 else "327855")
  for i in 120:
@@ -289,7 +290,7 @@ func update_world(c):
   if under:motes[i].position=p+Vector3(cos(i*1.85)*5.,2.3+sin(t+i*4.)*2.,sin(i*2.3)*5.)
  for i in cache.size():cache[i].visible=c.tasks[i]==3 and (c.seeds & (1<<i))==0
  for i in wake.size():
-  wake[i].visible=c.big and p.y<-.4
+  wake[i].visible=c.big and p.y< -.4
   var u=fposmod(t*.85+i/3.,1.)
   wake[i].position=Vector3(p.x,-.4,p.z)
   wake[i].scale=Vector3(1.+u*11.,.18,1.+u*11.)

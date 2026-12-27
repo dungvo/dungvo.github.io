@@ -7,7 +7,7 @@
 
 ## Chơi liền mạch
 
-[Hành trình P00–P06](https://dungvo.github.io/apps/games/little-realms/story/) · [Tới khe lá](https://dungvo.github.io/apps/games/little-realms/story/?p=4) · [Đến làng](https://dungvo.github.io/apps/games/little-realms/story/?p=5) · [Lên tán lá](https://dungvo.github.io/apps/games/little-realms/story/?p=6)
+[Hành trình P00–P06](https://dungvo.github.io/apps/games/little-realms/story/?p=0) · [Vườn sau mưa](https://dungvo.github.io/apps/games/little-realms/story/?p=4) · [Đến làng](https://dungvo.github.io/apps/games/little-realms/story/?p=5) · [Lên tán lá](https://dungvo.github.io/apps/games/little-realms/story/?p=6)
 
 Người chơi đi tiếp ngay từ đoạn kết và mở Hành trình để chọn chặng, xem mốc và kỷ vật. Các bản cũ còn dùng để thử riêng và có lối sang bản chung. Khi mở phần mới, nối thẳng vào chặng trước và kiểm tra cả một lượt liên tục. P07 sẽ bổ sung kết chương và lựa chọn của người chơi.
 

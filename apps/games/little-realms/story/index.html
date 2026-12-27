@@ -24,7 +24,15 @@ const args=new URLSearchParams(location.search);
 window.storyEntry=()=>/^[0-6]$/.test(args.get('p')||'')?Number(args.get('p')):-1;
 window.storyFrom=()=>/^[0-3]$/.test(args.get('from')||'')?Number(args.get('from')):-1;
 window.readJourney=key=>{try{return localStorage.getItem(key)||''}catch{return ''}};
-window.writeJourney=value=>{try{localStorage.setItem('lr.journey.v1',value);return true}catch{return false}};
+// Keep the pre-garden journey for P06 r1. Its older serializer drops the new discoveries.
+window.writeJourney=value=>{
+ try{
+  if(localStorage.getItem('lr.journey.p06.r1')===null)
+   localStorage.setItem('lr.journey.p06.r1',localStorage.getItem('lr.journey.v1')||'');
+  localStorage.setItem('lr.journey.v1',value);
+  return true
+ }catch{return false}
+};
 let ready=false,failed=false;
 function fail(message){
  failed=true;panel.hidden=false;statusText.textContent=message;bar.hidden=true;document.querySelector('#retry').hidden=false;

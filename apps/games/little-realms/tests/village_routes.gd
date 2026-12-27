@@ -41,5 +41,5 @@ func exercise():
       quit(1)
       return
  print("PASS P05 routes ",total)
- for obj in [host.layer,host.cover,host.book,host.ledger,host.tag,host.heading,host]:obj.free()
+ for obj in [host.garden,host.layer,host.cover,host.book,host.ledger,host.tag,host.heading,host]:obj.free()
  quit()

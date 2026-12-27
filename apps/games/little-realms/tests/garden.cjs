@@ -119,6 +119,21 @@ const {chromium}=require('playwright');
   await tap('P04_BIG true');await t.goto(url);
   await until('P04_RESTORE 2 false false false false');await until('JOURNEY_READY 4 2');await shot("LEGACY");
   await key('c','P04_BIG false');await reload('JOURNEY_READY 4 2');
+  const current=()=>t.evaluate(()=>localStorage.getItem('lr.journey.v1'));
+  const saved=await current();
+  if(!saved?.includes('pearl='))throw Error('Missing P04 r2 fields');
+  await t.goto(new URL('../releases/p06-r1/?p=5',url).href);
+  await until('JOURNEY_READY 5 0',50000);
+  if(await current()!==saved)throw Error('P06 changed the garden');
+  await t.goto(url);await until('JOURNEY_READY 4 2',50000);
+  console.log('PASS P06 kept garden');
+ }else if(path==='ford'){
+  await enter();
+  await tap('P04_BIG true',600,327);
+  await tap('GARDEN_CROSS stream');
+  await until('GARDEN_AT -1');
+  await tap('P04_BIG false');
+  await tap('P04_STEP 5');await shot('FORD');
  }else throw Error('Missing garden mode');
  if(errors.length)throw Error(errors[0]);
  console.log("PASS GARDEN",path)

@@ -43,6 +43,9 @@ func zoom():
  var pos=g.hero.position
  var yaw=g.yaw
  var world=g.grove
+ var facing=g.hero.rotation.y
+ var orbit=g.orbit
+ var fov=g.camera.fov
  var wide=g.big
  var old=g.factor
  g.resize_here()
@@ -51,6 +54,7 @@ func zoom():
   g.advance(.016,Vector2.ZERO)
   g.refresh(false,.016)
   assert(g.grove==world and g.hero.position==pos and g.yaw==yaw)
+  if g.anim!="":assert(g.orbit==orbit and g.camera.fov==fov and g.hero.rotation.y==facing)
   assert(old<=g.factor+.001 if not wide else old>=g.factor-.001)
   old=g.factor
  assert(g.big!=wide and g.anim=="")
@@ -104,10 +108,16 @@ func run():
  assert(g.arrived and g.branch=="pipe")
  walk(10)
  assert(not g.arrived)
- actual_move(Vector2.UP,316)
+ actual_move(Vector2.UP,152)
+ assert(Map.stream(g.where()) and g.hero.position.y==0.)
+ zoom()
+ reload()
+ zoom()
+ actual_move(Vector2.UP,164)
  assert(g.arrived and g.branch=="lotus")
  for i in 3:
   walk(14+i)
+  g.hero.rotation.y=.51
   zoom()
   zoom()
   assert(g.active_district()==i and g.tasks[i]==0)
