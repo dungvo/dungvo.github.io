@@ -9,7 +9,7 @@ const {chromium}=require('playwright');
  t.on('pageerror',e=>errors.push(e.message));
  t.on('console',m=>{
   const s=m.text();
-  if(/P0[0-4]_|JOURNEY_|ERROR|Godot Engine|WARNING|WebGL/.test(s))console.log(Date.now()-start,s.slice(0,350));
+  if(/P0[0-5]_|JOURNEY_|ERROR|Godot Engine|WARNING|WebGL/.test(s))console.log(Date.now()-start,s.slice(0,350));
   if(/SCRIPT ERROR|ERROR:|shader compilation failed/i.test(s))errors.push(s);
   if(s.startsWith('Godot Engine'))starts++;
   events.push(s)
@@ -28,6 +28,8 @@ const {chromium}=require('playwright');
   for(const chunk of buf.toString('base64').match(/.{1,6000}/g))console.log('SHOT'+label+' '+chunk);
  }
  const url=process.env.GAME_URL||'http://localhost:8080/apps/games/little-realms/story/';
+ const village=process.argv.includes('--village');
+ const bottle=process.argv.includes('--bottle');
  const short=process.argv.includes('--bridge');
  const tap=async(msg,x=725,y=329)=>{
   await t.waitForTimeout(580);await t.touchscreen.tap(x,y);
@@ -66,8 +68,11 @@ const {chromium}=require('playwright');
   console.log('PASS P00-P03 entries, P01 to story, strap and reload');
   return
  }
+ if(village||bottle){
+  await t.goto(url+'?p=5');await until('JOURNEY_READY 5 0',45000)
+ }else{
  if(short){
-  await t.goto(url+'?p=4');await until('JOURNEY_READY 4 0',45000)
+  await t.goto(new URL('../releases/p04-r1/?p=4',url).href);await until('JOURNEY_READY 4 0',45000)
  }else{
   await t.goto(url);await until('JOURNEY_READY 0 0',45000);
   for(let i=0;i<5;i++)await tap('P00_STEP '+(i+1));
@@ -105,10 +110,48 @@ const {chromium}=require('playwright');
  await tap('P04_ACTION slide');await t.waitForTimeout(2800);await shot('SLIDE');
  await until('P04_SHORE true');await tap('P04_AT 4');await shot('VILLAGE');
  await tap('P04_STEP 5');await shot('END');
- await key('Enter','JOURNEY_BOOK 4 '+(short?'00001':'11111'));
- await shot('BOOK');await key('Escape');
- await reload('JOURNEY_READY 4 5');
+ if(short){
+  await t.goto(url);
+  await until('JOURNEY_SCENE 4 5 000010',35000);
+  await until('JOURNEY_READY 4 5');
+  await shot('HANDOFF')
+ }
+ await key('Enter','P05_READY 0 false true true true');
+ await until('JOURNEY_SCENE 5 0 '+(short?'000010':'111110'))
+ }
+ const button=async (msg,upper=false)=>{
+  await t.waitForTimeout(610);
+  await t.touchscreen.tap(725,upper?278:329);
+  await until('P05_'+msg,29000)
+ };
+ await shot('DUSK');
+ if(bottle){
+  await button('AT 0 3',true);await button('STEP 0 3 0 true');
+  await reload('JOURNEY_READY 5 0')
+ }
+ await button('AT 0 0');await button(bottle?'STEP 4 3':'STEP 1');
+ if(!bottle){
+  await shot('CHOICE');
+  const flowers=!village;
+  await button('AT 2',flowers);
+  await shot(flowers?'PETALS':'SEED');
+  if(flowers){await button('STEP 2 2 1');await button('AT 2')}
+  await button('STEP 3');await button('AT 3');await button('STEP 4');
+ }
+ await key('b','P05_BAG');await shot('STORE');await key('Enter');
+ await reload('JOURNEY_READY 5 4');
+ await button('AT 4 0');await shot('COLD');await button('LIGHT');
+ await t.waitForTimeout(1900);await shot('LIT');
+ await reload('P05_READY 4 true');
+ await until('JOURNEY_READY 5 4');
+ await button('AT 4 '+(village?2:1),true);
+ await button('VISIT');await shot('THANKS');
+ if(bottle){await button('AT 4 2',true);await button('VISIT')}
+ await button('AT 4 0');await button('STEP 5');await shot('FINAL');
+ await key('Enter','JOURNEY_BOOK 5 '+(short?'000011':(village||bottle?'000001':'111111')));
+ await shot('LEDGER');await key('Escape');
+ await reload('JOURNEY_READY 5 5');
  if(errors.length)throw Error(errors[0]);
- console.log('PASS P04 load, storage, bridge, equipment, reload, slide and journal')
+ console.log('PASS P05 light, village, restored oil, trust and journal')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
