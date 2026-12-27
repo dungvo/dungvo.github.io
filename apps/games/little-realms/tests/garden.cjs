@@ -45,13 +45,42 @@ const {chromium}=require('playwright');
  const mark=async i=>{
   await tap("GARDEN_MAP",590,278);
   if(i===1)await shot('MAP');
-  await tap('GARDEN_SELECT',(i%2===1)?472:615,70+35*Math.floor((i-1)/2));
+  await tap('GARDEN_SELECT',(i%2===1)?472:615,62+30*Math.floor((i-1)/2));
  };
  const enter=async()=>{
   await t.goto(url+'?p=4');
   await until("JOURNEY_READY 4 0",60000)
  };
- if(path==='canal'){
+ if(['mushroom','honey','kite'].includes(path)){
+  const i=['mushroom','honey','kite'].indexOf(path);
+  await enter();
+  await key('c','P04_BIG true');
+  await mark(15+i);await until('GARDEN_AT '+(14+i));
+  await shot('WIDE');
+  await tap('P04_ACTION shrink',600,327);
+  await t.waitForTimeout(1600);await shot('ZOOM');
+  await until('P04_BIG false');await shot('CLOSE');
+  for(let j=1;j<4;j++){
+   await tap('GARDEN_AT -1');
+   if(j===1)await shot('TASK');
+   const event='GARDEN_TASK '+i+' '+j;
+   if(i===2&&j===3){
+    for(let n=0;n<18;n++){
+     await t.waitForTimeout(875);
+     if(events.some(e=>e.includes(event)))break;
+     await t.touchscreen.tap(725,329)
+    }
+    await until(event,22000)
+   }else await tap(event);
+   if(j===2)await reload('JOURNEY_READY 4 0')
+  }
+  await shot('CHANGE');
+  await tap('GARDEN_GIFT '+i);
+  await until('GARDEN_AT -1');
+  await reload('JOURNEY_READY 4 0');
+  await shot('HOME');
+  await key('c','P04_BIG true');await shot('AFTER');
+ }else if(path==='canal'){
   await enter();
   await shot('START');
   await mark(1);await until("GARDEN_AT 7");await shot("DOOR");
