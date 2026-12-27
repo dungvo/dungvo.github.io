@@ -1,3 +1,11 @@
+# 009 • P00 r1.1 • 27/12/2026
+
+[Chơi Ba dấu chân sau mưa](https://dungvo.github.io/apps/games/little-realms/releases/p00-r1/?v=11) · [Phiếu và ảnh](handoffs/P00.md) · [008 dự phòng](https://dungvo.github.io/apps/games/little-realms/?v=db153a37)
+
+- Nhánh little-realms/p00-ba-dau-chan (#179), sau đó little-realms/p00-web-save (#180). Mã gameplay d68c3d597dc904ebbfb43d20ac592be8bd080996, [Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/52035839782). QA ở little-realms/p00-visual-review, không nhập nhánh kiểm tra vào main.
+- [Lượt r1](https://github.com/dungvo/dungvo.github.io/actions/runs/52035128410) mất mốc 2 trên Chrome. [Ứng viên r1.1](https://github.com/dungvo/dungvo.github.io/actions/runs/52035672634) khôi phục đúng mốc 2, 5 và 0. Giữ nguyên 008. Không dùng /play/ để mở P00.
+- Chờ chủ game thử. Khi tiếp nhận phản hồi, kiểm tra trước góc xa dưới xà hiên, quay về khi cầm đèn, độ mượt và lưu trên iPhone. Chưa mở P01. Bên dưới là lịch sử.
+
 # 009 • P00 đang lập kế hoạch • 27/12/2026
 Nhánh little-realms/009-playable-phases. Base db153a3747824fe02476ee3daf148d7c7102b977. Đọc [PHASES.md](PHASES.md) và specs/009-first-trail. Không có thay đổi gameplay trong bản kế hoạch này.
 - Bản chơi ổn định [008](https://dungvo.github.io/apps/games/little-realms/?v=db153a37), PR #177 đã merge, [Pages #560](https://github.com/dungvo/dungvo.github.io/actions/runs/51977227646) thành công. Đã chạy lại 5 bài Node của 008, mã thoát 0. Việc thử điện thoại thật của 008 vẫn mở.
