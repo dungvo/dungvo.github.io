@@ -38,7 +38,7 @@ Bản lưu kiểm thử tách riêng và tự xóa. Kiểm tra hiển thị th�
 
 ## 009 • P00 • Ba dấu chân sau mưa
 
-Từ thư mục Little Realms, chạy `godot --path godot Dew.tscn` để vào hiên hoặc thêm `--headless` trước --path và `-- --test` ở cuối để kiểm tra nhiệm vụ. Cảnh mặc định Meadow.tscn vẫn mở bản trước. P00 dùng ô riêng user://lr-p00-r1.cfg.
+Từ thư mục Little Realms, chạy `godot --path godot Dew.tscn` để vào hiên hoặc thêm `--headless` trước --path và `-- --test` ở cuối để kiểm tra nhiệm vụ. Cảnh mặc định Meadow.tscn vẫn mở bản trước. P00 dùng ô riêng user://lr-p00-r1.cfg và bản đồng bộ lr.p00.r1 trên Web.
 
 - Đi bằng cần trái hay WASD, kéo nửa phải để xoay, V đổi tầm, Space tự đi một chặng. Esc mở trợ giúp và về mốc. Enter ở màn kết thúc để chơi lại.
 - Dựng Web với `python3 play/build.py --p00` từ nguồn 4.8. Mở releases/p00-r1/ qua HTTP từ gốc repo để lấy JS và WASM Godot 4.4.1 dùng chung ở astral-oath-saga/releases/lab-03/. Giữ tương thích cả hai phiên bản. Đóng gói riêng để không ghi vào play/lens006.bin.

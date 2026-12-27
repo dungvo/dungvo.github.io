@@ -11,3 +11,6 @@ Chrome ở lần kiểm tra 52034321521 khởi tạo được WebGL 2 nhưng bá
 
 ## Vòng xem hình
 Ảnh Chrome 812 × 375 ở lần 52034792683 cho thấy hiên bị bạc màu, có cỏ xuyên ván. Giảm nắng, tách vùng ván khỏi cỏ, đổi màu sương, tăng kích thước chỉ dấu. Camera xoay quanh điểm bám, làm mượt góc và khoảng cách độc lập. Chia nhóm thực vật dọc đường để loại vùng ở xa, giới hạn phần đổi vật liệu vào lúc ghi nhận mốc. Bờ nước đưa người chơi về mốc khi lội quá sâu. Kiểm tra lại cùng góc máy ở hiên và trên đường, sau đó kiểm tra đoạn nhận đèn và thư cuối.
+
+## r1.1 • Lưu khi tải lại
+Chrome qua SwiftShader (52035128410) ghi mốc thứ hai rồi nạp lại mốc thứ nhất khi tải lại sau 3,4 giây. Ghi thêm bản đồng bộ vào localStorage của trang, ưu tiên đọc bản này, giữ ConfigFile cũ trên máy. Kiểm tra bằng cách tải lại ngay sau mốc thứ hai, giao đèn và chơi lại. Khi WebGL có nhiều khung chậm, giảm độ phân giải riêng lớp 3D. Chia thời gian thành các bước nhỏ để dẫn đường đỡ chậm và tránh bỏ qua điểm nhận vật.

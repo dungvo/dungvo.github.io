@@ -31,11 +31,17 @@ const {chromium}=require('playwright');
   events.length=0
  }
  const reload=async step=>{
-  await t.waitForTimeout(3400);events.length=0;
+  await t.waitForTimeout(450);events.length=0;
   await t.reload();await until('P00_RENDERED '+step,50000)
  }
+ const cd=await t.context().newCDPSession(t);
+ async function touch(type,x,y){
+  await cd.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]})
+ }
+ await touch('touchStart',79,300);await touch('touchMove',79,253);
+ await t.waitForTimeout(900);await touch('touchEnd');
  await t.keyboard.down('w');await t.waitForTimeout(1150);await t.keyboard.up('w');
- await t.touchscreen.tap(696,29);await until('P00_WIDE true',10000);
+ await t.touchscreen.tap(696,29);await until('P00_WIDE true',10000);await t.waitForTimeout(1200);await shot('FAR');
  await t.touchscreen.tap(696,29);await until('P00_WIDE false',10000);
  for(let i=0;i<5;i++){
   await t.touchscreen.tap(727,332);await until('P00_GUIDE '+i,12000);
