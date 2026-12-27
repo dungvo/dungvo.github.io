@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [story]
+        mode: [bridge, story, legacy]
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@v5
@@ -24,4 +24,4 @@ jobs:
           cd apps/games/little-realms
           npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.55.1
 
-          node tests/journey.cjs --${{ matrix.mode }}
+          GAME_URL=https://dungvo.github.io/apps/games/little-realms/story/ node tests/journey.cjs --${{ matrix.mode }}
