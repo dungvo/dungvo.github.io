@@ -6,6 +6,7 @@ const CLUES=["Tìm vòng sáng trên đường đất.","Mũi chân hướng v�
 var hero=preload("res://explorer.gd").new()
 var grove=Grove.new()
 var camera=Camera3D.new()
+var journey=null
 var stage=0
 var yaw=0.
 var wrong=false
@@ -73,7 +74,7 @@ func _ready():
  add_child(camera)
  camera.current=true
  interface_ui()
- dry="--test" in OS.get_cmdline_user_args()
+ dry=journey==null and "--test" in OS.get_cmdline_user_args()
  if not dry:restore()
  refresh(true)
  if stage==5:show_menu()
@@ -181,6 +182,7 @@ func show_menu():
  var done=stage==5
  letter.text="THƯ CỦA MỘC\n\n“Nhờ ánh đèn của bạn, mình đã tìm thấy\nlối về qua rừng cỏ. Hẹn gặp ở gốc cây!”\n\nĐã hoàn thành  •  Ba dấu chân sau mưa" if done else "BA DẤU CHÂN SAU MƯA   /   P00\n\nKéo bên trái để đi, vuốt bên phải để nhìn.\nWASD hoặc phím mũi tên để di chuyển.\nChọn Dẫn đường để tự đi từng chặng.\nDấu đã tìm thấy được lưu tự động."
  menu.text="Chơi lại" if done else "Tiếp tục"
+ if journey:journey.prepare_menu(done)
  menu.get_parent().get_node("Rescue").visible=not done
  action.hide()
  rest.hide()
@@ -222,6 +224,9 @@ func save_game():
  cfg.set_value("trip","pos",hero.position)
  cfg.set_value("trip","yaw",yaw)
  cfg.set_value("trip","wide",far_view)
+ if journey:
+  valid=journey.record(cfg)
+  return
  valid=cfg.save(path)==OK
  if OS.has_feature("web"):
   var host=JavaScriptBridge.get_interface("window")
@@ -230,7 +235,10 @@ func save_game():
 func restore():
  var cfg=ConfigFile.new()
  var stored=""
- if OS.has_feature("web"):
+ if journey:
+  stored=journey.snapshot()
+  if stored=="":return
+ elif OS.has_feature("web"):
   stored=JavaScriptBridge.get_interface("window").readDew()
  if stored!="":
   if cfg.parse(stored)!=OK:return
@@ -262,7 +270,8 @@ func look(delta):
 func _unhandled_input(ev):
  if ev is InputEventKey and ev.pressed and not ev.echo:
   if paused and ev.keycode==KEY_ENTER:
-   resume()
+   if journey and stage==5:journey.forward()
+   else:resume()
    return
   if ev.keycode==KEY_ESCAPE:
    if not paused:show_menu()

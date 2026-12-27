@@ -133,6 +133,10 @@ func save_game():
  var data=remember()
  data.merge({"step":stage,"tiny":tiny,"pin":mark,"pitch":pitch,"mode":mode})
  for key in data:cfg.set_value("leaf",key,data[key])
+ if journey:
+  valid=journey.record(cfg)
+  saving=0.
+  return
  valid=cfg.save(path)==OK
  if OS.has_feature("web"):valid=JavaScriptBridge.get_interface("window").writeLeaf(cfg.encode_to_text())
  saving=0.
@@ -141,7 +145,11 @@ func restore():
  var prev=ConfigFile.new()
  var cfg=ConfigFile.new()
  var raw=""
- if OS.has_feature("web"):
+ if journey:
+  raw=journey.snapshot()
+  has_strap=journey.earned(1)
+  if raw=="":return
+ elif OS.has_feature("web"):
   var win=JavaScriptBridge.get_interface("window")
   raw=win.readLeaf()
   has_strap=prev.parse(win.readMail())==OK and prev.get_value("mail","strap",false)==true
