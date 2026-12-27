@@ -112,6 +112,22 @@ func build_tower():
  light.shadow_enabled=false
  add_child(light)
 
+func around_lamp(p,q,radius=2.87):
+ var to=q-p
+ if p.length()>16.5 and p.normalized().dot(q.normalized())<.966:return p.normalized()*14.
+ if to.length_squared()<.02:return q
+ var a=TOWER-p
+ var foot=p+to*clampf(a.dot(to)/to.length_squared(),0.,1.)
+ if foot.distance_to(TOWER)<radius:
+  var r=p-TOWER
+  var theta=r.signed_angle_to(q-TOWER,Vector3.UP)
+  if r.length()<radius+.08:return TOWER+r.normalized()*(radius+.93)
+  return TOWER+r.normalized().rotated(Vector3.UP,clampf(theta,-.72,.72))*(radius+1.33)
+ return q
+
+func plant_at(_p):
+ return true
+
 func setup(bank):
  rng.seed=775
  var leaf=MeshInstance3D.new()
@@ -145,6 +161,7 @@ func setup(bank):
    var q=p*rng.randf_range(29.,66.)
    var h=rng.randf_range(9.,33.)
    var r=rng.randf_range(2.5,6.4)
+   if not plant_at(q):continue
    if j==0:
     rod(q-Vector3.UP*2.,q+Vector3.UP*h,.62,"23584c")
     oval(q+Vector3.UP*h,Vector3(r*3,.65,r*2.2),"2a655c",.27)

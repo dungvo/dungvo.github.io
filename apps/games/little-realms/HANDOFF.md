@@ -1,3 +1,11 @@
+# 015 • P06 r1 • Giải cứu trên tán lá • 27/12/2026
+
+[Chơi liền P00–P06](https://dungvo.github.io/apps/games/little-realms/story/) · [Thử ngay P06](https://dungvo.github.io/apps/games/little-realms/story/?p=6) · [Phiếu P06](handoffs/P06.md) · [Quay về P05](https://dungvo.github.io/apps/games/little-realms/releases/p05-r1/)
+
+- Nhánh little-realms/p06-canopy. Gói Web thử tại eb952c85a3dee2aa685403edf9970c10e416b1b7 trên nhánh little-realms/p06-browser-test. [Chrome](https://github.com/dungvo/dungvo.github.io/actions/runs/52080547977).
+- Cùng Mộc cứu Vân bằng dây hoặc ghép lá, lượn qua các vòng phấn và về quảng trường. Cảnh Journey.tscn dùng mục rescue của pages/6, đọc lại đèn, tin cậy và đai từ P04–P05. Xem godot/README.md và specs/015-canopy.
+- Đang làm. Chờ thử URL công khai và ghi ảnh vào handoffs/P06.md. Cần kiểm tra Safari trên máy thật. Bên dưới là lịch sử.
+
 # 014 • P05 r1 • Đèn làng Thanh Diệp • 27/12/2026
 
 [Chơi liền P00–P05](https://dungvo.github.io/apps/games/little-realms/story/) · [Thử ngay P05](https://dungvo.github.io/apps/games/little-realms/story/?p=5) · [Phiếu và ảnh P05](handoffs/P05.md) · [Quay về P04](https://dungvo.github.io/apps/games/little-realms/releases/p04-r1/)
