@@ -5,6 +5,12 @@
 
 **Mỗi phase thêm một hành trình có thể tự chơi từ đầu đến cuối.** Người nghiệm thu mở một liên kết trên điện thoại và có thể vào thẳng cảnh mới. Không cần cài Godot, chạy lệnh, đăng nhập ChatGPT hoặc chơi lại các chương cũ. Ngoài lối thử nhanh phải kiểm tra cả lối vào từ bản lưu thật.
 
+## Chơi liền mạch từ P04
+
+[Hành trình P00–P04](https://dungvo.github.io/apps/games/little-realms/story/) · [Tới khe lá](https://dungvo.github.io/apps/games/little-realms/story/?p=4)
+
+Người chơi đi tiếp ngay từ đoạn kết và mở Hành trình để chọn chặng, xem mốc và kỷ vật. Các bản cũ còn dùng để thử riêng và có lối sang bản chung. Khi mở phần mới, nối thẳng vào chặng trước và kiểm tra cả một lượt liên tục. P07 sẽ bổ sung kết chương và lựa chọn của người chơi.
+
 ## Định hướng giữ xuyên suốt
 Ưu tiên cuộc sống tí hon, khám phá và tình bạn. Dự kiến 75% tí hon, 10% người, 15% vi mô. Người thường không bay bằng lá. Tí hon chỉ lượn khi có độ cao và gió. Vi mô dùng phương tiện riêng. Chuyển tỉ lệ theo cùng vật chủ. Thay đổi ở vườn phải có dấu vết khi trở lại. Mỗi nơi có mốc nhìn, đường đến, cách quay về. Chặn bằng vật thể nhìn thấy, không dùng rìa vô hình. Không ép chiến đấu.
 

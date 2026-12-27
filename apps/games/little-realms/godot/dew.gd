@@ -6,6 +6,7 @@ const CLUES=["Tìm vòng sáng trên đường đất.","Mũi chân hướng v�
 var hero=preload("res://explorer.gd").new()
 var grove=Grove.new()
 var camera=Camera3D.new()
+var journey=null
 var stage=0
 var yaw=0.
 var wrong=false
@@ -73,7 +74,7 @@ func _ready():
  add_child(camera)
  camera.current=true
  interface_ui()
- dry="--test" in OS.get_cmdline_user_args()
+ dry=journey==null and "--test" in OS.get_cmdline_user_args()
  if not dry:restore()
  refresh(true)
  if stage==5:show_menu()
@@ -181,6 +182,7 @@ func show_menu():
  var done=stage==5
  letter.text="THƯ CỦA MỘC\n\n“Nhờ ánh đèn của bạn, mình đã tìm thấy\nlối về qua rừng cỏ. Hẹn gặp ở gốc cây!”\n\nĐã hoàn thành  •  Ba dấu chân sau mưa" if done else "BA DẤU CHÂN SAU MƯA   /   P00\n\nKéo bên trái để đi, vuốt bên phải để nhìn.\nWASD hoặc phím mũi tên để di chuyển.\nChọn Dẫn đường để tự đi từng chặng.\nDấu đã tìm thấy được lưu tự động."
  menu.text="Chơi lại" if done else "Tiếp tục"
+ if journey:journey.prepare_menu(done)
  menu.get_parent().get_node("Rescue").visible=not done
  action.hide()
  rest.hide()
@@ -222,6 +224,9 @@ func save_game():
  cfg.set_value("trip","pos",hero.position)
  cfg.set_value("trip","yaw",yaw)
  cfg.set_value("trip","wide",far_view)
+ if journey:
+  valid=journey.record(cfg)
+  return
  valid=cfg.save(path)==OK
  if OS.has_feature("web"):
   var host=JavaScriptBridge.get_interface("window")
@@ -230,7 +235,10 @@ func save_game():
 func restore():
  var cfg=ConfigFile.new()
  var stored=""
- if OS.has_feature("web"):
+ if journey:
+  stored=journey.snapshot()
+  if stored=="":return
+ elif OS.has_feature("web"):
   stored=JavaScriptBridge.get_interface("window").readDew()
  if stored!="":
   if cfg.parse(stored)!=OK:return
@@ -262,7 +270,8 @@ func look(delta):
 func _unhandled_input(ev):
  if ev is InputEventKey and ev.pressed and not ev.echo:
   if paused and ev.keycode==KEY_ENTER:
-   resume()
+   if journey and stage==5:journey.forward()
+   else:resume()
    return
   if ev.keycode==KEY_ESCAPE:
    if not paused:show_menu()
@@ -332,7 +341,11 @@ func advance(dt,motion):
   var ahead=Grove.point(move_toward(hero.position.z,target.z,3.))
   dir=hero.position.direction_to(ahead)
   yaw=lerp_angle(yaw,atan2(-dir.x,-dir.z),1.-exp(-dt*4.2))
- vel=vel.lerp(dir*(2.05 if walking else 3.9),1.-exp(-dt*11.))
+ var pace=2.05
+ if journey:
+  pace=8.3 if stage==4 else 6.2
+  if hero.position.distance_to(target)<3.5:pace=3.4
+ vel=vel.lerp(dir*(pace if walking else 3.9),1.-exp(-dt*11.))
  hero.position+=vel*dt
  if is_pool(hero.position):
   checkpoint()
@@ -364,6 +377,8 @@ func refresh(snap,dt=0.):
  camera.position=focus+Vector3(0,sin(tilt),cos(tilt)).rotated(Vector3.UP,orbit)*dist
  camera.look_at(focus,Vector3.UP)
  grove.animate(elapsed,hero,stage)
+ if journey:
+  grove.light.visible=grove.lamp.position.distance_squared_to(hero.position)<484.
  status.text="P00 r1.1   /   SAU MƯA      •      %d / 3 DẤU"%mini(3,stage)
  title.text=LABELS[stage]
  hint.text=CLUES[stage]

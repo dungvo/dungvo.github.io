@@ -106,6 +106,9 @@ func save_game():
  cfg.set_value("mail","landed",landed)
  cfg.set_value("mail","strap",bonus)
  cfg.set_value("mail","view",mode)
+ if journey:
+  valid=journey.record(cfg)
+  return
  valid=cfg.save(path)==OK
  if OS.has_feature("web"):valid=JavaScriptBridge.get_interface("window").saveMail(cfg.encode_to_text())
 
@@ -113,7 +116,11 @@ func restore():
  var cfg=ConfigFile.new()
  var prior=ConfigFile.new()
  var stored=""
- if OS.has_feature("web"):
+ if journey:
+  stored=journey.snapshot()
+  history=journey.earned(0)
+  if stored=="":return
+ elif OS.has_feature("web"):
   var host=JavaScriptBridge.get_interface("window")
   stored=host.readMail()
   history=prior.parse(host.readDew())==OK and prior.get_value("trip","step",0)==5
