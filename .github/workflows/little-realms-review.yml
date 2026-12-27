@@ -1,0 +1,30 @@
+name: Little Realms browser check
+on:
+  push:
+    branches: [little-realms/p00-visual-review]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: apps/games/little-realms
+          persist-credentials: false
+      - run: |
+          cd apps/games/little-realms
+          npm install --no-save playwright@1.55.1
+          node - <<'JS'
+          (async()=>{
+            const b=await require("playwright").chromium.launch({channel:"chrome",args:["--enable-unsafe-swiftshader"]})
+            const t=await b.newPage()
+            t.on("console",m=>console.log(m.text().slice(0,240)))
+            t.on("pageerror",e=>console.log(String(e)))
+            await t.goto('https://dungvo.github.io/apps/games/little-realms/play/')
+            await t.waitForTimeout(12000)
+            console.log(await t.evaluate(()=>[typeof Engine,window.Engine?.getMissingFeatures({threads:false}),document.body.innerText]))
+            await b.close()
+          })()
+          JS
