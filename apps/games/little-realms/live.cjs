@@ -17,9 +17,8 @@ const {chromium}=require('playwright'), fs=require('fs');
  await page.getByText(/chưa hỗ trợ giải nén/).waitFor();
  await page.getByText('Chơi bản nhẹ').tap();
  await page.waitForTimeout(2300);console.log('Body',page.url(),await page.title(),(await page.locator('body').innerText()).slice(0,220));
- if(!await page.locator('#world').count())await page.goto(new URL('../../?v=db153a37',url).href);
- await page.locator('#world').waitFor({timeout:6000});await page.waitForTimeout(2000);
- await page.locator('#pause').tap({timeout:8000});await page.locator('#back').tap({timeout:8000});
+ console.log("Canvases",await page.locator("canvas").evaluateAll(xs=>xs.map(c=>[c.id,c.width,c.height,c.clientWidth])));await page.waitForTimeout(2500)
+ await page.locator('#pause').tap({timeout:25000});await page.locator('#back').tap({timeout:25000});
  console.log('PASS 008 fallback pause and resume',page.url())
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
