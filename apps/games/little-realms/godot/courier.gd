@@ -151,6 +151,10 @@ func save_game():
  var cfg=ConfigFile.new()
  var data={"step":stage,"pos":hero.position,"yaw":yaw,"mode":mode,"pitch":pitch,"route":route,"out":outward,"index":index,"camp":rest_pos,"seeds":seeds,"time":elapsed,"cycle":cycle}
  for k in data:cfg.set_value("courier",k,data[k])
+ if journey:
+  valid=journey.record(cfg)
+  last_saved=elapsed
+  return
  valid=cfg.save(path)==OK
  if OS.has_feature("web"):valid=JavaScriptBridge.get_interface("window").writeCourier(cfg.encode_to_text())
  last_saved=elapsed
@@ -162,7 +166,11 @@ func restore():
  var cfg=ConfigFile.new()
  var prior=ConfigFile.new()
  var raw=""
- if OS.has_feature("web"):
+ if journey:
+  raw=journey.snapshot()
+  known=journey.earned(2)
+  if raw=="":return
+ elif OS.has_feature("web"):
   var win=JavaScriptBridge.get_interface("window")
   raw=win.readCourier()
   known=prior.parse(win.readLeaf())==OK and prior.get_value("leaf","step",0)==5

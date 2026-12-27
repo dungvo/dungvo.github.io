@@ -162,6 +162,10 @@ func setup(bank):
   oval(center,Vector3(1.45,.37,1.45),"ffb31f")
  for g in groups.values():batch(g[0],g[1],g[2])
  groups.clear()
+ if get_parent().get("journey"):
+  for patch in get_children():
+   if patch is MultiMeshInstance3D and patch.multimesh.mesh in [bank.grassFan,bank.meadowBloom,bank.canopy]:
+    patch.visibility_range_end=44.
  lamp=Node3D.new()
  add_child(lamp)
  oval(Vector3.ZERO,Vector3(.59,.39,.59),"ffeda4",0.,lamp)

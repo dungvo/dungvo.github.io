@@ -16,12 +16,19 @@
 <a href="../p01-r1/">Về P01</a> <a href="../../">Chơi bản nhẹ</a> <a href="./" hidden id="retry">Thử lại</a>
 <br><a style="font-size:12px" href="https://godotengine.org/license/">Godot Engine · MIT</a></section></main>
 <aside>Xoay ngang điện thoại để thấy đủ các nút</aside>
+<a id="journey" href="../../story/?from=2" style="position:fixed;bottom:5%;left:50%;transform:translateX(-50%);z-index:3;border-radius:16px;background:#153b38;color:#ffda84;font-weight:bold;font-size:13px;white-space:nowrap">Chơi liền mạch · P00–P04</a>
 <script src="../../../astral-oath-saga/releases/lab-03/index.js"></script>
 <script>
 const panel=document.querySelector('main'),statusText=document.querySelector('#state'),bar=document.querySelector('progress'),screenGame=document.querySelector('canvas');
 const base='../../../astral-oath-saga/releases/lab-03/index';
 // Keep the latest checkpoint even when the browser reloads before IDBFS flush.
-window.writeLeaf=value=>{try{localStorage.setItem('lr.p02.r1',value);return true}catch{return false}};
+const storyLink=document.querySelector('#journey');
+function storyState(value){
+ const done=/^step\s*=\s*5\s*$/m.test(value);
+ storyLink.textContent=ready?"Chơi liền mạch":"Chơi liền mạch · P00–P04";
+ if(done)storyLink.textContent='Sang P03  →';
+}
+window.writeLeaf=value=>{storyState(value);try{localStorage.setItem('lr.p02.r1',value);return true}catch{return false}};
 window.readLeaf=()=>{try{return localStorage.getItem('lr.p02.r1')||''}catch{return ''}};
 window.readMail=()=>{try{return localStorage.getItem('lr.p01.r1')||''}catch{return ''}};
 let ready=false,failed=false;
@@ -38,7 +45,7 @@ async function boot(){
   console.log(...args);
   const msg=args.join(' ');
   if(!failed&&msg.startsWith('P02_RENDERED')){
-   ready=true;panel.hidden=true;screenGame.focus();
+   ready=true;storyState('step='+msg.split(' ')[1]);panel.hidden=true;screenGame.focus();
   }
  },onPrintError(...args){
   console.error(...args);

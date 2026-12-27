@@ -3,9 +3,10 @@ import sys, subprocess, tempfile, shutil, base64, re
 from pathlib import Path
 root=Path(__file__).resolve().parent
 src=root.parent/'godot'
-p03='--p03' in sys.argv
-p02='--p02' in sys.argv
-p01='--p01' in sys.argv
+story='--story' in sys.argv
+p03='--p03' in sys.argv or story
+p02='--p02' in sys.argv or story
+p01='--p01' in sys.argv or story
 p00='--p00' in sys.argv or p01 or p02 or p03
 with tempfile.TemporaryDirectory() as td:
  d=Path(td)
@@ -14,6 +15,7 @@ with tempfile.TemporaryDirectory() as td:
  if p01:names+=['Mail.tscn','mail.gd','root_hollow.gd','hollow.gdshader']
  if p02:names+=['Leaf.tscn','leaf.gd','pond.gd','pond.gdshader','blade.gdshader']
  if p03:names+=['Courier.tscn','courier.gd','courtyard.gd','breeze.gdshader','paving.gdshader']
+ if story:names+=['Journey.tscn','journey.gd','thread.gd','ravine.gd','lagoon.gdshader']
  for name in names:
   shutil.copy(src/name,d)
  shutil.copy(root/'convert.gd',d)
@@ -37,9 +39,10 @@ with tempfile.TemporaryDirectory() as td:
  import struct, hashlib, gzip
  if p00:
   p.write_text(p.read_text().replace('Meadow.tscn','Dew.tscn').replace('Little Realms - Đại đồng cỏ','Little Realms - P00'))
- if p01:p.write_text(p.read_text().replace("Dew.tscn","Mail.tscn").replace("Little Realms - P00","Little Realms - P01"))
- if p02:p.write_text(p.read_text().replace("Dew.tscn","Leaf.tscn").replace("Little Realms - P00","Little Realms - P02"))
- if p03:p.write_text(p.read_text().replace("Dew.tscn","Courier.tscn").replace("Little Realms - P00","Little Realms - P03"))
+ if story:p.write_text(p.read_text().replace("Dew.tscn","Journey.tscn").replace("Little Realms - P00","Little Realms - Journey"))
+ elif p01:p.write_text(p.read_text().replace("Dew.tscn","Mail.tscn").replace("Little Realms - P00","Little Realms - P01"))
+ elif p02:p.write_text(p.read_text().replace("Dew.tscn","Leaf.tscn").replace("Little Realms - P00","Little Realms - P02"))
+ elif p03:p.write_text(p.read_text().replace("Dew.tscn","Courier.tscn").replace("Little Realms - P00","Little Realms - P03"))
  files=[(p.name.encode(),p.read_bytes()) for p in sorted(d.iterdir()) if p.is_file() and not p.name.startswith('.')]
  files.append((b'.godot/global_script_class_cache.cfg',b'list=[]\n'))
  def pad(x):return x+b'\0'*(-len(x)%4)
@@ -55,4 +58,5 @@ with tempfile.TemporaryDirectory() as td:
  if p01:out=root.parent/"releases/p01-r1/mail.bin"
  if p02:out=root.parent/"releases/p02-r1/leaf.bin"
  if p03:out=root.parent/"releases/p03-r1/courier.bin"
+ if story:out=root.parent/"story/journey.bin"
  out.write_bytes(gzip.compress(header+body,mtime=0))

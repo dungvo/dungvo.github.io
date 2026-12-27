@@ -67,3 +67,13 @@ Từ thư mục Little Realms chạy `godot --path godot Courier.tscn`. Kéo tr�
 - Mốc xanh dưới tán cây tránh gió. Ở mốc cam, chế độ dẫn đường chờ đủ thời gian yên gió để đi tiếp. Kéo cần nếu muốn tự canh. Mũi tên chỉ hướng theo góc máy. Bản đồ góc phải giữ hướng từ nhà Mộc đến nhà Hạ. Ba hạt nắng nằm ngoài tuyến tự đi.
 - Ô user://lr-p03-r1.cfg và lr.p03.r1 lưu tiến độ, đường đi, đường về, vùng, mốc, hướng nhìn, thời gian gió và hạt. Vị trí vùng tính từ tọa độ. Đọc P02 để nhận biết mảnh bản đồ, không yêu cầu chơi lại. Khi mở lại, chọn Dẫn đường để tiếp tục hoặc tự đi.
 - Dùng `godot --headless --path godot Courier.tscn -- --test` và `python3 play/build.py --p03`. Thử trình duyệt bằng `GAME_URL=https://dungvo.github.io/apps/games/little-realms/releases/p03-r1/ node tests/courier.cjs` với Chrome và Playwright như P00. Dùng chung JS và WASM Godot 4.4.1, mã nguồn Godot 4.8.
+
+## 013 • Hành trình P00–P04
+
+Chạy `godot --path godot Journey.tscn` từ thư mục Little Realms. Thử từ đầu đến cuối với `godot --headless --path godot Journey.tscn -- --test`. Lệnh này giữ bài thử trong bộ nhớ. Dựng gói dùng chung bằng `python3 play/build.py --story`. Từ gốc repo dùng máy chủ HTTP ở cổng 8080 hoặc truyền GAME_URL là đường dẫn kết thúc bằng /story/. Dùng Chrome và Playwright như P00.
+
+- `node tests/journey.cjs` chơi từ P00 đến P04. `--bridge` đi thẳng P04 với hồ sơ trống. `--legacy` mở từng bản rời, hoàn thành P01 và dùng liên kết sang P02.
+- Chọn Hành trình hoặc J để xem các phần. Nút vàng ở đoạn kết hoặc Enter dẫn sang phần sau. Có thể quay lại phần đã hoàn thành từ sổ rồi chơi lại, kỷ vật đã nhận được giữ riêng. Mở story/?p=4 để thử khe lá trực tiếp. Các lối thử trực tiếp không tặng thành tích phần trước.
+- Ở P04, dùng Space hoặc nút vàng để đi và hành động. Gửi cánh hoa vào kho khi túi đầy, lấy chỉ, bắc cầu, thu nhỏ, bện và đeo đai. B mở ba lô. Nút Quay về bờ cũ ở màn kết cho trượt ngược. Tại cuống đầu, mở ba lô để tháo chỉ.
+- Bản Web lưu lr.journey.v1 trên cùng tên miền và trình duyệt. Godot nguồn dùng user://lr-journey-v1.cfg. Lần đầu sao chép mốc của từng bản cũ đã chơi, ưu tiên phần xa nhất có tiến độ. Những lần sau mở lại phần gần nhất. Vào từ liên kết của một bản rời có thể nhập tiến độ cao hơn từ chính phần đó. Không ghi vào ô rời. Không đồng bộ sang máy khác.
+- Khi thêm phần tiếp, đăng ký cảnh trong journey.gd, cập nhật sổ, thêm vào gói story và thử cả đường nối từ phần trước. Giữ riêng đường thử nhanh để nghiệm thu.
