@@ -100,9 +100,18 @@ func launch(i):
  add_child(game)
  game.menu.pressed.disconnect(game.resume)
  game.menu.pressed.connect(menu_pressed)
+ # Keep the same equipment visible on the traveller as the scenery changes.
+ if page in [1,2,3] and earned(0):
+  game.grove.oval(Vector3(-.37,1.04,.27),Vector3(.21,.3,.21),"ffcd4f",0.,game.hero)
+  for height in [.88,1.19]:
+   game.grove.oval(Vector3(-.37,height,.27),Vector3(.24,.07,.24),"79462e",0.,game.hero)
+ if page>=2 and earned(1):
+  game.grove.add_form("box",Vector3(0,1.26,.237),Vector3(.091,.86,.06),"b9552c",Vector3(0,0,-.71),game.hero)
+ if page>=3 and earned(2):
+  game.grove.add_form("box",Vector3(.34,1.03,.22),Vector3(.23,.37,.12),"fff0bb",Vector3(0,0,-.25),game.hero)
  game.valid=persist()
  clock=4.5 if game.stage==0 else 0.
- book.text="Hành trình   %d / 5"%(page+1)
+ book.text="Hành trình  •  P0%d"%page
  tag.text=INTRO[page]
  locked=false
  print("JOURNEY_SCENE ",page," ",game.stage," ",badges())
@@ -113,6 +122,8 @@ func badges():
  return marks
 
 func prepare_menu(done):
+ var again_btn=game.menu.get_parent().get_node_or_null("Again")
+ if again_btn:again_btn.visible=done
  if not done:return
  game.menu.text="Tiếp  ›  "+NAMES[page+1] if page<4 else "Xem hành trình"
  if not game.menu.get_parent().has_node("Again"):
@@ -195,7 +206,7 @@ func toggle_book():
  for i in 5:
   var n=progress_of(logbook.get_value("pages",str(i),""),i)
   var info="Chưa đi" if n<0 else "Mốc %d/5"%n
-  if earned(i):info=THINGS[i]+("  •  %d/5"%n if n<5 else "  ✓")
+  if earned(i):info=THINGS[i]+("  •  %d/5"%n if n<5 else "  •  Đã xong")
   var row=entries[i]
   row.text="   P0%d     %s    ·    %s"%[i,NAMES[i],info]
   row.add_theme_stylebox_override("normal",game.box("276e59" if i==page else "102c2c"))
@@ -213,7 +224,7 @@ func _process(dt):
  if not game or locked:return
  var view=get_viewport().get_visible_rect().size
  var open=game.paused
- book.position=Vector2(42,24) if open else Vector2((view.x-book.size.x)*.5,view.y-118)
+ book.position=Vector2(view.x-book.size.x-49.,24) if open else Vector2((view.x-book.size.x)*.5,view.y-118)
  book.visible=not cover.visible
  tag.visible=clock>0. and not open and not cover.visible
  if tag.visible:
@@ -285,12 +296,21 @@ func verify():
  for i in 2:
   game.guide()
   settle()
+  assert(game.arrived and not game.paused)
+  game.guide()
+  settle()
+  game.guide()
   assert(game.paused and badges()=="11111")
   toggle_book()
   assert(cover.visible)
   toggle_book()
   replay()
   settle()
+  game.guide()
+  settle()
+  game.guide()
+  settle()
+  assert(not game.arrived and game.stage==4)
   game.bag()
   game.unmake()
   assert(game.stage==3 and not game.built and game.learned and not game.worn)

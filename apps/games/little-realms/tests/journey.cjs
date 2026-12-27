@@ -5,11 +5,13 @@ const {chromium}=require('playwright');
  try {
  const t=await b.newPage({viewport:{width:812,height:375},hasTouch:true,isMobile:true});
  const events=[],errors=[],start=Date.now();
+ let starts=0;
  t.on('pageerror',e=>errors.push(e.message));
  t.on('console',m=>{
   const s=m.text();
   if(/P0[0-4]_|JOURNEY_|ERROR|Godot Engine|WARNING|WebGL/.test(s))console.log(Date.now()-start,s.slice(0,350));
   if(/SCRIPT ERROR|ERROR:|shader compilation failed/i.test(s))errors.push(s);
+  if(s.startsWith('Godot Engine'))starts++;
   events.push(s)
  });
  const until=async (msg,limit=140000)=>{
@@ -39,13 +41,38 @@ const {chromium}=require('playwright');
   await t.waitForTimeout(580);events.length=0;
   await t.reload();await until(msg,25000)
  };
+ if(process.argv.includes('--legacy')){
+  for(const i of [0,2,3,1]){
+   await t.goto(new URL('../releases/p0'+i+'-r1/',url).href);
+   await until('P0'+i+'_RENDERED 0',50000);
+   const a=t.locator('#journey');
+   if(!((await a.getAttribute('href'))||'').endsWith('story/?from='+i))throw Error('Missing link');
+  }
+  for(let i=0;i<6;i++){
+   if(i!==3)await tap('P01_AT',733,278);
+   await tap(i===4?'P01_LANDED':'P01_STEP '+(i<4?i+1:5))
+  }
+  await shot('LEGACY');
+  const old=await t.evaluate(()=>localStorage.getItem('lr.p01.r1'));
+  if(!old||!old.includes('step=5'))throw Error('Missing old save');
+  await t.locator('#journey').tap();
+  await until('JOURNEY_IMPORT 1 5',30000);
+  await until('JOURNEY_SCENE 2 0 01000');
+  await until('JOURNEY_READY 2 0');
+  await tap('P02_AT 0');await tap('P02_STEP 1');
+  await reload('JOURNEY_READY 2 1');
+  if(old!==await t.evaluate(()=>localStorage.getItem('lr.p01.r1')))throw Error('Overwritten legacy save');
+  if(errors.length)throw Error(errors[0]);
+  console.log('PASS P00-P03 entries, P01 to story, strap and reload');
+  return
+ }
  if(short){
   await t.goto(url+'?p=4');await until('JOURNEY_READY 4 0',45000)
  }else{
   await t.goto(url);await until('JOURNEY_READY 0 0',45000);
   for(let i=0;i<5;i++)await tap('P00_STEP '+(i+1));
   await shot('LETTER');
-  await key('Enter','JOURNEY_SCENE 1 0 10000');
+  await tap('JOURNEY_SCENE 1 0 10000',406,220);
   for(let i=0;i<6;i++){
    if(i!==3)await tap('P01_AT',733,278);
    await tap(i===4?'P01_LANDED':'P01_STEP '+(i<4?i+1:5))
@@ -61,7 +88,7 @@ const {chromium}=require('playwright');
   await tap('P03_AT 4');await tap('P03_STEP 5');
   await shot('REPLY');
   await key('Enter','JOURNEY_SCENE 4 0 11110');
-  if(events.filter(s=>s.includes('Godot Engine')).length>1)throw Error('Restart');
+  if(starts!==1)throw Error('Restart');
   console.log('PASS seamless journey to P04')
  }
  await shot('GAP');
@@ -76,7 +103,8 @@ const {chromium}=require('playwright');
  await tap('P04_SKILL '+(!short));await tap('P04_WORN');
  await reload('P04_RESTORE 4 true true true true');await until('JOURNEY_READY 4 4');
  await tap('P04_ACTION slide');await t.waitForTimeout(2800);await shot('SLIDE');
- await until('P04_STEP 5');await shot('END');
+ await until('P04_SHORE true');await tap('P04_AT 4');await shot('VILLAGE');
+ await tap('P04_STEP 5');await shot('END');
  await key('Enter','JOURNEY_BOOK 4 '+(short?'00001':'11111'));
  await shot('BOOK');await key('Escape');
  await reload('JOURNEY_READY 4 5');

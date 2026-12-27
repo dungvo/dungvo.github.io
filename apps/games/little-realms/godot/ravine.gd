@@ -1,6 +1,7 @@
 extends "res://grove.gd"
 const A=Vector3(0,0,0)
 const B=Vector3(0,0,-46)
+const MEET=Vector3(0,0,-54)
 const PORCH=Vector3(0,0,78)
 const START=Vector3(0,0,17)
 var shade
@@ -187,11 +188,11 @@ func setup(bank):
  for i in 11:
   var b=oval(point(i/11.),Vector3(.24,.24,.24),"ffeda4",0.,thread)
   light_beads.append(b)
- spool.position=PORCH+Vector3(13,0,4)
+ spool.position=PORCH+Vector3(16,0,4)
  for y in [1.,22.]:oval(Vector3(0,y,0),Vector3(19.,2.8,19.),"ebbc7a",0.,spool)
  for i in 18:oval(Vector3(0,2.+i*1.12,0),Vector3(14.,2.3,14.),"cf3525" if i%3 else "f66b3a",0.,spool)
  ha.assemble(bank)
- ha.position=B+Vector3(-1.57,0,-2.38)
+ ha.position=MEET+Vector3(-1.25,0,-.36)
  ha.rotation.y=PI
  oval(Vector3(0,2.03,0),Vector3(1.19,.27,1.13),"16a077",0.,ha)
  oval(Vector3(0,2.15,0),Vector3(.59,.28,.65),"97ce62",0.,ha)
@@ -213,7 +214,7 @@ func update_gap(c):
  var f=c.factor
  thread.visible=c.built
  spool.visible=not c.taken
- belt.visible=c.worn
+ belt.visible=c.worn and not c.big
  wick.visible=c.journey.earned(0)
  for obj in [motif,wick,belt,loop]:obj.transform=player.transform
  var sliding=c.anim=="slide"
@@ -221,15 +222,16 @@ func update_gap(c):
  clasp.visible=sliding
  clasp.position=p+Vector3.UP*2.62
  for i in light_beads.size():light_beads[i].position=point(fposmod(i/11.+c.elapsed*.16,1.))
+ ha.rotation.y=atan2(ha.position.x-p.x,ha.position.z-p.z)
  var g=c.goal()
  ring.visible=c.anim=="" and c.stage<5
  ring.position=g+Vector3.UP*.13
  ring.scale=Vector3.ONE*lerpf(1.57,7.,(f-1.)/35.)
  shade.position=p+Vector3.UP*.07
- shade.scale=Vector3.ONE*f
+ shade.scale=Vector3(.91,.009,.57)*f
  shade.visible=not sliding
  for i in trail.size():
   var d=(i+fposmod(c.elapsed*.84,1.))*1.64*sqrt(f)
   trail[i].visible=ring.visible and d<p.distance_to(g)-1.
   trail[i].position=p+p.direction_to(g)*d+Vector3.UP*.14
-  trail[i].scale=Vector3.ONE*sqrt(f)
+  trail[i].scale=Vector3(.19,.053,.19)*sqrt(f)

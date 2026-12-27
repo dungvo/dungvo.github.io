@@ -25,7 +25,7 @@ const base='../../../astral-oath-saga/releases/lab-03/index';
 const storyLink=document.querySelector('#journey');
 function storyState(value){
  const done=/^step\s*=\s*5\s*$/m.test(value);
- storyLink.hidden=ready&&!done;
+ storyLink.textContent=ready?"Chơi liền mạch":"Chơi liền mạch · P00–P04";
  if(done)storyLink.textContent='Sang P01  →';
 }
 window.saveDew=value=>{storyState(value);try{localStorage.setItem('lr.p00.r1',value);return true}catch{return false}};

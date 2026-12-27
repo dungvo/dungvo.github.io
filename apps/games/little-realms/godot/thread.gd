@@ -11,6 +11,7 @@ var factor=1.
 var anim=""
 var timer=0.
 var backwards=false
+var arrived=false
 var mode=0
 var backpack=Button.new()
 var depot=Button.new()
@@ -57,7 +58,8 @@ func say(s):
  hint_time=2.1
 
 func goal():
- return Gap.PORCH if stage==2 else (Gap.B if stage==5 else Gap.A)
+ if arrived:return Gap.B if backwards else Gap.MEET
+ return Gap.PORCH if stage==2 else Gap.A
 
 func close_to_mark():
  return hero.position.distance_to(goal())<(7. if big else 1.37)
@@ -65,7 +67,7 @@ func close_to_mark():
 func save_game():
  if dry or anim!="":return
  var cfg=ConfigFile.new()
- var values={"step":stage,"p":hero.position,"yaw":yaw,"pitch":pitch,"view":mode,"large":big,"taken":taken,"span":built,"knot":braid,"worn":worn,"skill":learned,"depot":stored}
+ var values={"step":stage,"arrived":arrived,"back":backwards,"p":hero.position,"yaw":yaw,"pitch":pitch,"view":mode,"large":big,"taken":taken,"span":built,"knot":braid,"worn":worn,"skill":learned,"depot":stored}
  for k in values:cfg.set_value("thread",k,values[k])
  valid=journey.record(cfg)
  save_time=elapsed
@@ -75,6 +77,8 @@ func restore():
  var raw=journey.snapshot()
  if raw=="" or cfg.parse(raw)!=OK:return
  stage=clampi(int(cfg.get_value("thread","step",0)),0,5)
+ arrived=cfg.get_value("thread","arrived",false)
+ backwards=cfg.get_value("thread","back",false)
  big=cfg.get_value("thread","large",false)
  factor=36. if big else 1.
  taken=cfg.get_value("thread","taken",false)
@@ -100,7 +104,7 @@ func show_menu():
  backpack.hide()
  menu.get_parent().get_node("Rescue").visible=not pouch and stage<5 and anim==""
  depot.visible=pouch and hero.position.distance_to(Gap.PORCH)<10.
- remove.visible=pouch and built and stage==4 and close_to_mark() and anim==""
+ remove.visible=pouch and not arrived and built and stage==4 and close_to_mark() and anim==""
  if pouch:
   inventory()
  elif stage==5:
@@ -159,14 +163,16 @@ func resume():
  for b in [action,cam_btn,rest,backpack]:b.show()
  if stage==5:
   backwards=true
-  start("slide")
+  yaw=PI
+  step(4)
  refresh(true)
 
 func checkpoint():
  if anim!="" or stage==5:return
  reset_input()
  hero.position=Gap.START if stage==0 else (Gap.PORCH if stage==3 else Gap.A)
- yaw=PI if stage==2 else 0.
+ if arrived:hero.position=Gap.MEET if backwards else Gap.B
+ yaw=PI if stage==2 or backwards else 0.
  save_game()
  resume()
 
@@ -219,7 +225,10 @@ func guide():
   built=true
   step(4)
  elif stage==4:
-  if big:start("shrink")
+  if arrived:
+   if backwards:start("slide")
+   else:step(5)
+  elif big:start("shrink")
   elif not braid:start("weave")
   elif not worn:
    worn=true
@@ -250,6 +259,7 @@ func transition(dt):
  else:
   factor=pow(36.,t if anim=="grow" else 1.-t)
   yaw=lerp_angle(yaw,PI if anim=="grow" else 0.,1.-exp(-dt*3.5))
+  hero.rotation.y=yaw
  if x<1.:return
  var kind=anim
  anim=""
@@ -257,7 +267,10 @@ func transition(dt):
   hero.animate(.01,Vector3.ZERO,true)
   hero.position=Gap.A if backwards else Gap.B
   if backwards:yaw=0.
-  step(4 if backwards else 5)
+  arrived=not backwards
+  backwards=false
+  step(4)
+  print("P04_SHORE ",arrived)
  elif kind=="weave":
   learned=true
   braid=true
@@ -286,7 +299,7 @@ func advance(dt,motion):
  if big:speed*=3.45
  vel=vel.lerp(dir*speed,1.-exp(-dt*12.))
  var p=hero.position+vel*dt
- if Gap.on_bank(p):
+ if Gap.on_bank(p) and (p.z< -20.)==arrived:
   hero.position=p
  else:
   vel=Vector3.ZERO
@@ -310,7 +323,9 @@ func refresh(snap,dt=0.):
  var focus=hero.position+Vector3.UP*1.23*factor
  var arm=dist*lerpf(factor,3.8*factor/6.5,large)+side*6.
  var angle=tilt+side*.19
- camera.position=focus+Vector3(0,sin(angle),cos(angle)).rotated(Vector3.UP,orbit+side*.99)*arm
+ var offset=side*.99-.54*large
+ if stage>=4 and not arrived:offset+=.31*(1.-large)*(1.-side)
+ camera.position=focus+Vector3(0,sin(angle),cos(angle)).rotated(Vector3.UP,orbit+offset)*arm
  camera.look_at(focus,Vector3.UP)
  for c in get_children():
   if c is WorldEnvironment:c.environment.fog_density=lerpf(.0105,.0021,large)
@@ -327,6 +342,10 @@ func refresh(snap,dt=0.):
  cam_btn.text=["Góc gần","Góc xa","Góc cao"][mode]
  backpack.text="Ba lô  %d/2"%(1+int(not stored)+int(taken and not built))
  action.text=["Xem khe","Lớn lên","Lấy chỉ" if stored else "Gửi đồ","Căng chỉ","Thu nhỏ" if big else ("Bện đai" if not braid else ("Đeo đai" if not worn else "Trượt qua")),"Đã tới"][stage]
+ if arrived and stage==4:
+  title.text="Trở về cuống lá" if backwards else "Gặp Hạ ở cổng làng"
+  hint.text="Trượt ngược để về hiên." if backwards else "Theo hàng đèn đến gặp Hạ."
+  action.text="Trượt về" if backwards else "Nói với Hạ"
  if not close_to_mark():action.text="Dẫn đường"
  if walking:action.text="Dừng dẫn"
  if anim!="":
