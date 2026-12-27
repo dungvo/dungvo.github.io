@@ -8,7 +8,7 @@
 *{box-sizing:border-box}body{margin:0;background:#102e2c;color:#fff7db;font:16px/1.45 system-ui;text-align:center}canvas,main{position:fixed;inset:0;width:100%;height:100%;outline:0}canvas{touch-action:none}main{display:grid;place-content:center;padding:22px;background:radial-gradient(ellipse at 70% 115%,#8f984b,transparent 53%),radial-gradient(ellipse at 10% 0%,#337669,transparent 65%),#102e2c;overflow:auto}main[hidden]{display:none}section{max-width:36rem}small{letter-spacing:.24em;color:#ffe182;font-weight:700}h1{font:normal clamp(32px,7vw,66px) Georgia,serif;margin:.15em 0}progress{accent-color:#ffda72;width:min(100%,310px);height:10px}[hidden]{display:none}a{color:inherit;padding:10px;display:inline-block}p{margin:12px 0}#hint{font-size:14px;color:#e4f2d4}aside{display:none}@media(orientation:portrait){aside{display:block;position:fixed;bottom:12px;left:10%;width:80%;padding:6px;background:#102e2ce0;border-radius:12px;pointer-events:none}}
 </style>
 <canvas id="canvas" tabindex="0" aria-label="Little Realms"></canvas>
-<main><section><small>LITTLE REALMS &nbsp; / &nbsp; P00 · r1</small>
+<main><section><small>LITTLE REALMS &nbsp; / &nbsp; P00 · r1.1</small>
 <h1>Ba dấu chân sau mưa</h1>
 <p id="hint">Kéo bên trái để đi, vuốt bên phải để nhìn quanh.<br>Chọn Dẫn đường để theo từng dấu chân và tìm đèn của Mộc.</p>
 <progress max="100"></progress>
@@ -20,6 +20,9 @@
 <script>
 const panel=document.querySelector('main'),statusText=document.querySelector('#state'),bar=document.querySelector('progress'),screenGame=document.querySelector('canvas');
 const base='../../../astral-oath-saga/releases/lab-03/index';
+// Keep the latest checkpoint even when the browser reloads before IDBFS flush.
+window.saveDew=value=>{try{localStorage.setItem('lr.p00.r1',value);return true}catch{return false}};
+window.readDew=()=>{try{return localStorage.getItem('lr.p00.r1')||''}catch{return ''}};
 let ready=false,failed=false;
 function fail(message){
  failed=true;panel.hidden=false;statusText.textContent=message;bar.hidden=true;document.querySelector('#retry').hidden=false;
@@ -42,7 +45,7 @@ async function boot(){
  },onExit(){fail('Game đã đóng. Chọn Thử lại để mở lại.')},
  onProgress(done,total){if(total>0){bar.value=Math.floor(done*100/total);if(!failed)statusText.textContent=bar.value>=100?'Đang dựng vườn…':'Đang tải Godot · '+bar.value+'%'}}});
  async function data(){
-  const r=await fetch('dew.bin');
+  const r=await fetch('dew.bin?v=11');
   if(!r.ok)throw Error('Dữ liệu game · '+r.status);
   const pack=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   if(new DataView(pack).getUint32(0)!==0x47445043)throw Error('Sai định dạng gói');

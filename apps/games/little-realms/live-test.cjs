@@ -31,7 +31,7 @@ const {chromium}=require('playwright');
   events.length=0
  }
  const reload=async step=>{
-  await t.waitForTimeout(3400);events.length=0;
+  await t.waitForTimeout(450);events.length=0;
   await t.reload();await until('P00_RENDERED '+step,50000)
  }
  const cd=await t.context().newCDPSession(t);
