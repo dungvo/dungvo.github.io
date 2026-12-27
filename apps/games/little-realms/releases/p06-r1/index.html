@@ -10,7 +10,7 @@
 <canvas id="canvas" tabindex="0" aria-label="Little Realms"></canvas>
 <main><section><small>LITTLE REALMS &nbsp; / &nbsp; P00 – P06</small>
 <h1>Giải cứu trên tán lá</h1>
-<p id="hint">Kéo bên trái để đi, vuốt bên phải để nhìn quanh.<br>Mở Hành trình để xem kỷ vật và đi tiếp từ mốc đã lưu.</p>
+<p id="hint">Kéo bên trái để đi, vuốt bên phải để nhìn quanh.<br>Sau lần vào vườn mới, bản dự phòng lưu riêng tiến trình.</p>
 <progress max="100"></progress>
 <p id="state" role="status">Đang mở Godot Web…</p>
 <a href="../p05-r1/">Về P05</a> <a href="../../">Chơi bản nhẹ</a> <a href="./" hidden id="retry">Thử lại</a>
@@ -23,8 +23,10 @@ const base='../../../astral-oath-saga/releases/lab-03/index';
 const args=new URLSearchParams(location.search);
 window.storyEntry=()=>/^[456]$/.test(args.get('p')||'')?Number(args.get('p')):-1;
 window.storyFrom=()=>/^[0-3]$/.test(args.get('from')||'')?Number(args.get('from')):-1;
-window.readJourney=key=>{try{return localStorage.getItem(key)||''}catch{return ''}};
-window.writeJourney=value=>{try{localStorage.setItem('lr.journey.v1',value);return true}catch{return false}};
+// Switch to the preserved slot as soon as the garden has opened, including across tabs.
+const slot=key=>key==='lr.journey.v1'&&localStorage.getItem('lr.journey.p06.r1')!==null?'lr.journey.p06.r1':key;
+window.readJourney=key=>{try{return localStorage.getItem(slot(key))||''}catch{return ''}};
+window.writeJourney=value=>{try{localStorage.setItem(slot('lr.journey.v1'),value);return true}catch{return false}};
 let ready=false,failed=false;
 function fail(message){
  failed=true;panel.hidden=false;statusText.textContent=message;bar.hidden=true;document.querySelector('#retry').hidden=false;

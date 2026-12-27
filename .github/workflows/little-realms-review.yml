@@ -1,7 +1,7 @@
 name: Little Realms browser check
 on:
   push:
-    branches: [little-realms/016-browser-d]
+    branches: [little-realms/016-browser-e]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [mushroom, honey, kite, canal, stream]
+        mode: [old, ford]
     timeout-minutes: 19
     steps:
       - uses: actions/checkout@v5
