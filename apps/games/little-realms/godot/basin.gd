@@ -1,0 +1,96 @@
+extends RefCounted
+# All scene geometry, footsteps, map pins and saved positions use these x,z coordinates.
+const WEST=-158.
+const EAST=158.
+const NORTH=-180.
+const SOUTH=142.
+const WALL=Rect2(33,-67,125,88)
+const PIPE=Rect2(54,-68,12,90)
+const CROSS=Rect2(60,-29,38,12)
+const PORT=Rect2(94,-48,51,50)
+const LOTUS=-66.
+const SITES=[Vector2(-42,91),Vector2(-112,43),Vector2(118,73),Vector2(-94,118),Vector2.ZERO,Vector2(-11,-89),Vector2(-96,-135)]
+const NAMES=["Hiên gỗ","Rễ cổ thụ","Bờ lá rách","Sân gạch","Cuống lá","Thanh Diệp","Tán lá cao","Cửa cống","Xóm Lân Tinh","Guồng nước","Lối sen","Bến của Hạ","Kho chỉ","Cửa bên kia"]
+const MOUTH=Vector2(60,26)
+const FORK=Vector2(60,-23)
+const PEARL=Vector2(116,-32)
+const WHEEL=Vector2(132,-10)
+const EXIT=Vector2(60,-72)
+const FERRY=Vector2(0,-54)
+const STORE=Vector2(0,78)
+const PINS=[SITES[0],SITES[1],SITES[2],SITES[3],SITES[4],SITES[5],SITES[6],MOUTH,PEARL,WHEEL,Vector2(LOTUS,3),FERRY,STORE,EXIT]
+const MEETING=11
+const LOOT=[Vector2(-130,-74),Vector2(124,116),Vector2(112,-144)]
+const HUBS=[MOUTH,EXIT,FORK,Vector2(101,-23),Vector2(60,16),Vector2(60,-62),Vector2(24,30),Vector2(24,-76),Vector2(LOTUS,3),Vector2(LOTUS,-49),Vector2(0,5),FERRY]
+
+static func flat(p):
+ return Vector2(p.x,p.z)
+static func xyz(p,h=0.):
+ return Vector3(p.x,h,p.y)
+static func conduit(p):
+ return PIPE.has_point(p) or CROSS.has_point(p) or PORT.has_point(p)
+static func stream(p):
+ return p.y< -3. and p.y> -43.
+static func lily(p):
+ return absf(p.x-LOTUS)<=2.6
+static func inside(p):
+ return WALL.has_point(p) and conduit(p)
+
+static func allows(p,big,open):
+ if p.x<WEST or p.x>EAST or p.y<NORTH or p.y>SOUTH:return false
+ if big:return not WALL.grow(5.).has_point(p)
+ if WALL.has_point(p):return conduit(p)
+ return not stream(p) or (open and lily(p))
+
+static func level(p,big):
+ if inside(p):return -8.*smoothstep(0.,20.,minf(21.-p.y,p.y+67.))
+ if big and stream(p):return -6.*smoothstep(0.,10.,minf(-3.-p.y,p.y+43.))
+ return 0.
+
+static func grounded(p,big):
+ return xyz(p,level(p,big))
+
+static func zone(p):
+ if PORT.has_point(p):return "Xóm Lân Tinh"
+ if CROSS.has_point(p):return "Nhánh nước xanh"
+ if inside(p):return "Cống dưới tường"
+ if stream(p):return "Lạch sen" if lily(p) else "Bãi nước cạn"
+ if p.distance_to(MOUTH)<12. or p.distance_to(EXIT)<12.:return "Hốc chân tường"
+ if p.y< -43.:return "Bờ Thanh Diệp"
+ return "Sân sau mưa"
+
+# Visibility graph over the bends in the actual channels. No teleporting between pins.
+static func clear_line(a,b,big,open):
+ var steps=maxi(1,ceili(a.distance_to(b)*1.25))
+ for k in steps+1:
+  if not allows(a.lerp(b,float(k)/steps),big,open):return false
+ return true
+
+static func route(a,b,big,open):
+ if not allows(b,big,open):return []
+ if clear_line(a,b,big,open):return [b]
+ var pts=[a,b]
+ for p in HUBS:
+  if allows(p,big,open) and not pts.has(p):pts.append(p)
+ var distance={0:0.}
+ var prev={}
+ var done={}
+ for turn in pts.size():
+  var u=-1
+  for k in distance:
+   if not done.has(k) and (u<0 or distance[k]<distance[u]):u=k
+  if u<0:break
+  if u==1:
+   var path=[]
+   while u!=0:
+    path.push_front(pts[u])
+    u=prev[u]
+   return path
+  done[u]=true
+  for v in pts.size():
+   if done.has(v):continue
+   var d=distance[u]+pts[u].distance_to(pts[v])
+   if d<distance.get(v,INF) and clear_line(pts[u],pts[v],big,open):
+    distance[v]=d
+    prev[v]=u
+ return []

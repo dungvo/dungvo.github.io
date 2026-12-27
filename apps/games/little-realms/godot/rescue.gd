@@ -460,6 +460,9 @@ func advance(dt,motion):
    say("Mộc  “Chờ quả gai lăn qua!”")
  vel=vel.lerp(dir*speed,1.-exp(-dt*13.))
  var q=hero.position+dt*vel
+ if stage>=4 and q.length()>18.9 and motion.length()>.1:
+  journey.outside()
+  return
  if valid_point(q):hero.position=q
  else:
   vel=Vector3.ZERO

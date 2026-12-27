@@ -15,7 +15,7 @@ with tempfile.TemporaryDirectory() as td:
  if p01:names+=['Mail.tscn','mail.gd','root_hollow.gd','hollow.gdshader']
  if p02:names+=['Leaf.tscn','leaf.gd','pond.gd','pond.gdshader','blade.gdshader']
  if p03:names+=['Courier.tscn','courier.gd','courtyard.gd','breeze.gdshader','paving.gdshader']
- if story:names+=['Journey.tscn','journey.gd','thread.gd','ravine.gd','lagoon.gdshader','lantern.gd','hamlet.gd','lotus.gdshader','canopy.gd','rescue.gd','veins.gdshader']
+ if story:names+=['Journey.tscn','journey.gd','thread.gd','ravine.gd','garden_land.gd','basin.gd','atlas_panel.gd','lagoon.gdshader','lantern.gd','hamlet.gd','lotus.gdshader','canopy.gd','rescue.gd','veins.gdshader']
  for name in names:
   shutil.copy(src/name,d)
  shutil.copy(root/'convert.gd',d)

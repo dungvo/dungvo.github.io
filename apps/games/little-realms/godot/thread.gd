@@ -1,5 +1,20 @@
 extends "res://dew.gd"
-const Gap=preload("res://ravine.gd")
+const Gap=preload("res://garden_land.gd")
+const Map=preload("res://basin.gd")
+var atlas=preload("res://atlas_panel.gd").new()
+var size_button=Button.new()
+var map_button=Button.new()
+var pin=-1
+var route=[]
+var gem=false
+var opened=false
+var seeds=0
+var lit=false
+var branch=""
+var work=0
+var frame_dt=0.
+var last_zone=""
+var after_move=false
 var built=false
 var big=false
 var taken=false
@@ -24,7 +39,10 @@ func _ready():
  grove.free()
  grove=Gap.new()
  hero.position=Gap.START
- pitch=.28
+ pitch=.32
+ var village=ConfigFile.new()
+ var prior=journey.logbook.get_value("pages","5","")
+ if prior!="" and village.parse(prior)==OK:lit=village.get_value("village","lit",false)
  super._ready()
  camera.far=630.
  for child in get_children():
@@ -47,6 +65,17 @@ func interface_ui():
  backpack.grow_horizontal=Control.GROW_DIRECTION_BEGIN
  backpack.grow_vertical=Control.GROW_DIRECTION_BEGIN
  backpack.position-=Vector2(51,147)
+ button(hud,size_button,"Lớn lên",resize_here)
+ button(hud,map_button,"Bản đồ",toggle_map)
+ for b in [size_button,map_button]:
+  b.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+  b.grow_horizontal=Control.GROW_DIRECTION_BEGIN
+  b.grow_vertical=Control.GROW_DIRECTION_BEGIN
+  b.custom_minimum_size=Vector2(185,81)
+ size_button.position-=Vector2(320,46)
+ map_button.position-=Vector2(320,147)
+ hud.add_child(atlas)
+ atlas.build(self)
  backpack.custom_minimum_size=Vector2(196,77)
  button(menu.get_parent(),depot,"Gửi cánh hoa",store_petal)
  button(menu.get_parent(),remove,"Tháo chỉ",unmake)
@@ -57,17 +86,131 @@ func say(s):
  note=s
  hint_time=2.1
 
+func where():
+ return Map.flat(hero.position)
+
+func nearby(id):
+ return where().distance_to(Map.PINS[id])<=(6.7 if big else 2.35)
+
+func local_target():
+ for id in [8,9,0,1,2,3,5,6,7,13]:
+  if nearby(id):return id
+ return -1
+
+func target_valid():
+ return pin!=-1 or not Map.inside(where())
+
 func goal():
+ if pin!=-1:return Map.grounded(Map.PINS[pin],big)
  if arrived:return Gap.B if backwards else Gap.MEET
  return Gap.PORCH if stage==2 else Gap.A
 
 func close_to_mark():
- return hero.position.distance_to(goal())<(7. if big else 1.37)
+ return where().distance_to(Map.flat(goal()))<(6.5 if big else 1.32)
+
+func waypoint():
+ if route.is_empty():return goal()
+ return Map.grounded(route[0],big)
+
+func toggle_map():
+ if atlas.visible:
+  atlas.hide()
+  paused=false
+  reset_input()
+  return
+ if anim!="" or paused:return
+ reset_input()
+ paused=true
+ save_game()
+ atlas.display()
+ print("GARDEN_MAP ",Map.zone(where()))
+
+func set_pin(id):
+ pin=id
+ reset_input()
+ if big and id in [8,9]:
+  say("Hốc thấp. Thu nhỏ để vào cống.")
+  pin=7 if where().y> -23 else 13
+ if id==10 and not opened:say("Tìm ngọc và bật guồng để gọi sen.")
+ print("GARDEN_SELECT ",pin)
+ walk_to_goal()
+
+func walk_to_goal():
+ route=Map.route(where(),Map.flat(goal()),big,opened)
+ walking=not route.is_empty()
+ if not walking:say("Chọn lối ra cống hoặc đổi cỡ.")
+ elif pin<0:print("P04_WALK ",stage)
+
+func resize_here():
+ if paused or anim!="":return
+ var p=where()
+ if not Map.allows(p,not big,opened):
+  say("Nước sâu với tí hon. Lên bờ trước." if big else "Mái thấp. Ra khỏi hốc để lớn lên.")
+  print("GARDEN_DENIED ",Map.zone(p))
+  return
+ start("shrink" if big else "grow")
+
+func at_site(i,grow=false):
+ reset_input()
+ work=work if stage==5 else stage
+ stage=work
+ backwards=false
+ pin=-1
+ var q=Map.SITES[i]
+ hero.position=Map.grounded(q,grow)
+ big=grow
+ factor=36. if big else 1.
+ arrived=q.y<=-43.
+ yaw=0. if i!=5 else PI
+ hero.rotation.y=yaw
+ resume()
+ refresh(true)
+ save_game()
+ print("GARDEN_RETURN ",i," ",big)
+
+func continue_here():
+ stage=work
+ backwards=false
+ resume()
+ save_game()
+
+func take_gem():
+ if not gem:
+  gem=true
+  save_game()
+  say("Đã lấy ngọc! Đến guồng nước.")
+  print("GARDEN_GEM")
+ pin=9 if not opened else 13
+
+func power():
+ if not gem:
+  pin=8
+  say("Ổ trục thiếu viên ngọc trong xóm.")
+  return
+ pin=13
+ if opened:return
+ opened=true
+ save_game()
+ say("Sen đã nối hai bờ phía tây!")
+ print("GARDEN_WHEEL")
+
+func local_action(k):
+ if k in [0,1,2,3,5,6]:
+  journey.visit(k)
+ elif k in [8,9]:
+  if opened:set_pin(13)
+  elif k==8 and gem:set_pin(9)
+  elif k==8:take_gem()
+  else:power()
+ elif k in [7,13]:
+  if big:resize_here()
+  else:set_pin(8 if not gem else (9 if not opened else (13 if k==7 else 7)))
+
 
 func save_game():
  if dry or anim!="":return
  var cfg=ConfigFile.new()
- var values={"step":stage,"arrived":arrived,"back":backwards,"p":hero.position,"yaw":yaw,"pitch":pitch,"view":mode,"large":big,"taken":taken,"span":built,"knot":braid,"worn":worn,"skill":learned,"depot":stored}
+ var values={"step":stage,"arrived":arrived,"back":backwards,"p":hero.position,"yaw":yaw,"pitch":pitch,"view":mode,"large":big,"taken":taken,"span":built,"knot":braid,"worn":worn,"skill":learned,"depot":stored,"pearl":gem,"wheel":opened,"dew":seeds,"way":branch,"work":work,"pin":pin}
  for k in values:cfg.set_value("thread",k,values[k])
  valid=journey.record(cfg)
  save_time=elapsed
@@ -90,8 +233,16 @@ func restore():
  mode=clampi(int(cfg.get_value("thread","view",0)),0,2)
  pitch=clampf(cfg.get_value("thread","pitch",.28),.12,.88)
  yaw=float(cfg.get_value("thread","yaw",0.))
+ gem=cfg.get_value("thread","pearl",false)==true
+ opened=gem and cfg.get_value("thread","wheel",false)==true
+ seeds=int(cfg.get_value("thread","dew",0))&7
+ branch=cfg.get_value("thread","way","")
+ work=clampi(int(cfg.get_value("thread","work",4 if built else 0)),0,4)
+ pin=clampi(int(cfg.get_value("thread","pin",-1)),-1,Map.PINS.size()-1)
  var at=cfg.get_value("thread","p",Gap.START)
- hero.position=at if at is Vector3 and at.is_finite() and Gap.on_bank(at) else goal()
+ if at is Vector3 and at.is_finite() and Map.allows(Map.flat(at),big,opened):
+  hero.position=Map.grounded(Map.flat(at),big)
+ else:hero.position=Gap.MEET if arrived else Gap.START
  hero.rotation.y=yaw
  print("P04_RESTORE ",stage," ",worn," ",learned," ",built," ",stored)
 
@@ -102,15 +253,18 @@ func zoom():
 func show_menu():
  super.show_menu()
  backpack.hide()
+ size_button.hide()
+ map_button.hide()
  menu.get_parent().get_node("Rescue").visible=not pouch and stage<5 and anim==""
  depot.visible=pouch and hero.position.distance_to(Gap.PORCH)<10.
  remove.visible=pouch and not arrived and built and stage==4 and close_to_mark() and anim==""
  if pouch:
   inventory()
  elif stage==5:
-  letter.text="HẠ  •  BẾN THANH DIỆP\n\n“Bạn qua được rồi! Tối nay cả làng sẽ đi\ntìm dầu thắp đèn. Giúp chúng mình nhé!”\n\nĐã học bện đai   •   Cầu chỉ còn nguyên"
+  var story={"stream":"Lội qua bãi cạn","pipe":"Theo dòng nước qua cống","lotus":"Băng qua cầu sen","line":"Trượt theo dây"}
+  letter.text="HẠ  •  BẾN THANH DIỆP\n\n“Bạn qua được rồi! Đèn sen ở phía sau\nnhững mái nhà. Tối nay gặp ở đó nhé!”\n\n"+story.get(branch,"Đã đến bến")+("  •  Cầu chỉ còn nguyên" if built else "")
  else:
-  letter.text="SỢI CHỈ BẮC QUA VỰC    /    P04\n\nĐẩy cần trái để đi, vuốt phải để nhìn.\nChọn nút vàng hoặc Space để hành động.\nMở ba lô ở hiên để gửi hoặc lấy đồ.\nBên cuống đầu, có thể tháo chỉ trong ba lô.\nB mở ba lô   •   V góc nhìn   •   J hành trình"
+  letter.text="VƯỜN SAU MƯA    /    P04 r2\n\nKéo cần để đi, vuốt phải để nhìn.\nC đổi cỡ ở bãi trống. M mở bản đồ.\nLớn lên để lội hoặc rẽ phải xuống cống.\nTự chọn xây cầu ở hai cuống lá.\nĐi theo chấm vàng hoặc dùng Space."
 
 func inventory():
  var carrying=taken and not built
@@ -119,6 +273,7 @@ func inventory():
  var gear="Đang đeo đai" if worn else ("Đai đã bện" if braid else how)
  var skill="Đã học" if learned else "Chưa học"
  letter.text="BA LÔ    •    %d / 2     |     Hạt nắng  %d/3\n\n%s\nKho hiên   •   %s\nTrang bị   •   %s\nBện đai   •   %s"%[1+int(not stored)+int(carrying),journey.sun(),items,"Cánh hoa" if stored else "Trống",gear,skill]
+ letter.text+="\n"+("Guồng đã chạy • Lối sen mở" if opened else "Ngọc nước • Chưa lắp" if gem else "Ngọc nước • Dưới cống")
  if remove.visible:letter.text+="\nTháo cầu trả chỉ về túi và giữ kỹ năng."
  depot.text="Lấy lại cánh hoa" if stored else "Gửi cánh hoa vào kho"
  depot.disabled=stored and carrying
@@ -160,16 +315,18 @@ func resume():
  remove.hide()
  paused=false
  modal.hide()
- for b in [action,cam_btn,rest,backpack]:b.show()
+ for b in [action,cam_btn,rest,backpack,map_button,size_button]:b.show()
  if stage==5:
-  backwards=true
+  backwards=built and worn
+  pin=-1
   yaw=PI
-  step(4)
+  step(work)
  refresh(true)
 
 func checkpoint():
  if anim!="" or stage==5:return
  reset_input()
+ pin=-1
  hero.position=Gap.START if stage==0 else (Gap.PORCH if stage==3 else Gap.A)
  if arrived:hero.position=Gap.MEET if backwards else Gap.B
  yaw=PI if stage==2 or backwards else 0.
@@ -177,6 +334,14 @@ func checkpoint():
  resume()
 
 func _unhandled_input(ev):
+ if ev is InputEventKey and ev.pressed and not ev.echo:
+  if ev.keycode==KEY_M or (atlas.visible and ev.keycode in [KEY_ESCAPE,KEY_ENTER]):
+   toggle_map()
+   return
+  if ev.keycode==KEY_C:
+   resize_here()
+   return
+ if atlas.visible:return
  if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode==KEY_B:
   bag()
   return
@@ -184,6 +349,7 @@ func _unhandled_input(ev):
  super._unhandled_input(ev)
 
 func step(n):
+ if n==5:work=stage
  stage=n
  hint_time=0.
  reset_input()
@@ -205,15 +371,44 @@ func guide():
  if paused or anim!="":return
  if walking:
   reset_input()
+  pin=-1
+  return
+ hint_time=0.
+ var k=local_target()
+ if k!=-1 and (pin==-1 or pin==k):
+  local_action(k)
+  return
+ if Map.inside(where()) and pin==-1:
+  set_pin(8 if not gem else (9 if not opened else 13))
+  return
+ if pin!=-1 and close_to_mark():
+  pin=-1
+ if pin!=-1:
+  walk_to_goal()
+  return
+ if arrived and not backwards:
+  if close_to_mark():
+   if big:resize_here()
+   else:step(5)
+  else:walk_to_goal()
   return
  if not close_to_mark():
-  walking=true
-  hint_time=0.
-  print("P04_WALK ",stage)
+  walk_to_goal()
   return
- if stage==0:step(1)
- elif stage==1:start("grow")
+ if backwards:
+  if big:resize_here()
+  else:start("slide")
+  return
+ if stage==0:
+  if big:step(2)
+  else:step(1)
+ elif stage==1:
+  if big:step(2)
+  else:resize_here()
  elif stage==2:
+  if not big:
+   resize_here()
+   return
   if not stored:
    bag()
    return
@@ -221,6 +416,9 @@ func guide():
   yaw=0.
   step(3)
  elif stage==3:
+  if not big:
+   resize_here()
+   return
   hero.position=Gap.A
   built=true
   step(4)
@@ -258,7 +456,7 @@ func transition(dt):
   for side in [-1,1]:hero.parts[side][3].rotation.x=1.24+.37*sin(17.*timer+side)
  else:
   factor=pow(36.,t if anim=="grow" else 1.-t)
-  yaw=lerp_angle(yaw,PI if anim=="grow" else 0.,1.-exp(-dt*3.5))
+  # Keep the view aligned to the same bank during a manual size change.
   hero.rotation.y=yaw
  if x<1.:return
  var kind=anim
@@ -268,6 +466,7 @@ func transition(dt):
   hero.position=Gap.A if backwards else Gap.B
   if backwards:yaw=0.
   arrived=not backwards
+  if arrived:branch="line"
   backwards=false
   step(4)
   print("P04_SHORE ",arrived)
@@ -279,8 +478,27 @@ func transition(dt):
  else:
   big=kind=="grow"
   factor=36. if big else 1.
-  step(2 if big else 4)
+  if stage==1 and big and not arrived:step(2)
+  save_game()
   print("P04_BIG ",big)
+
+func move_to(q):
+ var old=where()
+ if not Map.allows(q,big,opened):return false
+ hero.position=Map.grounded(q,big)
+ if q.y<=-43. and not Map.inside(q):
+  if not arrived:
+   arrived=true
+   backwards=false
+   branch="stream" if big else ("lotus" if Map.lily(old) else "pipe")
+   print("GARDEN_CROSS ",branch)
+   save_game()
+ elif q.y>=-3. and not Map.inside(q):
+  if arrived:
+   arrived=false
+   backwards=false
+   save_game()
+ return true
 
 func advance(dt,motion):
  if paused:return
@@ -289,29 +507,65 @@ func advance(dt,motion):
   transition(dt)
   return
  hint_time=maxf(0.,hint_time-dt)
- if motion.length()>.1:walking=false
- var dir=Vector3(motion.x,0,motion.y).rotated(Vector3.UP,yaw)
- var speed=6.2 if Input.is_key_pressed(KEY_SHIFT) or stick.length()>.76 else 3.35
+ if motion.length()>.1:
+  pin=-1
+  walking=false
+ var direction=motion.rotated(-yaw)
+ var speed=10.4 if Input.is_key_pressed(KEY_SHIFT) or stick.length()>.76 else 6.9
+ if seeds==7:speed*=1.35
+ if big:speed=32.
  if walking:
-  dir=hero.position.direction_to(goal())
-  yaw=lerp_angle(yaw,atan2(-dir.x,-dir.z),1.-exp(-dt*4.))
-  speed=5.5
- if big:speed*=3.45
- vel=vel.lerp(dir*speed,1.-exp(-dt*12.))
- var p=hero.position+vel*dt
- if Gap.on_bank(p) and (p.z< -20.)==arrived:
-  hero.position=p
+  var delta=route[0]-where()
+  direction=delta.normalized()
+  yaw=lerp_angle(yaw,atan2(-direction.x,-direction.y),1.-exp(-dt*6.))
+  speed=31. if big else 10.7
+  var dest=where().move_toward(route[0],speed*dt)
+  vel=Map.xyz(direction*speed)
+  if not move_to(dest):
+   reset_input()
+   say("Lối hẹp. Mở bản đồ để đi tiếp.")
+  elif dest.distance_to(route[0])<.01:
+   route.pop_front()
+   if route.is_empty():
+    reset_input()
+    var at=pin
+    pin=-1
+    save_game()
+    print("P04_AT ",stage)
+    print("GARDEN_AT ",at)
  else:
-  vel=Vector3.ZERO
-  say("Mép lá • Cần đai để vượt khe.")
- hero.animate(dt,vel/sqrt(factor),true)
- if walking and close_to_mark():
-  reset_input()
+  vel=vel.lerp(Map.xyz(direction*speed),1.-exp(-dt*14.))
+  if vel.length()>.04:
+   for axis in [0,2]:
+    var p=hero.position
+    p[axis]+=vel[axis]*dt
+    if not move_to(Map.flat(p)):
+     vel[axis]=0.
+     if Map.WALL.grow(5.).has_point(Map.flat(p)):say("Chỉ tí hon lọt qua hốc có hai đèn.")
+     elif Map.stream(Map.flat(p)):say("Lớn lên để lội, hoặc đi theo cống.")
+     else:say("Hàng rào vườn • Đi dọc theo bờ.")
+ var here=where()
+ var label=Map.zone(here)
+ if label!=last_zone:
+  last_zone=label
+  print("GARDEN_ZONE ",label," ",big)
   save_game()
-  print("P04_AT ",stage)
- elif elapsed-save_time>1.6 and vel.length()>.1:save_game()
+ if not big:
+  for i in Map.LOOT.size():
+   if not (seeds & (1<<i)) and here.distance_to(Map.LOOT[i])<1.97:
+    seeds|=1<<i
+    say("Đủ hạt gió! Chạy nhanh hơn." if seeds==7 else "Có hạt gió! Tìm đủ ba để chạy nhanh.")
+    save_game()
+ if vel.length()>.07:
+  after_move=true
+  if elapsed-save_time>.85:save_game()
+ elif after_move:
+  after_move=false
+  save_game()
+ hero.animate(dt,vel/sqrt(factor),true)
 
 func refresh(snap,dt=0.):
+ frame_dt=dt
  var smooth=1. if snap else 1.-exp(-dt*7.)
  var large=log(factor)/log(36.)
  var slide=anim=="slide"
@@ -323,35 +577,72 @@ func refresh(snap,dt=0.):
  var focus=hero.position+Vector3.UP*1.23*factor
  var arm=dist*lerpf(factor,3.8*factor/6.5,large)+side*6.
  var angle=tilt+side*.19
- var offset=side*.99-.54*large
+ var offset=side*.99
  if stage>=4 and not arrived:offset+=.31*(1.-large)*(1.-side)
- camera.position=focus+Vector3(0,sin(angle),cos(angle)).rotated(Vector3.UP,orbit+offset)*arm
+ var axis=Vector3(0,sin(angle),cos(angle)).rotated(Vector3.UP,orbit+offset)
+ var under=Map.inside(where())
+ if under:arm=minf(arm,8.)
+ if large<.5 and not slide:
+  for i in range(1,29):
+   var distance=arm*i/28.
+   var sample=focus+axis*distance
+   var q=Map.flat(sample)
+   var roof=6.2 if Map.PORT.has_point(q) else (-.24 if Map.CROSS.has_point(q) and not Map.PIPE.has_point(q) else 6.)
+   if Map.WALL.grow(.45).has_point(q) and (not Map.conduit(q) or sample.y>roof or sample.y<Map.level(q,false)+.25):
+    arm=maxf(.75,distance-.61)
+    break
+ camera.position=focus+axis*arm
  camera.look_at(focus,Vector3.UP)
  for c in get_children():
-  if c is WorldEnvironment:c.environment.fog_density=lerpf(.0105,.0021,large)
+  if c is WorldEnvironment:
+   c.environment.fog_density=lerpf(.009,.0014,large)
+   c.environment.fog_light_color=Color("1c5667") if under else Color("b6dfd3")
+   c.environment.ambient_light_energy=.65 if under else .42
  grove.update_gap(self)
- status.text="P04 r1     •     %s     •     %d / 5"%["NGƯỜI" if big else "TÍ HON",stage]
- title.text=["Khe lá đứt đôi","Về hiên lấy chỉ","Cuộn chỉ của Hạ","Bắc cầu giữa hai cuống","Đai trượt","Bến Thanh Diệp"][stage]
- hint.text=["Đến cuống lá để nhìn qua khe.","Lớn lên để mang cuộn chỉ.","Gửi cánh hoa để lấy chỗ cho chỉ.","Căng chỉ ở cuống lá đầu tiên.","Dùng kim móc bện một chiếc đai.","Đã bắc cầu tới làng."][stage]
+ grove.update_world(self)
+ status.text="P04 r2    •    "+("NGƯỜI" if big else "TÍ HON")+"   /   "+Map.zone(where())
+ var k=local_target()
+ title.text=["Hai bờ, nhiều lối","Lấy chỉ ở hiên","Cuộn chỉ của Hạ","Căng chỉ qua khe","Đai trượt","Bến Thanh Diệp"][stage]
+ hint.text=["Lớn để lội • Tí hon đi cống bên phải.","Lớn lên để mang cuộn chỉ.","Gửi cánh hoa để lấy chỗ cho chỉ.","Căng chỉ ở cuống lá đầu tiên.","Bện, đeo đai rồi trượt qua khe.","Đã tới ngôi làng."][stage]
  if stage==2 and stored:hint.text="Còn một chỗ trống cho cuộn chỉ."
- if stage==4:
-  if big:hint.text="Thu nhỏ để móc vào sợi chỉ."
-  elif worn:hint.text="Trượt theo sợi chỉ đến chỗ Hạ."
-  elif braid:hint.text="Đeo đai trước khi trượt."
-  elif journey.earned(1):hint.text="Bện đai từ dây đeo Mộc tặng."
  cam_btn.text=["Góc gần","Góc xa","Góc cao"][mode]
  backpack.text="Ba lô  %d/2"%(1+int(not stored)+int(taken and not built))
+ size_button.text="Thu nhỏ" if big else "Lớn lên"
  action.text=["Xem khe","Lớn lên","Lấy chỉ" if stored else "Gửi đồ","Căng chỉ","Thu nhỏ" if big else ("Bện đai" if not braid else ("Đeo đai" if not worn else "Trượt qua")),"Đã tới"][stage]
- if arrived and stage==4:
-  title.text="Trở về cuống lá" if backwards else "Gặp Hạ ở cổng làng"
+ if stage in [2,3] and not big:action.text="Lớn lên"
+ if arrived:
+  title.text="Trở về cuống lá" if backwards else "Gặp Hạ ở bến"
   hint.text="Trượt ngược để về hiên." if backwards else "Theo hàng đèn đến gặp Hạ."
-  action.text="Trượt về" if backwards else "Nói với Hạ"
- if not close_to_mark():action.text="Dẫn đường"
- if walking:action.text="Dừng dẫn"
+  action.text="Thu nhỏ" if big else ("Trượt về" if backwards else "Nói với Hạ")
+ if not close_to_mark():action.text="Dẫn đường" if stage>0 or arrived else "Đến cuống lá"
+ if big and not arrived and stage==0:
+  title.text="Bãi cạn"
+  hint.text="Đi thẳng qua nước để gặp Hạ."
+ if under:
+  title.text="Theo đèn xanh"
+  hint.text="Ngã ba giữa cống dẫn vào xóm."
+  if Map.PORT.has_point(where()):hint.text="Nhặt ngọc để chạy guồng nước."
+ if k!=-1:
+  title.text=Map.NAMES[k]
+  if k in [7,13]:
+   action.text="Thu nhỏ" if big else ("Vào xóm" if not gem else ("Tới guồng" if not opened else "Xuyên cống"))
+   hint.text="Đi thẳng qua cống hoặc rẽ vào xóm."
+  elif k in [8,9]:
+   action.text=("Tới guồng" if gem else "Nhặt ngọc") if k==8 else ("Bật guồng" if gem else "Tìm ngọc")
+   if opened:action.text="Ra bờ bắc"
+  else:
+   hint.text="Làm nhiệm vụ hoặc đi tiếp tùy bạn."
+   action.text="Vào "+Map.NAMES[k]
+ if pin>=0:
+  title.text=Map.NAMES[pin]
+  action.text="Đi tiếp"
+  hint.text="Đi bộ đến dấu trên bản đồ."
+ if walking:action.text="Dừng đi"
  if anim!="":
   action.text={"slide":"Đang trượt","grow":"Lớn lên…","shrink":"Thu nhỏ…","weave":"Đang bện"}[anim]
   hint.text="Giữ chắc đai!" if slide else "Đợi một chút nhé…"
- action.disabled=anim!=""
- backpack.disabled=anim!=""
+ for b in [size_button,action,map_button,backpack]:
+  b.disabled=anim!=""
+  b.visible=not paused
  if hint_time>0.:hint.text=note
  if not valid:hint.text="Máy không lưu được tiến độ."

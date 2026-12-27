@@ -326,6 +326,10 @@ func advance(dt,motion):
  var applied=vel+Vector3.RIGHT*drift
  hero.position+=applied*dt
  if not safe(hero.position):
+  if journey:
+   hero.position-=applied*dt
+   if motion.length()>.1:journey.outside()
+   return
   checkpoint()
   say("Về trạm gần nhất từ rìa vườn.")
   return
