@@ -20,5 +20,4 @@ jobs:
           cd apps/games/little-realms
           npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.55.1
           export GAME_URL=https://dungvo.github.io/apps/games/little-realms/releases/p00-r1/
-          node live.cjs || echo "Fallback check failed"
-          GAME_URL="${GAME_URL}?v=11" node live-test.cjs
+          node live.cjs

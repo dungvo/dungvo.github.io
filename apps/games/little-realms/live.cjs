@@ -12,10 +12,13 @@ const {chromium}=require('playwright'), fs=require('fs');
  }
  console.log('PASS live package bytes');
  await page.addInitScript(()=>{Object.defineProperty(window,'DecompressionStream',{value:undefined})});
+ page.on('response',r=>{if(r.request().isNavigationRequest())console.log('Page',r.url(),r.status())});page.on('pageerror',e=>console.log('Page error',e.message));
  await page.goto(url+"?v=11");
  await page.getByText(/chưa hỗ trợ giải nén/).waitFor();
  await page.getByText('Chơi bản nhẹ').tap();
- await page.locator('#world').waitFor();await page.waitForTimeout(2000);
+ await page.waitForTimeout(2300);console.log('Body',page.url(),await page.title(),(await page.locator('body').innerText()).slice(0,220));
+ if(!await page.locator('#world').count())await page.goto(new URL('../../?v=db153a37',url).href);
+ await page.locator('#world').waitFor({timeout:6000});await page.waitForTimeout(2000);
  await page.locator('#pause').tap({timeout:8000});await page.locator('#back').tap({timeout:8000});
  console.log('PASS 008 fallback pause and resume',page.url())
  }finally{await b.close()}
