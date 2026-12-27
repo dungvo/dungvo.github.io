@@ -1,10 +1,10 @@
 # 014 • P05 r1 • Đèn làng Thanh Diệp • 27/12/2026
 
-[Chơi liền P00–P05](https://dungvo.github.io/apps/games/little-realms/story/) · [Thử ngay P05](https://dungvo.github.io/apps/games/little-realms/story/?p=5) · [Phiếu P05](handoffs/P05.md) · [Quay về P04](https://dungvo.github.io/apps/games/little-realms/releases/p04-r1/)
+[Chơi liền P00–P05](https://dungvo.github.io/apps/games/little-realms/story/) · [Thử ngay P05](https://dungvo.github.io/apps/games/little-realms/story/?p=5) · [Phiếu và ảnh P05](handoffs/P05.md) · [Quay về P04](https://dungvo.github.io/apps/games/little-realms/releases/p04-r1/)
 
-- Nhánh little-realms/p05-thanh-diep. Gói thử trên nhánh little-realms/p05-browser-test tại af331f80d043edec9036bbe454cb7a3614ba1318. [Chrome](https://github.com/dungvo/dungvo.github.io/actions/runs/52076172404).
+- Nhánh little-realms/p05-thanh-diep, [PR #190](https://github.com/dungvo/dungvo.github.io/pull/190). Gameplay aecef19cbd77787f9d578187162aed8ad2d719df. Main a7b9280fa6c2a75e6c299587b8968cec78115d1f. [Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/52076529977) • [Kiểm tra Chrome](https://github.com/dungvo/dungvo.github.io/actions/runs/52076924177). Nhánh little-realms/p05-browser-test chỉ dùng để kiểm thử.
 - Chơi trong godot/Journey.tscn hoặc story/. Gặp Hạ cuối P04 rồi sang làng tìm Mộc. Đổi hạt từ P03, nhặt tại làng, ép dầu hoa hoặc tìm dầu ở bến. Sổ kho đọc kỹ năng, cầu và đai từ P04. Xem godot/README.md và specs/014-thanh-diep.
-- Đang làm. Chờ phát hành và thử URL công khai, bổ sung ảnh và kết quả vào handoffs/P05.md. Còn thiếu thử Safari iPhone thật. Bên dưới là lịch sử.
+- Sẵn sàng nghiệm thu. Năm lượt thử trên URL thật đều qua, gồm sổ 6/6 từ đầu, 2/6 từ P04 và 1/6 khi vào làng trực tiếp. Chờ chủ game và thử Safari iPhone thật. Sửa lỗi chặn trước P06 • Giải cứu trên tán lá. Tiếp từ lời hẹn của Mộc, giữ đèn và tin cậy. Bên dưới là lịch sử.
 
 # 013 • P04 r1 • Sợi chỉ bắc qua vực • 27/12/2026
 
