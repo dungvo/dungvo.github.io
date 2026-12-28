@@ -1,3 +1,13 @@
+# 018 • P04 r4 • Những vương quốc sau hiên • 28/12/2026
+
+[Từ sân trước](https://dungvo.github.io/apps/games/little-realms/story/?home=1) · [Mở tiếp](https://dungvo.github.io/apps/games/little-realms/story/) · [Phiếu và ảnh](handoffs/P04.md) · [Nhà r3 dự phòng](https://dungvo.github.io/apps/games/little-realms/releases/p04-r3/?home=1)
+
+- Nhánh little-realms/018-orchard, [PR #198](https://github.com/dungvo/dungvo.github.io/pull/198), gameplay 6bb1ede71dcab679df12ae5ad228b71c5364ada3. Main 4503ce5e3d064f0769e962e1c7a903ba85aa53a2. [Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/52216992565) · [Thử trên Chrome](https://github.com/dungvo/dungvo.github.io/actions/runs/52217436750). Các nhánh little-realms/018-browser-* chỉ chứa các lượt kiểm tra, không nhập workflow thử vào main.
+- Trong Nhà tôi, 13 là phòng bé với ghế và bàn học có kim, 14 là Thành Kiến có hai trận, 15 là lòng ổi có ba giọt mật, 16 là ao súng có ngọc và vật cưỡi, 17 là cửa cống khóa. Thử thêm bàn trà và bàn ăn sau khi thu nhỏ. Giữ nguyên 17 mốc trong Bản đồ cũ. Từ khóa điều khiển và quy trình dựng nằm trong [README](godot/README.md).
+- Tỉ lệ người và tí hon của P04 là 100/1. Mỗi mét vẫn bằng 36 đơn vị. [Quy tắc đặt máy](DESIGN-SCALE.md) · [Kế hoạch](specs/018-orchard/plan.md). Trong lr.journey.v1, pages/4 giữ home, thread và orchard. Bản r3 lưu vào lr.orchard.backup. Một nhiệm vụ hoàn tất chỉ cấp thưởng một lần. Khi tải lại giữa trận, chỉ đánh lại đối thủ đang gặp.
+- Gói story/journey.bin có 351.372 byte, SHA-256 b4f390d61589c8f1158770bd460007dc766a06c35f68a2db7e23465eee55c232. Đã kiểm tra Godot 4.8 với tests/garden.json, kiểm tra P00–P06 cả mã nguồn và gói. Phép đo ở sân trước dùng mô hình đơn giản cho 5.006 trong 10.457 chi tiết thuộc các nhóm hình cầu có nhiều bản sao. Đây là số mô hình được thay đổi theo khoảng cách. Chưa đo tốc độ khung hình trên iPhone.
+- Sẵn sàng nghiệm thu sau 10 lượt thử Chrome trên Pages. Việc đầu tiên là thử trên Safari iPhone thật, hai ngón tay trên cần và vùng nhìn, đặt ứng dụng về nền rồi trở lại. Ghi phản hồi trước khi mở thêm trái cây hoặc phần tìm chìa. Chưa mở đường ra khỏi vườn. Bên dưới là lịch sử.
+
 # 017 • P04 r3 • Nhà dưới vòm cam • 27/12/2026
 
 [Đi từ sân trước](https://dungvo.github.io/apps/games/little-realms/story/?home=1) · [Mở tiếp](https://dungvo.github.io/apps/games/little-realms/story/) · [Hồ sơ và ảnh](handoffs/P04.md) · [Vườn r2 dự phòng](https://dungvo.github.io/apps/games/little-realms/releases/p04-r2/)
