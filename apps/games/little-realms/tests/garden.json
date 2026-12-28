@@ -30,6 +30,24 @@
       "script": "res://riverguard_check.gd",
       "success_marker": "PASS colony, camera, rescue, combat, clans, restore, horn and replay",
       "timeout": 75
+    },
+    {
+      "name": "field",
+      "script": "res://field_check.gd",
+      "success_marker": "PASS fieldbook, pins, book, scenic and ant post",
+      "timeout": 65
+    },
+    {
+      "name": "passage",
+      "script": "res://passage_check.gd",
+      "success_marker": "PASS passage, choices, lamps, two routes, rescue, swimming and reload",
+      "timeout": 65
+    },
+    {
+      "name": "chapter",
+      "script": "res://chapter_check.gd",
+      "success_marker": "PASS uninterrupted P00-P08, nine medals, return and equipment",
+      "timeout": 80
     }
   ]
 }

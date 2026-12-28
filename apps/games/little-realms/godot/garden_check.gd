@@ -185,7 +185,7 @@ func run():
    await process_frame
    await process_frame
    assert(host.page==1 and host.from_garden)
- assert(host.badges()=="0000100")
+ assert(host.badges()=="000010000")
  host.free()
  print("PASS garden routes, scale, state and exits")
  quit()

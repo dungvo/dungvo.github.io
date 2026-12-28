@@ -43,24 +43,24 @@ static func lily(p):
 static func inside(p):
  return WALL.has_point(p) and conduit(p)
 
-static func allows(p,big,open):
+static func allows(p,big,open,swim=false):
  if not little(p) and not Home.permits(p/Home.U,big):return false
  if big:return not WALL.grow(5.).has_point(p)
  if WALL.has_point(p):return conduit(p)
- return not stream(p) or (open and lily(p))
+ return swim or not stream(p) or (open and lily(p))
 
 static func can_fly(p):
  if little(p):return not WALL.grow(.76).has_point(p)
  return Home.flyable(p/Home.U)
 
 # A save predating the new wing or pond can be inside its footprint.
-static func relocate(p,big,open):
- if allows(p,big,open):return p
+static func relocate(p,big,open,swim=false):
+ if allows(p,big,open,swim):return p
  if not Home.LAND.has_point(p/Home.U):return null
  for r in range(1,22):
   for i in 24:
    var candidate=p+Vector2.from_angle(i*TAU/24.)*(Home.U*r*.21)
-   if allows(candidate,big,open):return candidate
+   if allows(candidate,big,open,swim):return candidate
  return null
 
 static func level(p,big,open=false):
@@ -92,19 +92,19 @@ static func zone(p):
  return "Sân sau mưa"
 
 # Visibility graph over the bends in the actual channels. No teleporting between pins.
-static func clear_line(a,b,big,open):
+static func clear_line(a,b,big,open,swim=false):
  var steps=maxi(1,ceili(a.distance_to(b)*1.25))
  for k in steps+1:
-  if not allows(a.lerp(b,float(k)/steps),big,open):return false
+  if not allows(a.lerp(b,float(k)/steps),big,open,swim):return false
  return true
 
-static func route(a,b,big,open):
- if not allows(b,big,open):return []
+static func route(a,b,big,open,swim=false):
+ if not allows(b,big,open,swim):return []
  var small_a=little(a) or absf(a.x)<169. and a.y>=-79. and a.y<=33.
  var small_b=little(b) or absf(b.x)<169. and b.y>=-79. and b.y<=33.
- if small_a and small_b:return pocket(a,b,big,open)
+ if small_a and small_b:return pocket(a,b,big,open,swim)
  if small_b:
-  var reverse=route(b,a,big,open)
+  var reverse=route(b,a,big,open,swim)
   if reverse.is_empty():return []
   reverse.pop_back()
   reverse.reverse()
@@ -113,19 +113,19 @@ static func route(a,b,big,open):
  if small_a:
   var near=Vector2(-144.,-104. if a.y< -43. else 55.)
   if b.x>130.:near.x=142.
-  var first=pocket(a,near,big,open)
+  var first=pocket(a,near,big,open,swim)
   var second=Home.walk(near,b,big)
   if first.is_empty() or second.is_empty():return []
   first.append_array(second)
   return first
  return Home.walk(a,b,big)
 
-static func pocket(a,b,big,open):
- if not allows(b,big,open):return []
- if clear_line(a,b,big,open):return [b]
+static func pocket(a,b,big,open,swim=false):
+ if not allows(b,big,open,swim):return []
+ if clear_line(a,b,big,open,swim):return [b]
  var pts=[a,b]
  for p in HUBS:
-  if allows(p,big,open) and not pts.has(p):pts.append(p)
+  if allows(p,big,open,swim) and not pts.has(p):pts.append(p)
  var distance={0:0.}
  var prev={}
  var done={}
@@ -144,7 +144,7 @@ static func pocket(a,b,big,open):
   for v in pts.size():
    if done.has(v):continue
    var d=distance[u]+pts[u].distance_to(pts[v])
-   if d<distance.get(v,INF) and clear_line(pts[u],pts[v],big,open):
+   if d<distance.get(v,INF) and clear_line(pts[u],pts[v],big,open,swim):
     distance[v]=d
     prev[v]=u
  return []

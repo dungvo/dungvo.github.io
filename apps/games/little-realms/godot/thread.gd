@@ -52,7 +52,27 @@ var pouch=false
 var note=""
 var save_time=0.
 
+var swim_skill=false
+
+func swimming():
+ return swim_skill and not big and anim=="" and outing.kind==0 and outing.mount==0 and Map.stream(where()) and not (opened and Map.lily(where()))
+
+func swim_pose():
+ var water=where()
+ var depth=smoothstep(0.,1.15,minf(-3.-water.y,water.y+43.))
+ hero.position.y=(-.46-Home.TINY*.92+sin(elapsed*4.)*.021)*depth
+ for s in [-1,1]:
+  var limb=hero.parts[s]
+  var beat=elapsed*5.8+(PI if s<0 else 0.)
+  limb[3].rotation=Vector3(beat if vel.length()>.2 else .45,0.,.91*s)
+  limb[0].rotation.x=-.79+.41*sin(beat)
+  limb[1].rotation.x=-.36-.29*cos(beat)
+
 func _ready():
+ var cfg=ConfigFile.new()
+ var data=journey.logbook.get_value("pages","8","")
+ if data!="":cfg.parse(data)
+ swim_skill=journey.earned(8) or cfg.get_value("lotus","learned",false)==true
  grove.free()
  grove=Gap.new()
  hero.position=Gap.START
@@ -297,7 +317,7 @@ func set_pin(id):
  walk_to_goal()
 
 func walk_to_goal():
- route=Map.route(where(),Map.flat(goal()),big,opened)
+ route=Map.route(where(),Map.flat(goal()),big,opened,swim_skill and outing.mount==0)
  walking=not route.is_empty()
  if not walking:say("Chọn lối ra cống hoặc đổi cỡ.")
  elif pin<0:print("P04_WALK ",stage)
@@ -308,6 +328,9 @@ func resize_here():
   outing.leave()
   return
  var p=where()
+ if swimming():
+  say("Bơi lên bờ trước khi lớn lên.")
+  return
  if not Map.allows(p,not big,opened):
   if not Map.little(p):say("Hãy lùi khỏi tường hoặc đồ đạc.")
   else:say("Nước sâu với tí hon. Lên bờ trước." if big else "Mái thấp. Ra khỏi hốc để lớn lên.")
@@ -325,7 +348,7 @@ func at_site(i,grow=false):
  stage=work
  backwards=false
  pin=-1
- var q=Map.SITES[i]
+ var q=Map.PINS[i]
  hero.position=Map.grounded(q,grow)
  big=grow
  factor=Home.U if big else Home.TINY
@@ -426,7 +449,7 @@ func restore():
  var valid_p=null
  if at is Vector3 and at.is_finite():
   var on_wing=not big and cfg.get_value("orchard","mount",0)==2 and cfg.get_value("orchard","bond",false)==true
-  valid_p=Map.flat(at) if on_wing and Map.can_fly(Map.flat(at)) else Map.relocate(Map.flat(at),big,opened)
+  valid_p=Map.flat(at) if on_wing and Map.can_fly(Map.flat(at)) else Map.relocate(Map.flat(at),big,opened,swim_skill)
  if valid_p!=null:
   hero.position=Map.grounded(valid_p,big,opened)
   if not Map.little(where()):hero.position.y=outing.floor_delta()
@@ -459,16 +482,24 @@ func show_menu():
  if pouch:
   inventory()
  elif outing.kind:
-  letter.text="CUỘC THÁM HIỂM   /   P04 r6\n\nKéo bên trái để đi, bên phải để nhìn.\nNút vàng giúp đến gần và tương tác.\nChọn Trở ra để về đúng điểm vào.\n\n"+outing.rewards()
+  letter.text="CUỘC THÁM HIỂM   /   P04 r7\n\nKéo bên trái để đi, bên phải để nhìn.\nNút vàng giúp đến gần và tương tác.\nChọn Trở ra để về đúng điểm vào.\n\n"+outing.rewards()
+  if outing.kind==8:
+   var q=outing.guard
+   var current=("Bạn đã đưa đàn kiến về làng." if q.stage==3 else "Bến tiếp theo   •   "+q.ROUTE[q.stage])
+   var team="Chọn một gia tộc để bắt đầu." if q.clan<0 else (q.CLANS[q.clan]+"   /   Máu  "+str(q.hp)+"/"+str(q.LIFE[q.clan]))
+   letter.text="Tạm dừng   •   Trạm Kiến\n\n"+team+"\n"+current+"\nĐã cứu  "+str(mini(q.stage,2))+"/2 kiến thợ      •      Cờ  "+q.flags()
+   if q.phase=="battle":letter.text+="\n\nChờ vòng vàng co lại rồi dùng khiên.\nBắn hạt khi đối thủ hạ thấp."
+  elif outing.kind>=6:
+   letter.text=outing.light.instructions()
   menu.get_parent().get_node("Rescue").visible=false
  elif stage==5:
-  var story={"wings":"Bay cùng chuồn chuồn","path":"Đi vòng qua sân nhà","stream":"Lội qua bãi cạn","pipe":"Theo dòng nước qua cống","lotus":"Băng qua cầu sen","line":"Trượt theo dây"}
+  var story={"wings":"Bay cùng chuồn chuồn","path":"Đi vòng qua sân nhà","swim":"Bơi cùng Lam","stream":"Lội qua bãi cạn","pipe":"Theo dòng nước qua cống","lotus":"Băng qua cầu sen","line":"Trượt theo dây"}
   letter.text="HẠ  •  BẾN THANH DIỆP\n\n“Bạn qua được rồi! Đèn sen ở phía sau\nnhững mái nhà. Tối nay gặp ở đó nhé!”\n\n"+story.get(branch,"Đã đến bến")+("  •  Cầu chỉ còn nguyên" if built else "")
  else:
-  letter.text="VƯỜN SAU MƯA    /    P04 r6\n\nKéo cần để đi, vuốt phải để nhìn.\nC đổi cỡ ở bãi trống. M mở bản đồ.\nLớn lên để lội hoặc rẽ phải xuống cống.\nTự chọn xây cầu ở hai cuống lá.\nĐi theo chấm vàng hoặc dùng Space."
+  letter.text="VƯỜN SAU MƯA    /    P04 r7\n\nKéo cần để đi, vuốt phải để nhìn.\nC đổi cỡ ở bãi trống. M mở bản đồ.\nLớn lên để lội hoặc rẽ phải xuống cống.\nTự chọn xây cầu ở hai cuống lá.\nĐi theo chấm vàng hoặc dùng Space."
 
   if home_place()>=0:
-   letter.text="SAU HIÊN    /    P04 r6\n\nKéo bên trái để đi, bên phải để nhìn.\nNhà tôi mở sơ đồ. Nút vàng dùng đồ.\nMắt nhìn đưa máy về tầm mắt.\nH • Nhà     R • Chạy     C • Đổi cỡ"
+   letter.text="SAU HIÊN    /    P04 r7\n\nKéo bên trái để đi, bên phải để nhìn.\nNhà tôi mở sơ đồ. Nút vàng dùng đồ.\nMắt nhìn đưa máy về tầm mắt.\nKhung ngắm cạnh sổ  •  Ẩn giao diện\nH • Nhà    R • Chạy    P • Ngắm cảnh"
 
 func inventory():
  var carrying=taken and not built
@@ -479,7 +510,7 @@ func inventory():
  letter.text="BA LÔ    •    %d / 2     |     Hạt nắng  %d/3\n\n%s\nKho hiên   •   %s\nTrang bị   •   %s\nBện đai   •   %s"%[1+int(not stored)+int(carrying),journey.sun(),items,"Cánh hoa" if stored else "Trống",gear,skill]
  letter.text+="\n"+("Guồng đã chạy • Lối sen mở" if opened else "Ngọc nước • Chưa lắp" if gem else "Ngọc nước • Dưới cống")
  if things.has("orange"):letter.text+="\nVườn sau  •  Cam chín"
- if outing.kind or outing.items[1]>0 or outing.light.won(6) or outing.guard.won:letter.text+="\n"+outing.rewards()
+ if swim_skill or outing.kind or outing.items[1]>0 or outing.light.won(6) or outing.guard.won:letter.text+="\n"+outing.rewards()
  if remove.visible:letter.text+="\nTháo cầu trả chỉ về túi và giữ kỹ năng."
  depot.text="Lấy lại cánh hoa" if stored else "Gửi cánh hoa vào kho"
  depot.disabled=stored and carrying
@@ -763,14 +794,14 @@ func move_to(q):
  var old=where()
  if outing.mount==2:
   if not Map.can_fly(q):return false
- elif not Map.allows(q,big,opened):return false
+ elif not Map.allows(q,big,opened,swim_skill and outing.mount==0):return false
  hero.position=Map.grounded(q,big,opened)
  if not Map.little(q):hero.position.y=outing.floor_delta()
  if q.y<=-43. and not Map.inside(q):
   if not arrived:
    arrived=true
    backwards=false
-   branch="wings" if outing.mount==2 else (("stream" if big else ("lotus" if Map.lily(old) else "pipe")) if Map.little(q) else "path")
+   branch="wings" if outing.mount==2 else (("stream" if big else ("swim" if swim_skill and Map.stream(old) and not (opened and Map.lily(old)) else ("lotus" if Map.lily(old) else "pipe"))) if Map.little(q) else "path")
    print("GARDEN_CROSS ",branch)
    save_game()
  elif q.y>=-3. and not Map.inside(q):
@@ -881,6 +912,7 @@ func refresh(snap,dt=0.):
  outing.before_move()
  if outing.mount!=0 and vel.length()>.02:hero.rotation.y=lerp_angle(hero.rotation.y,atan2(-vel.x,-vel.z),1.-exp(-dt*13.))
  outing.show_actor(dt)
+ if swimming():swim_pose()
  if outing.kind:
   outing.draw_zone(snap,dt)
   outing.light.illuminate(dt,snap)
@@ -953,7 +985,7 @@ func refresh(snap,dt=0.):
  outing.light.illuminate(dt,snap)
  if not hero.visible:
   for x in [grove.motif,grove.wick,grove.belt,grove.shade]:x.hide()
- status.text="P04 r6    •    "+("NGƯỜI" if big else "TÍ HON  1/100")+"   /   "+Map.zone(where())
+ status.text="P04 r7    •    "+("NGƯỜI" if big else "TÍ HON  1/100")+"   /   "+Map.zone(where())
  var k=local_target()
  title.text=["Hai bờ, nhiều lối","Lấy chỉ ở hiên","Cuộn chỉ của Hạ","Căng chỉ qua khe","Đai trượt","Bến Thanh Diệp"][stage]
  hint.text=["Lớn để lội • Tí hon đi cống bên phải.","Lớn lên để mang cuộn chỉ.","Gửi cánh hoa để lấy chỗ cho chỉ.","Căng chỉ ở cuống lá đầu tiên.","Bện, đeo đai rồi trượt qua khe.","Đã tới ngôi làng."][stage]
@@ -1007,7 +1039,7 @@ func refresh(snap,dt=0.):
  if outside:
   var action_id=near_action()
   title.text=Map.zone(where())
-  status.text="P04 r6    •    "+("NGƯỜI" if big else "TÍ HON  1/100")+"    /    NHÀ TÔI"
+  status.text="P04 r7    •    "+("NGƯỜI" if big else "TÍ HON  1/100")+"    /    NHÀ TÔI"
   hint.text="Kéo để nhìn  •  Nhà tôi mở sơ đồ"
   action.text=Home.ROOMS[home_suggestion()]
   if action_id>0:
@@ -1036,4 +1068,10 @@ func refresh(snap,dt=0.):
   b.visible=not paused
  if hint_time>0.:hint.text=note
  outing.hud()
+ if swimming():
+  title.text="Bơi qua khe lá"
+  hint.text="Kéo cần để bơi • Lên bờ để lớn."
+  size_button.disabled=true
+ elif swim_skill and not big and not outside and not walking and stage==0 and not arrived and k<0:
+  hint.text="Bạn có thể bơi qua khe lá."
  if not valid:hint.text="Máy không lưu được tiến độ."

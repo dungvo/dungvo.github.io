@@ -1,4 +1,5 @@
 extends Node3D
+const FieldUI=preload("res://field_ui.gd")
 const Grove=preload("res://grove.gd")
 const BANK=preload("res://scout.res")
 const LABELS=["Dấu chân đầu tiên","Dấu chân thứ hai","Dấu chân cuối","Đèn của Mộc","Trở về hiên","Đã trao đèn"]
@@ -74,6 +75,7 @@ func _ready():
  add_child(camera)
  camera.current=true
  interface_ui()
+ FieldUI.new().attach(self)
  dry=journey==null and "--test" in OS.get_cmdline_user_args()
  if not dry:restore()
  refresh(true)
@@ -162,9 +164,7 @@ func button_style():
 func draw_pad():
  if paused:return
  var center=origin if finger>=0 else Vector2(151,pad.size.y-145)
- pad.draw_circle(center,87,Color("102d2c68"))
- pad.draw_arc(center,86,0,TAU,64,Color("fff7d6a8"),3,true)
- pad.draw_circle(center+stick*60,34,Color("fff4cdd6"))
+ FieldUI.compass(pad,center,stick)
 
 func reset_input():
  finger=-1
