@@ -12,7 +12,7 @@ const BONSAI=[[-10.88,-3.35],[-3.12,-3.35],[-10.5,5.08],[-3.5,5.08],[7.95,-3.42]
 const DESK=Vector2(3.88,-11.26)
 const SEAT=Vector2(3.88,-10.27)
 const CLIMB=[ [Vector2(3.88,-9.38),SEAT,.45,DESK,.745,Vector2(1.84,.82)], [Vector2(-11.5,-8.35),Vector2(-11.5,-9.5),.48,Vector2(-11.5,-9.5),.48,Vector2(1.85,.86)], [Vector2(-1.14,-9.05),Vector2(-1.43,-8.327),.464,Vector2(-1.43,-7.6),.78,Vector2(2.52,1.06)] ]
-const VIEW=[.18,.19,.134,.055,.133,.086,.13,.084,.165,.18,.28,.12,.21,.71,1.33,.23,1.38]
+const VIEW=[.18,.19,.134,.055,.133,.086,.13,.084,.165,.18,.28,.12,.21,.71,1.33,.23,1.38,1.32,1.21]
 static func indoors(p):
  return HOUSE.has_point(p) or NURSERY.has_point(p)
 
@@ -21,9 +21,9 @@ const HOUSE=Rect2(-15,-18,16,12)
 const PORCH=Rect2(-15.7,-18.65,17.4,14.6)
 const SHADE=Rect2(8,-11,6,6)
 const START=Vector2(-7,5.8)
-const ROOMS=["Sân trước","Phòng khách","Bếp và bàn ăn","Phòng ngủ","Phòng tắm","Phòng nghiên cứu","Vườn cam","Chòi gỗ","Cổng nhà","Hiên trước","Vườn tí hon","Lối sau nhà","Phòng của bé","Thành Kiến","Trái ổi hồng","Ao hoa súng","Cống khóa"]
-const SPOTS=[START,Vector2(-11.5,-8.35),Vector2(-1.14,-9.05),Vector2(-11.45,-13.7),Vector2(-4.22,-12.95),Vector2(-2.25,-15.04),Vector2(-7,-21.7),Vector2(11,-6.5),Vector2(-7,18.8),Vector2(-7,-4),Vector2(0,2.9),Vector2(-7,-19.1),CLIMB[0][0],Vector2(3.8,-21.32),Vector2(-11.05,-22.54),Vector2(14.,9.32),Vector2(-2.18,-12.77)]
-const FACE=[0.,0.,.498,0.,-1.34,.14,-.52,0.,3.14159,0.,0.,3.14159,0.,0.,0.,0.,0.]
+const ROOMS=["Sân trước","Phòng khách","Bếp và bàn ăn","Phòng ngủ","Phòng tắm","Phòng nghiên cứu","Vườn cam","Chòi gỗ","Cổng nhà","Hiên trước","Vườn tí hon","Lối sau nhà","Phòng của bé","Thành Kiến","Trái ổi hồng","Ao hoa súng","Cống khóa","Khế sao","Bến Mít"]
+const SPOTS=[START,Vector2(-11.5,-8.35),Vector2(-1.14,-9.05),Vector2(-11.45,-13.7),Vector2(-4.22,-12.95),Vector2(-2.25,-15.04),Vector2(-7,-21.7),Vector2(11,-6.5),Vector2(-7,18.8),Vector2(-7,-4),Vector2(0,2.9),Vector2(-7,-19.1),CLIMB[0][0],Vector2(3.8,-21.32),Vector2(-11.05,-22.54),Vector2(14.,9.32),Vector2(-2.18,-12.77),Vector2(-1.15,-20.33),Vector2(15.,-23.45)]
+const FACE=[0.,0.,.498,0.,-1.34,.14,-.52,0.,3.14159,0.,0.,3.14159,0.,0.,0.,0.,0.,0.,0.]
 const FLAGS=["tv","kettle","cool","rain","study","orange","lantern"]
 const ON=["Mở TV","Đun nước","Bật máy lạnh","Mở vòi sen","Soi mẫu lá","Hái cam","Thắp đèn"]
 const OFF=["Tắt TV","Tắt bếp","Tắt máy lạnh","Khóa vòi sen","Cất mẫu lá","Xem quả cam","Tắt đèn"]
@@ -147,6 +147,8 @@ static func closest_tree(p):
 
 static func region(p):
  if NURSERY.has_point(p):return 13
+ for i in [17,18]:
+  if p.distance_squared_to(SPOTS[i])<1.55:return i+1
  if p.distance_to(LAKE)<5.6:return 16
  if p.distance_to(SPOTS[13])<1.94:return 14
  if p.distance_to(SPOTS[14])<1.36:return 15

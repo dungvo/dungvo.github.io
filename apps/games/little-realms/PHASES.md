@@ -110,3 +110,7 @@ Thời gian dưới đây là thời gian cho lượt nghiệm thu nhanh, không
 P04 r4 dành cho chuyến thám hiểm tự chọn. Mở [sân trước](https://dungvo.github.io/apps/games/little-realms/story/?home=1), chọn Phòng của bé rồi thu nhỏ. Tìm kim, giúp gia tộc kiến, vào ruột ổi, lặn ở ao hoa súng rồi kết bạn với chuồn chuồn. Sang nhà tắm, xem ổ khóa ở cuối cống. Giữ cổng và cống đóng cho đến khi có phần tìm chìa. Mục tiêu vẫn là vườn nhà. Cưỡi côn trùng và cá phụ thuộc vào nhiệm vụ từng vùng.
 
 Từ đây, tỉ lệ của bản đồ chung tuân theo [quy tắc 1/100](DESIGN-SCALE.md). Mốc 13–17 trong Nhà tôi và các mốc cùng số trong Bản đồ là hai nhóm riêng. [Bản nhà r3](https://dungvo.github.io/apps/games/little-realms/releases/p04-r3/?home=1) dành cho đường quay lui.
+
+## Đêm hội đom đóm • 019
+
+P04 r5 mở nhánh tự chọn từ [sân ban đêm](https://dungvo.github.io/apps/games/little-realms/story/?night=1). Mốc 18 và 19 bên dưới sơ đồ Nhà tôi đưa tới Khế sao và Bến Mít. Giải cứu Đốm bằng trí nhớ, giúp kiến thợ thắp đèn bằng cách nhảy qua múi, trở lại ao xem hoa đăng và thử lướt sáng ở cỡ tí hon. Hai thử thách có thể chơi lại để lập kỷ lục. Giữ cửa sắt cuối cống đóng và giữ nguyên đường qua Xóm Lân Tinh. [Mở r4](https://dungvo.github.io/apps/games/little-realms/releases/p04-r4/?home=1) để chơi bản trước.

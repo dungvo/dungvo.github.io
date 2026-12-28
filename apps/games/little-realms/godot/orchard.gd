@@ -318,7 +318,63 @@ func entrances():
  b(d.x,.013,d.y-.189,.221,.007,.208,INK)
  for i in 6:b(d.x-.097+.039*i,.018,d.y-.195,.011,.008,.19,"92b5b5")
  for s in [-1.,1.]:b(d.x,.018,d.y-.189+s*.096,.218,.008,.014,BRASS)
- for i in [13,14,15,16]:
+ # Five lengthwise ridges and a spiked husk. The trail starts at the open end.
+ var a=Plan.SPOTS[17]
+ for i in 5:
+  var phi=i*TAU/5.
+  var dx=.032*sin(phi)
+  var dy=.032*cos(phi)
+  o(a.x+dx,.061+dy,a.y-.179,.044,.057,.19,"f4b737" if i%2 else "ffcd41",Vector3(0,0,-phi))
+  o(a.x+dx*1.55,.061+dy*1.55,a.y-.176,.009,.014,.172,"d0cc46",Vector3(0,0,-phi))
+ o(a.x,.061,a.y-.18,.074,.074,.188,"fff39b")
+ o(a.x,.036,a.y-.091,.035,.046,.024,"523354")
+ var jack=Plan.SPOTS[18]
+ o(jack.x,.167,jack.y-.38,.406,.357,.54,"798337")
+ for i in 20:
+  var u=i*TAU/20.
+  for k in 10:
+   var h=.38+.25*k
+   o(jack.x+.194*sin(u)*sin(h),.167+.173*cos(u)*sin(h),jack.y-.38+.263*cos(h),.032,.034,.035,"aac445" if (i+k)%2 else "b8b546")
+ o(jack.x,.115,jack.y-.132,.194,.172,.058,"ffe59c")
+ o(jack.x,.091,jack.y-.116,.153,.134,.062,"ffac3b")
+ o(jack.x,.049,jack.y-.097,.072,.09,.052,"593940")
+ # Grass, stones and small flowers frame the route at the scale of a 17 mm traveller.
+ for id in [17,18]:
+  var pt=Plan.SPOTS[id]
+  var ground=.0068 if id==17 else -.003
+  # A real door frame at foot height where the cut in the skin reaches the soil.
+  var front=pt.y-(.069 if id==17 else .067)
+  var width=.015 if id==17 else .021
+  o(pt.x,ground+.015,front,width*2.,.043,.016,"432342")
+  b(pt.x,ground+.007,front,width*1.57,.018,.014,"432342")
+  for j in 9:
+   var u=PI*j/8.
+   o(pt.x+width*cos(u),ground+.015+.021*sin(u),front+.003,.008,.009,.006,"ffb041" if j%2 else "ffdf79")
+  for s in [-1.,1.]:
+   jar(pt.x+s*width,ground+.0075,front,.006,.016,"af4935")
+   var lamp=Vector3(pt.x+s*.023,ground+.010,pt.y-.039)
+   rod(lamp-Vector3.UP*.011,lamp,.0017,"94524c")
+   o(lamp.x,lamp.y,lamp.z,.0039,.005,.004,"fffebb",Vector3.ZERO,self)
+  for j in 4:
+   o(pt.x+.002*sin(j*2.),ground,pt.y-.014*j,.021,.002,.011,"c58952" if j%2 else "ae6945")
+  for side in [-1.,1.]:
+   for i in 15:
+    var x=pt.x+side*(.036+.008*sin(i*2.)+.0031*i)
+    var z=pt.y+.03-.012*i
+    var h=.018+.012*sin(i*2.33)
+    if i%4==0:
+     var pos=Vector3(x,ground+h,z)
+     rod(pos-Vector3.UP*h,pos,.0012,"3c7651")
+     add("orb",pos,Vector3(.005,.005,.005),"ffa82d")
+     for k in 5:
+      var ang=k*TAU/5.
+      add("orb",pos+Vector3(.004*cos(ang),0,.004*sin(ang)),Vector3(.006,.002,.004),"fff9d2" if i%8 else "ff998b",Vector3(-.13,-ang,.28))
+    else:
+     for k in 3:
+      var tilt=.47*(k-1)
+      o(x+tilt*.006,ground+h*.36,z,.0028,h,.0036,"54ab66" if k%2 else "87b835",Vector3(.36*i,0,tilt))
+    o(pt.x+side*(.018+.002*sin(i*2.9)),ground,z,.006,.0027,.0045,"a86947" if i%2 else "eeb375")
+ for i in [13,14,15,16,17,18]:
   var q=Plan.SPOTS[i]
   var x=q.x+.046
   var z=q.y-.046

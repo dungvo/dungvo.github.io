@@ -18,6 +18,12 @@
       "script": "res://orchard_check.gd",
       "success_marker": "PASS 100x, climb, colonies, battle, fruit, water, mounts, lock and reload",
       "timeout": 65
+    },
+    {
+      "name": "starlight",
+      "script": "res://starlight_check.gd",
+      "success_marker": "PASS festival, memory, jump, rescue, return, night and upgrade",
+      "timeout": 64
     }
   ]
 }
