@@ -35,3 +35,7 @@ Trong Vườn Mật, người chơi đứng tại mốc 16, quay về tổ ong. 
 | ![Gặp Mơ](handoffs/garden-honey-close.jpg) | ![Vườn sau khi giúp Mơ](handoffs/garden-honey-after.jpg) |
 
 Trong [bài thử đổi cỡ](godot/garden_check.gd), kiểm tra cả khi nhân vật đang quay ngang. Giữ nguyên cảnh, vị trí, hướng thân, góc phương vị và trường nhìn qua từng khung hình của hoạt ảnh. Các góc gần, xa và cao vẫn do người chơi chọn. Mốc 16 sát hàng rào, cần kiểm tra cả trường hợp lá che một phần chân khi góc máy thấp.
+
+## Đêm hội đom đóm · 019
+
+Hai vị trí mới dùng chung tọa độ SPOTS trong estate.gd cho nút, đích đi bộ và vật chủ. Bắt đầu đổi cỡ ngay trước quả khế hoặc trái mít, giữ góc phương vị và thời điểm. Cụm hoa ngay cửa cao vài centimét chỉ hiện rõ khi tới gần. Đèn vườn đứng yên, còn khoảng sáng của Đốm bám theo nhân vật. Chỉ dựng không gian bên trong sau khi người chơi chọn đi vào ở cỡ 1/100. Lúc trở ra, giữ nguyên góc máy, điểm neo và phần thưởng. Lưu vị trí theo chỉ số múi an toàn để nhân vật luôn đứng trên múi dù mặt đỡ đã di chuyển khi tải lại.

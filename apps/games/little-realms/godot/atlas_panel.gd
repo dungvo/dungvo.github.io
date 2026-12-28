@@ -9,6 +9,7 @@ var list=[]
 var msg=Label.new()
 var frame=Control.new()
 var paper=Control.new()
+var fruit=[]
 
 func build(c):
  player=c
@@ -34,6 +35,13 @@ func build(c):
   button.custom_minimum_size=Vector2(270,56)
   button.add_theme_font_size_override("font_size",21)
   list.append(button)
+ for i in 2:
+  var ticket=Button.new()
+  c.button(frame,ticket,"",to_fruit.bind(i),true)
+  ticket.position=Vector2(25+249*i,562)
+  ticket.custom_minimum_size=Vector2(237,64)
+  ticket.add_theme_font_size_override("font_size",22)
+  fruit.append(ticket)
  var back=Button.new()
  c.button(frame,back,"Đóng",c.toggle_map,true)
  back.position=Vector2(878,505)
@@ -43,6 +51,10 @@ func build(c):
  caption.text="Chọn nơi để đi bộ  •  15–17 là các xứ tí hon"
  hide()
 
+func to_fruit(i):
+ player.toggle_map()
+ player.set_pin(34+i)
+
 func choose(id):
  player.toggle_map()
  player.set_pin(17+ORDER.find(id) if estate else id)
@@ -50,11 +62,14 @@ func choose(id):
 func display(home=false):
  estate=home
  show()
- for i in list.size():list[i].visible=not home or i<Plan.ROOMS.size()
+ for i in fruit.size():
+  fruit[i].visible=home
+  var done=player.outing.light.won(i+6)
+  fruit[i].text=str(i+18)+"   "+Plan.ROOMS[i+17]+("   •" if done else "")
  if home:
   msg.text="SAU HIÊN   /   40 × 50 m   •   "+Map.zone(player.where())
-  caption.text="13–17   •   Từ bàn học đến cống khóa"
-  for i in Plan.ROOMS.size():
+  caption.text="18–19   •   Đêm hội đom đóm"
+  for i in list.size():
    list[i].text=str(i+1)+"   "+Plan.ROOMS[i]+("  •" if i in range(1,8) and player.things.has(Plan.FLAGS[i-1]) else "")
   paper.queue_redraw()
   print("HOME_PLAN")
@@ -126,11 +141,11 @@ func draw_home():
  for i in Plan.SPOTS.size():
   var pt=pos(Plan.SPOTS[i])
   if i==16:pt+=Vector2(7,4)
+  if i==18:pt+=Vector2(4,8)
   if i==4:pt+=Vector2(-4,-1)
-  paper.draw_circle(pt,12.5,Color("ffc467" if i>=1 and i<=7 else ("8ffdda" if i>=12 else "fff5be")))
+  paper.draw_circle(pt,12.5,Color("ffc467" if i>=17 or (i>=1 and i<=7) else ("8ffdda" if i>=12 else "fff5be")))
   paper.draw_string(font,pt+Vector2(-15,6),str(i+1),HORIZONTAL_ALIGNMENT_CENTER,30,17,Color("143431"))
  var a=pos(player.where()/Plan.U)
  var v=Vector2(-sin(player.yaw),-cos(player.yaw))
  paper.draw_circle(a,7,Color("8f3032"))
  paper.draw_colored_polygon(PackedVector2Array([a+v*13,a-v*7+v.orthogonal()*8,a-v*7-v.orthogonal()*8]),Color("ff6b47"))
- paper.draw_string(font,Vector2(10,531),"Bạn ở mũi tên đỏ   •   Số 11 về vườn tí hon",HORIZONTAL_ALIGNMENT_CENTER,500,21,Color("e2f2ce"))

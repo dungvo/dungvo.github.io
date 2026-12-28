@@ -253,6 +253,9 @@ func toggle_map(estate=false):
  if outing.kind:
   if not paused:
    show_menu()
+   if outing.kind>=6:
+    letter.text=outing.light.instructions()
+    return
    letter.text="NHỮNG VƯƠNG QUỐC SAU HIÊN\n\n1   Leo ghế lấy kim trên bàn học\n2   Giúp gia tộc kiến dưới gốc mít\n3   Tìm mật trong quả ổi\n4   Cứu cá, lên bờ tặng mật\n5   Điều tra ổ khóa trong cống\n\n"+outing.rewards()
   elif not pouch:resume()
   return
@@ -264,6 +267,7 @@ func toggle_map(estate=false):
  if anim!="" or paused:return
  reset_input()
  paused=true
+ outing.light.reset_ui()
  save_game()
  atlas.display(estate)
  print("GARDEN_MAP ",Map.zone(where()))
@@ -436,6 +440,7 @@ func zoom():
 
 func show_menu():
  super.show_menu()
+ outing.light.reset_ui()
  outing.mount_button.hide()
  outing.quest_button.hide()
  pace_button.hide()
@@ -449,16 +454,16 @@ func show_menu():
  if pouch:
   inventory()
  elif outing.kind:
-  letter.text="CUỘC THÁM HIỂM   /   P04 r4\n\nKéo bên trái để đi, bên phải để nhìn.\nNút vàng giúp đến gần và tương tác.\nChọn Trở ra để về đúng điểm vào.\n\n"+outing.rewards()
+  letter.text="CUỘC THÁM HIỂM   /   P04 r5\n\nKéo bên trái để đi, bên phải để nhìn.\nNút vàng giúp đến gần và tương tác.\nChọn Trở ra để về đúng điểm vào.\n\n"+outing.rewards()
   menu.get_parent().get_node("Rescue").visible=false
  elif stage==5:
   var story={"wings":"Bay cùng chuồn chuồn","path":"Đi vòng qua sân nhà","stream":"Lội qua bãi cạn","pipe":"Theo dòng nước qua cống","lotus":"Băng qua cầu sen","line":"Trượt theo dây"}
   letter.text="HẠ  •  BẾN THANH DIỆP\n\n“Bạn qua được rồi! Đèn sen ở phía sau\nnhững mái nhà. Tối nay gặp ở đó nhé!”\n\n"+story.get(branch,"Đã đến bến")+("  •  Cầu chỉ còn nguyên" if built else "")
  else:
-  letter.text="VƯỜN SAU MƯA    /    P04 r4\n\nKéo cần để đi, vuốt phải để nhìn.\nC đổi cỡ ở bãi trống. M mở bản đồ.\nLớn lên để lội hoặc rẽ phải xuống cống.\nTự chọn xây cầu ở hai cuống lá.\nĐi theo chấm vàng hoặc dùng Space."
+  letter.text="VƯỜN SAU MƯA    /    P04 r5\n\nKéo cần để đi, vuốt phải để nhìn.\nC đổi cỡ ở bãi trống. M mở bản đồ.\nLớn lên để lội hoặc rẽ phải xuống cống.\nTự chọn xây cầu ở hai cuống lá.\nĐi theo chấm vàng hoặc dùng Space."
 
   if home_place()>=0:
-   letter.text="SAU HIÊN    /    P04 r4\n\nKéo bên trái để đi, bên phải để nhìn.\nNhà tôi mở sơ đồ. Nút vàng dùng đồ.\nMắt nhìn đưa máy về tầm mắt.\nH • Nhà     R • Chạy     C • Đổi cỡ"
+   letter.text="SAU HIÊN    /    P04 r5\n\nKéo bên trái để đi, bên phải để nhìn.\nNhà tôi mở sơ đồ. Nút vàng dùng đồ.\nMắt nhìn đưa máy về tầm mắt.\nH • Nhà     R • Chạy     C • Đổi cỡ"
 
 func inventory():
  var carrying=taken and not built
@@ -469,7 +474,7 @@ func inventory():
  letter.text="BA LÔ    •    %d / 2     |     Hạt nắng  %d/3\n\n%s\nKho hiên   •   %s\nTrang bị   •   %s\nBện đai   •   %s"%[1+int(not stored)+int(carrying),journey.sun(),items,"Cánh hoa" if stored else "Trống",gear,skill]
  letter.text+="\n"+("Guồng đã chạy • Lối sen mở" if opened else "Ngọc nước • Chưa lắp" if gem else "Ngọc nước • Dưới cống")
  if things.has("orange"):letter.text+="\nVườn sau  •  Cam chín"
- if outing.kind or outing.items[1]>0:letter.text+="\n"+outing.rewards()
+ if outing.kind or outing.items[1]>0 or outing.light.won(6):letter.text+="\n"+outing.rewards()
  if remove.visible:letter.text+="\nTháo cầu trả chỉ về túi và giữ kỹ năng."
  depot.text="Lấy lại cánh hoa" if stored else "Gửi cánh hoa vào kho"
  depot.disabled=stored and carrying
@@ -532,6 +537,21 @@ func checkpoint():
 
 func _unhandled_input(ev):
  if ev is InputEventKey and ev.pressed and not ev.echo:
+  if ev.keycode==KEY_Y:
+   outing.light.challenge()
+   return
+  if ev.keycode==KEY_N:
+   outing.light.switch_hour()
+   return
+  if ev.keycode==KEY_L:
+   outing.light.boost()
+   return
+  if ev.keycode==KEY_T:
+   outing.light.go_fruit()
+   return
+  if outing.kind==6 and ev.keycode in [KEY_1,KEY_2,KEY_3]:
+   outing.light.press(ev.keycode-KEY_1)
+   return
   if ev.keycode==KEY_Q:
    outing.hint_route()
    return
@@ -738,6 +758,8 @@ func move_to(q):
 func advance(dt,motion):
  if paused:return
  elapsed+=dt
+ outing.light.glow_run=maxf(0.,outing.light.glow_run-dt)
+ outing.light.rest=maxf(0.,outing.light.rest-dt)
  outing.before_move()
  if anim!="":
   transition(dt)
@@ -757,6 +779,10 @@ func advance(dt,motion):
   speed=(51. if sprint else 32.) if Map.little(where()) else ((86. if sprint else 59.) if Home.indoors(where()/Home.U) else (166. if sprint else 91.))
  elif not Map.little(where()):speed*=1.53
  if not big and outing.mount!=0:speed*=2.23 if outing.mount==1 else 3.54
+ if outing.light.glow_run>0. and not big and not walking:
+  if motion.length()<.1:direction=outing.light.stride_dir
+  else:outing.light.stride_dir=direction
+  speed=minf(105.,speed*1.76+36.)
  if walking:
   var delta=route[0]-where()
   direction=delta.normalized()
@@ -788,7 +814,7 @@ func advance(dt,motion):
      yaw=Home.FACE[at-17] if at>=17 else (PI if at==13 else 0.)
      if at>=17:
       pitch=Home.VIEW[at-17]
-      if at in [18,19,20,21,22,24,28,29,30,31,32,33]:eyes=big
+      if at in [18,19,20,21,22,24,28,29,30,31,32,33,34,35]:eyes=big
       else:eyes=false
       print("HOME_AT ",at-17)
      hero.rotation.y=yaw
@@ -832,6 +858,7 @@ func refresh(snap,dt=0.):
  outing.show_actor(dt)
  if outing.kind:
   outing.draw_zone(snap,dt)
+  outing.light.illuminate(dt,snap)
   outing.hud()
   return
  var smooth=1. if snap else 1.-exp(-dt*7.)
@@ -898,9 +925,10 @@ func refresh(snap,dt=0.):
  grove.update_gap(self)
  grove.update_world(self)
  grove.home.animate(things,elapsed)
+ outing.light.illuminate(dt,snap)
  if not hero.visible:
   for x in [grove.motif,grove.wick,grove.belt,grove.shade]:x.hide()
- status.text="P04 r4    •    "+("NGƯỜI" if big else "TÍ HON  1/100")+"   /   "+Map.zone(where())
+ status.text="P04 r5    •    "+("NGƯỜI" if big else "TÍ HON  1/100")+"   /   "+Map.zone(where())
  var k=local_target()
  title.text=["Hai bờ, nhiều lối","Lấy chỉ ở hiên","Cuộn chỉ của Hạ","Căng chỉ qua khe","Đai trượt","Bến Thanh Diệp"][stage]
  hint.text=["Lớn để lội • Tí hon đi cống bên phải.","Lớn lên để mang cuộn chỉ.","Gửi cánh hoa để lấy chỗ cho chỉ.","Căng chỉ ở cuống lá đầu tiên.","Bện, đeo đai rồi trượt qua khe.","Đã tới ngôi làng."][stage]
@@ -954,7 +982,7 @@ func refresh(snap,dt=0.):
  if outside:
   var action_id=near_action()
   title.text=Map.zone(where())
-  status.text="P04 r4    •    "+("NGƯỜI" if big else "TÍ HON  1/100")+"    /    NHÀ TÔI"
+  status.text="P04 r5    •    "+("NGƯỜI" if big else "TÍ HON  1/100")+"    /    NHÀ TÔI"
   hint.text="Kéo để nhìn  •  Nhà tôi mở sơ đồ"
   action.text=Home.ROOMS[home_suggestion()]
   if action_id>0:
@@ -965,7 +993,9 @@ func refresh(snap,dt=0.):
   elif home_place()==12:hint.text="Phòng ở hai bên • Vườn ở cuối sảnh."
   elif home_place()==8:hint.text="Cổng đã khóa • Đi dạo trong sân."
  if big and (outside or eyes):cam_btn.text="Theo sau" if eyes else "Mắt nhìn"
- if outside and home_place()==0:hint.text="Chọn phòng bé để bắt đầu leo bàn."
+ if outside and home_place()==0:
+  hint.text="Chọn Đến khế để tìm Đốm." if not outing.light.won(6) else "Đốm đang đợi ở Bến Mít."
+  if outing.light.finished:hint.text="Đêm hội ở ao súng. Thu nhỏ để lướt."
  if pin>=0:
   title.text=Map.tag(pin)
   action.text="Đi tiếp"

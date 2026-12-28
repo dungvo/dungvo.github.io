@@ -9,6 +9,7 @@ const LABELS=["","Kim bạc","Huy hiệu Kiến","Mật ổi","Vảy ngọc","D�
 const SITES=[12,13,14,15,16]
 const NAMES=["Ghế và bàn học","Thành Kiến","Ruột ổi hồng","Ao hoa súng","Cống phòng tắm"]
 const RIDE=["Đi bộ","Kiến đỏ","Chuồn chuồn","Cá khoang"]
+var light=preload("res://starlight.gd").new()
 var game
 var zone
 var riders
@@ -48,6 +49,8 @@ var held_view=0
 
 func init(c):
  game=c
+ add_child(light)
+ light.install(c,self)
  riders=Art.new()
  add_child(riders)
  riders.setup(c.grove.home)
@@ -98,6 +101,7 @@ func rewards():
  for i in range(1,6):
   if completed(i):names.append(LABELS[i])
  if befriended:names.append("Bạn chuồn chuồn")
+ if light.won(6):names.append(light.rewards())
  if names.is_empty():return "Tìm kim bạc ở phòng của bé."
  var text=""
  for i in names.size():
@@ -106,16 +110,19 @@ func rewards():
  return text
 
 func record(cfg):
+ light.save(cfg)
  var data={"version":1,"visit":kind,"where":local,"rewards":items,"tier":level,"chair":chair,"bond":befriended,"mount":mount,"return_yaw":angle,"return_pitch":slope,"return_view":held_view}
  for k in data:cfg.set_value("orchard",k,data[k])
 
 func restore(cfg):
+ light.restore(cfg)
  var raw=cfg.get_value("orchard","rewards",[])
  if raw is Array and raw.size()==6:
   for i in range(1,6):items[i]=clampi(int(raw[i]),0,[0,1,4,3,4,1][i])
  befriended=cfg.get_value("orchard","bond",false)==true and completed(3) and completed(4)
  if game.big:return
- var visiting=clampi(int(cfg.get_value("orchard","visit",0)),0,5)
+ var visiting=clampi(int(cfg.get_value("orchard","visit",0)),0,7)
+ if visiting==7 and not light.won(6):visiting=0
  var m=clampi(int(cfg.get_value("orchard","mount",0)),0,3)
  if visiting==1:
   chair=clampi(int(cfg.get_value("orchard","chair",0)),0,2)
@@ -126,6 +133,7 @@ func restore(cfg):
   var pitch=game.pitch
   var view=game.mode
   enter(visiting,true)
+  if kind!=visiting:return
   angle=float(cfg.get_value("orchard","return_yaw",0.))
   slope=clampf(cfg.get_value("orchard","return_pitch",.23),-.85,.98)
   held_view=clampi(int(cfg.get_value("orchard","return_view",0)),0,2)
@@ -133,7 +141,7 @@ func restore(cfg):
   game.pitch=pitch
   game.mode=view
   var at=cfg.get_value("orchard","where",Vector2.ZERO)
-  if at is Vector2 and at.is_finite():local=restrict(at)
+  if at is Vector2 and at.is_finite() and kind!=7:local=restrict(at)
   place()
  if m in allowed_mounts():mount=m
  print("ORCHARD_RESTORE ",kind," ",items," ",mount)
@@ -150,6 +158,7 @@ func free_zone():
   game.world_env.ambient_light_energy=.47
 
 func clear():
+ light.reset_action()
  if kind!=0:
   game.hero.position=anchor
   game.yaw=angle
@@ -225,14 +234,19 @@ func hint_route():
 func near():
  if kind!=0 or Map.little(game.where()):return 0
  var p=game.where()/Plan.U
+ for i in [17,18]:
+  if p.distance_to(Plan.SPOTS[i])<(.96 if game.big else .59):return i-11
  for i in 5:
   if p.distance_to(Plan.SPOTS[SITES[i]])<([1.07,1.18,1.08,1.28,.52][i] if game.big else [.94,1.06,.86,1.,.52][i]):return i+1
  if not game.big:
   for i in [1,2]:
-   if p.distance_to(Plan.CLIMB[i][0])<.468:return 5+i
+   if p.distance_to(Plan.CLIMB[i][0])<.468:return 7+i
  return 0
 
 func visit(k):
+ if k in [6,7]:
+  light.visit(k)
+  return
  if game.big:
   game.resize_here()
   return
@@ -251,8 +265,8 @@ func visit(k):
   game.say("Chuồn chuồn nhận mật và đón bạn!")
   print("ORCHARD_BOND")
   return
- if k==1 or k>5:
-  chair=0 if k==1 else k-5
+ if k==1 or k>7:
+  chair=0 if k==1 else k-7
   if game.where().distance_to(Plan.CLIMB[chair][0]*Plan.U)>1.3:
    game.set_pin([29,18,19][chair])
    return
@@ -260,6 +274,11 @@ func visit(k):
  else:enter(k)
 
 func enter(k,restoring=false):
+ var prepared=null
+ if k>=6:
+  prepared=light.prepare(k)
+  if not prepared:return
+ light.reset_action()
  before_move()
  anchor=game.hero.position
  angle=game.yaw
@@ -290,6 +309,12 @@ func enter(k,restoring=false):
   if not restoring:
    level=0
    climb()
+ elif k>=6:
+  game.grove.hide()
+  zone=prepared
+  add_child(zone)
+  zone.position=anchor
+  light.enter_zone()
  else:
   game.grove.hide()
   zone=Art.new()
@@ -332,6 +357,7 @@ func desk_goal():
  return chair_pos(2)
 
 func restrict(v):
+ if kind>=6:return light.clamp_position(v)
  if kind==1:
   var data=Plan.CLIMB[chair]
   var i=1 if level==1 else 3
@@ -350,6 +376,9 @@ func restrict(v):
  return v.limit_length(Art.BOUNDS[kind].x)
 
 func place():
+ if kind>=6:
+  light.update_position()
+  return
  var height=0.
  if kind==1:height=(chair_pos(level).y-anchor.y)/SCALE
  if kind==4:height=.34+.093*sin(game.elapsed*2.)
@@ -393,6 +422,9 @@ func win_step():
   game.say(tips[kind][items[kind]])
 
 func guide():
+ if kind>=6:
+  light.guide()
+  return
  if not climbing.is_empty():return
  game.hint_time=0.
  if target!=null:
@@ -453,6 +485,9 @@ func fight(dt):
    print("ORCHARD_RETRY")
 
 func advance(dt,motion):
+ if kind>=6:
+  light.move(dt,motion)
+  return
  fight(dt)
  if not climbing.is_empty():
   var cur=game.hero.position
@@ -565,10 +600,14 @@ func floor_delta():
  if Rect2(-14.12,-11.38,4.8,3.82).has_point(p):return .018*Plan.U
  if absf(p.x+7.)<.6 and p.y< -6. and p.y> -18.:return .007*Plan.U
  if p.distance_to(Plan.SPOTS[16])<.58:return .014*Plan.U
+ if p.distance_squared_to(Plan.SPOTS[17])<.29:return .007*Plan.U
  if p.distance_to(Plan.SPOTS[14])<.53 or p.distance_to(Plan.SPOTS[13])<.54:return .006*Plan.U
  return 0.
 
 func draw_zone(snap,dt):
+ if kind>=6:
+  light.render(snap,dt)
+  return
  var t=game.elapsed
  var running_up=not climbing.is_empty()
  var at=game.hero.position
@@ -669,21 +708,23 @@ func hud():
   mount_button.text=["Xuống","Cưỡi kiến","Cưỡi chuồn","Cưỡi cá"][new_id]
  quest_button.visible=not busy and kind==0 and not c.walking and not Map.little(c.where()) and destination()!=0 and near()!=destination() and (completed(1) or c.home_place()!=0)
  if quest_button.visible:quest_button.text="Tới mốc "+str(destination()+12)
+ light.external_hud()
  if kind==0:
   c.map_button.text="Bản đồ"
   c.home_button.text="Nhà tôi"
   if c.anim!="" or c.pin>=0 or c.walking:return
   var k=near()
-  if k!=0:
-   var id=1 if k>5 else k
-   c.title.text=NAMES[id-1] if k<=5 else ("Bàn trà" if k==6 else "Ghế ăn")
+  if k in [6,7]:light.outside(k)
+  elif k!=0:
+   var id=1 if k>7 else k
+   c.title.text=NAMES[id-1] if k<=5 else ("Bàn trà" if k==8 else "Ghế ăn")
    if c.big:
     c.hint.text=["","Thu nhỏ để leo lên bàn học.","Tí hon mới lọt vào tổ dưới gốc mít.","Có một lối vào bên vỏ ổi.","Tìm cá khoang dưới lá súng.","Thu nhỏ để lọt qua song sắt."][id]
     c.action.text="Thu nhỏ"
    else:
     c.hint.text=["","Theo hai sợi dây vàng lên mặt ghế.","Cứu kiến thợ bị quấn tơ.","Gom ba giọt mật cho chuồn chuồn.","Giúp cá non tìm lại ngọc.","Bên kia cửa sắt là ngoài vườn."][id]
     c.action.text=["","Leo lên ghế","Vào tổ kiến","Chui vào ổi","Lặn xuống","Xuống cống"][id]
-    if k==6:c.action.text="Leo bàn trà"
+    if k==8:c.action.text="Leo bàn trà"
     if id==2 and not completed(1):c.action.text="Đi tìm kim"
     if id==3 and not completed(2):c.action.text="Tới tổ kiến"
     if id==4 and completed(4) and completed(3) and not befriended:
@@ -701,8 +742,9 @@ func hud():
   if c.hint_time>0.:c.hint.text=c.note
   if c.big and k>0:c.size_button.hide()
   return
- c.status.text="1/100   •   "+Art.FIELDS[kind]+("   /   "+RIDE[mount] if mount>0 else "")
- c.title.text=Art.FIELDS[kind]
+ if kind<6:
+  c.status.text="1/100   •   "+Art.FIELDS[kind]+("   /   "+RIDE[mount] if mount>0 else "")
+  c.title.text=Art.FIELDS[kind]
  c.action.text="Trở về"
  c.hint.text="Tự đi hoặc chọn nút vàng."
  c.home_button.text="Rời nơi này"
@@ -714,6 +756,9 @@ func hud():
  for b in [c.action,c.cam_btn,c.rest,c.size_button,c.map_button,c.backpack,c.home_button,c.pace_button]:
   b.visible=not c.paused
   b.disabled=false
+ if kind>=6:
+  light.habitat_hud()
+  return
  if kind==1:
   c.title.text="Mặt ghế" if level==1 else "Trên mặt bàn"
   if not climbing.is_empty():
