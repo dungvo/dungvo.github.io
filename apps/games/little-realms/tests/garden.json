@@ -1,7 +1,23 @@
 {
   "version": 1,
   "checks": [
-    {"name": "garden", "script": "res://garden_check.gd", "success_marker": "PASS garden routes, scale, state and exits", "timeout": 50},
-  {"name": "home", "script": "res://home_check.gd", "success_marker": "PASS house, actions, zoom, navigation and old garden", "timeout": 95}
+    {
+      "name": "garden",
+      "script": "res://garden_check.gd",
+      "success_marker": "PASS garden routes, scale, state and exits",
+      "timeout": 50
+    },
+    {
+      "name": "home",
+      "script": "res://home_check.gd",
+      "success_marker": "PASS house, actions, zoom, navigation and old garden",
+      "timeout": 95
+    },
+    {
+      "name": "orchard",
+      "script": "res://orchard_check.gd",
+      "success_marker": "PASS 100x, climb, colonies, battle, fruit, water, mounts, lock and reload",
+      "timeout": 65
+    }
   ]
 }

@@ -2,6 +2,7 @@ extends "res://dew.gd"
 const Gap=preload("res://garden_land.gd")
 const Map=preload("res://basin.gd")
 const Home=preload("res://estate.gd")
+var outing=preload("res://expedition.gd").new()
 var things={}
 var home_button=Button.new()
 var eyes=false
@@ -28,7 +29,17 @@ var braid=false
 var worn=false
 var learned=false
 var stored=false
-var factor=1.
+var factor=Home.TINY
+var running=false
+var pace_button=Button.new()
+var arm_limit=INF
+var world_env
+func change_pace():
+ if paused:return
+ running=not running
+ save_game()
+ print("ORCHARD_RUN ",running)
+
 var anim=""
 var timer=0.
 var backwards=false
@@ -53,12 +64,13 @@ func _ready():
  camera.far=3360.
  for child in get_children():
   if child is WorldEnvironment:
+   world_env=child.environment
    child.environment.fog_light_color=Color("aedcd1")
    child.environment.background_color=Color("ffe59a")
   if child is DirectionalLight3D:
-   child.light_energy=.51
+   child.light_energy=.45
    child.rotation_degrees=Vector3(-51,41,0)
-   child.directional_shadow_max_distance=85.
+   child.directional_shadow_max_distance=51.
  refresh(true)
 
 func interface_ui():
@@ -85,6 +97,13 @@ func interface_ui():
   b.custom_minimum_size=Vector2(185,81)
  size_button.position-=Vector2(320,46)
  map_button.position-=Vector2(320,147)
+ button(hud,pace_button,"Chạy",change_pace)
+ pace_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+ pace_button.grow_vertical=Control.GROW_DIRECTION_BEGIN
+ pace_button.custom_minimum_size=Vector2(150,76)
+ pace_button.position+=Vector2(274,-50)
+ add_child(outing)
+ outing.init(self)
  hud.add_child(atlas)
  atlas.build(self)
  backpack.custom_minimum_size=Vector2(196,77)
@@ -94,6 +113,7 @@ func interface_ui():
  remove.hide()
 
 func arrive_home():
+ outing.clear()
  if stage==5:stage=work
  reset_input()
  pin=-1
@@ -112,6 +132,9 @@ func arrive_home():
  print("HOME_READY")
 
 func open_home():
+ if outing.kind:
+  outing.leave()
+  return
  if paused or anim!="":return
  toggle_map(true)
 
@@ -126,7 +149,9 @@ func near_action():
 
 func home_suggestion():
  var room=home_place()
- if room==0 or room==8:return 1
+ if room==0:return 12
+ if room>=13:return room-1
+ if room==8:return 1
  if room==12 or room==11:return 6
  if room==9:return 5
  return room
@@ -150,7 +175,7 @@ func look(delta):
  if delta.length_squared()<.1:return
  walking=false
  yaw-=delta.x*.004
- pitch=clampf(pitch+delta.y*.002,-.85 if eyes else -.12,.98)
+ pitch=clampf(pitch+delta.y*.002,-.85 if eyes else -.12,1.42 if eyes and big else .98)
 
 func eye_mode():
  if anim!="" or paused or not big:return
@@ -225,6 +250,12 @@ func waypoint():
  return Map.grounded(route[0],big,opened)
 
 func toggle_map(estate=false):
+ if outing.kind:
+  if not paused:
+   show_menu()
+   letter.text="NHỮNG VƯƠNG QUỐC SAU HIÊN\n\n1   Leo ghế lấy kim trên bàn học\n2   Giúp gia tộc kiến dưới gốc mít\n3   Tìm mật trong quả ổi\n4   Cứu cá, lên bờ tặng mật\n5   Điều tra ổ khóa trong cống\n\n"+outing.rewards()
+  elif not pouch:resume()
+  return
  if atlas.visible:
   atlas.hide()
   paused=false
@@ -238,6 +269,14 @@ func toggle_map(estate=false):
  print("GARDEN_MAP ",Map.zone(where()))
 
 func set_pin(id):
+ if outing.kind:outing.clear()
+ if outing.mount==2 and not Map.allows(where(),false,opened):
+  say("Bay vào bờ để dùng đường đi bộ.")
+  return
+ if not big and id>=29 and where().distance_to(Map.mark(id))>1.8*Home.U and Map.allows(where(),true,opened):
+  outing.auto_next=id
+  resize_here()
+  return
  pin=id
  reset_input()
  if id>=17 and not big:
@@ -257,15 +296,22 @@ func walk_to_goal():
 
 func resize_here():
  if paused or anim!="":return
+ if outing.kind:
+  outing.leave()
+  return
  var p=where()
  if not Map.allows(p,not big,opened):
   if not Map.little(p):say("Hãy lùi khỏi tường hoặc đồ đạc.")
   else:say("Nước sâu với tí hon. Lên bờ trước." if big else "Mái thấp. Ra khỏi hốc để lớn lên.")
   print("GARDEN_DENIED ",Map.zone(p))
   return
+ outing.before_move()
+ outing.mount=0
+ outing.lift=0.
  start("shrink" if big else "grow")
 
 func at_site(i,grow=false):
+ outing.clear()
  reset_input()
  work=work if stage==5 else stage
  stage=work
@@ -274,7 +320,7 @@ func at_site(i,grow=false):
  var q=Map.SITES[i]
  hero.position=Map.grounded(q,grow)
  big=grow
- factor=36. if big else 1.
+ factor=Home.U if big else Home.TINY
  arrived=q.y<=-43.
  yaw=0.
  hero.rotation.y=yaw
@@ -325,8 +371,10 @@ func local_action(k):
 func save_game():
  if dry or anim!="":return
  var cfg=ConfigFile.new()
- var values={"step":stage,"arrived":arrived,"back":backwards,"p":hero.position,"yaw":yaw,"pitch":pitch,"view":mode,"large":big,"taken":taken,"span":built,"knot":braid,"worn":worn,"skill":learned,"depot":stored,"pearl":gem,"wheel":opened,"dew":seeds,"way":branch,"work":work,"pin":pin}
+ var values={"step":stage,"arrived":arrived,"back":backwards,"p":outing.anchor if outing.kind else hero.position,"yaw":yaw,"pitch":pitch,"view":mode,"large":big,"taken":taken,"span":built,"knot":braid,"worn":worn,"skill":learned,"depot":stored,"pearl":gem,"wheel":opened,"dew":seeds,"way":branch,"work":work,"pin":pin}
  for k in values:cfg.set_value("thread",k,values[k])
+ outing.record(cfg)
+ cfg.set_value("home","run",running)
  cfg.set_value("home","items",things.keys())
  cfg.set_value("home","eyes",eyes)
  cfg.set_value("thread","mushrooms",tasks[0])
@@ -343,7 +391,7 @@ func restore():
  arrived=cfg.get_value("thread","arrived",false)
  backwards=cfg.get_value("thread","back",false)
  big=cfg.get_value("thread","large",false)
- factor=36. if big else 1.
+ factor=Home.U if big else Home.TINY
  taken=cfg.get_value("thread","taken",false)
  built=cfg.get_value("thread","span",false)
  learned=cfg.get_value("thread","skill",false)
@@ -351,7 +399,7 @@ func restore():
  worn=cfg.get_value("thread","worn",false) and braid
  stored=cfg.get_value("thread","depot",false)
  mode=clampi(int(cfg.get_value("thread","view",0)),0,2)
- pitch=clampf(cfg.get_value("thread","pitch",.28),-.85,.98)
+ pitch=clampf(cfg.get_value("thread","pitch",.28),-.85,1.42)
  yaw=float(cfg.get_value("thread","yaw",0.))
  gem=cfg.get_value("thread","pearl",false)==true
  opened=gem and cfg.get_value("thread","wheel",false)==true
@@ -363,13 +411,20 @@ func restore():
  work=clampi(int(cfg.get_value("thread","work",4 if built else 0)),0,4)
  for key in cfg.get_value("home","items",[]):
   if key in Home.FLAGS:things[key]=true
+ running=cfg.get_value("home","run",false)==true
  eyes=cfg.get_value("home","eyes",false)==true
  pin=clampi(int(cfg.get_value("thread","pin",-1)),-1,Map.PINS.size()+Home.SPOTS.size()-1)
  var at=cfg.get_value("thread","p",Gap.START)
- if at is Vector3 and at.is_finite() and Map.allows(Map.flat(at),big,opened):
-  hero.position=Map.grounded(Map.flat(at),big,opened)
+ var valid_p=null
+ if at is Vector3 and at.is_finite():
+  var on_wing=not big and cfg.get_value("orchard","mount",0)==2 and cfg.get_value("orchard","bond",false)==true
+  valid_p=Map.flat(at) if on_wing and Map.can_fly(Map.flat(at)) else Map.relocate(Map.flat(at),big,opened)
+ if valid_p!=null:
+  hero.position=Map.grounded(valid_p,big,opened)
+  if not Map.little(where()):hero.position.y=outing.floor_delta()
  else:hero.position=Gap.MEET if arrived else Gap.START
  hero.rotation.y=yaw
+ outing.restore(cfg)
  print("P04_RESTORE ",stage," ",worn," ",learned," ",built," ",stored)
 
 func zoom():
@@ -381,6 +436,9 @@ func zoom():
 
 func show_menu():
  super.show_menu()
+ outing.mount_button.hide()
+ outing.quest_button.hide()
+ pace_button.hide()
  backpack.hide()
  home_button.hide()
  size_button.hide()
@@ -390,14 +448,17 @@ func show_menu():
  remove.visible=pouch and not arrived and built and stage==4 and where().length()<2. and anim==""
  if pouch:
   inventory()
+ elif outing.kind:
+  letter.text="CUỘC THÁM HIỂM   /   P04 r4\n\nKéo bên trái để đi, bên phải để nhìn.\nNút vàng giúp đến gần và tương tác.\nChọn Trở ra để về đúng điểm vào.\n\n"+outing.rewards()
+  menu.get_parent().get_node("Rescue").visible=false
  elif stage==5:
-  var story={"path":"Đi vòng qua sân nhà","stream":"Lội qua bãi cạn","pipe":"Theo dòng nước qua cống","lotus":"Băng qua cầu sen","line":"Trượt theo dây"}
+  var story={"wings":"Bay cùng chuồn chuồn","path":"Đi vòng qua sân nhà","stream":"Lội qua bãi cạn","pipe":"Theo dòng nước qua cống","lotus":"Băng qua cầu sen","line":"Trượt theo dây"}
   letter.text="HẠ  •  BẾN THANH DIỆP\n\n“Bạn qua được rồi! Đèn sen ở phía sau\nnhững mái nhà. Tối nay gặp ở đó nhé!”\n\n"+story.get(branch,"Đã đến bến")+("  •  Cầu chỉ còn nguyên" if built else "")
  else:
-  letter.text="VƯỜN SAU MƯA    /    P04 r3\n\nKéo cần để đi, vuốt phải để nhìn.\nC đổi cỡ ở bãi trống. M mở bản đồ.\nLớn lên để lội hoặc rẽ phải xuống cống.\nTự chọn xây cầu ở hai cuống lá.\nĐi theo chấm vàng hoặc dùng Space."
+  letter.text="VƯỜN SAU MƯA    /    P04 r4\n\nKéo cần để đi, vuốt phải để nhìn.\nC đổi cỡ ở bãi trống. M mở bản đồ.\nLớn lên để lội hoặc rẽ phải xuống cống.\nTự chọn xây cầu ở hai cuống lá.\nĐi theo chấm vàng hoặc dùng Space."
 
   if home_place()>=0:
-   letter.text="NHÀ DƯỚI VÒM CAM    /    P04 r3\n\nKéo bên trái để đi, bên phải để nhìn.\nNhà tôi mở sơ đồ. Nút vàng dùng đồ.\nMắt nhìn đưa máy về tầm mắt.\nH • Nhà     F • Góc nhìn     C • Đổi cỡ"
+   letter.text="SAU HIÊN    /    P04 r4\n\nKéo bên trái để đi, bên phải để nhìn.\nNhà tôi mở sơ đồ. Nút vàng dùng đồ.\nMắt nhìn đưa máy về tầm mắt.\nH • Nhà     R • Chạy     C • Đổi cỡ"
 
 func inventory():
  var carrying=taken and not built
@@ -408,6 +469,7 @@ func inventory():
  letter.text="BA LÔ    •    %d / 2     |     Hạt nắng  %d/3\n\n%s\nKho hiên   •   %s\nTrang bị   •   %s\nBện đai   •   %s"%[1+int(not stored)+int(carrying),journey.sun(),items,"Cánh hoa" if stored else "Trống",gear,skill]
  letter.text+="\n"+("Guồng đã chạy • Lối sen mở" if opened else "Ngọc nước • Chưa lắp" if gem else "Ngọc nước • Dưới cống")
  if things.has("orange"):letter.text+="\nVườn sau  •  Cam chín"
+ if outing.kind or outing.items[1]>0:letter.text+="\n"+outing.rewards()
  if remove.visible:letter.text+="\nTháo cầu trả chỉ về túi và giữ kỹ năng."
  depot.text="Lấy lại cánh hoa" if stored else "Gửi cánh hoa vào kho"
  depot.disabled=stored and carrying
@@ -435,7 +497,7 @@ func unmake():
  built=false
  worn=false
  big=true
- factor=36.
+ factor=Home.U
  stage=3
  hero.position=Gap.A
  resume()
@@ -459,6 +521,7 @@ func resume():
 
 func checkpoint():
  if anim!="" or stage==5:return
+ outing.clear()
  reset_input()
  pin=-1
  hero.position=Gap.START if stage==0 else (Gap.PORCH if stage==3 else Gap.A)
@@ -469,6 +532,15 @@ func checkpoint():
 
 func _unhandled_input(ev):
  if ev is InputEventKey and ev.pressed and not ev.echo:
+  if ev.keycode==KEY_Q:
+   outing.hint_route()
+   return
+  if ev.keycode==KEY_X:
+   outing.cycle_mount()
+   return
+  if ev.keycode==KEY_R:
+   change_pace()
+   return
   if ev.keycode==KEY_H:
    if atlas.visible:toggle_map()
    else:open_home()
@@ -510,12 +582,22 @@ func start(kind):
 
 func guide():
  if paused or anim!="":return
+ if outing.kind:
+  outing.guide()
+  return
+ if outing.mount==2 and not Map.allows(where(),false,opened):
+  say("Hạ cánh ở bờ để tương tác.")
+  return
  if walking:
   reset_input()
   pin=-1
   return
  hint_time=0.
  if pin==-1 and home_place()>=0:
+  var portal=outing.near()
+  if portal!=0:
+   outing.visit(portal)
+   return
   use_home()
   return
  var region=active_district()
@@ -592,7 +674,7 @@ func transition(dt):
   var u=(1.-t) if backwards else t
   var lift=smoothstep(0.,.09,x)*(1.-smoothstep(.91,1.,x))
   var at=Gap.point(u)
-  at.y=(at.y-2.62)*lift
+  at.y=(at.y-2.62*factor)*lift
   hero.position=at
   hero.animate(dt,Vector3.ZERO,false)
   hero.rotation.y=PI if backwards else 0.
@@ -602,7 +684,7 @@ func transition(dt):
   hero.animate(dt,Vector3.ZERO,true)
   for side in [-1,1]:hero.parts[side][3].rotation.x=1.24+.37*sin(17.*timer+side)
  else:
-  factor=pow(36.,t if anim=="grow" else 1.-t)
+  factor=Home.TINY*pow(100.,t if anim=="grow" else 1.-t)
   # Keep the traveller facing the way they were walking, even after strafing.
  if x<1.:return
  var kind=anim
@@ -623,20 +705,27 @@ func transition(dt):
   print("P04_SKILL ",journey.earned(1))
  else:
   big=kind=="grow"
-  factor=36. if big else 1.
+  factor=Home.U if big else Home.TINY
   if stage==1 and big and not arrived:step(2)
   save_game()
   print("P04_BIG ",big)
+  if big and outing.auto_next>=0:
+   var next=outing.auto_next
+   outing.auto_next=-1
+   set_pin(next)
 
 func move_to(q):
  var old=where()
- if not Map.allows(q,big,opened):return false
+ if outing.mount==2:
+  if not Map.can_fly(q):return false
+ elif not Map.allows(q,big,opened):return false
  hero.position=Map.grounded(q,big,opened)
+ if not Map.little(q):hero.position.y=outing.floor_delta()
  if q.y<=-43. and not Map.inside(q):
   if not arrived:
    arrived=true
    backwards=false
-   branch=("stream" if big else ("lotus" if Map.lily(old) else "pipe")) if Map.little(q) else "path"
+   branch="wings" if outing.mount==2 else (("stream" if big else ("lotus" if Map.lily(old) else "pipe")) if Map.little(q) else "path")
    print("GARDEN_CROSS ",branch)
    save_game()
  elif q.y>=-3. and not Map.inside(q):
@@ -649,23 +738,33 @@ func move_to(q):
 func advance(dt,motion):
  if paused:return
  elapsed+=dt
+ outing.before_move()
  if anim!="":
   transition(dt)
   return
  hint_time=maxf(0.,hint_time-dt)
+ if outing.kind:
+  outing.advance(dt,motion)
+  return
  if motion.length()>.1:
   pin=-1
   walking=false
  var direction=motion.rotated(-yaw)
- var speed=10.4 if Input.is_key_pressed(KEY_SHIFT) or stick.length()>.76 else 6.9
+ var sprint=running or Input.is_key_pressed(KEY_SHIFT)
+ var speed=12.6 if sprint else 6.9
  if seeds==7:speed*=1.35
- if big:speed=32. if Map.little(where()) else (59. if Home.HOUSE.has_point(where()/Home.U) else (137. if speed>8. else 91.))
+ if big:
+  speed=(51. if sprint else 32.) if Map.little(where()) else ((86. if sprint else 59.) if Home.indoors(where()/Home.U) else (166. if sprint else 91.))
+ elif not Map.little(where()):speed*=1.53
+ if not big and outing.mount!=0:speed*=2.23 if outing.mount==1 else 3.54
  if walking:
   var delta=route[0]-where()
   direction=delta.normalized()
   speed=31. if big else 10.7
   if pin>=17 or not Map.little(where()):
-   speed=(84. if Home.HOUSE.has_point(where()/Home.U) else 139.) if big else 21.
+   speed=(84. if Home.indoors(where()/Home.U) else 139.) if big else 21.
+  if running:speed*=1.33
+  if not big and outing.mount!=0:speed*=1.81
   var facing=atan2(-direction.x,-direction.y)
   var landmark=pin>=17 or pin in [7,8,9,5,13,14,15,16] or (pin==-1 and active_district()>=0)
   # Turn on approach, before the player can start a size change at the landmark.
@@ -688,8 +787,8 @@ func advance(dt,motion):
     if landmark:
      yaw=Home.FACE[at-17] if at>=17 else (PI if at==13 else 0.)
      if at>=17:
-      pitch=[.18,.19,.134,.055,.133,.086,.13,.084,.165,.18,.28,.12][at-17]
-      if at in [18,19,20,21,22,24,28]:eyes=big
+      pitch=Home.VIEW[at-17]
+      if at in [18,19,20,21,22,24,28,29,30,31,32,33]:eyes=big
       else:eyes=false
       print("HOME_AT ",at-17)
      hero.rotation.y=yaw
@@ -724,25 +823,37 @@ func advance(dt,motion):
  elif after_move:
   after_move=false
   save_game()
- hero.animate(dt,vel/sqrt(factor),true)
+ hero.animate(dt,Vector3.ZERO if outing.mount!=0 else (vel/(Home.U*.67 if big else 1.)).limit_length(7.5),true)
 
 func refresh(snap,dt=0.):
  frame_dt=dt
+ outing.before_move()
+ if outing.mount!=0 and vel.length()>.02:hero.rotation.y=lerp_angle(hero.rotation.y,atan2(-vel.x,-vel.z),1.-exp(-dt*13.))
+ outing.show_actor(dt)
+ if outing.kind:
+  outing.draw_zone(snap,dt)
+  outing.hud()
+  return
  var smooth=1. if snap else 1.-exp(-dt*7.)
- var large=log(factor)/log(36.)
+ var large=clampf(log(factor/Home.TINY)/log(100.),0.,1.)
  var slide=anim=="slide"
  var side=(sin(PI*clampf(timer/7.6,0.,1.)) if slide else 0.)
  if anim not in ["grow","shrink"]:
   orbit=lerp_angle(orbit,yaw,smooth)
  var outside=not Map.little(where())
- var at_home=Home.HOUSE.has_point(where()/Home.U)
+ var at_home=Home.indoors(where()/Home.U)
  var eye_weight=smoothstep(.62,1.,large) if eyes else 0.
- var land_angle=clampf(pitch,.07,.8) if outside else .72
- tilt=lerpf(tilt,lerpf(lerpf(pitch,land_angle,large),pitch,eye_weight),smooth)
+ var land_angle=clampf(pitch,.07,1.43) if outside else .72
+ var view_pitch=pitch
+ if outside and eyes and pitch>.49:
+  view_pitch=lerpf(.19,pitch,large)
+  land_angle=view_pitch
+ tilt=lerpf(tilt,lerpf(lerpf(view_pitch,land_angle,large),view_pitch,eye_weight),smooth)
  dist=lerpf(dist,float([6.5,10.,13.][mode]),smooth)
  hero.scale=Vector3.ONE*factor
  var focus=hero.position+Vector3.UP*1.23*factor
- var arm=dist*lerpf(factor,3.8*factor/6.5,large)+side*6.
+ camera.near=lerpf(.019,.66,large*large*large*large)
+ var arm=(dist+(5.4 if outing.mount>0 else 0.))*lerpf(factor,3.8*factor/6.5,large)+side*6.
  if outside and large>.0:
   arm=lerpf(arm,(2.89 if at_home else 4.86)*factor,large)
  var angle=tilt+side*.19
@@ -750,6 +861,8 @@ func refresh(snap,dt=0.):
 
  var axis=Vector3(0,sin(angle),cos(angle)).rotated(Vector3.UP,orbit+offset)
  var under=Map.inside(where())
+ camera.far=lerpf(355.,2330.,large*large)
+ if under:camera.far=162.
  if under:arm=minf(arm,8.)
  if large<.5 and not slide:
   for i in range(1,29):
@@ -761,29 +874,33 @@ func refresh(snap,dt=0.):
     arm=maxf(.75,distance-.61)
     break
  if outside:
-  var n=clampi(ceili(arm/2.),4,130)
+  var n=clampi(ceili(arm/2.),5,92)
+  var margin=clampf(factor*.0033,.002,.12)
   for i in range(1,n+1):
    var d=arm*i/n
    var sample=focus+axis*d
-   if Home.ray_blocked(Map.flat(sample)/Home.U,sample.y/Home.U):
-    arm=maxf(.48,d-3.7)
+   if Home.ray_blocked(Map.flat(sample)/Home.U,sample.y/Home.U,margin):
+    arm=maxf(.16,d-margin*31.)
     break
- if arm<factor*1.16 and outside:eye_weight=1.
+ if snap or anim!="" or arm_limit>arm:arm_limit=arm
+ else:arm_limit=lerpf(arm_limit,arm,1.-exp(-10.*dt))
+ arm=arm_limit
+ if outside:eye_weight=maxf(eye_weight,1.-smoothstep(.94,1.47,arm/factor))
  hero.visible=eye_weight<.82
  var eye=hero.position+Vector3.UP*1.53*factor
  camera.position=(focus+axis*arm).lerp(eye,eye_weight)
+ if outside:camera.position.y=maxf(camera.position.y,.23*factor)
  camera.look_at(camera.position-axis,Vector3.UP)
- for c in get_children():
-  if c is WorldEnvironment:
-   c.environment.fog_density=lerpf(.005,.00027,large)
-   c.environment.fog_light_color=Color("1c5667") if under else Color("b6dfd3")
-   c.environment.ambient_light_energy=.65 if under else .449
+ if world_env:
+  world_env.fog_density=lerpf(.0042,.00031,large)
+  world_env.fog_light_color=Color("1c5667") if under else Color("afd9d5")
+  world_env.ambient_light_energy=.65 if under else .437
  grove.update_gap(self)
  grove.update_world(self)
  grove.home.animate(things,elapsed)
  if not hero.visible:
   for x in [grove.motif,grove.wick,grove.belt,grove.shade]:x.hide()
- status.text="P04 r3    •    "+("NGƯỜI" if big else "TÍ HON")+"   /   "+Map.zone(where())
+ status.text="P04 r4    •    "+("NGƯỜI" if big else "TÍ HON  1/100")+"   /   "+Map.zone(where())
  var k=local_target()
  title.text=["Hai bờ, nhiều lối","Lấy chỉ ở hiên","Cuộn chỉ của Hạ","Căng chỉ qua khe","Đai trượt","Bến Thanh Diệp"][stage]
  hint.text=["Lớn để lội • Tí hon đi cống bên phải.","Lớn lên để mang cuộn chỉ.","Gửi cánh hoa để lấy chỗ cho chỉ.","Căng chỉ ở cuống lá đầu tiên.","Bện, đeo đai rồi trượt qua khe.","Đã tới ngôi làng."][stage]
@@ -837,7 +954,7 @@ func refresh(snap,dt=0.):
  if outside:
   var action_id=near_action()
   title.text=Map.zone(where())
-  status.text="P04 r3    •    "+("NGƯỜI" if big else "TÍ HON")+"    /    NHÀ TÔI"
+  status.text="P04 r4    •    "+("NGƯỜI" if big else "TÍ HON  1/100")+"    /    NHÀ TÔI"
   hint.text="Kéo để nhìn  •  Nhà tôi mở sơ đồ"
   action.text=Home.ROOMS[home_suggestion()]
   if action_id>0:
@@ -848,6 +965,7 @@ func refresh(snap,dt=0.):
   elif home_place()==12:hint.text="Phòng ở hai bên • Vườn ở cuối sảnh."
   elif home_place()==8:hint.text="Cổng đã khóa • Đi dạo trong sân."
  if big and (outside or eyes):cam_btn.text="Theo sau" if eyes else "Mắt nhìn"
+ if outside and home_place()==0:hint.text="Chọn phòng bé để bắt đầu leo bàn."
  if pin>=0:
   title.text=Map.tag(pin)
   action.text="Đi tiếp"
@@ -857,8 +975,10 @@ func refresh(snap,dt=0.):
  if anim!="":
   action.text={"slide":"Đang trượt","grow":"Lớn lên…","shrink":"Thu nhỏ…","weave":"Đang bện"}[anim]
   hint.text="Giữ chắc đai!" if slide else "Đợi một chút nhé…"
- for b in [size_button,action,map_button,backpack,home_button]:
+ pace_button.text="Đi bộ" if running else "Chạy"
+ for b in [size_button,action,map_button,backpack,home_button,pace_button]:
   b.disabled=anim!=""
   b.visible=not paused
  if hint_time>0.:hint.text=note
+ outing.hud()
  if not valid:hint.text="Máy không lưu được tiến độ."

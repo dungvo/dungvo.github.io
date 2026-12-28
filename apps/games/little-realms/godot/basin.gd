@@ -49,6 +49,20 @@ static func allows(p,big,open):
  if WALL.has_point(p):return conduit(p)
  return not stream(p) or (open and lily(p))
 
+static func can_fly(p):
+ if little(p):return not WALL.grow(.76).has_point(p)
+ return Home.flyable(p/Home.U)
+
+# A save predating the new wing or pond can be inside its footprint.
+static func relocate(p,big,open):
+ if allows(p,big,open):return p
+ if not Home.LAND.has_point(p/Home.U):return null
+ for r in range(1,22):
+  for i in 24:
+   var candidate=p+Vector2.from_angle(i*TAU/24.)*(Home.U*r*.21)
+   if allows(candidate,big,open):return candidate
+ return null
+
 static func level(p,big,open=false):
  if inside(p):return -8.*smoothstep(0.,20.,minf(21.-p.y,p.y+67.))
  if big and stream(p):

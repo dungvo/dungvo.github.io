@@ -26,11 +26,15 @@ func add(kind,p,dim,c,rot=Vector3.ZERO,group=null):
  if group:
   var ob=MeshInstance3D.new()
   ob.mesh=shapes[kind]
+  ob.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
   ob.material_override=paint(c)
   ob.transform=pose
   group.add_child(ob)
   return ob
  var key=area+kind
+ # Split the largest static batches by site so the GPU can skip other wings.
+ if area in ["garden","rooms","patch","court","east"] and maxf(dim.x,dim.z)<8.:
+  key+="%d/%d"%[floori((p.x+1.)/9.),floori((p.z+3.)/9.)]
  if not bins.has(key):bins[key]=[kind,[]]
  bins[key][1].append([pose,Color(c)])
  return null
@@ -63,17 +67,25 @@ func flush():
   mesh.use_colors=true
   mesh.mesh=shapes[data[0]]
   mesh.instance_count=data[1].size()
+  var bounds=AABB()
+  var unit=AABB(-Vector3.ONE*.5,Vector3.ONE)
   for i in mesh.instance_count:
+   var part_box=data[1][i][0]*unit
+   bounds=part_box if i==0 else bounds.merge(part_box)
    mesh.set_instance_transform(i,data[1][i][0])
    mesh.set_instance_color(i,data[1][i][1])
   var n=MultiMeshInstance3D.new()
   n.multimesh=mesh
+  n.set_meta("land_bounds",bounds)
   var m=StandardMaterial3D.new()
   m.vertex_color_use_as_albedo=true
   m.vertex_color_is_srgb=true
   m.roughness=.85
   n.material_override=m
   n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  if area!="near" and data[0]=="orb" and bounds.size.length()<20.:
+   n.visibility_range_end=1120.
+   n.visibility_range_end_margin=95.
   add_child(n)
  bins.clear()
 
@@ -196,6 +208,7 @@ func grounds():
   var z=-5.56+j*.835
   var count=6 if j<14 else 2
   for i in range(-count,count):
+   if i>=3 and z<4.1:continue
    b(-7.+(i+.5)*.81,-.008,z,.795,.016,.817,["deab78","e5b781","cb9067","d7a476"][rng.randi_range(0,3)])
  for side in [-1.,1.]:
   for j in 2:
@@ -230,6 +243,7 @@ func grounds():
   var z=pair[1]
   b(x,.15,z,2.34,.31,6.,WOOD)
   b(x,.318,z,2.21,.06,5.77,"774439")
+  if x>0.:continue
   for i in 3:
    for j in 8:
     var a=x-.67+i*.67
@@ -238,10 +252,10 @@ func grounds():
     o(a,.74,d,.24,.2,.21,"f56c37" if j%2 else BRASS)
  for i in 9:
   var a=i*2.4
-  var v=Vector3(-6.16+.42*sin(a),.32+i*.024,-22.2+.28*cos(a))
+  var v=Vector3(-5.9+.42*sin(a),.32+i*.024,-22.2+.28*cos(a))
   oranges.append(add("orb",v,Vector3.ONE*.235,"ff9626",Vector3.ZERO,self))
- b(-6.16,.15,-22.2,1.31,.31,.87,WOOD)
- for h in [.07,.31]:b(-6.16,h,-22.2,1.37,.065,.93,BRASS)
+ b(-5.9,.15,-22.2,1.31,.31,.87,WOOD)
+ for h in [.07,.31]:b(-5.9,h,-22.2,1.37,.065,.93,BRASS)
  bench(-13.6,4.5,3.5)
  gazebo()
 

@@ -143,9 +143,15 @@ func setup(bank):
   mm.transform_format=MultiMesh.TRANSFORM_3D
   mm.mesh=g[0]
   mm.instance_count=g[2].size()
-  for i in mm.instance_count:mm.set_instance_transform(i,g[2][i])
+  var extent=AABB()
+  var unit=AABB(-Vector3.ONE*.5,Vector3.ONE)
+  for i in mm.instance_count:
+   var section=g[2][i]*unit
+   extent=section if i==0 else extent.merge(section)
+   mm.set_instance_transform(i,g[2][i])
   var part=MultiMeshInstance3D.new()
   part.multimesh=mm
+  part.set_meta("land_bounds",extent)
   part.material_override=g[1]
   part.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
   add_child(part)
@@ -186,9 +192,10 @@ func update_gap(c):
  wick.visible=c.journey.earned(0)
  for obj in [motif,wick,belt,loop]:obj.transform=player.transform
  var sliding=c.anim=="slide"
+ motif.visible=true
  loop.visible=sliding
  clasp.visible=sliding
- clasp.position=p+Vector3.UP*2.62
+ clasp.position=p+Vector3.UP*2.62*f
  for i in light_beads.size():light_beads[i].position=point(fposmod(i/11.+c.elapsed*.16,1.))
  ha.rotation.y=atan2(ha.position.x-p.x,ha.position.z-p.z)
  var g=c.goal()

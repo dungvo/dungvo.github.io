@@ -11,12 +11,18 @@ Từ tầm người, chọn một cây nấm ngay trước chân rồi thu nhỏ
 ## Quy tắc cho mọi địa danh mới
 
 - Giữ nguyên cảnh, vật chủ, tọa độ ngang, hướng nhìn, thời tiết, thời gian, nhân vật và trạng thái vật phẩm khi đổi cỡ. Nếu đứng trên vật di động, giữ điểm neo trong hệ tọa độ của vật đó. Dùng lại mô hình tầm người, bổ sung chi tiết tầm nhỏ đúng chỗ.
-- Chuyển mượt cả chiều cao mắt, khoảng cách máy và kích thước nhân vật. Mặc định vườn dùng tỉ lệ 1 đến 36 trong 2 giây, nội suy theo hàm lũy thừa với smoothstep. Giữ FOV, góc phương vị và chế độ xem đã chọn. Đảo chiều bằng chính đường cong đó. Không xoay máy về mục tiêu nhiệm vụ khi đổi cỡ.
+- Chuyển mượt cả chiều cao mắt, khoảng cách máy và kích thước nhân vật. Từ P04 r4, vườn dùng tỉ lệ 1/100 trong 2 giây, nội suy theo hàm lũy thừa với smoothstep. Giữ FOV, góc phương vị và chế độ xem đã chọn. Đảo chiều bằng chính đường cong đó. Không xoay máy về mục tiêu nhiệm vụ khi đổi cỡ.
 - Không tải lại cảnh hay đưa nhân vật tới điểm xuất phát khi đổi cỡ. Kiểm tra khoảng trống ở cỡ đích trước khi bắt đầu. Nếu mái thấp hay nước sâu đối với người tí hon, giải thích ngay trên màn hình và giữ nguyên vị trí.
 - Cho người lớn lội nước nông, cho tí hon chui dưới vòm và tương tác với chi tiết nhỏ. Mỗi lối thay thế cần có lý do nhìn thấy trong môi trường. Đồ mở được ở tầm nhỏ phải để lại dấu vết trong cảnh lớn.
 - Mỗi lần thêm khu mới, chụp trước, giữa và sau một lượt đổi cỡ. Thử cả lượt ngược sau khi đi sang vị trí khác, đóng mở lại và kiểm tra hướng nhìn, vị trí, vật thể, trạng thái đã thay đổi. Kiểm tra riêng trường hợp máy bị tường che. Đối chiếu bằng ảnh và bằng thử nghiệm Godot.
 
 Áp dụng cho bản đồ chung P04 r2 và các địa danh tiếp theo. P02 giữ neo trên lá di động. Các cảnh nhiệm vụ cận cảnh rời được chuyển đổi dần, ưu tiên giữ bản lưu.
+
+## Mốc 1/100 từ 28/12/2026
+
+Trong P04 r4, người cao khoảng 1,70 m sẽ còn khoảng 17 mm khi thu nhỏ. Một mét mặt đất vẫn bằng 36 đơn vị Godot để các tọa độ đã lưu giữ nguyên ý nghĩa. Tỉ lệ mô hình đi từ 36 tới 0,36. Các chặng cũ ngoài bản đồ P04 vẫn có quy ước riêng.
+
+Khi leo bàn, giữ nguyên phòng, gắn đường leo vào cạnh ghế và mặt bàn. Sau khi người chơi chọn đi vào tổ kiến, trái ổi, ao hoặc cống, giữ điểm vào làm mốc, dựng riêng phần bên trong và tạm ẩn khuôn viên. Lệnh trở ra phục hồi góc nhìn, hướng và điểm đứng. Chuyển giữa hai tỉ lệ vẫn diễn ra trong cùng cảnh. Nếu người chơi chọn một mốc 13–17 ở xa khi còn tí hon, chỉ lớn lại khi có khoảng trống. Khi cưỡi chuồn chuồn, phải đáp xuống đất trước khi dùng đường đi bộ.
 
 ## Góc máy mẫu cho các lần phát triển sau
 

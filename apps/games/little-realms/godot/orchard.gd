@@ -1,0 +1,357 @@
+extends "res://homestead.gd"
+# The new wing and the garden use the same metre frame as the original house.
+var rotor=Node3D.new()
+var swim=[]
+var water=ShaderMaterial.new()
+
+func build():
+ water.shader=preload("res://lagoon.gdshader")
+ super.build()
+ area="east"
+ children_room()
+ area="court"
+ courtyard()
+ area="pool"
+ pond()
+ area="patch"
+ patch()
+ area="sign"
+ entrances()
+ flush()
+
+func children_room():
+ b(3.9,3.34,-9.,6.,.18,6.32,CREAM)
+ for j in 24:
+  b(3.9,-.02,-11.875+j*.25,5.86,.04,.246,"c18c66" if j%2 else "ce9974")
+ for s in [-1.,1.]:
+  for j in 15:
+   var d=.14+.238*j
+   b(3.84,4.67-.36*d,-9.+d*s,6.86,.15,.34,"d85736" if j%3 else "eb7547",Vector3(s*.35,0,0))
+  for j in 13:b(3.9+2.88*s,3.32+.099*j,-9.,.14,.11,6.86-.52*j,TEAL)
+  b(3.9,3.3,-9.+s*3.52,6.96,.17,.24,DARK)
+ b(3.9,4.75,-9.,7.,.2,.23,WOOD)
+ # Panelled ceiling, square reveals and a slow timber fan.
+ for x in [3.9,-11.8,-2.2]:
+  for i in 7:b(x,3.21,-11.55+i*.85,5.71,.07,.815,"fff5da")
+  for s in [-1.,1.]:
+   b(x+s*2.56,3.13,-9.,.13,.11,5.37,"ce9253")
+   b(x,3.13,-9.+s*2.61,5.14,.11,.13,"ce9253")
+ add_child(rotor)
+ rotor.position=Vector3(-11.8,2.77,-9.)
+ jar(-11.8,3.,-9.,.057,.52,DARK)
+ jar(0,0,0,.34,.16,BRASS,rotor)
+ for j in 4:
+  var a=j*PI*.5
+  o(cos(a)*.68,0.,sin(a)*.68,1.07,.069,.25,WOOD,Vector3(0,-a,.05),rotor)
+ # Bed, stitched quilt, moon, star garland and a toy train.
+ table(2.04,-10.21,1.22,2.59,.33,WOOD)
+ b(2.04,.51,-11.54,1.28,1.02,.14,TEAL)
+ b(2.04,.434,-10.21,1.22,.25,2.54,WHITE)
+ b(2.04,.57,-9.88,1.235,.17,1.83,"e77d62")
+ o(2.04,.631,-11.12,.98,.26,.43,"ffe9bd")
+ for i in 6:b(2.04,.66,-10.64+i*.29,1.2,.012,.046,"ffcd88")
+ for i in 3:o(2.04,.48+i*.2,-10.69,.23,.26,.22,[DARK,WOOD,BRASS][i])
+ o(3.88,.006,-8.34,2.48,.012,1.72,"26898b")
+ o(3.88,.012,-8.34,2.11,.011,1.41,"7cd1c5")
+ for i in 8:
+  var a=i*TAU/8.
+  o(3.88+.81*cos(a),.02,-8.34+.53*sin(a),.12,.009,.12,WHITE)
+ b(6.22,1.04,-10.31,.72,2.08,2.79,"9e5d3c")
+ for i in 5:
+  b(6.12,.13+.46*i,-10.31,.8,.063,2.76,"d68856")
+  for j in 11:
+   b(5.85,.32+i*.46,-11.53+j*.24,.28,.32+.06*sin(i+j),.17,["397993","f5bc41","c55345","90ab56","f6d69c"][(i*2+j)%5])
+ cupboard(5.84,-6.56,1.46,.63,.57)
+ for j in 3:
+  var x=5.28+j*.49
+  b(x,.71,-6.65,.42,.2,.2,[CLAY,TEAL,BRASS][j])
+  if j==0:jar(x-.11,.875,-6.65,.11,.18,DARK)
+  for s in [-1.,1.]:o(x+.126*s,.645,-6.76,.135,.135,.07,DARK)
+ for i in 11:
+  var x=1.44+.481*i
+  var y=2.49-.4*sin(i*.314)
+  rod(Vector3(x,3.12,-11.68),Vector3(x,y,-11.68),.013,WOOD)
+  for j in 3:b(x,y,-11.68,.073,.27,.042,BRASS if i%2 else "77bcab",Vector3(0,0,j*PI/3))
+ var dx=Plan.DESK.x
+ table(dx,Plan.DESK.y,1.84,.82,.745,"eab276")
+ table(dx,Plan.SEAT.y,.47,.45,.45,"35868b")
+ for s in [-1.,1.]:
+  b(dx+.185*s,.49,-10.1,.064,.52,.06,TEAL)
+ b(dx,.731,-10.1,.46,.17,.054,"4ca9a1")
+ b(dx-.43,.756,-11.18,.46,.021,.3,TEAL)
+ b(dx-.43,.768,-11.18,.407,.007,.275,WHITE)
+ for i in 6:b(dx-.43,.773,-11.27+.036*i,.34,.001,.003,"a5ccc8")
+ jar(4.56,.852,-11.47,.152,.214,"307591")
+ for i in 8:
+  var a=i*2.4
+  jar(4.56+.045*cos(a),.97+.04*cos(i),-11.47+.045*sin(a),.02,.24,[BRASS,TEAL,CLAY][i%3])
+ jar(3.22,.77,-11.52,.29,.044,CLAY)
+ rod(Vector3(3.22,.775,-11.52),Vector3(3.18,1.32,-11.52),.042,CLAY)
+ rod(Vector3(3.18,1.32,-11.52),Vector3(3.52,1.45,-11.42),.042,CLAY)
+ o(3.52,1.403,-11.42,.32,.244,.32,"e76d39")
+ o(3.52,1.334,-11.42,.235,.14,.235,"fffebb",Vector3.ZERO,self)
+ for i in 4:
+  b(4.42,.779+i*.069,-11.16,.34,.066,.29,[TEAL,BRASS,"ec925d",WHITE][i],Vector3(0,i*.13,0))
+
+func bonsai(x,z,index):
+ var s=1. if index<4 else 1.34
+ b(x,.16,z,.61,.32,.48,"884533")
+ b(x,.34,z,.84,.08,.63,"d89a69")
+ b(x,.51,z,.91,.29,.64,"185758")
+ b(x,.61,z,.93,.046,.66,"efb55e")
+ o(x,.663,z,.83,.101,.59,"6b9639")
+ var a=Vector3(x,.62,z)
+ for k in 5:
+  var signum=1 if k%2 else -1
+  var tip=Vector3(x+sin(index+k*1.82)*.15*s,.87+k*.205*s,z)
+  rod(a,tip,(.127-k*.017)*s,DARK)
+  var end=tip+Vector3(signum*(.46-k*.068)*s,.164*s,cos(k)*.16)
+  rod(tip,end,.06*s,WOOD)
+  for j in 3:
+   add("orb",end+Vector3(j*.14-.14,.035*sin(j),.103*cos(j))*s,Vector3(.64-.041*k,.269,.56)*s,["2f6743","4a883c","7aab38"][j])
+  a=tip
+
+func courtyard():
+ for i in Plan.BONSAI.size():
+  var v=Plan.BONSAI[i]
+  bonsai(v[0],v[1],i)
+ for s in [-1.,1.]:
+  for k in 12:
+   var x=-7.+s*(2.91+k*.43)
+   b(x,3.09,-4.62,.157,.121,2.66,"914733",Vector3(-.063,0,0))
+   if k%3==0:
+    jar(x,2.74,-3.57,.017,.73,DARK)
+    jar(x,2.44,-3.57,.28,.22,CLAY)
+    for j in 6:
+     var a=j*2.4
+     o(x+.14*sin(a),2.36-.24*absf(sin(j*1.23)),-3.57+.122*cos(a),.119,.43,.152,"489446")
+     bloom(x+.14*sin(a),2.52,-3.57+.122*cos(a),.8,"f78092" if k%2 else "ffbf53")
+  b(-7+s*5.55,3.007,-3.5,5.28,.136,.193,DARK)
+  b(-7+s*5.55,3.176,-4.65,5.28,.064,2.6,"e79555",Vector3(.089,0,0))
+  for j in 5:
+   var x=-7.+s*(2.55+.069*sin(j))
+   flowerpot(x,0,-2.68+j*1.49,.73,WOOD)
+   for i in 3:bloom(x+.16*cos(2.1*i),.61,-2.68+j*1.49+.16*sin(2.1*i),1.08,["fff6d7","ea5985","ffbd30"][(i+j)%3])
+ # A gravel parking bay and curved bodywork with contrasting window pillars.
+ var x=Plan.CAR.x
+ var z=Plan.CAR.y
+ b(x,.001,z,4.2,.006,6.39,"b99f76")
+ for i in 13:b(x,.005,z-2.94+i*.49,4.17,.004,.46,"c9baa0" if i%2 else "cebe9b")
+ o(x,.014,z,2.74,.012,5.35,"82765d")
+ b(x,.554,z,1.86,.49,4.14,"297689")
+ b(x,.829,z,1.814,.26,3.94,"459aa5")
+ b(x,1.125,z-.16,1.703,.505,2.39,"1a414d")
+ b(x,1.434,z-.2,1.68,.135,2.13,"fff2d4")
+ for signum in [-1.,1.]:
+  b(x,1.137,z-.17+signum*1.216,1.655,.071,.85,"437786",Vector3(.754*signum,0,0))
+  b(x,.533,z+signum*2.09,1.85,.157,.11,DARK)
+  b(x,.499,z+signum*2.157,.45,.134,.024,WHITE)
+  b(x+signum*.886,1.14,z+.07,.093,.561,.109,INK)
+  b(x+signum*.939,.62,z+.04,.023,.484,.027,INK)
+  b(x+signum*1.01,1.035,z+.848,.29,.168,.22,WHITE)
+  for j in [-1.,1.]:
+   b(x+signum*.654,.779,z+2.064*j,.46,.181,.13,"fffebb" if j>0 else "f44c38")
+   b(x+signum*.921,.829,z+.49*j,.062,.043,.173,WHITE)
+   tire(x+.917*signum,.347,z+j*1.335,.69,.227)
+ for j in 4:b(x,.65+j*.057,z+2.092,.714,.026,.042,INK)
+ x=Plan.BIKE.x
+ z=Plan.BIKE.y
+ o(x,.014,z,.89,.018,2.32,"9e744f")
+ for j in [-1.,1.]:tire(x,.268,z+j*.641,.535,.153)
+ b(x,.31,z,.438,.15,.85,INK)
+ o(x,.552,z-.34,.51,.531,1.13,"d94d33")
+ o(x,.79,z-.36,.459,.185,1.03,DARK)
+ b(x,.628,z+.401,.435,.886,.202,"eb6843",Vector3(.18,0,0))
+ o(x,1.015,z+.414,.54,.329,.32,"d94d33")
+ o(x,1.03,z+.566,.306,.216,.088,"fff3c5")
+ o(x,.571,z+.636,.23,.123,.64,"eb6843")
+ b(x,1.056,z+.33,.87,.067,.072,INK)
+ for s in [-1.,1.]:
+  rod(Vector3(x+s*.24,1.,z+.36),Vector3(x+s*.384,1.347,z+.37),.028,INK)
+  o(x+s*.389,1.35,z+.37,.166,.132,.042,"9cbebe")
+ for s in [-1.,1.]:
+  rod(Vector3(-7+s*.15,2.996,20.83),Vector3(-7+s*2.62,2.49,20.83),.127,WOOD)
+  for k in 9:b(-7+s*(k+.5)*.29,3.-k*.061,20.83,.34,.151,1.11,CLAY,Vector3(0,0,-s*.206))
+  b(-7+s*2.,2.32,20.83,.24,.55,.22,DARK)
+
+func tire(x,y,z,d,w):
+ for dim in [[d,w,"202835"],[d*.617,w+.027,"bcc9c9"],[d*.285,w+.039,"435056"]]:
+  b_circle(x,y,z,dim[0],dim[1],dim[2])
+func b_circle(x,y,z,d,w,c):
+ add("jar",Vector3(x,y,z),Vector3(d,w,d),c,Vector3(0,0,PI/2))
+
+func orchard_tree(x,z,kind):
+ if kind<3:
+  super.orchard_tree(x,z,kind)
+  return
+ var h=[0.,0.,0.,5.2,3.43,4.1,3.17,5.87,3.63][kind]
+ var a=Vector3(x,0,z)
+ o(x,.004,z,h*.93,.008,h*.81,"669140")
+ o(x,.012,z,1.98,.008,1.75,"876538")
+ jar(x,h*.29,z,.32 if kind!=7 else .47,h*.58,"915935" if kind!=8 else "91a036")
+ if kind==8:
+  for i in 10:
+   var angle=i*2.4
+   var ray=Vector3(sin(angle),0,cos(angle))
+   var mid=a+ray*1.04+Vector3.UP*(h+.07+.79*cos(i))
+   rod(a+Vector3.UP*h*.55,mid,.055,"709332")
+   for j in 2:
+    var tilt=-.51-.78*cos(i) if j==0 else .51-.22*cos(i)
+    add("orb",mid+ray*(j-.5)*.89,Vector3(.59,.094,1.54),["348949","51ad43","8cb934"][i%3],Vector3(tilt,angle,0))
+  rod(a+Vector3.UP*2.09,a+Vector3(0,1.95,.63),.078,"648632")
+  for j in 4:
+   for i in 6:
+    add("orb",a+Vector3(.15*sin(i),1.82-.115*j,.62+.15*cos(i)),Vector3(.091,.27,.09),"ffd541" if j<2 else "b7c837",Vector3(.85,i,0))
+  o(x,1.21,z+.61,.164,.315,.166,"a64662")
+  return
+ var hues=[[],[],[],["336545","457a46","739642"],["5a9639","68a43e","8dbc39"],["346747","479445","71b241"],["428249","6aa139","87b840"],["256345","338055","618f35"]][kind]
+ for k in 6:
+  var t=k*2.4
+  var ray=Vector3(sin(t),0,cos(t))
+  var top=a+Vector3.UP*(h+.32*sin(k*2.))+ray*h*.235
+  var elbow=a+Vector3.UP*h*.51+ray*.72
+  rod(a+Vector3.UP*h*.35,elbow,.163,"845132")
+  rod(elbow,top,.099,"825330")
+  add("orb",top,Vector3(.59,.52,.57)*h,hues[k%3])
+  add("orb",top+Vector3.UP*.75,Vector3(.42,.4,.39)*h,hues[(k+1)%3])
+  for i in 3:
+   var at=top+Vector3(sin(t+i*.7),-.98,cos(t+i*.7))*h*.202
+   if kind==7:
+    if i!=0:continue
+    at=a+ray*.38+Vector3.UP*(1.46+.307*k)
+    rod(at+Vector3.UP*.34,at+Vector3.UP*.57-ray*.22,.063,"607f30")
+    add("orb",at,Vector3(.45,.79,.46),"b3b232" if k%2 else "87a022",Vector3(.2,t,0))
+    for j in 8:add("orb",at+ray*.19+Vector3(.078*cos(j),.193*sin(j),0),Vector3.ONE*.075,"c0bf4c")
+   elif kind==4:
+    for j in 5:
+     var u=j*TAU/5.
+     add("orb",at+.074*Vector3(cos(u),0,sin(u)),Vector3(.127,.337,.072),"ffd345" if j%2 else "efd247",Vector3(0,-u,0))
+   elif kind==5:
+    add("orb",at,Vector3(.167,.232,.167),"e93942")
+    add("orb",at-Vector3.UP*.078,Vector3(.226,.134,.207),"c72047")
+   else:
+    add("orb",at,Vector3(.213,.221,.215),"a0548e" if kind==3 else "b5cf4c")
+    add("orb",at+Vector3(.049,.123,0),Vector3(.15,.045,.084),"7eb037",Vector3(0,t,.34))
+ for k in 8:
+  o(x+.86*cos(k),.119,z+.75*sin(k),.62,.35,.51,hues[k%3])
+
+func patch():
+ for x in [11.6,15.8]:
+  for i in 2:
+   for j in 6:
+    var a=Vector3(x-.49+i*.98,.34,-19.14+j*.86)
+    var end=a+Vector3(.12*cos(i+j),1.14+.22*cos(i+j*3),0)
+    rod(a,end,.063,"985633")
+    for k in 5:
+     var u=k*2.4
+     var at=end+Vector3(.42*cos(u),-.23+cos(k)*.25,.42*sin(u))
+     rod(end-Vector3.UP*.35,at,.022,"c56745")
+     for m in 6:
+      var t=u+TAU*m/6.
+      add("orb",at+Vector3(.13*sin(t),.012,.13*cos(t)),Vector3(.094,.034,.353),"489348" if k%2 else "81b547",Vector3(.094,t,0))
+    for k in 3:add("orb",a+Vector3(.11*k,.037,.085*cos(k)),Vector3(.115,.153,.51),"bc8050",Vector3(.21,k*.5,0))
+ for i in 42:
+  var v=Vector2(-15.+i*.74,-20.4+sin(i*.7)*.18)
+  if absf(v.x+7.)>1.14:o(v.x,.001,v.y,1.63,.012,1.09,"ae804c" if i%2 else "be925d")
+ for i in 3:
+  var q=Plan.SPOTS[12+i]
+  if i==0:continue
+  for j in 15:
+   var t=j*2.39
+   var v=q+Vector2(sin(t),cos(t))*(.21+.013*j)
+   o(v.x,.001,v.y,.35,.008,.34,"a47546" if j%2 else "b1875a")
+
+func water_disc(v,y,d):
+ var n=o(v.x,y,v.y,d,.049,d,"339fb1",Vector3.ZERO,self)
+ n.material_override=water
+ n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func pond():
+ var lake=Plan.LAKE
+ water_disc(lake,.066,6.77)
+ for j in 10:
+  var q=Plan.brook(j)
+  water_disc(q,.067,1.94)
+  for signum in [-1.,1.]:o(q.x+.89*signum,.086,q.y,.47,.39,.73,"9c9176" if j%2 else "667d71")
+ for j in 44:
+  var t=j*TAU/44.
+  var q=lake+Vector2(sin(t),cos(t))*3.32
+  if j<2 or j>41 or j in [17,18,19,20]:continue
+  o(q.x,.089,q.y,.72,.34+.162*sin(j*3.24),.68,"7c8070" if j%2 else "a89d7b")
+  if j%3==0:
+   for k in 5:
+    var height=.62+.27*sin(j+k)
+    var a=Vector3(q.x+.15*sin(k),.06,q.y+.19*cos(k))
+    rod(a,a+Vector3.UP*height,.025,"718d3e")
+    add("orb",a+Vector3.UP*height,Vector3(.071,.29,.071),"833f2a")
+ for i in 21:
+  var t=i*2.4
+  var q=lake+Vector2(sin(t),cos(t))*(.85+.082*i)
+  o(q.x,.114,q.y,.712,.036,.623,"6aab41" if i%3 else "90be3b")
+  if i%3==0:
+   for j in 9:
+    var a=j*TAU/9.
+    o(q.x+.113*cos(a),.229,q.y+.113*sin(a),.101,.279,.151,"ff8aa2" if j%2 else "ffced1",Vector3(.81,-a-PI*.5,0))
+   jar(q.x,.243,q.y,.115,.102,BRASS)
+ for i in 4:
+  var fish=Node3D.new()
+  add_child(fish)
+  swim.append(fish)
+  o(0,0,0,.142,.128,.445,"ff8946" if i%2 else "f6cca1",Vector3.ZERO,fish)
+  o(0,.01,.195,.197,.042,.14,WHITE,Vector3.ZERO,fish)
+ for i in 6:
+  var p=Vector3(13.1+.43*sin(i),.24+i*.204,2.28-.22*i)
+  add("orb",p,Vector3(2.35-.165*i,.65,1.45),"697863" if i%2 else "838d75")
+  if i<5:rod(p+Vector3(.21,.125,.55),p+Vector3(.21,-.23,.88),.36,"a3ece4")
+
+func entrances():
+ var v=Plan.SPOTS[13]
+ o(v.x,.253,v.y-.986,1.38,.716,.974,"aa5832")
+ o(v.x,.053,v.y-.503,.179,.147,.065,"562c25")
+ var p=Plan.SPOTS[14]
+ o(p.x,.069,p.y-.205,.21,.192,.209,"b6d642")
+ o(p.x,.068,p.y-.127,.152,.149,.088,"fff4aa")
+ o(p.x,.067,p.y-.118,.142,.136,.086,"ff8577")
+ o(p.x,.035,p.y-.087,.05,.065,.036,"6a3134")
+ o(p.x+.022,.169,p.y-.207,.126,.018,.041,"4f9437",Vector3(0,.16,.48))
+ var d=Plan.SPOTS[16]
+ b(d.x,.013,d.y-.189,.221,.007,.208,INK)
+ for i in 6:b(d.x-.097+.039*i,.018,d.y-.195,.011,.008,.19,"92b5b5")
+ for s in [-1.,1.]:b(d.x,.018,d.y-.189+s*.096,.218,.008,.014,BRASS)
+ for i in [13,14,15,16]:
+  var q=Plan.SPOTS[i]
+  var x=q.x+.046
+  var z=q.y-.046
+  jar(x,.022,z,.003,.044,WOOD)
+  o(x,.042,z,.012,.015,.012,"fffebb",Vector3.ZERO,self)
+  b(x+.01,.032,z,.021,.01,.001,CLAY)
+ # Handrails and rungs follow each climbing segment. These are also paths back.
+ for path in Plan.CLIMB:
+  var pt=Vector3(path[0].x,.017,path[0].y-.04)
+  for i in [1,3]:
+   if i==3 and path[1]==path[3]:continue
+   var endpoint=Vector3(path[i].x,path[i+1]+.002,path[i].y+(.17 if i==1 and path[1]!=path[3] else .28))
+   var edge=endpoint+Vector3(0,.007,.177 if i==3 else (.075 if path[1]!=path[3] else .177))
+   var front=Vector3(edge.x,pt.y,edge.z+.13)
+   if i==3:front.z=pt.z-.025
+   for j in [-1.,1.]:
+    var offset=Vector3(j*.007,0,0)
+    rod(pt+offset,front+offset,.0022,"ffba45")
+    rod(front+offset,edge+offset,.0023,"ffbd55")
+    rod(edge+offset,endpoint+offset,.0023,"ffc85e")
+   for j in 29:
+    var rung=front.lerp(edge,j/29.)
+    add("box",rung,Vector3(.018,.0018,.003),"ffc56c")
+   pt=endpoint
+ var desk=Plan.DESK
+ b(desk.x,.751,desk.y+.054,.032,.012,.052,"276865")
+ b(desk.x,.768,desk.y+.054,.002,.033,.003,WHITE)
+ b(desk.x,.781,desk.y+.054,.009,.003,.004,BRASS)
+
+func animate(items,time):
+ super.animate(items,time)
+ rotor.rotation.y=time*2.
+ for i in swim.size():
+  var t=i*2.33+time*(.39+i*.057)
+  swim[i].position=Vector3(Plan.LAKE.x+(1.1+.37*i)*sin(t),.085,Plan.LAKE.y+(1.1+.37*i)*cos(t))
+  swim[i].rotation.y=t-PI*.5
