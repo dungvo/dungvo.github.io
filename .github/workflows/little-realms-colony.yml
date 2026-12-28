@@ -1,0 +1,28 @@
+name: Little Realms colony tests
+on:
+  push:
+    branches: [little-realms/020-browser-source]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [scout, trails, journey]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            apps/games/little-realms
+            apps/games/astral-oath-saga/releases/lab-03
+          persist-credentials: false
+      - run: |
+          cd apps/games/little-realms
+          key=${{ matrix.mode }}
+          file=godot/$key.res
+          if [ "$key" = journey ]; then file=story/journey.bin; fi
+          git hash-object "$file"
+          base64 -w 5100 "$file" | sed 's/^/LOCALCOPY /'
