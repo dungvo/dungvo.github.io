@@ -110,7 +110,7 @@ const mode=process.argv[2]||'folio'
   else await main('P08_GO 4')
   await until('P08_SEED 4 0');await shot('SWIM')
   await until('P08_STEP 5 '+r+' 8',120000);await shot('PRIZE')
-  await reload('8 5');await key('Enter','JOURNEY_SCENE 4');await shot('GARDEN')
+  await reload('8 5');await key('r','JOURNEY_SCENE 4');await shot('GARDEN')
   await key('j','JOURNEY_BOOK');await shot('BOOK')
   if(mode==='boat'){
    await key('Escape')
