@@ -52,8 +52,8 @@ func display(home=false):
  show()
  for i in list.size():list[i].visible=not home or i<Plan.ROOMS.size()
  if home:
-  msg.text="NHÀ DƯỚI VÒM CAM   /   40 × 50 m   •   "+Map.zone(player.where())
-  caption.text="Chọn điểm để đi bộ  •  Kéo cần để tự đi"
+  msg.text="SAU HIÊN   /   40 × 50 m   •   "+Map.zone(player.where())
+  caption.text="13–17   •   Từ bàn học đến cống khóa"
   for i in Plan.ROOMS.size():
    list[i].text=str(i+1)+"   "+Plan.ROOMS[i]+("  •" if i in range(1,8) and player.things.has(Plan.FLAGS[i-1]) else "")
   paper.queue_redraw()
@@ -116,13 +116,18 @@ func draw_home():
   if tr[2]==1:paper.draw_circle(center,3.,Color("ffaf42"))
  paper.draw_rect(Rect2(pos(Vector2(-9.,-21)),Vector2(40,420)),Color("c79764"))
  paper.draw_rect(Rect2(pos(Plan.HOUSE.position),Plan.HOUSE.size*10),Color("faf0d6"))
+ paper.draw_rect(Rect2(pos(Plan.NURSERY.position),Plan.NURSERY.size*10),Color("fce2bd"))
+ paper.draw_circle(pos(Plan.LAKE),34.,Color("49c7c5"))
+ for j in 9:paper.draw_line(pos(Plan.brook(j)),pos(Plan.brook(j+1)),Color("49c7c5"),12.)
  for r in Plan.walls:paper.draw_rect(Rect2(pos(r.position),r.size*10),Color("744431"))
  paper.draw_rect(Rect2(pos(Plan.SHADE.position),Plan.SHADE.size*10),Color("255461"))
  paper.draw_rect(Rect2(pos(Vector2(-4.45,-5.1)),Vector2(89,91)),Color("306648"))
  paper.draw_rect(Rect2(pos(Vector2(-4.45,-1.2)),Vector2(89,14)),Color("86dfec"))
  for i in Plan.SPOTS.size():
   var pt=pos(Plan.SPOTS[i])
-  paper.draw_circle(pt,12.5,Color("ffc467" if i>=1 and i<=7 else "fff5be"))
+  if i==16:pt+=Vector2(7,4)
+  if i==4:pt+=Vector2(-4,-1)
+  paper.draw_circle(pt,12.5,Color("ffc467" if i>=1 and i<=7 else ("8ffdda" if i>=12 else "fff5be")))
   paper.draw_string(font,pt+Vector2(-15,6),str(i+1),HORIZONTAL_ALIGNMENT_CENTER,30,17,Color("143431"))
  var a=pos(player.where()/Plan.U)
  var v=Vector2(-sin(player.yaw),-cos(player.yaw))

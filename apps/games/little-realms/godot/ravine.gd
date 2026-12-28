@@ -186,9 +186,10 @@ func update_gap(c):
  wick.visible=c.journey.earned(0)
  for obj in [motif,wick,belt,loop]:obj.transform=player.transform
  var sliding=c.anim=="slide"
+ motif.visible=true
  loop.visible=sliding
  clasp.visible=sliding
- clasp.position=p+Vector3.UP*2.62
+ clasp.position=p+Vector3.UP*2.62*f
  for i in light_beads.size():light_beads[i].position=point(fposmod(i/11.+c.elapsed*.16,1.))
  ha.rotation.y=atan2(ha.position.x-p.x,ha.position.z-p.z)
  var g=c.goal()

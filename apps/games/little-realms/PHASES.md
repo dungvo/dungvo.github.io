@@ -104,3 +104,9 @@ Thời gian dưới đây là thời gian cho lượt nghiệm thu nhanh, không
 ## Nhà của nhân vật • 017
 
 [Đi từ sân trước](https://dungvo.github.io/apps/games/little-realms/story/?home=1) để khám phá ở cỡ người. Khu đất 40 × 50 m dùng chung nền chơi với khu vườn nhỏ. Giữ trục cổng, cửa trước, sảnh, cửa sau và vườn cam đi được hai chiều. Trên sơ đồ Nhà tôi, mốc 11 trở về vườn cũ.
+
+## Những vương quốc sau hiên • 018
+
+P04 r4 dành cho chuyến thám hiểm tự chọn. Mở [sân trước](https://dungvo.github.io/apps/games/little-realms/story/?home=1), chọn Phòng của bé rồi thu nhỏ. Tìm kim, giúp gia tộc kiến, vào ruột ổi, lặn ở ao hoa súng rồi kết bạn với chuồn chuồn. Sang nhà tắm, xem ổ khóa ở cuối cống. Giữ cổng và cống đóng cho đến khi có phần tìm chìa. Mục tiêu vẫn là vườn nhà. Cưỡi côn trùng và cá phụ thuộc vào nhiệm vụ từng vùng.
+
+Từ đây, tỉ lệ của bản đồ chung tuân theo [quy tắc 1/100](DESIGN-SCALE.md). Mốc 13–17 trong Nhà tôi và các mốc cùng số trong Bản đồ là hai nhóm riêng. [Bản nhà r3](https://dungvo.github.io/apps/games/little-realms/releases/p04-r3/?home=1) dành cho đường quay lui.
