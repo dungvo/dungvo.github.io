@@ -67,18 +67,23 @@ func flush():
   mesh.use_colors=true
   mesh.mesh=shapes[data[0]]
   mesh.instance_count=data[1].size()
+  var bounds=AABB()
+  var unit=AABB(-Vector3.ONE*.5,Vector3.ONE)
   for i in mesh.instance_count:
+   var part_box=data[1][i][0]*unit
+   bounds=part_box if i==0 else bounds.merge(part_box)
    mesh.set_instance_transform(i,data[1][i][0])
    mesh.set_instance_color(i,data[1][i][1])
   var n=MultiMeshInstance3D.new()
   n.multimesh=mesh
+  n.set_meta("land_bounds",bounds)
   var m=StandardMaterial3D.new()
   m.vertex_color_use_as_albedo=true
   m.vertex_color_is_srgb=true
   m.roughness=.85
   n.material_override=m
   n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-  if area!="near" and data[0]=="orb" and mesh.get_aabb().size.length()<20.:
+  if area!="near" and data[0]=="orb" and bounds.size.length()<20.:
    n.visibility_range_end=1120.
    n.visibility_range_end_margin=95.
   add_child(n)

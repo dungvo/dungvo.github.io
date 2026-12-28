@@ -84,6 +84,17 @@ func run():
  load_game()
  host.build_book()
  g.arrive_home()
+ var simplified=0
+ var total=0
+ for detail in g.grove.scenery:
+  var batch=detail[0]
+  total+=batch.instance_count
+  if batch.mesh==g.grove.far_sphere:simplified+=batch.instance_count
+ assert(simplified>0 and simplified<total)
+ print("ORCHARD_LOD ",simplified," / ",total," at home")
+ for detail in g.grove.scenery:
+  g.grove.update_detail(detail[2].get_center())
+  assert(detail[0].mesh==detail[1])
  var start=g.where()
  for i in 15:frame(Vector2.UP)
  var walked=start.distance_to(g.where())
@@ -105,6 +116,7 @@ func run():
  action()
  reach(30)
  assert(outing.kind==2)
+ assert(outing.shadow.scale.y<.05*outing.shadow.scale.x)
  g.show_menu()
  var waiting_at=outing.local
  for j in 10:frame(Vector2.RIGHT)

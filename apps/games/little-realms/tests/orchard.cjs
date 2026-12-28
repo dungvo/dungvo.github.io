@@ -1,10 +1,20 @@
 // Play on a fresh mobile-sized Chrome profile, without editing game state.
 const {chromium}=require('playwright');
+const {readFileSync}=require('node:fs');
+const {createHash}=require('node:crypto');
+const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+const expected=digest(readFileSync(__dirname+'/../story/journey.bin'));
 (async()=>{
  const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
  try {
  const t=await b.newPage({viewport:{width:812,height:375},hasTouch:true,isMobile:true});
  const events=[],errors=[],start=Date.now();
+ let observed='';
+ t.on('response',async response=>{
+  if(!response.url().includes('/story/journey.bin'))return;
+  try{observed=digest(await response.body());console.log('PACK',observed)}
+  catch(e){errors.push(e.message)}
+ });
 
  t.on('pageerror',e=>errors.push(e.message));
  t.on('console',m=>{
@@ -51,7 +61,30 @@ const {chromium}=require('playwright');
  }
  await t.goto(url+'?home=1')
  await until('JOURNEY_READY 4 0',74000)
- if(path==='house'){
+ if(path==='tour'){
+  const turn=async(dx,dy=0)=>{
+   await t.mouse.move(584,167)
+   await t.mouse.down()
+   await t.mouse.move(584+dx,167+dy,{steps:7})
+   await t.mouse.up()
+   await t.waitForTimeout(1900)
+  }
+  await key('f','HOME_VIEW true')
+  await turn(-120,24)
+  await shot('PARK')
+  await tap('ORCHARD_RUN true',182,332)
+  await tap('GARDEN_SELECT 29')
+  await until('HOME_AT 12')
+  await turn(-153,30)
+  await shot('NURSERY')
+  await turn(178)
+  await turn(153)
+  await shot('SHELVES')
+  await route(13)
+  await turn(30,-139)
+  await turn(0,-130)
+  await shot('TREES')
+ }else if(path==='house'){
   await shot('START')
   await key('r','ORCHARD_RUN true')
   await route(12)
@@ -152,6 +185,7 @@ const {chromium}=require('playwright');
   await shot('BACK')
  }else throw Error('Unknown path')
  if(errors.length)throw Error(errors[0])
+ if(observed!==expected)throw Error('Unexpected build '+observed+' / '+expected)
  console.log('PASS ORCHARD',path)
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

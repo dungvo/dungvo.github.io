@@ -385,7 +385,7 @@ func win_step():
   game.say(["","Đã lấy kim bạc. Tìm Thành Kiến!","Kiến đỏ đã nhận bạn vào đội!","Mật thơm sẽ gọi chuồn chuồn.","Đã học cưỡi cá khoang.","Ổ khóa hình lá. Chưa có chìa."][kind])
   if kind==4:
    game.yaw=0.
-   game.pitch=.38
+   game.pitch=.33
    mount=3
    game.save_game()
  else:
@@ -544,7 +544,7 @@ func update_mount(dt):
  shadow.visible=kind>1
  if kind>1:
   shadow.position=Vector3(p.x,anchor.y+.124*SCALE,p.z)
-  shadow.scale=Vector3.ONE*SCALE*(1.9 if mount else 1.)
+  shadow.scale=Vector3(1.09,.019,.73)*SCALE*(1.9 if mount else 1.)
  return y*SCALE
 
 func show_actor(dt):
@@ -629,8 +629,10 @@ func draw_zone(snap,dt):
  zone.animate_zone(t)
  # Keep shoals, patrols and the first fish out of the camera as it follows a rider.
  var lens=zone.to_local(c.global_position)
+ var centre=zone.to_local(at)+Vector3.UP*.79
  for unit in zone.troop:
-  unit.visible=unit.position.distance_squared_to(lens)>3.4
+  var closest=Geometry3D.get_closest_point_to_segment(unit.position,lens,centre)
+  unit.visible=unit.position.distance_squared_to(lens)>3.4 and unit.position.distance_squared_to(closest)>1.52
  if kind==4:
   zone.fin.visible=zone.fin.position.distance_squared_to(lens)>5.2 and mount!=3
  zone.path_ring.visible=not completed(kind) and not battle
@@ -687,10 +689,15 @@ func hud():
     if id==4 and completed(4) and completed(3) and not befriended:
      c.hint.text="Một đôi cánh đang đợi trên bờ."
      c.action.text="Tặng mật"
+    if id==2 and completed(2):c.hint.text="Thăm đội kiến đã được giải cứu."
+    if id==3 and completed(3):c.hint.text="Mật ổi đã được cất trong ba lô."
     if id==4 and befriended:c.hint.text="Xuống ao hoặc bay qua mặt nước."
     if id==5 and completed(5):c.hint.text="Ổ khóa hình lá vẫn thiếu chìa."
   if mount>0:c.status.text="1/100    •    "+RIDE[mount]+"    /    "+Map.zone(c.where())
   if mount==2 and k==0:c.hint.text="Vừa bay vừa vuốt dọc để đổi độ cao."
+  if mount==2 and not Map.allows(c.where(),false,c.opened):
+   c.action.text="Đang bay"
+   c.hint.text="Vuốt dọc để bay. Đáp trên bờ."
   if c.hint_time>0.:c.hint.text=c.note
   if c.big and k>0:c.size_button.hide()
   return

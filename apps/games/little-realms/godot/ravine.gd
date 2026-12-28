@@ -143,9 +143,15 @@ func setup(bank):
   mm.transform_format=MultiMesh.TRANSFORM_3D
   mm.mesh=g[0]
   mm.instance_count=g[2].size()
-  for i in mm.instance_count:mm.set_instance_transform(i,g[2][i])
+  var extent=AABB()
+  var unit=AABB(-Vector3.ONE*.5,Vector3.ONE)
+  for i in mm.instance_count:
+   var section=g[2][i]*unit
+   extent=section if i==0 else extent.merge(section)
+   mm.set_instance_transform(i,g[2][i])
   var part=MultiMeshInstance3D.new()
   part.multimesh=mm
+  part.set_meta("land_bounds",extent)
   part.material_override=g[1]
   part.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
   add_child(part)

@@ -13,6 +13,36 @@ var beacons=[]
 var wake=[]
 var shine
 
+# Swap only the shared primitive used by a batch. Keep transforms, colours and
+# all navigation anchors fixed. Two thresholds avoid flicker around the boundary.
+var far_sphere=SphereMesh.new()
+var scenery=[]
+var last_lens=Vector3(INF,INF,INF)
+
+func setup(bank):
+ super.setup(bank)
+ far_sphere.radial_segments=6
+ far_sphere.rings=3
+ for parent in [self,home]:
+  for obj in parent.get_children():
+   if not obj is MultiMeshInstance3D:continue
+   var batch=obj.multimesh
+   if not batch.mesh is SphereMesh or batch.instance_count<16:continue
+   if not obj.has_meta("land_bounds"):continue
+   var box=parent.transform*obj.get_meta("land_bounds")
+   var threshold=255. if parent==self else 416.
+   scenery.append([batch,batch.mesh,box,threshold])
+
+func update_detail(lens):
+ if lens.distance_squared_to(last_lens)<16.:return
+ last_lens=lens
+ for group in scenery:
+  var bounds=group[2]
+  var at=lens.clamp(bounds.position,bounds.end)
+  var r=group[3]+(42. if group[0].mesh!=far_sphere else 0.)
+  var shape=far_sphere if lens.distance_squared_to(at)>r*r else group[1]
+  if group[0].mesh!=shape:group[0].mesh=shape
+
 func block(at,extent,hue,base=null):
  return add_form("box",at,extent,hue,Vector3.ZERO,base)
 
@@ -264,6 +294,7 @@ func landscape(bank):
    oval(a,Vector3(1.25,.09,.98),"ffdb89")
 
 func update_world(c):
+ update_detail(c.camera.position)
  havens.animate(c)
  var t=c.elapsed
  var p=c.hero.position

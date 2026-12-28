@@ -1,12 +1,8 @@
 extends "res://homestead.gd"
 # The new wing and the garden use the same metre frame as the original house.
-var wheels=[]
 var rotor=Node3D.new()
 var swim=[]
-var detail=[]
 var water=ShaderMaterial.new()
-var boat_lamp
-var fruit_lamp
 
 func build():
  water.shader=preload("res://lagoon.gdshader")
