@@ -9,7 +9,7 @@ const {chromium}=require('playwright');
  t.on('pageerror',e=>errors.push(e.message));
  t.on('console',m=>{
   const s=m.text();
-  if(/P0[0-6]_|JOURNEY_|ERROR|Godot Engine|WARNING|WebGL/.test(s))console.log(Date.now()-start,s.slice(0,350));
+  if(/P0[0-8]_|JOURNEY_|ERROR|Godot Engine|WARNING|WebGL/.test(s))console.log(Date.now()-start,s.slice(0,350));
   if(/SCRIPT ERROR|ERROR:|shader compilation failed/i.test(s))errors.push(s);
   if(s.startsWith('Godot Engine'))starts++;
   events.push(s)
@@ -83,7 +83,7 @@ const {chromium}=require('playwright');
   await t.goto(url+'?p=0');await until('JOURNEY_READY 0 0',45000);
   for(let i=0;i<5;i++)await tap('P00_STEP '+(i+1));
   await shot('LETTER');
-  await tap('JOURNEY_SCENE 1 0 10000',406,220);
+  await key('Enter','JOURNEY_SCENE 1 0 10000');
   for(let i=0;i<6;i++){
    if(i!==3)await tap('P01_AT',733,278);
    await tap(i===4?'P01_LANDED':'P01_STEP '+(i<4?i+1:5))
@@ -122,7 +122,7 @@ const {chromium}=require('playwright');
   await until('JOURNEY_READY 4 5');
   await shot('HANDOFF')
  }
- await tap('P05_READY 0 false true true true',406,220);
+ await key('Enter','P05_READY 0 false true true true');
  await until('JOURNEY_SCENE 5 0 '+(short?'000010':'111110'))
  }
  const button=async (msg,upper=false)=>{
@@ -163,7 +163,7 @@ const {chromium}=require('playwright');
  await reload('JOURNEY_READY 5 5');
  if(errors.length)throw Error(errors[0]);
  console.log('PASS P05 light, village, restored oil, trust and journal');
- await tap('P06_READY 0 0 0 false true 3',406,220);
+ await key('Enter','P06_READY 0 0 0 false true 3');
  await until('JOURNEY_SCENE 6 0')
  }
  const leaf=wing||previous;
@@ -201,9 +201,18 @@ const {chromium}=require('playwright');
  await press('AT 4');await snap('HOME');
  await press('STEP 5');await shot('SAFE');
  const badge=quick?'0000001':short?'0000111':(village||bottle?'0000011':'1111111');
- await key('Enter','JOURNEY_BOOK 6 '+badge);
+ await key('j','JOURNEY_BOOK 6 '+badge);
  await shot('BOOK');await key('Escape');
  await reload('JOURNEY_READY 6 5');
+ if(!quick&&!village&&!bottle&&!short){
+  await key('Enter','JOURNEY_SCENE 7 0 11111110')
+  for(const m of ['AT 0','STEP 1','AT 1','STEP 2'])await tap('P07_'+m)
+  for(let i=1;i<=3;i++)await key(String(i),'P07_LIGHT '+i)
+  await key('1','P07_STEP 4 3 1');await tap('P07_FLY 1');await until('JOURNEY_END 7 111111110')
+  await shot('CHAPTER'); await key('Enter','P08_READY 0 0 true false 1')
+  await tap('P08_ROUTE 2 true',725,278);await shot('BRIDGE')
+  console.log('PASS CHAPTER 0-7 and existing equipment P08')
+ }
  if(errors.length)throw Error(errors[0]);
  console.log('PASS P06 '+(leaf?'leaf':'rope')+', party, glide, reload, ending and book '+badge)
  }finally{await b.close()}
