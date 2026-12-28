@@ -1,0 +1,34 @@
+name: Little Realms colony tests
+on:
+  push:
+    branches: [little-realms/020-browser-stage]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [route, move, camp, plan, upgrade5, lights, trip, house]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            apps/games/little-realms
+            apps/games/astral-oath-saga/releases/lab-03
+          persist-credentials: false
+      - run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
+          cd apps/games/little-realms
+          npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.55.1
+          export GAME_URL=http://localhost:8080/apps/games/little-realms/story/
+          export MODE=${{ matrix.mode }}
+          case "$MODE" in
+           trip|house|legacy|water|plants|tour) node tests/orchard.cjs "$MODE" ;;
+           lights|touch|archive|tour19|twilight|upgrade) node tests/starlight.cjs "$MODE" ;;
+           stream|canal|old|edge|honey|kite|mushroom|ford) node tests/garden.cjs "$MODE" ;;
+           rooms|lab|walk|yard|return) node tests/home.cjs "$MODE" ;;
+           *) node tests/riverguard.cjs "$MODE" ;;
+          esac
