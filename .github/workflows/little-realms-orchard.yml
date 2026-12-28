@@ -1,0 +1,39 @@
+name: Little Realms WebKit comparison
+on:
+  push:
+    branches: [little-realms/018-browser-compare]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [house]
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            apps/games/little-realms
+            apps/games/astral-oath-saga/releases/lab-03
+          persist-credentials: false
+      - run: |
+          cd apps/games/little-realms
+          npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.55.1
+          export GAME_URL=https://dungvo.github.io/apps/games/little-realms/story/
+          npx --no-install playwright install --with-deps webkit
+          python3 - <<'PY'
+          from pathlib import Path
+          test=Path('tests/orchard.cjs').read_text()
+          test=test.replace("const {chromium}=", "const {webkit}=").replace("chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})","webkit.launch({headless:false})")
+          test=test.replace("await until('JOURNEY_READY 4 0',74000)", "await t.waitForTimeout(4000);console.log('LOAD',await t.locator('#state').textContent());await until('JOURNEY_READY 4 0',74000)")
+          Path('tests/webkit.cjs').write_text(test)
+          old=test.replace('/story/journey.bin','/releases/p04-r3/journey.bin').replace('await route(12)','await route(1)').replace("await key('r','ORCHARD_RUN true')","")
+          Path('tests/webkit3.cjs').write_text(old)
+          PY
+          echo BASELINE-R3
+          GAME_URL=https://dungvo.github.io/apps/games/little-realms/releases/p04-r3/ LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a node tests/webkit3.cjs house
+          echo NEW-R4
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a node tests/webkit.cjs house
