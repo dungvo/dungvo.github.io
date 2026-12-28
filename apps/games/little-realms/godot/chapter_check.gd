@@ -1,0 +1,103 @@
+extends SceneTree
+# One uninterrupted journey. No seeded progress, equipment, choices or inventory.
+class Session extends "res://journey.gd":
+ func _ready():testing=true
+var host=Session.new()
+func _initialize():call_deferred("run")
+
+func forward(n):
+ var g=host.game
+ assert(g.paused and g.stage==5 and host.earned(host.page))
+ g.menu.pressed.emit()
+ await process_frame
+ await process_frame
+ assert(host.page==n)
+ host.game.set_process(false)
+
+func guide(count=1):
+ for i in count:
+  host.game.guide()
+  host.settle()
+
+func wait_stage(target):
+ for i in 1800:
+  var g=host.game
+  g.advance(.02,Vector2.ZERO)
+  g.refresh(false,.02)
+  if g.stage==target:return
+ assert(false,"Unreachable checkpoint")
+
+func run():
+ root.add_child(host)
+ assert(host.logbook.get_sections().is_empty())
+ host.launch(0)
+ host.build_book()
+ host.game.set_process(false)
+ guide(5)
+ await forward(1)
+ for i in 6:
+  guide()
+  host.game.interact()
+  host.settle()
+ await forward(2)
+ for i in 20:
+  if host.game.paused:break
+  host.game.interact()
+  host.settle()
+ await forward(3)
+ for i in 20:
+  if host.game.paused:break
+  if host.game.choosing() and host.game.stage==3:
+   host.game.direct()
+   host.settle()
+  else:guide()
+ await forward(4)
+ guide(5)
+ assert(host.game.pouch)
+ host.game.depot.pressed.emit()
+ host.game.menu.pressed.emit()
+ guide(9)
+ await forward(5)
+ assert(host.game.equipped and host.game.span)
+ guide(2)
+ host.village_act(true)
+ for j in 8:
+  if host.game.oil:break
+  guide()
+ guide(2)
+ for j in 2:
+  if host.game.trust()==3:break
+  host.village_act(true)
+  guide()
+ guide(2)
+ await forward(6)
+ for j in 22:
+  if host.game.paused:break
+  guide()
+ await forward(7)
+ assert(host.game.completed==7)
+ guide(4)
+ for i in host.game.order:host.game.note(i)
+ host.game.answer(1)
+ host.game.guide()
+ wait_stage(5)
+ await forward(8)
+ var g=host.game
+ assert(g.prior==1 and g.practiced)
+ g.other()
+ g.guide()
+ wait_stage(2)
+ g.guide()
+ for f in 40:g.advance(.02,Vector2.ZERO)
+ g.guide()
+ assert(g.hooked)
+ wait_stage(3)
+ g.guide()
+ g.other()
+ wait_stage(5)
+ assert(g.paused and g.total==8 and host.badges()=="111111111")
+ await forward(4)
+ assert(host.game.swim_skill and host.game.learned and host.game.built)
+ host.free()
+ print("PASS uninterrupted P00-P08, nine medals, return and equipment")
+ quit()

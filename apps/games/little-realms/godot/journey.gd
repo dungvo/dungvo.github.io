@@ -1,17 +1,21 @@
 extends Node
 # One scene at a time. Legacy slots are inputs only.
-const SCENES=[preload("res://dew.gd"),preload("res://mail.gd"),preload("res://leaf.gd"),preload("res://courier.gd"),preload("res://thread.gd"),preload("res://lantern.gd"),preload("res://rescue.gd")]
-const SECTIONS=["trip","mail","leaf","courier","thread","village","rescue"]
-const NAMES=["Ba dấu chân sau mưa","Người đưa thư mắc kẹt","Chiếc lá rách đôi","Băng qua sân gạch","Sợi chỉ bắc qua vực","Đèn làng Thanh Diệp","Giải cứu trên tán lá"]
-const THINGS=["Đèn hiên","Dây đeo","Bản đồ","Hồi âm","Bện đai","Đèn làng","Lượn lá"]
-const INTRO=["Theo dấu chân tìm đèn cho Mộc.","Đèn soi thấy túi thư mắc trên rễ.","Dây của Mộc buộc được cờ lên lá.","Theo bản đồ, tìm đường đến nhà Hạ.","Hạ cất cuộn chỉ dưới hiên. Hãy tới khe lá.","Hạ đang đợi dầu đèn. Hãy tìm Mộc bên bến.","Mộc  “Có tiếng gọi trên ngọn lá. Theo mình!”"]
+const SCENES=[preload("res://dew.gd"),preload("res://mail.gd"),preload("res://leaf.gd"),preload("res://courier.gd"),preload("res://thread.gd"),preload("res://lantern.gd"),preload("res://rescue.gd"),preload("res://homecoming.gd"),preload("res://lotus_run.gd")]
+const SECTIONS=["trip","mail","leaf","courier","thread","village","rescue","homecoming","lotus"]
+const NAMES=["Ba dấu chân sau mưa","Người đưa thư mắc kẹt","Chiếc lá rách đôi","Băng qua sân gạch","Sợi chỉ bắc qua vực","Đèn làng Thanh Diệp","Giải cứu trên tán lá","Ngọn đèn trở về","Đường tới bến sen"]
+const THINGS=["Đèn hiên","Dây đeo","Bản đồ","Hồi âm","Bện đai","Đèn làng","Lượn lá","Lời hẹn","Bơi"]
+const INTRO=["Theo dấu chân tìm đèn cho Mộc.","Đèn soi thấy túi thư mắc trên rễ.","Dây của Mộc buộc được cờ lên lá.","Theo bản đồ, tìm đường đến nhà Hạ.","Hạ cất cuộn chỉ dưới hiên. Hãy tới khe lá.","Hạ đang đợi dầu đèn. Hãy tìm Mộc bên bến.","Mộc  “Có tiếng gọi trên ngọn lá. Theo mình!”","Đưa Vân về giữa đêm hội.","Bên kia bờ có tiếng còi cầu cứu!"]
 const FILE="user://lr-journey-v1.cfg"
 var logbook=ConfigFile.new()
 var page=0
 var game
 var layer=CanvasLayer.new()
 var cover=ColorRect.new()
+const Ink=preload("res://ink.gd")
 var book=Button.new()
+var viewfinder=Button.new()
+var scenic=false
+var route_art=Control.new()
 var entries=[]
 var ledger=Label.new()
 var tag=Label.new()
@@ -70,7 +74,7 @@ func load_story():
  from_garden=logbook.get_value("book","local",false)==true
  if web:
   var requested=int(web.storyEntry())
-  if requested in [0,1,2,3,4,5,6]:
+  if requested>=0 and requested<SCENES.size():
    page=requested
    from_garden=false
   night_start=int(web.nightEntry())==1
@@ -120,6 +124,7 @@ func record(cfg):
  return persist()
 
 func launch(i):
+ scenic=false
  if game:
   game.free()
  page=i
@@ -158,7 +163,7 @@ func launch(i):
  clock=4.5 if game.stage==0 else 0.
  book.text="Hành trình  •  P0%d"%page if page!=4 else "Hành trình"
  tag.text=INTRO[page] if page!=4 else ""
- if page==4:clock=0.
+ if page==4 or page>=7:clock=0.
  locked=false
  print("JOURNEY_SCENE ",page," ",game.stage," ",badges())
 
@@ -171,13 +176,13 @@ func prepare_menu(done):
  var again_btn=game.menu.get_parent().get_node_or_null("Again")
  if again_btn:again_btn.visible=done
  if not done:return
- game.menu.text="Tiếp  ›  "+NAMES[page+1] if page<SCENES.size()-1 else "Xem hành trình"
+ game.menu.text="Tiếp  ›  "+NAMES[page+1] if page<SCENES.size()-1 else "Quay về vườn"
  if not game.menu.get_parent().has_node("Again"):
   var again=Button.new()
   game.button(game.menu.get_parent(),again,"Chơi lại phần này",replay)
   again.name="Again"
  if page==4:game.menu.get_parent().get_node("Again").text="Quay về bờ cũ" if game.worn else "Khám phá tiếp"
- elif from_garden:game.menu.text="Ra vườn  •  "+("Đi tìm "+NAMES[page+1] if page<6 else "Đi tiếp")
+ elif from_garden and page<6:game.menu.text="Ra vườn  •  "+("Đi tìm "+NAMES[page+1] if page<6 else "Đi tiếp")
  print("JOURNEY_END ",page," ",badges())
 
 func menu_pressed():
@@ -186,7 +191,7 @@ func menu_pressed():
 
 func forward():
  if locked or game.stage!=5:return
- if from_garden and page!=4:outside()
+ if (from_garden and page<4) or (from_garden and page==5) or page==8:outside()
  elif page==SCENES.size()-1:toggle_book()
  else:switch_to(page+1)
 
@@ -199,7 +204,7 @@ func replay():
 func outside(grow=false):
  if locked or page==4:return
  if page==1 and game.move_kind!="" or page==2 and game.motion_kind!="" or page==6 and game.anim!="":return
- gate=page
+ gate=5 if page==7 else (11 if page==8 else page)
  grow_outside=grow or (page==2 and not game.tiny)
  switch_to(4)
 
@@ -222,32 +227,80 @@ func build_book():
  game.button(layer,book,book.text,toggle_book)
  game.button(layer,garden,"Ra vườn",outside)
  garden.custom_minimum_size=Vector2(150,72)
- book.custom_minimum_size=Vector2(234,72)
+ book.custom_minimum_size=Vector2(200,76)
+ Ink.bind_btn(book,"journal","book")
+ Ink.bind_btn(garden,"home","leaf")
+ game.button(layer,viewfinder,"Ngắm cảnh",toggle_scenic)
+ viewfinder.custom_minimum_size=Vector2(76,76)
+ viewfinder.tooltip_text="Ngắm cảnh  ·  P"
+ Ink.bind_btn(viewfinder,"kin","view")
  game.text_line(layer,tag,24,"fff0c8")
  tag.mouse_filter=Control.MOUSE_FILTER_IGNORE
  tag.add_theme_stylebox_override("normal",game.box("102d2cef",14))
  layer.add_child(cover)
  cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- cover.color=Color("071e23c9")
+ cover.color=Color("071f29c7")
  cover.hide()
  var panel=PanelContainer.new()
  cover.add_child(panel)
  panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
  panel.grow_horizontal=Control.GROW_DIRECTION_BOTH
  panel.grow_vertical=Control.GROW_DIRECTION_BOTH
- panel.add_theme_stylebox_override("panel",game.box("123935",25))
- var col=VBoxContainer.new()
- panel.add_child(col)
- col.add_theme_constant_override("separation",3)
- game.text_line(col,heading,29,"ffdc8b")
- game.text_line(col,ledger,22,"bce6cb")
+ panel.add_theme_stylebox_override("panel",Ink.panel("174944","ffe0a0",29,21))
+ panel.add_child(route_art)
+ route_art.custom_minimum_size=Vector2(1080,606)
+ route_art.draw.connect(draw_book)
+ game.text_line(route_art,heading,33,"fff1c6")
+ heading.add_theme_font_override("font",Ink.font(true))
+ heading.position=Vector2(90,4)
+ game.text_line(route_art,ledger,21,"cff4da")
+ ledger.position=Vector2(94,52)
  for i in SCENES.size():
   var line=Button.new()
-  game.button(col,line,"",choose.bind(i))
-  line.alignment=HORIZONTAL_ALIGNMENT_LEFT
-  line.custom_minimum_size=Vector2(800,61)
+  game.button(route_art,line,"",choose.bind(i))
+  line.position=Vector2(300,88+i*50)
+  line.custom_minimum_size=Vector2(773,48)
+  line.set_meta("chapter",NAMES[i])
+  Ink.bind_btn(line,"chapter","",i)
+  line.reset_size()
   entries.append(line)
- game.button(col,Button.new(),"Trở lại  •  "+ "Hành trình của tôi",toggle_book,true)
+ var back=Button.new()
+ game.button(route_art,back,"Trở lại",toggle_book,true)
+ back.custom_minimum_size=Vector2(211,70)
+ back.position=Vector2(859,537)
+ Ink.bind_btn(back,"primary","exit")
+
+func draw_book():
+ var c=route_art
+ Ink.glyph(c,"book",Vector2(48,42),60)
+ Ink.tile(c,Rect2(9,91,273,506),"0d322f",20,"3a7867")
+ var points=[]
+ for i in SCENES.size():points.append(Vector2(147+sin(i*1.28)*68,128+i*54))
+ for i in SCENES.size()-1:
+  var a=points[i]
+  var b=points[i+1]
+  c.draw_dashed_line(a,b,Color("ffe18a" if earned(i) else "67958b"),4,8,true,true)
+ for i in SCENES.size():
+  var a=points[i]
+  var on=page==i
+  Ink.circ(c,a.x,a.y,25,"ffcf63" if on else ("3b8669" if earned(i) else "275351"))
+  Ink.ring(c,a.x,a.y,25,"fff5c3" if on else "89baa0",2)
+  if on:Ink.ring(c,a.x,a.y,32,"ffd483",2)
+  Ink.glyph(c,["pin","bag","leaf","sun","home","star","ant","moon","leaf"][i],a,33,Ink.DEEP if on else Ink.PAPER,Ink.JADE if on else Ink.MINT)
+  Ink.glint(c,49 if a.x>137 else 231,a.y,6+i%3*2,"a8deb29b")
+ Ink.label(c,"Chạm một chặng để đi tiếp",315,569,511,23,"c0e2cd")
+ Ink.label(c,"P08  •  r1",929,37,131,23,"ffda83",true,true)
+
+func can_hide():
+ return page==4 and not locked and not cover.visible and not game.paused and game.outing.kind==0 and game.anim==""
+
+func toggle_scenic():
+ if not scenic and not can_hide():return
+ scenic=not scenic
+ game.reset_input()
+ game.hud.visible=not scenic
+ viewfinder.tooltip_text="Hiện điều khiển  ·  P" if scenic else "Ngắm cảnh  ·  P"
+ print("FIELD_VIEW ",scenic)
 
 func choose(i):
  if i==page:toggle_book()
@@ -257,6 +310,7 @@ func choose(i):
 
 func toggle_book():
  if locked:return
+ if scenic:toggle_scenic()
  if cover.visible:
   cover.hide()
   game.process_mode=Node.PROCESS_MODE_INHERIT
@@ -264,21 +318,29 @@ func toggle_book():
  game.reset_input()
  game.save_game()
  game.process_mode=Node.PROCESS_MODE_DISABLED
- heading.text="HÀNH TRÌNH THANH DIỆP     •     "+str(badges().count("1"))+"/"+str(SCENES.size())
- ledger.text="Chọn một chặng để đi tiếp   •   Hạt nắng mang về  %d/3"%sun() if game.valid else "Máy chưa lưu được hành trình."
+ heading.text="Hành trình Thanh Diệp"
+ ledger.text="Đã xong  %d/%d chặng     •     Hạt nắng  %d/3"%[badges().count("1"),SCENES.size(),sun()] if game.valid else "Máy chưa lưu được hành trình."
  for i in SCENES.size():
   var n=progress_of(logbook.get_value("pages",str(i),""),i)
   var info="Chưa đi" if n<0 else "Mốc %d/5"%n
   if earned(i):info=THINGS[i]+("  •  %d/5"%n if n<5 else "  •  Đã xong")
   var row=entries[i]
   row.text="   P0%d     %s    ·    %s"%[i,NAMES[i],info]
-  row.add_theme_stylebox_override("normal",game.box("276e59" if i==page else "102c2c"))
-  row.add_theme_color_override("font_color",Color("ffdc8b" if earned(i) else "fff9e2"))
+  row.set_meta("here",i==page)
+  row.set_meta("detail",info)
+  row.set_meta("stamp",earned(i))
+  row.queue_redraw()
+ route_art.queue_redraw()
  cover.show()
  print("JOURNEY_BOOK ",page," ",badges())
 
 func _input(e):
  if e is InputEventKey and e.pressed and not e.echo:
+  if e.keycode==KEY_P or (scenic and e.keycode==KEY_ESCAPE):
+   toggle_scenic()
+   get_viewport().set_input_as_handled()
+   return
+  if scenic and e.keycode not in [KEY_W,KEY_A,KEY_S,KEY_D,KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN,KEY_SHIFT]:toggle_scenic()
   if page!=4 and not cover.visible and (e.keycode==KEY_R or (e.keycode==KEY_C and page!=2)):
    outside(e.keycode==KEY_C)
    get_viewport().set_input_as_handled()
@@ -291,9 +353,18 @@ func _process(dt):
  if not game or locked:return
  var view=get_viewport().get_visible_rect().size
  var open=game.paused
- book.position=Vector2(view.x-book.size.x-49.,24) if open else Vector2((view.x-book.size.x)*.5,view.y-118)
- book.visible=not cover.visible and not (page==4 and game.atlas.visible)
+ if scenic and not can_hide():toggle_scenic()
+ viewfinder.visible=can_hide()
+ viewfinder.position=Vector2(view.x*.5+60.,view.y-125.)
+ viewfinder.modulate.a=.52 if scenic else 1.
+ book.position=Vector2(view.x-book.size.x-49.,24) if open else Vector2((view.x-book.size.x)*.5-(42. if viewfinder.visible else 0.),view.y-125.)
+ var quiet=page==4 and (game.atlas.visible or (not open and game.outing.kind==8 and game.outing.guard.phase in ["pick","battle"]))
+ if page>=7 and not open and game.focus_play():quiet=true
+ book.visible=not quiet and not scenic and not cover.visible
  garden.visible=page!=4 and not cover.visible
+ if page==7 and game.finale():
+  garden.hide()
+  book.hide()
  garden.position=Vector2(view.x-201.,view.y-116.) if open else Vector2(view.x-530.,24.)
  tag.visible=clock>0. and not open and not cover.visible
  if tag.visible:
@@ -343,7 +414,7 @@ func verify():
   game.menu.pressed.emit()
   await get_tree().process_frame
   await get_tree().process_frame
- assert(page==4 and badges()=="1111000")
+ assert(page==4 and badges()=="111100000")
  game.set_process(false)
  for i in 5:
   game.guide()
@@ -369,7 +440,7 @@ func verify():
   game.guide()
   settle()
   game.guide()
-  assert(game.paused and badges()==("1111100" if i==0 else "1111111"))
+  assert(game.paused and badges()==("111110000" if i==0 else "111111100"))
   toggle_book()
   assert(cover.visible)
   toggle_book()
@@ -458,7 +529,7 @@ func exercise_village():
   assert(game.trust()==3)
   village_act()
   village_act()
-  assert(game.stage==5 and badges()=="1111110")
+  assert(game.stage==5 and badges()=="111111000")
   print("PASS P05 route ",scenario," ",entry)
   if scenario<3:replay()
  print("PASS P05 store, blossom press, bottle, carried seed, reload and light")
@@ -527,7 +598,7 @@ func exercise_canopy():
   assert(game.stage==4 and game.moc.position.distance_to(game.hero.position)<3. and game.van.position.distance_to(game.hero.position)<3.)
   village_act()
   village_act()
-  assert(game.paused and game.stage==5 and badges()=="1111111")
+  assert(game.paused and game.stage==5 and badges()=="111111100")
   reload_rescue()
   assert(game.stage==5 and game.route==id and game.learned)
   print("PASS P06 route ",id," with ",game.rings()," rings and badges ",badges())

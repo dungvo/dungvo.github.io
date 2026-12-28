@@ -45,3 +45,9 @@ Hai vị trí mới dùng chung tọa độ SPOTS trong estate.gd cho nút, đí
 Mốc 20 neo tại luống củ mì ở SPOTS[19]. Người chơi thấy lá cờ đỏ ở cả tầm người và tầm tí hon. Thu nhỏ xong mới chọn Vào trạm để bước vào xứ của đàn kiến. Lúc thoát, giữ điểm neo, góc nhìn và kích thước cũ trước khi cho phép lớn lại.
 
 Trong xứ, dùng cùng một dãy tọa độ bến lá cho cầu, lối đi, điểm lưu và đích đã giải cứu. Máy đi trước một đoạn khi qua cầu. Vào trận, lấy điểm giữa kỵ sĩ và đối thủ, xoay ngang hơn và lùi thêm ở cổng làng để giữ vòng báo đòn cùng hai bên trong khung hình. Khi người chơi kéo cần đi ngược rồi chọn đi tiếp, đưa họ về đường giữa cầu đang đứng trước khi dẫn qua các bến kế tiếp.
+
+## Đêm về làng và bến sen • 022–023
+
+P07 và P08 là các cảnh cận của thế giới tí hon. Thả đèn khi ở quảng trường đưa máy ra xa để nhìn cả đoàn. Ở bến, máy bám theo cùng vị trí trên đường mà nhân vật và các vòng dùng. Dây trượt chạy từ chạc cây cao đến bến bên kia. Khi quay về, góc máy đổi hướng theo chiều bơi. Mỗi chặng có thể trở lại vườn, ở Thanh Diệp hoặc Bến của Hạ. Đây là chuyển vùng, không thay đổi tỷ lệ.
+
+Bơi ở khe lá dùng chính mặt nước có sẵn. Ở tầm tí hon, chỉ người đã học bơi và đang đi chân mới xuống nước. Tắt đổi cỡ và gọi thú khi bơi. Giữ nguyên quyền lội ở tầm người, cầu sen, cống, vật cản và hai chiều zoom trên bờ. Tọa độ lưu giữa dòng được đọc lại theo kỹ năng.

@@ -1,5 +1,6 @@
 extends Node3D
 # The yard owns the sign. The river owns its actors only while the player is there.
+const Art=preload("res://ink.gd")
 const World=preload("res://floodplain.gd")
 const Plan=preload("res://estate.gd")
 const Map=preload("res://basin.gd")
@@ -46,7 +47,6 @@ var bonus=0
 var notice=""
 var timer=0.
 var player_hit=0.
-var meter_skin
 var last_move=false
 var view_offset=Vector2.ZERO
 var last_meter=""
@@ -57,7 +57,6 @@ func install(c,o):
  overlay.mouse_filter=Control.MOUSE_FILTER_IGNORE
  g.hud.add_child(overlay)
  overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- meter_skin=g.box("112c30ed",8)
  overlay.draw.connect(meter)
  for j in 3:
   var b=Button.new()
@@ -79,7 +78,8 @@ func install(c,o):
  g.button(g.hud,replay_btn,"Đổi gia tộc",replay,true)
  replay_btn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
  replay_btn.grow_vertical=Control.GROW_DIRECTION_BEGIN
- replay_btn.position+=Vector2(269,-148)
+ replay_btn.custom_minimum_size=Vector2(211,76)
+ replay_btn.position+=Vector2(261,-148)
  hide_controls()
 
 func hide_controls():
@@ -547,20 +547,26 @@ func hud():
 func meter():
  if clan<0 or phase=="pick":return
  var w=overlay.size.x*.5
- var font=ThemeDB.fallback_font
- var b=Vector2(w,52)
- overlay.draw_style_box(meter_skin,Rect2(b+Vector2(-188,-27),Vector2(376,70)))
- overlay.draw_string(font,b+Vector2(-166,6),"Máu   "+str(hp)+"/"+str(LIFE[clan]),HORIZONTAL_ALIGNMENT_LEFT,142,20,Color("ffeab1"))
- for i in LIFE[clan]:
-  var width=172./LIFE[clan]
-  overlay.draw_rect(Rect2(b+Vector2(-32+width*i,-9),Vector2(width-3,17)),Color("58e3a3" if i<hp else "67595a"))
+ var c=overlay
+ var total=LIFE[clan]
+ Art.tile(c,Rect2(w-168,22,336,86),"102e35f2",25,"c2eaccba",2,6)
+ Art.glyph(c,"heart",Vector2(w-134,51),39,"ff826b" if hp>2 else "ff493f")
+ Art.label(c,str(hp)+"/"+str(total),w-109,51,66,22,"fff5db",true)
+ var bar=182./total
+ for i in total:
+  Art.tile(c,Rect2(w-37+i*bar,41,bar-3,20),("79eac0" if hp>2 else "ff8e72") if i<hp else "4a5455",5)
  for i in 3:
-  var q=b+Vector2(-157.+i*158.,25)
-  overlay.draw_circle(q,7,Color("ffca63" if i<stage else "84bcb3"))
-  if i<2:overlay.draw_line(q+Vector2(11,0),q+Vector2(147,0),Color("e8b661" if i<stage else "527477"),4.)
+  var x=w-109+i*109.
+  if i<2:c.draw_line(Vector2(x+9,85),Vector2(x+100,85),Color("f8cd67" if i<stage else "42615d"),4.,true)
+  Art.circ(c,x,85,10,"fcd374" if i<stage else "284d48")
+  Art.ring(c,x,85,9,"ffda76" if i<=stage else "83b8ae",2.)
+  if i<stage:Art.glyph(c,"check",Vector2(x,85),16,"113435")
+  elif i==stage:Art.glint(c,x,85,7,"ffdb73")
  if phase=="battle":
-  var base=Vector2(w-122,118)
-  overlay.draw_rect(Rect2(base,Vector2(244,12)),Color("623840"))
-  overlay.draw_rect(Rect2(base,Vector2(244.*rival/FOE_HP[stage],12)),Color("ffa053" if stage==2 else "ff6054"))
+  Art.tile(c,Rect2(w-155,114,310,48),"331f30f4",17,"ea9974",2)
+  Art.glyph(c,"sword",Vector2(w-130,138),30)
+  Art.tile(c,Rect2(w-104,130,166,16),"653d46",7)
+  Art.tile(c,Rect2(w-104,130,166.*rival/FOE_HP[stage],16),"ff735f",7)
+  Art.label(c,str(rival)+"/"+str(FOE_HP[stage]),w+68,137,79,20,"fff1da",true,true)
  if player_hit>0.:
-  overlay.draw_rect(Rect2(Vector2.ZERO,overlay.size),Color(1.,.26,.14,player_hit*.36),false,20.)
+  c.draw_rect(Rect2(Vector2.ZERO,overlay.size),Color(1.,.26,.14,player_hit*.36),false,20.)

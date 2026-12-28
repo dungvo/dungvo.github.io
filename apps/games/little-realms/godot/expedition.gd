@@ -109,6 +109,7 @@ func rewards():
  if befriended:names.append("Bạn chuồn chuồn")
  if light.won(6):names.append(light.rewards())
  if guard.won:names.append("Tù và Kiến")
+ if game.swim_skill:names.append("Bơi qua khe lá")
  if names.is_empty():return "Tìm kim bạc ở phòng của bé."
  var text=""
  for i in names.size():
@@ -206,6 +207,7 @@ func leave():
 
 func allowed_mounts():
  var ids=[0]
+ if kind==0 and game.swimming():return ids
  if kind==4:
   if completed(4):ids.append(3)
  elif kind==0 or kind==2:
@@ -756,7 +758,7 @@ func hud():
  if mount_button.visible:
   var new_id=ids[(ids.find(mount)+1)%ids.size()]
   mount_button.text=["Xuống","Gọi đội kiến" if guard.won else "Cưỡi kiến","Cưỡi chuồn","Cưỡi cá"][new_id]
- quest_button.visible=not busy and kind==0 and not c.walking and not Map.little(c.where()) and destination()!=0 and near()!=destination() and (completed(1) or c.home_place()!=0)
+ quest_button.visible=not busy and kind==0 and not c.walking and not Map.little(c.where()) and near()<6 and destination()!=0 and near()!=destination() and (completed(1) or c.home_place()!=0)
  if quest_button.visible:quest_button.text="Tới mốc "+str(destination()+12)
  light.external_hud()
  guard.outside()

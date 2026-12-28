@@ -313,10 +313,10 @@ func update_world(c):
   if under:motes[i].position=p+Vector3(cos(i*1.85)*5.,2.3+sin(t+i*4.)*2.,sin(i*2.3)*5.)
  for i in cache.size():cache[i].visible=c.tasks[i]==3 and (c.seeds & (1<<i))==0
  for i in wake.size():
-  wake[i].visible=c.big and p.y< -.4
+  wake[i].visible=(c.big and p.y< -.4) or c.swimming()
   var u=fposmod(t*.85+i/3.,1.)
   wake[i].position=Vector3(p.x,-.4,p.z)
-  wake[i].scale=Vector3(1.+u*11.,.18,1.+u*11.)
+  wake[i].scale=Vector3(1.+u*11.,.18,1.+u*11.)*(1. if c.big else .12)
  for i in trail.size():
   var dest=c.waypoint() if c.walking else c.goal()
   var dir=Map.flat(dest)-q
