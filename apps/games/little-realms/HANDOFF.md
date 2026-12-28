@@ -1,3 +1,13 @@
+# 019 • P04 r5 • Đêm hội đom đóm • 28/12/2026
+
+[Vào sân ban đêm](https://dungvo.github.io/apps/games/little-realms/story/?night=1) · [Chơi tiếp](https://dungvo.github.io/apps/games/little-realms/story/) · [Hướng dẫn và 26 ảnh](handoffs/P04.md) · [Trở lại r4](https://dungvo.github.io/apps/games/little-realms/releases/p04-r4/?home=1)
+
+- Nhánh little-realms/019-starlight, [PR #200](https://github.com/dungvo/dungvo.github.io/pull/200), gameplay c18c6489b7d7439b836adedc809ea19675323e14. Main 60660b9dc440a44dd4aa9ce6816b8133df0ec2ae. [GitHub Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/52275804953) · [Chrome trên Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/52276416792). Các nhánh little-realms/019-browser-* dùng riêng cho các lượt thử. Workflow thử nghiệm không nằm trên main.
+- Lối đi mới có thể chơi ngay. Từ sân, bấm Đến khế hoặc vào Nhà tôi chọn 18, thu nhỏ và vào khế. Nhớ hai dãy đèn để cứu Đốm. Tới 19, nhảy qua bốn múi mít để thắp đèn. Về ao 16 ban đêm để ngắm hoa đăng. Ở cỡ tí hon, dùng Lướt sáng. Tới hai xứ lần nữa để luyện và lập kỷ lục. [Điều khiển](godot/README.md) · [Kế hoạch](specs/019-starlight/plan.md) · [Quy tắc thu nhỏ](DESIGN-SCALE.md).
+- Khi mở ?night=1 nhân vật về sân ở cỡ người, vẫn giữ đồ và nhiệm vụ. Đường dẫn story/ không có tham số giữ chỗ đang chơi. Trong lr.journey.v1, trang 4 thêm mục festival. R4 dùng lr.starlight.backup riêng. Đã thử chuyển bản lưu trên bàn học từ r4, lấy kim trong r5 và tải lại.
+- Gói story/journey.bin dài 367.411 byte, SHA-256 2d44c09fd28de79b386ad230c09d3c06fa0d397341be56041cf3fe2a860c7fb4. Godot 4.8 đạt 4/4 nhóm, 2.622 đường đều tới đích, các chặng P00–P06 chạy trên cả mã nguồn và gói. Sáu lượt Chrome trên URL công khai đã đối chiếu gói và chơi qua hai xứ. [WebKit trên Linux](https://github.com/dungvo/dungvo.github.io/actions/runs/52275776413) chạy qua cả hai lượt khám phá phòng và vào khế, nhưng liên tục ghi lỗi WebGL INVALID_OPERATION ở glBlitFramebuffer. Có ảnh và phản hồi điều khiển trong cả hai lượt. Cần kiểm tra thêm trên Safari thật. [Lượt đối chiếu trên macOS](https://github.com/dungvo/dungvo.github.io/actions/runs/52276559059) đang chờ máy chạy khi ghi bản bàn giao.
+- Sẵn sàng nghiệm thu. T05 còn mở để thử Safari trên iPhone thật, đo độ mượt, kiểm tra giữ cần và xoay cùng lúc, đưa ứng dụng xuống nền rồi tiếp tục. Giữ cổng và cống mốc 17 khóa. Bên dưới là lịch sử.
+
 # 018 • P04 r4 • Những vương quốc sau hiên • 28/12/2026
 
 [Từ sân trước](https://dungvo.github.io/apps/games/little-realms/story/?home=1) · [Mở tiếp](https://dungvo.github.io/apps/games/little-realms/story/) · [Phiếu và ảnh](handoffs/P04.md) · [Nhà r3 dự phòng](https://dungvo.github.io/apps/games/little-realms/releases/p04-r3/?home=1)
