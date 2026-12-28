@@ -2,6 +2,8 @@ extends "res://homestead.gd"
 # The new wing and the garden use the same metre frame as the original house.
 var rotor=Node3D.new()
 var swim=[]
+var pennant=Node3D.new()
+var victory_arch=Node3D.new()
 var water=ShaderMaterial.new()
 
 func build():
@@ -15,6 +17,7 @@ func build():
  pond()
  area="patch"
  patch()
+ ant_post()
  area="sign"
  entrances()
  flush()
@@ -411,3 +414,75 @@ func animate(items,time):
   var t=i*2.33+time*(.39+i*.057)
   swim[i].position=Vector3(Plan.LAKE.x+(1.1+.37*i)*sin(t),.085,Plan.LAKE.y+(1.1+.37*i)*cos(t))
   swim[i].rotation.y=t-PI*.5
+
+# A survey marker above a fort sewn from a pair of cassava leaves.
+func ant_post():
+ var v=Plan.SPOTS[19]
+ var x=v.x
+ var z=v.y
+ rod(Vector3(x-.48,0,z-.75),Vector3(x-.48,1.55,z-.75),.027,"70402f")
+ o(x-.48,1.56,z-.75,.085,.091,.085,"ffc246")
+ # A narrow ochre trail like the path through the orchard, framed by cassava blossoms.
+ var local_rng=RandomNumberGenerator.new()
+ local_rng.seed=2006
+ for i in 47:
+  var f=-5.19+i*.169
+  var a=.048*sin(i*.41)
+  o(x+a,-.017,z+f,1.14,.046,.727,"ba7c48" if i%3 else "b17742")
+  for direction in [-1.,1.]:
+   var d=x+direction*(.47+local_rng.randf()*.114)
+   o(d,.006,z+f,.21,.051,.154,"704a38" if i%2 else "aa6940")
+   if i%2==0:
+    var h=.14+local_rng.randf()*.42
+    for u in 3:
+     var v2=u*2.09+f
+     o(d+.079*cos(v2),.094,z+f+.079*sin(v2),.102,.064,.314,"7fba3f" if u%2 else "4c8630",Vector3(-.66,PI*.5-v2,0))
+    rod(Vector3(d,.008,z+f),Vector3(d,h,z+f),.012,"467031")
+    for m in 6:
+     var p=m*TAU/6.
+     o(d+.046*cos(p),h,z+f+.046*sin(p),.06,.04,.099,["ffc244","f86238","fdf6d2","ff8495"][int(i/2.)%4],Vector3(-.53,PI*.5-p,0))
+    o(d,h+.017,z+f,.063,.052,.063,"ffad28")
+  for j in 3:
+   var u=local_rng.randf_range(-.45,.45)
+   if absf(u)>.063:o(x+u,.009,z+f,.077,.012,.043,"f1c381" if j%2 else "956546")
+ for i in 50:
+  var a=i*2.3999
+  var p=.072+i*.004
+  var px=x+p*cos(a)
+  var py=z-.07+p*sin(a)
+  if absf(px-x)<.039:continue
+  for m in 3:
+   var rot=m*2.094+a
+   o(px+.007*sin(rot),.017,py+.007*cos(rot),.014,.006,.042,"568a3f" if m==0 else "8bb947",Vector3(-.71,rot,0))
+ add_child(pennant)
+ pennant.position=Vector3(x-.48,1.387,z-.75)
+ pennant.scale=Vector3.ONE*2.21
+ b(.095,0,0,.187,.104,.01,"d73230",Vector3.ZERO,pennant)
+ b(.182,0,0,.013,.104,.012,"ffdf75",Vector3.ZERO,pennant)
+ for i in 3:o(.064+.031*i,0,.007,.035,.032,.015,"ffdf75",Vector3.ZERO,pennant)
+ add_child(victory_arch)
+ victory_arch.position=Vector3(x,.017,z+.055)
+ victory_arch.hide()
+ for sign_x in [-1.,1.]:
+  var px=x+sign_x*.032
+  jar(px,.021,z-.065,.023,.046,"b55526")
+  jar(px,.029,z-.065,.025,.005,"ffd480")
+  o(px,.046,z-.065,.037,.021,.033,"ba322d")
+  o(px,.053,z-.065,.012,.012,.012,"ffdf75")
+  for i in 11:
+   var l=z-.072+.0077*i
+   var s=.011+.006*sin(i*3.1)
+   o(x+(.03+.007*cos(i))*sign_x,s*.37,l,.017,s,.006,"73b54e" if i%2 else "419454",Vector3(0,.51,sign_x*.48))
+  for i in 5:
+   var a=sign_x*(.03+.021*i)
+   b(a,.033+.012*sin(i),-.093,.016,.013,.016,"ffdf75",Vector3(0,0,.6),victory_arch)
+   var h=.015+.018*absf(sin(i*.73))
+   rod(Vector3(x+a,0,z-.074),Vector3(x+a,h,z-.075),.002,"376247")
+   o(x+a,h,z-.074,.012,.011,.012,"ff9985" if i%2 else "ffc555")
+ for k in 10:
+  var a=k*PI/9.
+  b(x+.025*cos(a),.012+.024*sin(a),z-.064,.009,.013,.014,"ffcc71" if k%2 else "e99c44",Vector3(0,0,a))
+ b(x,.023,z-.082,.063,.036,.013,"52332e")
+ o(x,.034,z-.084,.071,.026,.046,"599232")
+ for i in 6:
+  b(x,.008,z-.009*i,.038,.0012,.005,"c6854c" if i%2 else "e7ad65")

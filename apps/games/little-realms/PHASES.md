@@ -114,3 +114,7 @@ Từ đây, tỉ lệ của bản đồ chung tuân theo [quy tắc 1/100](DESIG
 ## Đêm hội đom đóm • 019
 
 P04 r5 mở nhánh tự chọn từ [sân ban đêm](https://dungvo.github.io/apps/games/little-realms/story/?night=1). Mốc 18 và 19 bên dưới sơ đồ Nhà tôi đưa tới Khế sao và Bến Mít. Giải cứu Đốm bằng trí nhớ, giúp kiến thợ thắp đèn bằng cách nhảy qua múi, trở lại ao xem hoa đăng và thử lướt sáng ở cỡ tí hon. Hai thử thách có thể chơi lại để lập kỷ lục. Giữ cửa sắt cuối cống đóng và giữ nguyên đường qua Xóm Lân Tinh. [Mở r4](https://dungvo.github.io/apps/games/little-realms/releases/p04-r4/?home=1) để chơi bản trước.
+
+## Đàn kiến vượt lũ • 020
+
+P04 r6 mở nhánh tự chọn từ [Trạm Kiến](https://dungvo.github.io/apps/games/little-realms/story/?ants=1) ở mốc 20 trong Nhà tôi. Bắt đầu bằng việc thu nhỏ bên cờ đỏ. Chọn một gia tộc, giải cứu hai kiến thợ trên hai bến lá và đẩy lùi Muỗi Chúa ở cổng làng. Tù và đưa cả đội về vườn, giúp người chơi ở Thành Kiến mốc 14. Thử lại với hai gia tộc khác để sưu tập đủ cờ. Khi rời trạm, trở về đúng luống củ mì. Cổng vườn và cống mốc 17 vẫn khóa. [Chơi Đêm hội ở r5](https://dungvo.github.io/apps/games/little-realms/releases/p04-r5/) để quay lại bản trước.

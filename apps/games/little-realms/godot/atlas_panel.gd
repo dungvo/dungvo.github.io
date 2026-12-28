@@ -35,7 +35,7 @@ func build(c):
   button.custom_minimum_size=Vector2(270,56)
   button.add_theme_font_size_override("font_size",21)
   list.append(button)
- for i in 2:
+ for i in 3:
   var ticket=Button.new()
   c.button(frame,ticket,"",to_fruit.bind(i),true)
   ticket.position=Vector2(25+249*i,562)
@@ -64,16 +64,18 @@ func display(home=false):
  show()
  for i in fruit.size():
   fruit[i].visible=home
-  var done=player.outing.light.won(i+6)
+  var done=player.outing.guard.won if i==2 else player.outing.light.won(i+6)
   fruit[i].text=str(i+18)+"   "+Plan.ROOMS[i+17]+("   •" if done else "")
  if home:
   msg.text="SAU HIÊN   /   40 × 50 m   •   "+Map.zone(player.where())
-  caption.text="18–19   •   Đêm hội đom đóm"
+  caption.position=Vector2(785,582)
+  caption.text="18–20   •   Lối tới các xứ"
   for i in list.size():
    list[i].text=str(i+1)+"   "+Plan.ROOMS[i]+("  •" if i in range(1,8) and player.things.has(Plan.FLAGS[i-1]) else "")
   paper.queue_redraw()
   print("HOME_PLAN")
   return
+ caption.position=Vector2(557,588)
  caption.text="Chọn nơi để đi bộ  •  15–17 là các xứ tí hon"
  var flags=player.seeds
  msg.text="VƯỜN SAU MƯA    •    "+Map.zone(Map.flat(player.hero.position))+"    /    "+("Người" if player.big else "Tí hon")
