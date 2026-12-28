@@ -1,0 +1,36 @@
+name: Little Realms starlight WebKit
+on:
+  push:
+    branches: [little-realms/019-browser-wk]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [tour19, house]
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            apps/games/little-realms
+            apps/games/astral-oath-saga/releases/lab-03
+          persist-credentials: false
+      - run: |
+          cd apps/games/little-realms
+          npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.55.1
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
+          export GAME_URL=http://localhost:8080/apps/games/little-realms/story/
+          npx --no-install playwright install --with-deps webkit
+          export MODE=${{ matrix.mode }}
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          test=Path('tests/starlight.cjs' if os.environ['MODE']=='tour19' else 'tests/orchard.cjs').read_text()
+          test=test.replace("const {chromium}=", "const {webkit}=").replace("chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})","webkit.launch({headless:false})")
+          Path('tests/webkit.cjs').write_text(test)
+          PY
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a node tests/webkit.cjs "$MODE"
