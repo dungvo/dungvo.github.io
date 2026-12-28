@@ -286,7 +286,7 @@ static func paint(b,kind,ico,index):
   return
  if kind=="ticket":
   var finished=t.ends_with("•")
-  var code=["star","leaf","ant"][index]
+  var code=["star","leaf","ant","sun"][index]
   tile(b,Rect2(1,1,w-3,h-2),JADE if not active else "237463",15,"58ac88",2)
   glyph(b,code,Vector2(32,y),39,PAPER,GOLD)
   label(b,t.trim_suffix("   •").replace("   ","  "),59,y,w-75,23,PAPER,true)

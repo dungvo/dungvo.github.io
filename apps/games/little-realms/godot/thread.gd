@@ -81,6 +81,7 @@ func _ready():
  var prior=journey.logbook.get_value("pages","5","")
  if prior!="" and village.parse(prior)==OK:lit=village.get_value("village","lit",false)
  super._ready()
+ grove.home.canopy(1. if journey.earned(9) else 0.)
  camera.far=3360.
  for child in get_children():
   if child is WorldEnvironment:
@@ -151,6 +152,16 @@ func arrive_home():
  save_game()
  print("HOME_READY")
 
+func back_to_tree():
+ arrive_home()
+ hero.position=Map.xyz(Home.SPOTS[20]*Home.U)
+ yaw=Home.FACE[20]
+ pitch=Home.VIEW[20]
+ hero.rotation.y=yaw
+ refresh(true)
+ save_game()
+ print("P09_ORCHARD ",journey.earned(9))
+
 func open_home():
  if outing.kind:
   outing.leave()
@@ -177,6 +188,10 @@ func home_suggestion():
  return room
 
 func use_home():
+ if home_place()==21:
+  if not big:resize_here()
+  else:journey.visit(9)
+  return
  var id=near_action()
  if id<0:
   set_pin(17+home_suggestion())
@@ -201,6 +216,7 @@ func eye_mode():
  if anim!="" or paused or not big:return
  eyes=not eyes
  pitch=.104 if eyes else .23
+ if eyes and home_place()==21 and journey.earned(9):pitch=-.31
  mode=0
  refresh(true)
  save_game()
@@ -510,7 +526,7 @@ func inventory():
  letter.text="BA LÔ    •    %d / 2     |     Hạt nắng  %d/3\n\n%s\nKho hiên   •   %s\nTrang bị   •   %s\nBện đai   •   %s"%[1+int(not stored)+int(carrying),journey.sun(),items,"Cánh hoa" if stored else "Trống",gear,skill]
  letter.text+="\n"+("Guồng đã chạy • Lối sen mở" if opened else "Ngọc nước • Chưa lắp" if gem else "Ngọc nước • Dưới cống")
  if things.has("orange"):letter.text+="\nVườn sau  •  Cam chín"
- if swim_skill or outing.kind or outing.items[1]>0 or outing.light.won(6) or outing.guard.won:letter.text+="\n"+outing.rewards()
+ if swim_skill or journey.earned(9) or outing.kind or outing.items[1]>0 or outing.light.won(6) or outing.guard.won:letter.text+="\n"+outing.rewards()
  if remove.visible:letter.text+="\nTháo cầu trả chỉ về túi và giữ kỹ năng."
  depot.text="Lấy lại cánh hoa" if stored else "Gửi cánh hoa vào kho"
  depot.disabled=stored and carrying
@@ -982,6 +998,7 @@ func refresh(snap,dt=0.):
  grove.update_gap(self)
  grove.update_world(self)
  grove.home.animate(things,elapsed)
+ grove.home.scan(eyes and big and home_place()==21 and journey.earned(9),elapsed)
  outing.light.illuminate(dt,snap)
  if not hero.visible:
   for x in [grove.motif,grove.wick,grove.belt,grove.shade]:x.hide()
@@ -1068,6 +1085,13 @@ func refresh(snap,dt=0.):
   b.visible=not paused
  if hint_time>0.:hint.text=note
  outing.hud()
+ if home_place()==21 and not walking and anim=="" and outing.kind==0:
+  title.text="Vú sữa cổ thụ"
+  hint.text="Chồi non đã mọc bên nhánh cũ." if journey.earned(9) else "Một cành khô giữa tán xanh."
+  if big and journey.earned(9):
+   cam_btn.text="Theo sau" if eyes else "Kính mạch"
+   hint.text="Nước lên chồi  •  3/3 van mở" if eyes else "Bật Kính mạch để xem nước."
+  action.text=("Mở sổ cây" if journey.earned(9) else "Soi lá héo") if big else "Lớn lên"
  if swimming():
   title.text="Bơi qua khe lá"
   hint.text="Kéo cần để bơi • Lên bờ để lớn."

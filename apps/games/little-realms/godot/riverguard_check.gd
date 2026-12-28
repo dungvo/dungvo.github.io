@@ -90,7 +90,7 @@ func run():
  enter()
  assert(tour.light.evening and tour.completed(1) and not q.won)
  g.toggle_map(true)
- assert(g.atlas.fruit.size()==3)
+ assert(g.atlas.fruit.size()==4)
  g.atlas.to_fruit(2)
  settle()
  assert(g.where().distance_to(Map.mark(36))<.01 and tour.near()==10)

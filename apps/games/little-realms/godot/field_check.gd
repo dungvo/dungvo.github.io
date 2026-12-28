@@ -18,7 +18,7 @@ func run():
  var pairs=0
  for home in [false,true]:
   g.toggle_map(home)
-  var count=20 if home else 17
+  var count=21 if home else 17
   for i in count:
    for j in i:
     assert(g.atlas.anchor(i).distance_to(g.atlas.anchor(j))>6.)
@@ -27,7 +27,7 @@ func run():
    g.atlas.follow_pin(19,true)
    assert(g.pin==36 and not g.atlas.visible and g.walking)
   else:g.toggle_map()
- assert(pairs==326)
+ assert(pairs==346)
  for i in 1800:
   if not g.walking:break
   g.advance(.04,Vector2.ZERO)

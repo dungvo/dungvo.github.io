@@ -110,6 +110,7 @@ func rewards():
  if light.won(6):names.append(light.rewards())
  if guard.won:names.append("Tù và Kiến")
  if game.swim_skill:names.append("Bơi qua khe lá")
+ if game.journey.earned(9):names.append("Kính mạch")
  if names.is_empty():return "Tìm kim bạc ở phòng của bé."
  var text=""
  for i in names.size():
