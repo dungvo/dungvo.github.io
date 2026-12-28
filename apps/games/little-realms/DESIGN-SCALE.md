@@ -39,3 +39,9 @@ Trong [bài thử đổi cỡ](godot/garden_check.gd), kiểm tra cả khi nhân
 ## Đêm hội đom đóm · 019
 
 Hai vị trí mới dùng chung tọa độ SPOTS trong estate.gd cho nút, đích đi bộ và vật chủ. Bắt đầu đổi cỡ ngay trước quả khế hoặc trái mít, giữ góc phương vị và thời điểm. Cụm hoa ngay cửa cao vài centimét chỉ hiện rõ khi tới gần. Đèn vườn đứng yên, còn khoảng sáng của Đốm bám theo nhân vật. Chỉ dựng không gian bên trong sau khi người chơi chọn đi vào ở cỡ 1/100. Lúc trở ra, giữ nguyên góc máy, điểm neo và phần thưởng. Lưu vị trí theo chỉ số múi an toàn để nhân vật luôn đứng trên múi dù mặt đỡ đã di chuyển khi tải lại.
+
+## Trạm Kiến • 020
+
+Mốc 20 neo tại luống củ mì ở SPOTS[19]. Người chơi thấy lá cờ đỏ ở cả tầm người và tầm tí hon. Thu nhỏ xong mới chọn Vào trạm để bước vào xứ của đàn kiến. Lúc thoát, giữ điểm neo, góc nhìn và kích thước cũ trước khi cho phép lớn lại.
+
+Trong xứ, dùng cùng một dãy tọa độ bến lá cho cầu, lối đi, điểm lưu và đích đã giải cứu. Máy đi trước một đoạn khi qua cầu. Vào trận, lấy điểm giữa kỵ sĩ và đối thủ, xoay ngang hơn và lùi thêm ở cổng làng để giữ vòng báo đòn cùng hai bên trong khung hình. Khi người chơi kéo cần đi ngược rồi chọn đi tiếp, đưa họ về đường giữa cầu đang đứng trước khi dẫn qua các bến kế tiếp.

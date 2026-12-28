@@ -10,6 +10,7 @@ const SITES=[12,13,14,15,16]
 const NAMES=["Ghế và bàn học","Thành Kiến","Ruột ổi hồng","Ao hoa súng","Cống phòng tắm"]
 const RIDE=["Đi bộ","Kiến đỏ","Chuồn chuồn","Cá khoang"]
 var light=preload("res://starlight.gd").new()
+var guard=preload("res://riverguard.gd").new()
 var game
 var zone
 var riders
@@ -17,6 +18,8 @@ var mounts=[]
 var wild_dragon
 var shadow
 var followers=[]
+var leaders={}
+var ward=false
 var blade
 var star
 var kind=0
@@ -51,6 +54,8 @@ func init(c):
  game=c
  add_child(light)
  light.install(c,self)
+ add_child(guard)
+ guard.install(c,self)
  riders=Art.new()
  add_child(riders)
  riders.setup(c.grove.home)
@@ -60,6 +65,7 @@ func init(c):
   var animal=riders.bug(riders,id,Vector3.ZERO,SCALE*(1.09 if id==0 else 1.19))
   animal.hide()
   mounts.append(animal)
+ leaders[0]=mounts[1]
  for i in 3:
   var ally=riders.bug(riders,1 if i!=1 else 2,Vector3.ZERO,SCALE*.67)
   ally.hide()
@@ -102,6 +108,7 @@ func rewards():
   if completed(i):names.append(LABELS[i])
  if befriended:names.append("Bạn chuồn chuồn")
  if light.won(6):names.append(light.rewards())
+ if guard.won:names.append("Tù và Kiến")
  if names.is_empty():return "Tìm kim bạc ở phòng của bé."
  var text=""
  for i in names.size():
@@ -111,17 +118,19 @@ func rewards():
 
 func record(cfg):
  light.save(cfg)
+ guard.record(cfg)
  var data={"version":1,"visit":kind,"where":local,"rewards":items,"tier":level,"chair":chair,"bond":befriended,"mount":mount,"return_yaw":angle,"return_pitch":slope,"return_view":held_view}
  for k in data:cfg.set_value("orchard",k,data[k])
 
 func restore(cfg):
  light.restore(cfg)
+ guard.restore(cfg)
  var raw=cfg.get_value("orchard","rewards",[])
  if raw is Array and raw.size()==6:
   for i in range(1,6):items[i]=clampi(int(raw[i]),0,[0,1,4,3,4,1][i])
  befriended=cfg.get_value("orchard","bond",false)==true and completed(3) and completed(4)
  if game.big:return
- var visiting=clampi(int(cfg.get_value("orchard","visit",0)),0,7)
+ var visiting=clampi(int(cfg.get_value("orchard","visit",0)),0,8)
  if visiting==7 and not light.won(6):visiting=0
  var m=clampi(int(cfg.get_value("orchard","mount",0)),0,3)
  if visiting==1:
@@ -141,7 +150,7 @@ func restore(cfg):
   game.pitch=pitch
   game.mode=view
   var at=cfg.get_value("orchard","where",Vector2.ZERO)
-  if at is Vector2 and at.is_finite() and kind!=7:local=restrict(at)
+  if at is Vector2 and at.is_finite() and kind not in [7,8]:local=restrict(at)
   place()
  if m in allowed_mounts():mount=m
  print("ORCHARD_RESTORE ",kind," ",items," ",mount)
@@ -158,6 +167,8 @@ func free_zone():
   game.world_env.ambient_light_energy=.47
 
 func clear():
+ guard.hide_controls()
+ game.hero.rotation.z=0.
  light.reset_action()
  if kind!=0:
   game.hero.position=anchor
@@ -198,7 +209,7 @@ func allowed_mounts():
  if kind==4:
   if completed(4):ids.append(3)
  elif kind==0 or kind==2:
-  if completed(2):ids.append(1)
+  if completed(2) or (kind==0 and guard.won):ids.append(1)
   if befriended and kind==0:ids.append(2)
  return ids
 
@@ -215,7 +226,8 @@ func cycle_mount():
    return
  before_move()
  mount=ids[(ids.find(mount)+1)%ids.size()]
- game.say(["Đã xuống đất.","Kiến đỏ dẫn cả đội chạy theo.","Vuốt dọc để bay cao hoặc thấp.","Cá khoang sẽ đưa bạn đi."][mount])
+ if guard.won and mount==1:game.say(guard.CLANS[guard.lead]+" và đội hộ tống đã tới!")
+ else:game.say(["Đã xuống đất.","Kiến đỏ dẫn cả đội chạy theo.","Vuốt dọc để bay cao hoặc thấp.","Cá khoang sẽ đưa bạn đi."][mount])
  print("ORCHARD_RIDE ",mount)
  game.save_game()
 
@@ -234,6 +246,7 @@ func hint_route():
 func near():
  if kind!=0 or Map.little(game.where()):return 0
  var p=game.where()/Plan.U
+ if p.distance_to(Plan.SPOTS[19])<(.91 if game.big else .48):return 10
  for i in [17,18]:
   if p.distance_to(Plan.SPOTS[i])<(.96 if game.big else .59):return i-11
  for i in 5:
@@ -244,6 +257,10 @@ func near():
  return 0
 
 func visit(k):
+ if k==10:
+  if game.big:game.resize_here()
+  else:enter(8)
+  return
  if k in [6,7]:
   light.visit(k)
   return
@@ -275,7 +292,10 @@ func visit(k):
 
 func enter(k,restoring=false):
  var prepared=null
- if k>=6:
+ if k==8:
+  prepared=guard.prepare()
+  if not prepared:return
+ elif k>=6:
   prepared=light.prepare(k)
   if not prepared:return
  light.reset_action()
@@ -314,7 +334,8 @@ func enter(k,restoring=false):
   zone=prepared
   add_child(zone)
   zone.position=anchor
-  light.enter_zone()
+  if k==8:guard.enter_zone()
+  else:light.enter_zone()
  else:
   game.grove.hide()
   zone=Art.new()
@@ -376,6 +397,9 @@ func restrict(v):
  return v.limit_length(Art.BOUNDS[kind].x)
 
 func place():
+ if kind==8:
+  guard.place()
+  return
  if kind>=6:
   light.update_position()
   return
@@ -394,6 +418,7 @@ func next_point():
 func begin_fight():
  battle=true
  enemy_hp=3 if items[2]==1 else 4
+ ward=guard.won
  hurt=0.
  wait=2.8
  foe=next_enemy_pos()
@@ -422,6 +447,9 @@ func win_step():
   game.say(tips[kind][items[kind]])
 
 func guide():
+ if kind==8:
+  guard.act()
+  return
  if kind>=6:
   light.guide()
   return
@@ -472,9 +500,14 @@ func fight(dt):
   foe=foe.move_toward(local,(2.7 if ranged else 3.55)*dt)
  elif wait<=0.:
   if d<(2.89 if ranged else 2.28):
-   health-=1
-   hurt=.44
-   game.say("Trúng đòn! Lùi khỏi vòng đỏ.")
+   if ward:
+    ward=false
+    game.say("Đội hộ tống đỡ đòn đầu cho bạn!")
+    print("GUARD_ASSIST")
+   else:
+    health-=1
+    hurt=.44
+    game.say("Trúng đòn! Lùi khỏi vòng đỏ.")
   wait=2.68 if ranged else 2.18
   if health<=0:
    battle=false
@@ -485,6 +518,9 @@ func fight(dt):
    print("ORCHARD_RETRY")
 
 func advance(dt,motion):
+ if kind==8:
+  guard.move(dt,motion)
+  return
  if kind>=6:
   light.move(dt,motion)
   return
@@ -552,12 +588,19 @@ func update_mount(dt):
   flight=0.
   lift=lerpf(lift,0.,1.-exp(-7.*dt))
  var p=game.hero.position
- var y=[0.,1.18+sin(11.*t)*.047,1.09+lift,1.32+sin(4.*t)*.11][mount]
+ if mount==1:
+  var lead=guard.lead if guard.won else 0
+  if not leaders.has(lead):
+   leaders[lead]=riders.bug(riders,lead,Vector3.ZERO,SCALE*1.09)
+  if mounts[1]!=leaders[lead]:
+   mounts[1].hide()
+   mounts[1]=leaders[lead]
+ var y=[0.,.59+sin(11.*t)*.047,.53+lift,.38+sin(4.*t)*.11][mount]
  for i in range(1,4):
   mounts[i].visible=mount==i
   if i==mount:
    mounts[i].rotation.y=face
-   mounts[i].position=p+Vector3.UP*(y-[0.,1.18,1.09,1.32][i])*SCALE
+   mounts[i].position=p+Vector3.UP*(y-[0.,.59,.53,.38][i])*SCALE
  if mount!=0:
   for s in [-1,1]:
    game.hero.parts[s][0].rotation=Vector3(1.34,0,.64*s)
@@ -565,10 +608,13 @@ func update_mount(dt):
    game.hero.parts[s][3].rotation.x=.71
  for i in followers.size():
   var n=followers[i]
-  n.visible=mount==1
+  n.visible=mount==1 or (kind==2 and guard.won and battle and i<2)
   if not n.visible:continue
   var delta=Vector3([1.54,-1.54,0.][i],0.,2.17 if i<2 else 3.42).rotated(Vector3.UP,face)*SCALE
-  n.position=p+delta
+  if kind==2 and ward:delta=Vector3(1.48 if i==0 else -1.48,0.,-1.19).rotated(Vector3.UP,face)*SCALE
+  var wanted=p+delta
+  if n.position.distance_to(wanted)>3.1 or dt<=0.:n.position=wanted
+  else:n.position=n.position.lerp(wanted,1.-exp(-dt*17.))
   n.rotation.y=face+.14*sin(t*2.+i)
   if kind==0 and not Map.allows(Map.flat(n.position),false,game.opened):n.hide()
  riders.pulse(t,1. if walking else .046)
@@ -601,10 +647,14 @@ func floor_delta():
  if absf(p.x+7.)<.6 and p.y< -6. and p.y> -18.:return .007*Plan.U
  if p.distance_to(Plan.SPOTS[16])<.58:return .014*Plan.U
  if p.distance_squared_to(Plan.SPOTS[17])<.29:return .007*Plan.U
+ if p.distance_squared_to(Plan.SPOTS[19])<.17:return .009*Plan.U
  if p.distance_to(Plan.SPOTS[14])<.53 or p.distance_to(Plan.SPOTS[13])<.54:return .006*Plan.U
  return 0.
 
 func draw_zone(snap,dt):
+ if kind==8:
+  guard.render(snap,dt)
+  return
  if kind>=6:
   light.render(snap,dt)
   return
@@ -705,16 +755,18 @@ func hud():
  mount_button.visible=not busy and not c.big and ids.size()>1
  if mount_button.visible:
   var new_id=ids[(ids.find(mount)+1)%ids.size()]
-  mount_button.text=["Xuống","Cưỡi kiến","Cưỡi chuồn","Cưỡi cá"][new_id]
+  mount_button.text=["Xuống","Gọi đội kiến" if guard.won else "Cưỡi kiến","Cưỡi chuồn","Cưỡi cá"][new_id]
  quest_button.visible=not busy and kind==0 and not c.walking and not Map.little(c.where()) and destination()!=0 and near()!=destination() and (completed(1) or c.home_place()!=0)
  if quest_button.visible:quest_button.text="Tới mốc "+str(destination()+12)
  light.external_hud()
+ guard.outside()
  if kind==0:
   c.map_button.text="Bản đồ"
   c.home_button.text="Nhà tôi"
   if c.anim!="" or c.pin>=0 or c.walking:return
   var k=near()
-  if k in [6,7]:light.outside(k)
+  if k==10:guard.post_hud()
+  elif k in [6,7]:light.outside(k)
   elif k!=0:
    var id=1 if k>7 else k
    c.title.text=NAMES[id-1] if k<=5 else ("Bàn trà" if k==8 else "Ghế ăn")
@@ -734,7 +786,7 @@ func hud():
     if id==3 and completed(3):c.hint.text="Mật ổi đã được cất trong ba lô."
     if id==4 and befriended:c.hint.text="Xuống ao hoặc bay qua mặt nước."
     if id==5 and completed(5):c.hint.text="Ổ khóa hình lá vẫn thiếu chìa."
-  if mount>0:c.status.text="1/100    •    "+RIDE[mount]+"    /    "+Map.zone(c.where())
+  if mount>0:c.status.text="1/100    •    "+(guard.CLANS[guard.lead] if mount==1 and guard.won else RIDE[mount])+"    /    "+Map.zone(c.where())
   if mount==2 and k==0:c.hint.text="Vừa bay vừa vuốt dọc để đổi độ cao."
   if mount==2 and not Map.allows(c.where(),false,c.opened):
    c.action.text="Đang bay"
@@ -756,6 +808,9 @@ func hud():
  for b in [c.action,c.cam_btn,c.rest,c.size_button,c.map_button,c.backpack,c.home_button,c.pace_button]:
   b.visible=not c.paused
   b.disabled=false
+ if kind==8:
+  guard.hud()
+  return
  if kind>=6:
   light.habitat_hud()
   return

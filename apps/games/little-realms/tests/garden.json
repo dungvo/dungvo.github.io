@@ -24,6 +24,12 @@
       "script": "res://starlight_check.gd",
       "success_marker": "PASS festival, memory, jump, rescue, return, night and upgrade",
       "timeout": 64
+    },
+    {
+      "name": "riverguard",
+      "script": "res://riverguard_check.gd",
+      "success_marker": "PASS colony, camera, rescue, combat, clans, restore, horn and replay",
+      "timeout": 75
     }
   ]
 }

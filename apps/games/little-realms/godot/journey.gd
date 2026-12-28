@@ -27,6 +27,7 @@ var grow_outside=false
 var reopen=false
 var home_start=false
 var night_start=false
+var ant_start=false
 var from_garden=false
 
 func _ready():
@@ -73,7 +74,8 @@ func load_story():
    page=requested
    from_garden=false
   night_start=int(web.nightEntry())==1
-  home_start=night_start or int(web.homeEntry())==1
+  ant_start=int(web.antEntry())==1
+  home_start=ant_start or night_start or int(web.homeEntry())==1
   if home_start:
    page=4
    from_garden=false
@@ -142,6 +144,9 @@ func launch(i):
     game.outing.light.evening=true
     night_start=false
    game.arrive_home()
+   if ant_start:
+    game.outing.guard.at_post()
+    ant_start=false
   elif gate>=0:
    game.at_site(gate,gate==2 and grow_outside)
    if gate!=2 and grow_outside:game.resize_here()

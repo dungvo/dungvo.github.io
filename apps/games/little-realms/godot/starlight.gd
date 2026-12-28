@@ -503,8 +503,8 @@ func external_hud():
  run_btn.visible=ready_for_use and finished and not g.big and not g.walking
  run_btn.disabled=rest>0.
  run_btn.text="Lướt sáng" if rest<=0. else "Lướt %.1f"%rest
- replay_btn.visible=not g.paused and tour.kind>=6 and won(tour.kind) and memory.is_empty() and not racing
- display.visible=not g.paused and tour.kind>=6
+ replay_btn.visible=not g.paused and tour.kind in [6,7] and won(tour.kind) and memory.is_empty() and not racing
+ display.visible=not g.paused and tour.kind in [6,7]
  dock.visible=display.visible and tour.kind==6 and solving
  if display.visible:display.queue_redraw()
 
