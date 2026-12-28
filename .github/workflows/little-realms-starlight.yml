@@ -1,0 +1,35 @@
+name: Little Realms starlight macOS WebKit
+on:
+  push:
+    branches: [little-realms/019-browser-mac]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [tour19]
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            apps/games/little-realms
+            apps/games/astral-oath-saga/releases/lab-03
+          persist-credentials: false
+      - run: |
+          cd apps/games/little-realms
+          npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.55.1
+          export GAME_URL=https://dungvo.github.io/apps/games/little-realms/story/
+          npx --no-install playwright install webkit
+          export MODE=${{ matrix.mode }}
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          test=Path('tests/starlight.cjs' if os.environ['MODE']=='tour19' else 'tests/orchard.cjs').read_text()
+          test=test.replace("const {chromium}=", "const {webkit}=").replace("chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})","webkit.launch({headless:true})")
+          Path('tests/webkit.cjs').write_text(test)
+          PY
+          node tests/webkit.cjs "$MODE"
