@@ -1,0 +1,37 @@
+name: Little Realms starlight WebKit
+on:
+  push:
+    branches: [little-realms/019-browser-render]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [tour19]
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            apps/games/little-realms
+            apps/games/astral-oath-saga/releases/lab-03
+          persist-credentials: false
+      - run: |
+          cd apps/games/little-realms
+          npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.55.1
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory "$GITHUB_WORKSPACE" >/tmp/web.log 2>&1 &
+          export GAME_URL=http://localhost:8080/apps/games/little-realms/story/
+          npx --no-install playwright install --with-deps webkit
+          export MODE=${{ matrix.mode }}
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          test=Path('tests/starlight.cjs' if os.environ['MODE']=='tour19' else 'tests/orchard.cjs').read_text()
+          test=test.replace("const {chromium}=", "const {webkit}=").replace("chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})","webkit.launch({headless:false})")
+          test=test.replace("const events=[],errors=[],start=Date.now();", "await t.addInitScript(() => {\n const prototype=WebGL2RenderingContext.prototype;\n const original=prototype.blitFramebuffer;\n let count=0;\n prototype.blitFramebuffer=function(...args){\n  if (++count>6) return original.apply(this,args);\n  const refs=[this.READ_FRAMEBUFFER,this.DRAW_FRAMEBUFFER];\n  const fb=[this.READ_FRAMEBUFFER_BINDING,this.DRAW_FRAMEBUFFER_BINDING].map(x=>this.getParameter(x));\n  const attachment=refs.map((x,i)=>fb[i]?this.getFramebufferAttachmentParameter(x,this.COLOR_ATTACHMENT0,this.FRAMEBUFFER_ATTACHMENT_OBJECT_NAME):null);\n  const res={call:count,args,renderSize:[this.drawingBufferWidth,this.drawingBufferHeight],target:fb.map(String),same:fb[0]===fb[1],sameColor:attachment[0]===attachment[1],attachment:attachment.map(String),context:this.getContextAttributes()};\n  console.log('WebGL REPORT '+JSON.stringify(res));\n  return original.apply(this,args)\n };\n});"+"const events=[],errors=[],start=Date.now();").replace("s.slice(0,350)","s.slice(0,1200)")
+          Path('tests/webkit.cjs').write_text(test)
+          PY
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a node tests/webkit.cjs "$MODE"
