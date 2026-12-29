@@ -244,7 +244,7 @@ func update_light(g,snap,dt):
   var beam=rays[i]
   beam.visible=lit
   beam.position=(src+dest)*.5
-  beam.basis=Basis(Quaternion(Vector3.UP,d.normalized())).scaled_local(Vector3(10+i*14,d.length()*1.17,10+i*14))
+  beam.basis=Basis(Quaternion(Vector3.UP,d.normalized()))*Basis.from_scale(Vector3(10+i*14,d.length()*1.17,10+i*14))
  if not tiny:return
  for i in 3:
   stamps[i].visible=g.aim==1

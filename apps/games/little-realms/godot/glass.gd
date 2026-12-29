@@ -205,9 +205,9 @@ func other():
   walking=not near()
   print("GLASS_BACK ",aim)
  else:return
- reset_or_save()
+ sync_state()
 
-func reset_or_save():
+func sync_state():
  save_game()
  refresh(false)
 
@@ -246,7 +246,7 @@ func guide():
  elif stage==4:
   start_zoom(5)
   return
- reset_or_save()
+ sync_state()
 
 func rotate_dial(i):
  if not locked or paused or i not in [0,1,2]:return
@@ -259,7 +259,7 @@ func rotate_dial(i):
   opening=0.
   print("GLASS_LETTER")
  else:lock_board.queue_redraw()
- reset_or_save()
+ sync_state()
 
 func going_back():
  return (turn_back or stage==4) and distance>Yard.STUD+1.65 and distance<Yard.STUD+Yard.STOPS[3]-4.5
