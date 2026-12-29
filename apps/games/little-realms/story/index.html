@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=contain,user-scalable=no">
 <meta name="theme-color" content="#103732">
-<title>Little Realms · Vì sao cổ thụ héo?</title>
+<title>Little Realms · Mùa các thế giới gặp nhau</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b2c2b;color:#fff6d9;font:16px/1.45 system-ui,sans-serif;text-align:center}
@@ -63,12 +63,12 @@ aside{display:none}
 <path d="M1095 280l4 12 11 4-11 3-4 12-4-12-11-3 11-4zM245 160l4 13 12 4-12 4-4 13-4-13-12-4 12-4z"/>
 </g>
 </svg>
-<section><small>VƯỜN SAU MƯA &nbsp; / &nbsp; P09 · MẠCH CÂY</small>
+<section><small>VƯỜN SAU MƯA &nbsp; / &nbsp; P10 · BẾN TRÔI</small>
 <h1>Little Realms</h1>
 <p id="hint">Chạm một mốc trên sơ đồ để đi tới đó.<br>Dùng nút khung ngắm cạnh Hành trình để ẩn giao diện.</p>
 <progress max="100" aria-label="Tiến độ tải"></progress>
 <p id="state" role="status">Đang mở khu vườn…</p>
-<nav><a href="../releases/p08-r1/">Thử lại P08</a><a href="../">Chơi bản nhẹ</a><a href="./" hidden id="retry">Thử lại</a></nav>
+<nav><a href="../releases/p09-r1/">Thử lại P09</a><a href="../">Chơi bản nhẹ</a><a href="./" hidden id="retry">Thử lại</a></nav>
 <a class="credit" href="https://godotengine.org/license/">Godot Engine · MIT</a></section></main>
 <aside>Xoay ngang điện thoại để thấy đủ các nút</aside>
 <script src="../../astral-oath-saga/releases/lab-03/index.js"></script>
@@ -81,16 +81,19 @@ const slot=trial?'lr.trial.lotus':'lr.journey.v1';
 if(trial)document.querySelector('section small').textContent='CHƠI THỬ   /   Ô LƯU RIÊNG';
 if(['7','8'].includes(args.get('p')))document.querySelector('#hint').textContent=args.get('p')==='7'?'Trong đêm hội, Mộc muốn hỏi bạn một điều.':'Qua sông bằng bè hoặc theo nhánh cây để gặp Lam.';
 if(args.get('p')==='9')document.querySelector('#hint').textContent='Tìm cành vú sữa héo, cùng Nhiên khám phá bên trong rễ.';
+if(args.get('p')==='10')document.querySelector('#hint').textContent='Đặt đĩa hứng hoặc để giọt nước trôi ra hồ. Tìm Miên dưới lá cờ ba chấm.';
 window.antEntry=()=>args.get("ants")==="1"?1:0;
 window.nightEntry=()=>args.get("night")==="1"?1:0;
 window.homeEntry=()=>args.get("home")==="1"?1:0;
-window.storyEntry=()=>/^[0-9]$/.test(args.get('p')||'')?Number(args.get('p')):-1;
+window.storyEntry=()=>/^(?:[0-9]|10)$/.test(args.get('p')||'')?Number(args.get('p')):-1;
 window.storyFrom=()=>/^[0-3]$/.test(args.get('from')||'')?Number(args.get('from')):-1;
 window.readJourney=key=>{try{return trial?(key==='lr.journey.v1'?localStorage.getItem(slot)||'':''):localStorage.getItem(key)||''}catch{return ''}};
 // Keep the pre-garden journey for P06 r1. Its older serializer drops the new discoveries.
 window.writeJourney=value=>{
  try{
   if(trial){ localStorage.setItem(slot,value);return true }
+  if(localStorage.getItem('lr.tide.backup')===null)
+   localStorage.setItem('lr.tide.backup',localStorage.getItem(slot)||'');
   if(localStorage.getItem('lr.sap.backup')===null)
    localStorage.setItem('lr.sap.backup',localStorage.getItem(slot)||'');
   if(localStorage.getItem('lr.lotus.backup')===null)
@@ -133,7 +136,7 @@ async function boot(){
  },onExit(){fail('Game đã đóng. Chọn Thử lại để mở lại.')},
  onProgress(done,total){if(total>0){bar.value=Math.floor(done*100/total);if(!failed)statusText.textContent=bar.value>=100?'Đang dựng vườn…':'Đang tải Godot · '+bar.value+'%'}}});
  async function data(){
-  const r=await fetch('journey.bin?v=24');
+  const r=await fetch('journey.bin?v=25');
   if(!r.ok)throw Error('Dữ liệu game · '+r.status);
   const pack=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   if(new DataView(pack).getUint32(0)!==0x47445043)throw Error('Sai định dạng gói');
