@@ -19,7 +19,7 @@ const mode=process.argv[2]||'dish'
  t.on('pageerror',e=>{console.log('ERROR:',e.message);err.push(e.message)})
  t.on('console',m=>{
   const s=m.text()
-  if(/ERROR|JOURNEY_|FIELD_|ORCHARD_|TIDE_|P0[4789]_|GUARD_|HOME_|GARDEN_|SCRIPT|Godot Engine|WebGL|WARNING/.test(s))console.log(s.slice(0,360))
+  if(/ERROR|JOURNEY_|FIELD_|ORCHARD_|TIDE_|GLASS_|P0[4789]_|GUARD_|HOME_|GARDEN_|SCRIPT|Godot Engine|WebGL|WARNING/.test(s))console.log(s.slice(0,360))
   if(/SCRIPT ERROR|ERROR:|shader compilation failed/i.test(s))err.push(s)
   messages.push(s)
  })
@@ -183,13 +183,40 @@ const mode=process.argv[2]||'dish'
   await until('TIDE_DONE '+site+' '+(lake?'0':'6'))
   await shot('END')
   if(restore)await reload('10 5')
-  await key('r','TIDE_GARDEN '+(lake?'Hồ Súng':'Đĩa Nguyệt'))
-  await shot('GARDEN')
-  if(wide){await book();await shot('WIDEBOOK')}
-  else{
-   await tap(182,278,'JOURNEY_SCENE 10 5')
-   await key('r','TIDE_GARDEN')
-   await shot('RETURN')
+  if(mode==='through'){
+   // Keep the same tab and the real journey. No seeding, URL change or saved-game edits.
+   await key('Enter','JOURNEY_SCENE 11 0 000000000010')
+   await shot('NEXT')
+   await main('GLASS_AT 0 0')
+   await main('GLASS_DIARY')
+   await main('GLASS_AT 1 0')
+   await other('GLASS_AIM 1')
+   await main('GLASS_SIZE 2 1')
+   for(let i=0;i<3;i++){
+    await main('GLASS_AT 2 '+i)
+    await main('GLASS_SIGN '+(i+1))
+   }
+   await main('GLASS_AT 3 3')
+   await main('GLASS_LOCK')
+   for(let i=0;i<3;i++)await tap(291+i*115,245,'GLASS_DIAL '+i)
+   await until('GLASS_LETTER')
+   await main('GLASS_AT 4 3')
+   await main('JOURNEY_END 11 000000000011')
+   await key('Enter','GLASS_GARDEN true')
+   await key('j','JOURNEY_BOOK 4 000000000011')
+   await shot('BOTH')
+   await tap(491,301,'JOURNEY_SCENE 10 5 000000000011')
+   await key('Enter','JOURNEY_SCENE 11 5 000000000011')
+   await shot('REOPEN')
+  }else{
+   await key('r','TIDE_GARDEN '+(lake?'Hồ Súng':'Đĩa Nguyệt'))
+   await shot('GARDEN')
+   if(wide){await book();await shot('WIDEBOOK')}
+   else{
+    await tap(182,278,'JOURNEY_SCENE 10 5')
+    await key('r','TIDE_GARDEN')
+    await shot('RETURN')
+   }
   }
  }
  if(err.length||pack!==(mode==='release'?hash(readFileSync(__dirname+'/../releases/p10-r1/journey.bin')):expected))throw Error(err[0]||'Unexpected pack '+pack)
