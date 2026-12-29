@@ -6,6 +6,8 @@ var outing=preload("res://expedition.gd").new()
 var things={}
 var home_button=Button.new()
 var eyes=false
+var tide_btn=Button.new()
+var tide_berth=""
 var atlas=preload("res://atlas_panel.gd").new()
 var size_button=Button.new()
 var map_button=Button.new()
@@ -125,6 +127,18 @@ func interface_ui():
  pace_button.position+=Vector2(274,-50)
  add_child(outing)
  outing.init(self)
+ button(hud,tide_btn,"Bến Trôi",visit_tide)
+ tide_btn.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+ tide_btn.grow_vertical=Control.GROW_DIRECTION_BEGIN
+ tide_btn.custom_minimum_size=Vector2(188,76)
+ tide_btn.position+=Vector2(261,-144)
+ tide_btn.hide()
+ var tide_record=ConfigFile.new()
+ var raw=journey.logbook.get_value("pages","10","")
+ if raw!="" and tide_record.parse(raw)==OK:
+  var key=tide_record.get_value("tide","berth","")
+  var routes=preload("res://tide_chart.gd").COURSES
+  if routes.has(key):tide_berth=routes[key].name
  hud.add_child(atlas)
  atlas.build(self)
  backpack.custom_minimum_size=Vector2(196,77)
@@ -151,6 +165,19 @@ func arrive_home():
  resume()
  save_game()
  print("HOME_READY")
+
+func back_to_bay():
+ arrive_home()
+ hero.position=Map.xyz(Home.SPOTS[15]*Home.U)
+ yaw=Home.FACE[15]
+ pitch=Home.VIEW[15]
+ hero.rotation.y=yaw
+ refresh(true)
+ save_game()
+ print("TIDE_GARDEN ",tide_berth)
+
+func visit_tide():
+ if tide_btn.visible and not paused and outing.near()==4 and big:journey.visit(10)
 
 func back_to_tree():
  arrive_home()
@@ -1085,6 +1112,9 @@ func refresh(snap,dt=0.):
   b.visible=not paused
  if hint_time>0.:hint.text=note
  outing.hud()
+ tide_btn.visible=not paused and anim=="" and big and not walking and pin<0 and outing.kind==0 and outing.near()==4
+ if tide_btn.visible:
+  hint.text="Bến Trôi  •  "+tide_berth if tide_berth!="" else "Tìm Miên hoặc thu nhỏ để lặn."
  if home_place()==21 and not walking and anim=="" and outing.kind==0:
   title.text="Vú sữa cổ thụ"
   hint.text="Chồi non đã mọc bên nhánh cũ." if journey.earned(9) else "Một cành khô giữa tán xanh."

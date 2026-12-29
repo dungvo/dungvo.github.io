@@ -50,9 +50,15 @@
       "timeout": 75
     },
     {
+      "name": "tide",
+      "script": "res://tide_check.gd",
+      "success_marker": "PASS tide, clocks, one port, both destinations, signals, reload and return",
+      "timeout": 75
+    },
+    {
       "name": "chapter",
       "script": "res://chapter_check.gd",
-      "success_marker": "PASS uninterrupted P00-P09, ten medals, return and equipment",
+      "success_marker": "PASS uninterrupted P00-P10, eleven medals, return and equipment",
       "timeout": 80
     }
   ]
