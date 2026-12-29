@@ -1,3 +1,11 @@
+# 025 • Mùa các thế giới gặp nhau • P10 r1 • 29/12/2026
+
+[Chơi P10](https://dungvo.github.io/apps/games/little-realms/story/?p=10) · [Ô riêng](https://dungvo.github.io/apps/games/little-realms/releases/p10-r1/) · [Ảnh và hướng dẫn](handoffs/P10.md) · [Spec](specs/025-tide/spec.md)
+
+- Nhánh little-realms/025-tide, [PR #208](https://github.com/dungvo/dungvo.github.io/pull/208), gameplay 2a428f43f8b60f2cd914cf52a78f3c3a363c17f4. [Triển khai](https://github.com/dungvo/dungvo.github.io/actions/runs/52461064302) trên main b384defc18b7c63ea83569eb3535ef2eabb79df5. Đã so 24/24 tệp.
+- Đi từ P09 hoặc Nhà tôi → 16 Ao hoa súng. Gửi nhịp riêng hoặc báo tọa độ. Bến Trôi rời tán lá đúng một lần và có thể neo tại Đĩa Nguyệt hoặc Hồ Súng. Khi quay lại, sân nhớ vị trí cảng. Vẫn còn một hoa tiêu Miên. Lịch chỉ tính giây chơi.
+- Godot 10/10. [Chrome trước phát hành](https://github.com/dungvo/dungvo.github.io/actions/runs/52460723225) 8/8. [Trang thật](https://github.com/dungvo/dungvo.github.io/actions/runs/52461552249) 7/8 lần đầu, [đã thử lại bàn phím](https://github.com/dungvo/dungvo.github.io/actions/runs/52462166556) sau khi tăng thời gian chờ đèn tắt trong bài thử, đạt trên cùng gói. Bản chính lưu trang 10 và bản sao lr.tide.backup. Ô thử lr.trial.p10.r1 độc lập. T05 của chủ game còn mở. WebKit Linux báo WebGL, chưa đo đa chạm hoặc FPS thật.
+
 # 024 • Vì sao cổ thụ héo? • P09 r1 • 29/12/2026
 
 [Mở P09 trên ô chính](https://dungvo.github.io/apps/games/little-realms/story/?p=9) · [Tiếp tục](https://dungvo.github.io/apps/games/little-realms/story/) · [Từ sân](https://dungvo.github.io/apps/games/little-realms/story/?home=1) · [Thử riêng](https://dungvo.github.io/apps/games/little-realms/releases/p09-r1/) · [Bản trước](https://dungvo.github.io/apps/games/little-realms/releases/p08-r1/)

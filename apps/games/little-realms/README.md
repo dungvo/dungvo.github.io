@@ -1,5 +1,9 @@
 # Little Realms • Thành phố trong giọt sương
 
+[P10 · Bến Trôi](https://dungvo.github.io/apps/games/little-realms/story/?p=10) · [P11 · Bí mật sau cổng rừng](https://dungvo.github.io/apps/games/little-realms/story/?p=11) · [Tiếp tục](https://dungvo.github.io/apps/games/little-realms/story/)
+
+Ở **Nhà tôi → 16 Ao hoa súng**, chọn Bến Trôi để theo Miên qua hai thế giới. Từ bến chọn Tiếp hoặc ghé **10 Hiên trước** để tìm thư của ông. [Thử riêng P10](https://dungvo.github.io/apps/games/little-realms/releases/p10-r1/) và [thử riêng P11](https://dungvo.github.io/apps/games/little-realms/releases/p11-r1/) dùng hai ô độc lập.
+
 [Bắt đầu P09 ở cây vú sữa](https://dungvo.github.io/apps/games/little-realms/story/?p=9) · [Tiếp tục hành trình](https://dungvo.github.io/apps/games/little-realms/story/) · [Thử riêng P09](https://dungvo.github.io/apps/games/little-realms/releases/p09-r1/) · [Cách chơi Godot](godot/README.md)
 
 Từ sân nhà, mở **Nhà tôi → 21 Cổ thụ → Soi lá héo**. Tìm cành khô, lần theo vệt nhựa với Nhiên rồi lái tàu vào mạch cây. Bản chơi thử riêng có ô lưu riêng trên cùng trình duyệt.
