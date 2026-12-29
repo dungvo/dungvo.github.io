@@ -84,6 +84,7 @@ func _ready():
  if prior!="" and village.parse(prior)==OK:lit=village.get_value("village","lit",false)
  super._ready()
  grove.home.canopy(1. if journey.earned(9) else 0.)
+ if journey.earned(11):grove.home.light_for_grandfather()
  camera.far=3360.
  for child in get_children():
   if child is WorldEnvironment:
@@ -1130,7 +1131,7 @@ func refresh(snap,dt=0.):
  tide_btn.visible=not paused and anim=="" and big and not walking and pin<0 and outing.kind==0 and (outing.near()==4 or by_porch())
  if tide_btn.visible and by_porch():
   tide_btn.text="Thư của ông" if journey.earned(11) else "Gương đồng"
-  hint.text="Thư đã về hiên." if journey.earned(11) else "Gương của ông vừa bắt nắng."
+  hint.text="Ba đốm sáng chờ ông." if journey.earned(11) else "Gương của ông vừa bắt nắng."
  elif tide_btn.visible:
   tide_btn.text="Bến Trôi"
   hint.text="Bến Trôi  •  "+tide_berth if tide_berth!="" else "Tìm Miên hoặc thu nhỏ để lặn."

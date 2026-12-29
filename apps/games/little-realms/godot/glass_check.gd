@@ -117,6 +117,7 @@ func run():
  await process_frame
  await process_frame
  assert(host.page==4 and host.game.by_porch() and host.game.tide_btn.visible)
+ assert(host.game.grove.home.has_node("PorchLetter"))
  host.game.tide_btn.pressed.emit()
  await process_frame
  await process_frame

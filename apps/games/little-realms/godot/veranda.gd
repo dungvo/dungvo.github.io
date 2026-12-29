@@ -18,6 +18,7 @@ var halos=[]
 var stamps=[]
 var dust=[]
 var letter_pos
+var prints_on_wood=Node3D.new()
 var shine
 var turn=0.
 
@@ -31,6 +32,8 @@ func setup(_bank):
  rng.seed=2611
  for obj in [large,small,glass,patch]:add_child(obj)
  small.add_child(envelope)
+ small.add_child(prints_on_wood)
+ envelope.scale=Vector3.ONE*.83
  glow("ffb65d","ff9821",.63)
  glow("ffa5a3","ff7f72",.51)
  glow("69daca","67c6e1",.34)
@@ -84,6 +87,13 @@ func porch():
    rod(p,p+Vector3.UP*369.,44,"603c32")
    for k in 6:
     oval(p+Vector3(rng.randf_range(-100.,100.),rng.randf_range(220.,550.),rng.randf_range(-88.,88.)),Vector3(288,237,254),["176452","409465","679f5a"][k%3])
+ # Duet of trailing flowers on the rail, kept clear of the camera.
+ for s in [-1.,1.]:
+  for i in 20:
+   var q=Vector3(215*s,94+7*sin(i*.81),140.-i*48.)
+   for j in 4:
+    oval(q+Vector3(-s*j*3.,6*sin(j),j*12.),Vector3(15,25,31),"398455" if j%2 else "519849",s*.7)
+   if i%2==0:blossom(q,15,"f58479")
  # The closed double gate beyond the veranda.
  add_form("box",Vector3(0,-90,-737),Vector3(3000,30,3550),"4e9859")
  for x in range(-16,17):
@@ -142,8 +152,8 @@ func mirror():
   var a=TAU*i/16.
   oval(Vector3(sin(a)*64,cos(a)*64,1.),Vector3(7,8,7),"ffcd4f",0.,glass)
  for i in 3:
-  var p=Vector3((i-1)*83,.2,-STUD-75)
-  if i==0:oval(p+Vector3.UP*12,Vector3(57,31,44),"795851")
+  var p=Vector3((i-1)*83,.2,-STUD-106)
+  if i==0:oval(p+Vector3.UP*12,Vector3(52,27,40),"795851")
   elif i==2:blossom(p,36,"f28277")
   else:
    for s in [-1.,1.]:oval(p+Vector3(s*9,9,0),Vector3(16,29,25),"629652",-.8*s)
@@ -157,6 +167,25 @@ func mirror():
   rod(q,q+Vector3(0,0,-18),1.1,"41274185",patch)
 
 func moss():
+ # A canopy and bark enclose the view at ground level, even looking back.
+ for i in 68:
+  var a=i*TAU/68.
+  var q=Vector3(39*cos(a),0,-STUD-50.+77*sin(a))
+  var r=rng.randf_range(15.,35.)
+  rod(q-Vector3.UP*3.,q+Vector3.UP*r,3.,"50452e")
+  for j in 4:
+   oval(q+Vector3(8*cos(i+j),j*r*.29,8*sin(j)),Vector3(24,16,17),["135b49","267547","339054","72ad42"][j])
+ for j in 21:
+  var d=4.5*j+2.
+  var q=trail(STUD+d)
+  for s in [-1.,1.]:
+   var t=q+Vector3(s*2.61,.045,-.6 if s>0 else .6)
+   add_form("seed",t,Vector3(3.44,.02,1.45),"8e5d3c",Vector3(0,s*.64,0))
+  oval(q+Vector3.UP*.066,Vector3(.36,.045,.68),"ffeda4",0.,prints_on_wood)
+  if j%3==1:
+   for s in [-1.,1.]:
+    rod(q+Vector3(s*.51,.09,.44),q+Vector3(0,.09,-.17),.09,"ffcd4f",prints_on_wood)
+
  for j in 14:
   var p=trail(STUD+j*8.)
   add_form("box",Vector3(0,.007,p.z),Vector3(116,.019,7.93),"cf8a50" if j%2 else "d9995c")
@@ -181,9 +210,11 @@ func moss():
    var p=trail(STUD+5+j*12)+Vector3(side*4.45,0,0)
    rod(p,p+Vector3.UP*2.67,.17,"67332c")
    lantern(p+Vector3.UP*2.66,.49)
+   oval(p+Vector3.UP*2.66,Vector3(.37,.36,.37),"ffcd4f")
  for i in 3:
   var p=trail(STUD+STOPS[i])+Vector3(0,0,-3.8)
-  arch(p+Vector3(-5,5,0),p+Vector3(5,5,0),1.16)
+  rod(p+Vector3(-5,5,0),p+Vector3(5,5,0),.13,"80432e")
+  rod(p+Vector3(0,5,0),p+Vector3(0,3.63,0),.07,"d59345")
   for s in [-1.,1.]:rod(p+Vector3(s*5,0,0),p+Vector3(s*5,5,0),.21,"7e4735")
  torus(trail(STUD)+Vector3.UP*.05,2.53,.43,"ffcd4f")
 
@@ -221,7 +252,7 @@ func letterbox():
  for y in [1.28,3.89]:add_form("box",p+Vector3.UP*y,Vector3(5.58,.21,3.11),"eeb15f")
  add_form("box",p+Vector3(0,2.92,1.36),Vector3(3.82,.46,.19),"48252d")
  for i in 3:oval(p+Vector3(i*.7-.7,2,1.42),Vector3(.37,.37,.25),"ffcd4f")
- letter_pos=p+Vector3(0,2.91,1.57)
+ letter_pos=p+Vector3(0,2.72,1.57)
  add_form("box",Vector3.ZERO,Vector3(3.33,1.98,.13),"ffefbc",Vector3.ZERO,envelope)
  for s in [-1.,1.]:rod(Vector3(s*1.61,.96,.1),Vector3(0,-.1,.1),.048,"b0673c",envelope)
  oval(Vector3(0,-.14,.17),Vector3(.58,.58,.21),"cc3e36",0.,envelope)
@@ -234,25 +265,27 @@ func update_light(g,snap,dt):
  turn=lerpf(turn,a,1. if snap else 1.-exp(-dt*6.5))
  glass.rotation.y=-.53+turn*.38
  var lit=g.stage>=1 and not tiny
+ glass.visible=g.factor>4.
  patch.visible=lit
- patch.position=Vector3(83.*turn,0,-STUD-74)
+ patch.position=Vector3(83.*turn,0,-STUD-86)
  patch.rotation.y=turn*.51
  var dest=patch.position+Vector3.UP
  for i in 3:
-  var src=glass.position+Vector3(0,0,6)
+  var src=glass.position+Vector3(0,0,6) + Vector3(-6,0,0)
   var d=dest-src
   var beam=rays[i]
   beam.visible=lit
   beam.position=(src+dest)*.5
   beam.basis=Basis(Quaternion(Vector3.UP,d.normalized()))*Basis.from_scale(Vector3(10+i*14,d.length()*1.17,10+i*14))
  if not tiny:return
+ prints_on_wood.visible=g.aim==1
  for i in 3:
   stamps[i].visible=g.aim==1
   halos[i].material_override=tint("93ffdc" if i<g.seen else LIGHT_COLORS[g.aim])
   signs[i].position.y=2.89+.11*sin(g.elapsed*1.75+i)
  var u=smoothstep(0.,1.,g.opening)
  envelope.visible=g.stage>=4
- envelope.position=letter_pos+Vector3(0,.12*sin(g.elapsed*3.),2.64)*u
+ envelope.position=letter_pos+Vector3(0,.12*sin(g.elapsed*3.),2.38)*u
  envelope.rotation.x=1.48*(1.-u)
  envelope.rotation.z=.09*u
  for i in dust.size():

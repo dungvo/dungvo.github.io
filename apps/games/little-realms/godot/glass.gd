@@ -18,6 +18,7 @@ var manual=false
 var asleep=false
 var saving=0.
 var bearing=0.
+var framing=0.
 var alt=Button.new()
 var card=Control.new()
 var lock_board=preload("res://glass_lock.gd").new()
@@ -118,6 +119,7 @@ func show_menu():
  menu.text="Tiếp tục"
  menu.get_parent().get_node("Rescue").visible=not done
  journey.prepare_menu(done)
+ if done:menu.text="Thắp đèn ở hiên"
  modal.show()
  refresh(false)
 
@@ -271,14 +273,13 @@ func walk(dt,motion):
  manual=steering
  var previous=Yard.trail(distance)+Vector3.RIGHT*offset
  var speed=(130. if big() else (10.2 if stage==4 else 5.7))
- var returning=(turn_back or stage==4) and distance>Yard.STUD+1.65
  bearing=move_toward(bearing,PI if going_back() else 0.,dt*2.97)
  if walking:
   distance=move_toward(distance,target(),dt*speed)
   offset=move_toward(offset,0.,dt*speed)
   yaw=lerp_angle(yaw,0.,1.-exp(-dt*3.5))
  elif steering:
-  var v=motion.rotated(-yaw)*(-1. if returning else 1.)
+  var v=motion.rotated(-yaw)*(-1. if turn_back or stage==4 else 1.)
   var side=39. if big() else 3.3
   var edge=Yard.STUD if big() else Yard.STUD+Yard.STOPS[-1]
   distance=clampf(distance-dt*speed*v.y,0. if big() else Yard.STUD,edge)
@@ -321,13 +322,13 @@ func refresh(snap,dt=0.):
  var adult=smoothstep(0.,1.,log(factor)/log(100.))
  grove.update_light(self,snap,dt)
  if env:
-  env.fog_density=lerpf(.018,.00073,adult)
-  env.fog_light_color=Color("619378").lerp(Color("ffdb9f"),adult)
+  env.fog_density=lerpf(.016,.00031,adult)
+  env.fog_light_color=Color("4d8773").lerp(Color("ffe8b9"),adult)
   env.background_color=Color("ffe5b7")
-  env.ambient_light_energy=.49 if aim==1 or big() else .32
-  sun.light_energy=.81 if aim==1 or big() else .45
+  env.ambient_light_energy=.42 if aim==1 or big() else .32
+  sun.light_energy=.74 if aim==1 or big() else .45
   sun.rotation_degrees=Vector3(-48,grove.turn*57.-12.,0.)
-  sun.light_color=Color(["ffce85","fff2cb","ffc4cb"][aim])
+  sun.light_color=Color(["ffdfaa","fff2cb","ffc4cb"][aim])
   sun.directional_shadow_max_distance=27.*factor
   sun.shadow_enabled=factor<14.
  hero.position=Yard.trail(distance)+Vector3.RIGHT*offset
@@ -335,10 +336,13 @@ func refresh(snap,dt=0.):
  if dt>0. and not asleep and not paused:hero.animate(dt,vel/factor,true)
  orbit=lerp_angle(orbit,yaw,f)
  tilt=lerpf(tilt,pitch,f)
- dist=lerpf(dist,10. if far_view else 6.64,f)
- var focus=hero.position+Vector3(0.,1.46-.47*adult,-1.53+.99*adult)*factor
- var radius=dist*(1.-.4*adult)*factor
- var arm=tilt+.089+.12*adult
+ dist=lerpf(dist,10.6 if far_view else 7.63,f)
+ # Frame the full pool of reflected light beside the scout at human scale.
+ framing=lerpf(framing,smoothstep(Yard.STUD-182.,Yard.STUD,distance) if big() or zoom_time>0. else 0.,f)
+ var show_light=framing*adult
+ var focus=hero.position+Vector3(.12+show_light*.98,1.26-.66*adult-.47*show_light,-1.3+.77*adult-.06*show_light)*factor
+ var radius=dist*(1.-.44*adult-.045*show_light)*factor
+ var arm=tilt+.089+.114*adult+.235*show_light
  camera.near=clampf(.035*factor,.028,3.)
  camera.far=maxf(152.,factor*32.)
  camera.position=focus+Vector3(0,sin(arm),cos(arm)).rotated(Vector3.UP,orbit+bearing)*radius
@@ -404,7 +408,7 @@ func draw_card():
   more="Có thể quay lại bất kỳ lúc nào."
  elif stage==2 and seen==0:
   top="TẦM   /   NGƯỜI DỆT QUANG"
-  line="Dưới hiên có ba con dấu. Tìm chiếc đèn đầu tiên."
+  line="Đọc dấu tròn treo trên cổng gỗ." if near() else "Dưới hiên có ba con dấu. Tìm chiếc đèn đầu tiên."
  elif (stage==2 or stage==3) and hint_time>0.:
   top="DẤU THỨ %d    /    "%seen+Yard.SYMBOLS[Yard.ORDER[seen-1]-1].to_upper()
   line=["“Cháu nhớ chiếc lá bị rách ở bến không?”","“Đêm ấy, ông để gương ngoài hiên đón trăng.”","“Tới sáng, cả bến đã đi rồi. Hãy soi ngược ba dấu.”"][seen-1]
@@ -415,9 +419,9 @@ func draw_card():
  else:return
  var w=clampf(card.size.x-656.,552.,774.)
  var x=(card.size.x-w)*.5
- var y=card.size.y-169.
- var h=96. if more=="" else 129.
+ var y=card.size.y-133.
+ var h=80. if more=="" else 110.
  Art.tile(card,Rect2(x,y-h,w,h),"11363df5",23,"ffd078",2,5)
- Art.label(card,top,x+21,y-h+29,w-42,19,"ffcd73",true,true)
- Art.label(card,line,x+17,y-h+66,w-34,24,"fff4dc",true,true)
- if more!="":Art.label(card,more,x+18,y-h+101,w-36,22,"bcecd8",false,true)
+ Art.label(card,top,x+21,y-h+23,w-42,19,"ffcd73",true,true)
+ Art.label(card,line,x+17,y-h+55,w-34,24,"fff4dc",true,true)
+ if more!="":Art.label(card,more,x+18,y-h+88,w-36,22,"bcecd8",false,true)
