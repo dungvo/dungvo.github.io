@@ -5,6 +5,13 @@ var swim=[]
 var pennant=Node3D.new()
 var victory_arch=Node3D.new()
 var water=ShaderMaterial.new()
+var hanging=[]
+var new_bud=Node3D.new()
+var dry_tone
+var prior_leaf=-1.
+var xylem=Node3D.new()
+var droplets=[]
+var veins=[]
 
 func build():
  water.shader=preload("res://lagoon.gdshader")
@@ -18,6 +25,7 @@ func build():
  area="patch"
  patch()
  ant_post()
+ sentry()
  area="sign"
  entrances()
  flush()
@@ -486,3 +494,93 @@ func ant_post():
  o(x,.034,z-.084,.071,.026,.046,"599232")
  for i in 6:
   b(x,.008,z-.009*i,.038,.0012,.005,"c6854c" if i%2 else "e7ad65")
+
+# One identified branch on the star apple at the northwest corner.
+# Both the house map and P09 instance this tree using orchard coordinates in metres.
+func sentry():
+ var base=Vector3(Plan.FRUIT[0][0],0,Plan.FRUIT[0][1])
+ # Low side branches frame the leaf sample at adult eye height.
+ for j in 2:
+  var branch=base+Vector3(1.84 if j else -1.02,2.72 if j else 2.42,.46)
+  var elbow=branch.lerp(base+Vector3(0,1.88,0),.46)
+  rod(base+Vector3.UP*1.69,elbow,.099,"6d3c21")
+  rod(elbow,branch,.074,"885030")
+  for k in 15:
+   var a=2.4*k+j
+   var p=branch+Vector3(.68*cos(a),.21+.22*sin(k*2.1),.49*sin(a))
+   add("orb",p,Vector3(.77,.43,.68),["407c3a","498c43","609d3c","88b63e"][k%4])
+  for k in 3:
+   var v=branch+Vector3(.47*(k-1),.0,.24*cos(k))
+   var w=v-Vector3.UP*(.32+.29*sin(1.7*k+j))
+   rod(v,w,.019,"637231")
+   o(w.x,w.y-.09,w.z,.26,.256,.27,"96447d" if k%2==0 else "bb7391")
+   o(w.x,w.y+.022,w.z,.154,.062,.165,"98bd3e")
+   for s in [-1.,1.]:o(w.x+.117*s,w.y+.039,w.z,.302,.097,.143,"75ae34",Vector3(0.,.06,.31*s))
+ for i in 37:
+  var a=i*2.4
+  var p=base+Vector3(1.17*cos(a),.06,.92*sin(a))
+  # Leave the survey path and its camera clear at 1/100.
+  if absf(p.x-Plan.SPOTS[20].x)<.42 and p.z>Plan.SPOTS[20].y-1.04:continue
+  for j in 3:
+   add("orb",p+Vector3(.056*j,.014,(j-1)*.064),Vector3(.066,.24+.047*(i%5),.09),"579637" if j%2 else "a2be31",Vector3(.29*j,a,.67*(j-1)))
+  if i%3==0:
+   o(p.x,p.y+.16,p.z,.12,.12,.12,"ffb04a" if i%2 else "f69382")
+ var tip=base+Vector3(1.65,1.82,.62)
+ var fork=base+Vector3(.48,2.19,.34)
+ rod(base+Vector3.UP*1.77,fork,.15,"75412e")
+ rod(fork,tip,.089,"915432")
+ add_child(xylem)
+ xylem.hide()
+ veins=[base+Vector3(.08,.11,.165),base+Vector3(.08,1.73,.165),fork+Vector3(0.,0.,.096),tip+Vector3(0.,0.,.074),tip+Vector3(.04,.63,.081)]
+ for j in 4:rod(veins[j],veins[j+1],.019,"259eac",xylem)
+ for j in 15:
+  droplets.append(o(0,0,0,.059,.059,.059,"83f4fa" if j%3 else "fffebb",Vector3.ZERO,xylem))
+ for i in 6:
+  var a=fork.lerp(tip,.1+.17*i)
+  var b0=a+Vector3(.12,.17 if i%2 else -.09,.33 if i%2 else -.17)
+  rod(a,b0,.039,"80512e")
+  var leaf=Node3D.new()
+  add_child(leaf)
+  leaf.position=b0
+  leaf.rotation.y=-.34 if i%2 else .21
+  var mid=Vector3(.24,0,.036)
+  o(.225,0.,0.,.49,.195,.081,"c87025",Vector3.ZERO,leaf)
+  rod(Vector3(.004,0,.015),mid,.012,"6c4826",leaf)
+  rod(mid,Vector3(.463,-.019,.017),.009,"754821",leaf)
+  for s in [-1.,1.]:
+   rod(mid,Vector3(.31,.076*s,.025),.009,"ffe299",leaf)
+  hanging.append(leaf)
+ dry_tone=paint("c87025")
+ new_bud.position=tip+Vector3(.04,.02,.015)
+ add_child(new_bud)
+ rod(Vector3.ZERO,Vector3(0,.53,0),.04,"739e34",new_bud)
+ for i in 5:
+  var a=TAU*i/5.
+  o(.176*cos(a),.37+.032*i,.176*sin(a),.52,.093,.224,"b5ea36" if i%2 else "7ece43",Vector3(0,-a,.59),new_bud)
+ for i in 5:
+  var a=TAU*i/5.
+  o(.094*cos(a),.61,.094*sin(a),.23,.131,.155,"fff1be",Vector3(0,-a,.36),new_bud)
+ o(0,.67,0,.154,.183,.155,"ffbf33",Vector3.ZERO,new_bud)
+ # A garden marker with a gold disc below the sick limb.
+ var p=Vector3(Plan.SPOTS[20].x+.54,0,Plan.SPOTS[20].y-.42)
+ rod(p,p+Vector3.UP*.62,.04,"905735")
+ add("orb",p+Vector3.UP*.68,Vector3(.28,.28,.064),"faa942")
+ add("orb",p+Vector3(.028,.729,.039),Vector3(.14,.19,.05),"32604a",Vector3(0,0,-.5))
+ canopy(0.)
+
+func canopy(t):
+ if is_equal_approx(t,prior_leaf):return
+ prior_leaf=t
+ for i in hanging.size():
+  hanging[i].rotation.z=lerpf(-1.17+.17*sin(i*3.),.19+.28*sin(i*4.),smoothstep(0.,.78,t))
+ dry_tone.albedo_color=Color("c95016").lerp(Color("67b834"),t)
+ new_bud.visible=t>.86
+ new_bud.scale=Vector3.ONE*maxf(.001,smoothstep(.86,1.,t))
+
+func scan(active,t):
+ xylem.visible=active
+ if not active:return
+ for i in droplets.size():
+  var at=fposmod(i*4./droplets.size()+t*.98,4.)
+  var k=floori(at)
+  droplets[i].position=veins[k].lerp(veins[k+1],at-k)

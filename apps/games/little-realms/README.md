@@ -1,4 +1,11 @@
 # Little Realms • Thành phố trong giọt sương
+
+[Bắt đầu P09 ở cây vú sữa](https://dungvo.github.io/apps/games/little-realms/story/?p=9) · [Tiếp tục hành trình](https://dungvo.github.io/apps/games/little-realms/story/) · [Thử riêng P09](https://dungvo.github.io/apps/games/little-realms/releases/p09-r1/) · [Cách chơi Godot](godot/README.md)
+
+Từ sân nhà, mở **Nhà tôi → 21 Cổ thụ → Soi lá héo**. Tìm cành khô, lần theo vệt nhựa với Nhiên rồi lái tàu vào mạch cây. Bản chơi thử riêng có ô lưu riêng trên cùng trình duyệt.
+
+## Bản nhẹ
+
 Mở index.html. Chạm mục tiêu hoặc bấm Q để đi. Nhận lăng kính, lớn lên và thu nhỏ ở đài phun sen. Tại hồ, mở bản đồ (M) để chọn đảo. Dùng cần ảo hoặc WASD, kéo để xoay, phím cách để nhảy.
 
 Agent đọc [AGENTS](AGENTS.md) và [bàn giao](HANDOFF.md). Chạy node specs/session.cjs và node tests/explore.cjs tại đây. Quy trình dùng mẫu [GitHub Spec Kit](https://github.com/github/spec-kit/tree/571736d35db0f0611f2faf90bc0703f2eb632670/templates) giữ nguyên từ bản ghim trong repo, giấy phép [.specify/LICENSE](.specify/LICENSE), kèm công cụ Node cục bộ. Không yêu cầu Specify CLI.

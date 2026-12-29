@@ -51,3 +51,9 @@ Trong xứ, dùng cùng một dãy tọa độ bến lá cho cầu, lối đi, �
 P07 và P08 là các cảnh cận của thế giới tí hon. Thả đèn khi ở quảng trường đưa máy ra xa để nhìn cả đoàn. Ở bến, máy bám theo cùng vị trí trên đường mà nhân vật và các vòng dùng. Dây trượt chạy từ chạc cây cao đến bến bên kia. Khi quay về, góc máy đổi hướng theo chiều bơi. Mỗi chặng có thể trở lại vườn, ở Thanh Diệp hoặc Bến của Hạ. Đây là chuyển vùng, không thay đổi tỷ lệ.
 
 Bơi ở khe lá dùng chính mặt nước có sẵn. Ở tầm tí hon, chỉ người đã học bơi và đang đi chân mới xuống nước. Tắt đổi cỡ và gọi thú khi bơi. Giữ nguyên quyền lội ở tầm người, cầu sen, cống, vật cản và hai chiều zoom trên bờ. Tọa độ lưu giữa dòng được đọc lại theo kỹ năng.
+
+## Nhiệm vụ dưới rễ vú sữa • P09
+
+P09 dùng lại orchard.gd và mốc 21 trong estate.gd. Tầm người dùng 100 đơn vị mỗi mét. Đường làng dài 64 đơn vị theo trục dọc, tức 64 cm. Cửa vào mạch ở cuối lối. Cảnh nhiệm vụ dựng sẵn cả vườn, làng và khoang trên cùng hệ trục. Đổi cỡ trong hai giây theo hàm lũy thừa như P04, giữ FOV 55°, vị trí, góc xoay và lựa chọn Nhìn xa. Tỉ lệ trong mạch là 1/4.000, một đơn vị trên tàu bằng 0,25 mm.
+
+Việc mở nhiệm vụ từ P04 là chuyển chương. Bốn lượt đổi cỡ trong P09 giữ cùng camera. Trước khi rời tàu và lớn lên, cần về đúng bến và mốc trống. Khi đóng giữa lần đổi cỡ, khôi phục tại cỡ ổn định ngay trước đó. Ở bản đồ chung, trạng thái hồi sinh được lưu riêng theo huy hiệu của chặng. Luyện lại chỉ tác động tới cây trong nhiệm vụ.

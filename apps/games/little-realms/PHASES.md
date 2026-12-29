@@ -132,3 +132,9 @@ P07 r1 nối trực tiếp đoạn đoàn cứu hộ từ tán lá về làng. [
 P08 r1 có [ô thử riêng](https://dungvo.github.io/apps/games/little-realms/releases/p08-r1/) và [chặng chính](https://dungvo.github.io/apps/games/little-realms/story/?p=8). Chèo bè hoặc leo cành rồi trượt dây. Đai đã bện được giữ lại. Mộc đưa đai dự phòng nếu người chơi vào thẳng. Tung dây cứu thuyền, gặp Lam và bơi về. Mỗi lượt có tám hạt sen để thử tay lái. Có thể dùng Bám vòng. Trở về Bến của Hạ để thử kỹ năng bơi ở khe lá khi đang tí hon. Đường qua cống và guồng nước vẫn dùng được. Cổng ngoài và lối thoát nhà tắm vẫn khóa.
 
 Cả hai chặng được đóng chung để nối cốt truyện. Mỗi bản thử cố định có tệp trò chơi và ô lưu riêng. Thời lượng trên lộ trình là mục tiêu phát triển. Hai chặng r1 có đường chơi rút gọn. P09 tiếp theo là điều tra nhánh cây héo cùng Nhiên.
+
+### Cập nhật 29/12/2026 • P09 r1
+
+[Cây vú sữa](https://dungvo.github.io/apps/games/little-realms/story/?p=9) · [Bản thử riêng](https://dungvo.github.io/apps/games/little-realms/releases/p09-r1/) · [P08 r1](https://dungvo.github.io/apps/games/little-realms/releases/p08-r1/)
+
+Mốc 21 ở vườn sau nối với ngôi làng dưới rễ. Nhiên dẫn đi tìm hai dấu trước khi xuống bến. Trong mạch cây có ba van và sáu sao tùy chọn. Mở van rồi trở về để thấy làng thay đổi và chồi mới ở đúng nhánh. Bản r1 có dẫn đường và gợi ý nên có thể hoàn thành nhanh hơn mục tiêu 12–15 phút. Đợi người chơi nhận xét trên thiết bị thật. Hướng tiếp theo là P10, theo dấu một giọt nước qua hai thế giới.

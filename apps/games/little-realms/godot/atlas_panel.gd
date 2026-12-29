@@ -47,11 +47,11 @@ func build(c):
   Ink.bind_btn(button,"list","",i)
   button.reset_size()
   list.append(button)
- for i in 3:
+ for i in 4:
   var ticket=Button.new()
   c.button(frame,ticket,"",to_fruit.bind(i),true)
-  ticket.position=Vector2(25+249*i,562)
-  ticket.custom_minimum_size=Vector2(237,64)
+  ticket.position=Vector2(12+204*i,562)
+  ticket.custom_minimum_size=Vector2(201,64)
   ticket.add_theme_font_size_override("font_size",22)
   Ink.bind_btn(ticket,"ticket","",i)
   ticket.reset_size()
@@ -85,7 +85,7 @@ func display(home=false):
   list[i].queue_redraw()
  for i in fruit.size():
   fruit[i].visible=home
-  var done=player.outing.guard.won if i==2 else player.outing.light.won(i+6)
+  var done=player.journey.earned(9) if i==3 else (player.outing.guard.won if i==2 else player.outing.light.won(i+6))
   fruit[i].text=str(i+18)+"   "+Plan.ROOMS[i+17]+("   •" if done else "")
  if home:
   msg.text="Nhà tôi   •   40 × 50 m"

@@ -27,6 +27,15 @@ func wait_stage(target):
   if g.stage==target:return
  assert(false,"Unreachable checkpoint")
 
+func follow():
+ var g=host.game
+ g.guide()
+ assert(g.walking)
+ for i in 520:
+  g.advance(.02,Vector2.ZERO)
+  if not g.walking:break
+ assert(g.near() and not g.walking)
+
 func run():
  root.add_child(host)
  assert(host.logbook.get_sections().is_empty())
@@ -95,9 +104,37 @@ func run():
  g.guide()
  g.other()
  wait_stage(5)
- assert(g.paused and g.total==8 and host.badges()=="111111111")
+ assert(g.paused and g.total==8 and host.badges()=="1111111110")
+ await forward(9)
+ g=host.game
+ g.guide()
+ g.guide()
+ wait_stage(1)
+ for i in 4:
+  follow()
+  g.guide()
+ wait_stage(3)
+ for i in 3:
+  follow()
+  g.guide()
+  assert(g.solving)
+  for k in 30:
+   if not g.solving:break
+   g.other()
+   g.board.turn(g.board.guide_cell)
+  assert(g.cleared==i+1)
+  for k in 15:g.advance(.02,Vector2.ZERO)
+ follow()
+ g.guide()
+ wait_stage(4)
+ follow()
+ g.guide()
+ for i in 330:g.advance(.02,Vector2.ZERO)
+ g.guide()
+ assert(host.badges()=="1111111111")
  await forward(4)
+ assert(host.game.grove.home.new_bud.visible and host.game.home_place()==21)
  assert(host.game.swim_skill and host.game.learned and host.game.built)
  host.free()
- print("PASS uninterrupted P00-P08, nine medals, return and equipment")
+ print("PASS uninterrupted P00-P09, ten medals, return and equipment")
  quit()

@@ -44,9 +44,15 @@
       "timeout": 65
     },
     {
+      "name": "sap",
+      "script": "res://pulse_check.gd",
+      "success_marker": "PASS sap, three scales, valves, return, bud, replay and reload",
+      "timeout": 75
+    },
+    {
       "name": "chapter",
       "script": "res://chapter_check.gd",
-      "success_marker": "PASS uninterrupted P00-P08, nine medals, return and equipment",
+      "success_marker": "PASS uninterrupted P00-P09, ten medals, return and equipment",
       "timeout": 80
     }
   ]
