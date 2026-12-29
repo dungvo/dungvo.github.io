@@ -1,0 +1,30 @@
+name: Little Realms Tide
+on:
+  push:
+    branches: [little-realms/025-browser-kit11]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [glass, trial11]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            apps/games/little-realms
+            apps/games/astral-oath-saga/releases/lab-03
+          persist-credentials: false
+      - run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
+          cd apps/games/little-realms
+          npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.55.1
+          export GAME_URL=http://127.0.0.1:8080/apps/games/little-realms/story/
+          export MODE=${{ matrix.mode }}
+          npx playwright install --with-deps webkit
+          export WEBKIT=1 LIBGL_ALWAYS_SOFTWARE=1
+          xvfb-run -a node tests/glass.cjs "$MODE"
