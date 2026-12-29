@@ -1,3 +1,17 @@
+# 024 • Vì sao cổ thụ héo? • P09 r1 • 29/12/2026
+
+[Mở P09 trên ô chính](https://dungvo.github.io/apps/games/little-realms/story/?p=9) · [Tiếp tục](https://dungvo.github.io/apps/games/little-realms/story/) · [Từ sân](https://dungvo.github.io/apps/games/little-realms/story/?home=1) · [Thử riêng](https://dungvo.github.io/apps/games/little-realms/releases/p09-r1/) · [Bản trước](https://dungvo.github.io/apps/games/little-realms/releases/p08-r1/)
+
+[Ảnh và cách nghiệm thu](handoffs/P09.md) · [Cách dựng](godot/README.md) · [Góc máy](DESIGN-SCALE.md) · [Lộ trình](PHASES.md) · [Spec](specs/024-sap/spec.md)
+
+- Nhánh little-realms/024-sap, [PR #206](https://github.com/dungvo/dungvo.github.io/pull/206), gameplay 253ebae6f3ef29d21119ddd14352d660f55e0fc2. Main be351bf596225bcacdaf1bed6efef6b1dea80280. Bản phát hành [Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/52413368887). Cả 33 tệp thay đổi đã đối chiếu theo mã Git. Các nhánh 024-browser-* chỉ dùng để kiểm tra, không đưa workflow thử vào main.
+- Từ P08, bấm Tiếp để mở P09 hay Ra vườn để trở về bến cũ. Mở bằng trang 10 trong Hành trình hoặc Nhà tôi → 21 Cổ thụ. Cùng Nhiên tìm hai dấu, lái tàu trong khoang, giải ba van, về bến, lớn lên rồi nhận Kính mạch. Thử bật kính ở mốc 21 khi đang ở cỡ người.
+- Lưu trang 9 trong lr.journey.v1, tự sao lưu trước lần ghi đầu ở lr.sap.backup. Bản thử độc lập dùng lr.trial.p09.r1. Trạng thái đã cứu cây lấy từ huy hiệu và tách khỏi trạng thái chơi lại trong nhiệm vụ. Hết P09 không mở khóa cống hay cổng.
+- Godot 4.8 đạt 9/9 nhóm, gồm 3.066 đường đi và một hành trình trọn vẹn P00–P09. [Chrome trước phát hành](https://github.com/dungvo/dungvo.github.io/actions/runs/52412836363) đạt 11/11, [WebKit Linux](https://github.com/dungvo/dungvo.github.io/actions/runs/52412865086) đạt 2/2. [Chuyển bản lưu P08](https://github.com/dungvo/dungvo.github.io/actions/runs/52413295290) đạt. [Kiểm tra Chrome trên Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/52413863107) đạt 7/7. Kiểm tra gói tải về, chạm xoay van, vị trí nhìn khi cập bến, hồi sinh cây và chế độ Kính mạch.
+- Sẵn sàng nghiệm thu. T05 dành cho Safari trên iPhone thật và chủ game. WebKit Linux còn báo glBlitFramebuffer. Đo thời lượng chơi tay và độ mượt khi chuyển cỡ trên thiết bị thật. P10 kế tiếp cần đối chiếu lịch hai vùng và bảo toàn mã cảng khi giọt nước rơi. Mở spec mới trước khi phát triển P10.
+
+Các mục dưới đây là lịch sử.
+
 # 021–023 • Sổ tay r7, Ngọn đèn trở về và Đường tới bến sen • 29/12/2026
 
 [Tiếp tục](https://dungvo.github.io/apps/games/little-realms/story/) · [Từ sân](https://dungvo.github.io/apps/games/little-realms/story/?home=1) · [Thử P07](https://dungvo.github.io/apps/games/little-realms/releases/p07-r1/) · [Thử P08](https://dungvo.github.io/apps/games/little-realms/releases/p08-r1/) · [Dự phòng r6](https://dungvo.github.io/apps/games/little-realms/releases/p04-r6/)
