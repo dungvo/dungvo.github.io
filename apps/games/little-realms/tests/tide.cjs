@@ -171,6 +171,7 @@ const mode=process.argv[2]||'dish'
     if(restore&&j===1){await reload(i===2?'10 4':'10 3');await shot('MID'+i)}
    }
    await until(i===2?'TIDE_MEET '+site:'TIDE_BEACON '+(i+1))
+   await sleep(720)
   }
   await shot('REUNION')
   if(restore)await reload('10 4')
