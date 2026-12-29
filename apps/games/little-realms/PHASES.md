@@ -138,3 +138,11 @@ Cả hai chặng được đóng chung để nối cốt truyện. Mỗi bản t
 [Cây vú sữa](https://dungvo.github.io/apps/games/little-realms/story/?p=9) · [Bản thử riêng](https://dungvo.github.io/apps/games/little-realms/releases/p09-r1/) · [P08 r1](https://dungvo.github.io/apps/games/little-realms/releases/p08-r1/)
 
 Mốc 21 ở vườn sau nối với ngôi làng dưới rễ. Nhiên dẫn đi tìm hai dấu trước khi xuống bến. Trong mạch cây có ba van và sáu sao tùy chọn. Mở van rồi trở về để thấy làng thay đổi và chồi mới ở đúng nhánh. Bản r1 có dẫn đường và gợi ý nên có thể hoàn thành nhanh hơn mục tiêu 12–15 phút. Đợi người chơi nhận xét trên thiết bị thật. Hướng tiếp theo là P10, theo dấu một giọt nước qua hai thế giới.
+
+## 025 • [Mùa các thế giới gặp nhau](handoffs/P10.md) · P10 r1 · 29/12/2026
+
+[Mở từ sân](https://dungvo.github.io/apps/games/little-realms/story/?home=1) tại ao hoa súng hoặc [đi thẳng tới bến](https://dungvo.github.io/apps/games/little-realms/story/?p=10). Một cảng, hai lịch, hai nơi neo và lựa chọn về lời hứa với Miên. Bản phát hành tách ô chơi thử ở [p10-r1](https://dungvo.github.io/apps/games/little-realms/releases/p10-r1/). Chờ nhận xét trên thiết bị thật.
+
+## 026 • Bí mật sau cổng rừng · P11 r1
+
+Từ Bến Trôi, qua hiên và soi chiếc gương đồng. Đọc nhật ký ở cỡ người và đến hòm thư ở cỡ 1/100. Cổng và cống tiếp tục khóa. Chú ý kiểm tra hai hướng lệch, thiết bị thật và cảm giác đi bộ trước khi đánh giá thời lượng.

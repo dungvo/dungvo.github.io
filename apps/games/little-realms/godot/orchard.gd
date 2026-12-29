@@ -584,3 +584,17 @@ func scan(active,t):
   var at=fposmod(i*4./droplets.size()+t*.98,4.)
   var k=floori(at)
   droplets[i].position=veins[k].lerp(veins[k+1],at-k)
+
+# Pin the wax-sealed envelope to the right porch column and leave three lights on.
+func light_for_grandfather():
+ var lamp=Node3D.new()
+ lamp.name="PorchLetter"
+ add_child(lamp)
+ lamp.position=Vector3(-4.75,1.09,-4.43)
+ b(0,0,0,.72,.51,.08,TEAL,Vector3.ZERO,lamp)
+ b(0,0,.06,.62,.392,.065,CREAM,Vector3.ZERO,lamp)
+ for s in [-1.,1.]:
+  rod(Vector3(.3*s,.19,.1),Vector3(0,0,.1),.014,WOOD,lamp)
+ o(0,-.02,.129,.115,.115,.043,CLAY,Vector3.ZERO,lamp)
+ b(0,.39,.034,.68,.238,.1,DARK,Vector3.ZERO,lamp)
+ for i in 3:o(.198*(i-1),.39,.11,.13,.13,.096,"fffebb",Vector3.ZERO,lamp)

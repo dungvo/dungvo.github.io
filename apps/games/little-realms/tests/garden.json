@@ -56,9 +56,15 @@
       "timeout": 75
     },
     {
+      "name": "glass",
+      "script": "res://glass_check.gd",
+      "success_marker": "PASS glass, diary, all angles, shadow, dials, letter, reload and porch",
+      "timeout": 75
+    },
+    {
       "name": "chapter",
       "script": "res://chapter_check.gd",
-      "success_marker": "PASS uninterrupted P00-P10, eleven medals, return and equipment",
+      "success_marker": "PASS uninterrupted P00-P11, twelve medals, return and equipment",
       "timeout": 80
     }
   ]

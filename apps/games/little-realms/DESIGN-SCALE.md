@@ -57,3 +57,11 @@ Bơi ở khe lá dùng chính mặt nước có sẵn. Ở tầm tí hon, chỉ 
 P09 dùng lại orchard.gd và mốc 21 trong estate.gd. Tầm người dùng 100 đơn vị mỗi mét. Đường làng dài 64 đơn vị theo trục dọc, tức 64 cm. Cửa vào mạch ở cuối lối. Cảnh nhiệm vụ dựng sẵn cả vườn, làng và khoang trên cùng hệ trục. Đổi cỡ trong hai giây theo hàm lũy thừa như P04, giữ FOV 55°, vị trí, góc xoay và lựa chọn Nhìn xa. Tỉ lệ trong mạch là 1/4.000, một đơn vị trên tàu bằng 0,25 mm.
 
 Việc mở nhiệm vụ từ P04 là chuyển chương. Bốn lượt đổi cỡ trong P09 giữ cùng camera. Trước khi rời tàu và lớn lên, cần về đúng bến và mốc trống. Khi đóng giữa lần đổi cỡ, khôi phục tại cỡ ổn định ngay trước đó. Ở bản đồ chung, trạng thái hồi sinh được lưu riêng theo huy hiệu của chặng. Luyện lại chỉ tác động tới cây trong nhiệm vụ.
+
+## P10 • Tán lá, giọt nước, mặt ao
+
+Giữ nguyên chiếc lá và người chơi khi chuyển cỡ. Máy ảnh đổi khoảng cách theo cùng hệ số 100 → 1, giữ góc người dùng đặt. Khi giọt tách lá, camera vừa đủ cao để nhìn thấy nơi xuất phát rồi bám theo cảng. Lấy lại góc trên thuyền khi giọt chạm nước. Không xoay máy về bờ ngay khi Miên đáp lời. Chờ thuyền đi xa ít nhất 3,5 đơn vị để mái hải đăng không chắn nhân vật. Dữ liệu đường đi và vị trí vỏ giọt cùng nằm trong tide_chart.gd.
+
+## P11 • Đinh đồng trên hiên
+
+Tuyến người và đường tí hon dùng chung hiên. Đinh đồng giữa tấm ván nằm ở d = 573 cm. Dừng người tại đinh và giữ yaw trong 2,2 giây đổi cỡ. Tỉ lệ ở giữa là 1/10. Một camera bám người, đổi điểm ngắm và tầm xa gần theo logarit. Bản lưu giữa chừng mở lại ở cỡ ổn định trên cùng đinh. Vị trí các cửa, đèn và hòm thư lấy từ đường cong trail trong veranda.gd. Có thể quay về đinh khi cần đổi hướng gương. Quay về hiên của bản đồ lớn là thao tác đổi chương riêng.

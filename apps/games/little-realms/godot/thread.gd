@@ -84,6 +84,7 @@ func _ready():
  if prior!="" and village.parse(prior)==OK:lit=village.get_value("village","lit",false)
  super._ready()
  grove.home.canopy(1. if journey.earned(9) else 0.)
+ if journey.earned(11):grove.home.light_for_grandfather()
  camera.far=3360.
  for child in get_children():
   if child is WorldEnvironment:
@@ -176,8 +177,23 @@ func back_to_bay():
  save_game()
  print("TIDE_GARDEN ",tide_berth)
 
+func by_porch():
+ return (where()/Home.U).distance_to(Home.SPOTS[9])<1.65
+
+func back_to_porch():
+ arrive_home()
+ hero.position=Map.xyz(Home.SPOTS[9]*Home.U)
+ yaw=Home.FACE[9]
+ pitch=Home.VIEW[9]
+ hero.rotation.y=yaw
+ refresh(true)
+ save_game()
+ print("GLASS_GARDEN ",journey.earned(11))
+
 func visit_tide():
- if tide_btn.visible and not paused and outing.near()==4 and big:journey.visit(10)
+ if not tide_btn.visible or paused or not big:return
+ if by_porch():journey.visit(11)
+ elif outing.near()==4:journey.visit(10)
 
 func back_to_tree():
  arrive_home()
@@ -1112,8 +1128,12 @@ func refresh(snap,dt=0.):
   b.visible=not paused
  if hint_time>0.:hint.text=note
  outing.hud()
- tide_btn.visible=not paused and anim=="" and big and not walking and pin<0 and outing.kind==0 and outing.near()==4
- if tide_btn.visible:
+ tide_btn.visible=not paused and anim=="" and big and not walking and pin<0 and outing.kind==0 and (outing.near()==4 or by_porch())
+ if tide_btn.visible and by_porch():
+  tide_btn.text="Thư của ông" if journey.earned(11) else "Gương đồng"
+  hint.text="Ba đốm sáng chờ ông." if journey.earned(11) else "Gương của ông vừa bắt nắng."
+ elif tide_btn.visible:
+  tide_btn.text="Bến Trôi"
   hint.text="Bến Trôi  •  "+tide_berth if tide_berth!="" else "Tìm Miên hoặc thu nhỏ để lặn."
  if home_place()==21 and not walking and anim=="" and outing.kind==0:
   title.text="Vú sữa cổ thụ"

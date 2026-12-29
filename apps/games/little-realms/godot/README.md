@@ -178,3 +178,26 @@ Mở [sân trước ở cỡ người](https://dungvo.github.io/apps/games/littl
 Ô chính vẫn dùng `lr.journey.v1`. Trước lần ghi đầu, trình duyệt sao lưu dữ liệu trước P09 vào `lr.sap.backup`. Trang 9 trong dữ liệu lưu có mục `pulse`. Bản cố định dùng `lr.trial.p09.r1`. Mở lại `story/` để giữ chặng đang chơi. Tham số `?p=9` chọn trực tiếp chương này, kể cả khi đang chơi dở một chặng khác.
 
 Dựng với `python3 play/build.py --story`. Chạy lại bộ lệnh Godot ở trên với tests/garden.json. Bài pulse_check.gd thử di chuyển tự do, thu phóng, gợi ý, sự kiện cảm ứng và chuột trùng, tải lại, chơi lại. Bài chapter_check.gd chơi từ ô trống qua P00–P09 rồi về nhà. Chạy `node tests/pulse.cjs sap` với GAME_URL trỏ đến thư mục story/ dùng cùng gói game. Dùng restore9 để tải lại giữa mỗi van, tree để thử mốc 21, lens cho bàn phím, trial9 để kiểm tra ô riêng.
+
+## 025–026 • Bến Trôi và gương ngoài hiên
+
+Ở [P10](https://dungvo.github.io/apps/games/little-realms/story/?p=10) chọn một trong hai bờ. Lái tới dưới lá, chọn cách gửi lời, chờ giọt rơi hoặc rung nhẹ lá. Dùng E để bám ngọc, 1–3 để đánh nhịp, vuốt phải để nhìn quanh. Lịch Tầm và Miên chỉ chạy khi chơi. Trở lại sân bằng R hoặc Ra vườn. Thử tại Nhà tôi → 16 Ao hoa súng → Bến Trôi.
+
+Mở [P11](https://dungvo.github.io/apps/games/little-realms/story/?p=11) ở Hành trình hoặc Nhà tôi → 10 Hiên trước → Gương đồng. Space hay nút vàng để đi đến mốc và tương tác. E để xoay gương khi đứng trên đinh hoặc về đinh khi ở cỡ nhỏ. Đọc dấu, xoay từng vòng bằng phím 1–3, dùng Gợi ý nếu cần. Mở lại thư từ hiên. Bản lưu chính giữ lịch sử từng chương trong lr.journey.v1. Bản riêng dùng lr.trial.p10.r1 và lr.trial.p11.r1. Cả hai bản riêng có thể chơi lại mà không thay đổi bản chính.
+
+Từ thư mục Little Realms, chạy từng bước sau với Godot 4.8. Gói Web dùng bộ chạy 4.4.1 và danh sách file cụ thể trong play/build.py. Không chép đè những bản cố định trước đó.
+
+```sh
+python3 .agents/skills/godot-game-verification/scripts/run_checks.py --project godot --manifest tests/garden.json --output /tmp/lr-qa
+python3 play/build.py --story
+cmp story/journey.bin releases/p11-r1/journey.bin
+```
+
+Dùng máy chủ HTTP từ gốc repo, Chrome và Playwright 1.55.1. Đặt GAME_URL trỏ tới thư mục story/ có dấu gạch chéo cuối. Mỗi lệnh dùng hồ sơ trình duyệt trống và kiểm tra SHA-256 gói tải về.
+
+```sh
+for mode in dish lake restore10 helm old9 trial10 pond release; do node tests/tide.cjs "$mode" || exit 1; done
+for mode in glass shade dawn restore11 large old10 trial11 porch letter; do node tests/glass.cjs "$mode" || exit 1; done
+```
+
+Với WEBKIT=1 dùng WebKit có màn hình. Các ảnh SHOT trong log chụp trực tiếp từ trình duyệt, kích thước 812 × 375 hoặc 1280 × 720. Thử thêm trên Safari iPhone để đánh giá độ mượt chuyển cảnh, bấm liên tiếp và đổi nền.
