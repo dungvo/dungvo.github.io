@@ -1,0 +1,34 @@
+name: Little Realms Tide
+on:
+  push:
+    branches: [little-realms/025-browser-live11]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [glass, old10, porch, trial11, shade, dawn, restore11, letter, large, dish, old9, release]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            apps/games/little-realms
+            apps/games/astral-oath-saga/releases/lab-03
+          persist-credentials: false
+      - run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
+          cd apps/games/little-realms
+          npm install --ignore-scripts --no-audit --no-fund --no-save playwright@1.55.1
+          export GAME_URL=https://dungvo.github.io/apps/games/little-realms/story/
+          export MODE=${{ matrix.mode }}
+          case "$MODE" in
+           sap|tree|lens|restore9|trial9) node tests/pulse.cjs "$MODE" ;;
+           folio|archive6|desktop) node tests/fieldbook.cjs "$MODE" ;;
+           branch|boat|cross|truth) node tests/passage.cjs "$MODE" ;;
+           glass|shade|dawn|restore11|old10|trial11|porch|letter|gate|large) node tests/glass.cjs "$MODE" ;;
+           *) node tests/tide.cjs "$MODE" ;;
+          esac
