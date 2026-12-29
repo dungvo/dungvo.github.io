@@ -1,3 +1,17 @@
+# 026 • Bí mật sau cổng rừng • P11 r1 • 29/12/2026
+
+[Mở P11](https://dungvo.github.io/apps/games/little-realms/story/?p=11) · [Chơi từ P10](https://dungvo.github.io/apps/games/little-realms/story/?p=10) · [Tiếp tục ô đang chơi](https://dungvo.github.io/apps/games/little-realms/story/) · [Thử riêng P11](https://dungvo.github.io/apps/games/little-realms/releases/p11-r1/) · [Thử riêng P10](https://dungvo.github.io/apps/games/little-realms/releases/p10-r1/)
+
+[Ảnh và cách thử P11](handoffs/P11.md) · [Ảnh và cách thử P10](handoffs/P10.md) · [Cách dựng](godot/README.md) · [Quy tắc đổi cỡ](DESIGN-SCALE.md) · [Spec](specs/026-glass/spec.md)
+
+- Nhánh little-realms/026-glass, [PR #209](https://github.com/dungvo/dungvo.github.io/pull/209), gameplay 03d131b479dd6b4a25155c90b8b6dea4b89e7883. [Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/52463204019) trên main 6de141bbf5dd629efae488dd42a82d905a2541f9. Đối chiếu 39/39 tệp theo mã Git. Các nhánh 025-browser-* chỉ kiểm thử. Không gộp các workflow này vào main.
+- Chọn Tiếp khi hoàn thành P10 trên trang chung. Vào từ sân bằng Nhà tôi → 10 Hiên trước → Gương đồng. Trong chương đọc nhật ký, thử ba hướng gương và thu nhỏ ngay trên đinh đồng. Xem dấu ở ba cổng gỗ, giải khóa, đem thư về và thắp đèn. Cột phải ở sân mang dấu sáp và ba đốm sáng sau khi nhận thư. Cổng rừng và cống nhà tắm vẫn khóa.
+- Dữ liệu chính lr.journey.v1 có thêm pages/11. Giữ bản trước ở lr.glass.backup, thử P11 ở lr.trial.p11.r1. Chơi lại vẫn giữ thư, số góc đã xem và kỷ vật. Khi trở về giữa lúc đổi cỡ game dùng mốc ổn định trước đó.
+- Godot 4.8 đạt 11/11 nhóm với một lượt P00–P11 trọn vẹn. [Chrome](https://github.com/dungvo/dungvo.github.io/actions/runs/52462948378) 13/13. [WebKit Linux](https://github.com/dungvo/dungvo.github.io/actions/runs/52462943167) 2/2, có cảnh báo glBlitFramebuffer. [Chrome trên Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/52463750082) 12/12. [Lượt chơi liền P10–P11](https://github.com/dungvo/dungvo.github.io/actions/runs/52463754392) đã mở lại cả hai trang ở mốc 5 với đủ hai kỷ vật.
+- Sẵn sàng nghiệm thu. T05 đợi chủ game thử trên Safari iPhone, đo thời gian tự đi và kiểm tra trạng thái khi chuyển nền. Xem lại góc máy ở cỡ người và cảm ứng của khóa trước khi mở phần mới. P12 hợp tác sau V1 chưa bắt đầu.
+
+Lịch sử các lần bàn giao nằm bên dưới.
+
 # 025 • Mùa các thế giới gặp nhau • P10 r1 • 29/12/2026
 
 [Chơi P10](https://dungvo.github.io/apps/games/little-realms/story/?p=10) · [Ô riêng](https://dungvo.github.io/apps/games/little-realms/releases/p10-r1/) · [Ảnh và hướng dẫn](handoffs/P10.md) · [Spec](specs/025-tide/spec.md)

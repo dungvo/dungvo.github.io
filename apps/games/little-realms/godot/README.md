@@ -196,7 +196,7 @@ cmp story/journey.bin releases/p11-r1/journey.bin
 Dùng máy chủ HTTP từ gốc repo, Chrome và Playwright 1.55.1. Đặt GAME_URL trỏ tới thư mục story/ có dấu gạch chéo cuối. Mỗi lệnh dùng hồ sơ trình duyệt trống và kiểm tra SHA-256 gói tải về.
 
 ```sh
-for mode in dish lake restore10 helm old9 trial10 pond release; do node tests/tide.cjs "$mode" || exit 1; done
+for mode in dish lake restore10 helm old9 trial10 pond release through; do node tests/tide.cjs "$mode" || exit 1; done
 for mode in glass shade dawn restore11 large old10 trial11 porch letter; do node tests/glass.cjs "$mode" || exit 1; done
 ```
 
