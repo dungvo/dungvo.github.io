@@ -134,7 +134,7 @@ func restore():
  if tuning:board.open_chart()
  if stage==4 and not reunited and near():welcome()
  cam_btn.text="Nhìn gần" if far_view else "Nhìn xa"
- angle=PI if reunited and distance>1. else 0.
+ angle=PI if reunited and distance>1.4 and distance<Chart.COURSES[course()].gates[2]-3.5 else 0.
 
 func show_menu():
  reset_input()
@@ -368,7 +368,9 @@ func sail(dt,motion):
  if not steering and manual:save_game()
  manual=steering
  var heading_home=reunited and distance>1.4
- angle=move_toward(angle,PI if heading_home else 0.,dt*2.84)
+ # Keep the pilot in shot until the camera arm has cleared the port.
+ var clear_port=distance<Chart.COURSES[site].gates[2]-3.5
+ angle=move_toward(angle,PI if heading_home and clear_port else 0.,dt*2.84)
  var old=Chart.point(distance,site)+Vector3.RIGHT*offset
  var dx=offset
  var speed=13. if reunited else 6.75
