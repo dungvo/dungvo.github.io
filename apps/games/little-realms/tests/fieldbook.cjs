@@ -53,7 +53,7 @@ const mode=process.argv[2]||'folio'
   await tap(456,330,'FIELD_VIEW true');await shot('CLEAR')
   await tap(456,330,'FIELD_VIEW false');await shot('SHOW')
   await tap(385,329,'JOURNEY_BOOK');await shot('BOOK')
-  await tap(615,323);await tap(720,278,'P04_BAG');await shot('BAG')
+  await tap(198,323);await tap(720,278,'P04_BAG');await shot('BAG')
   await key('Escape');await tap(767,29);await shot('PAUSE')
   await key('Escape');await tap(592,276,'GARDEN_MAP');await shot('ATLAS')
   await key('Escape');await tap(181,329,'ORCHARD_RUN true');await tap(581,30,'HOME_PLAN');await shot('PLAN')
