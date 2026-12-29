@@ -51,7 +51,7 @@ func run():
  go(9)
  host.build_book()
  tick()
- assert(host.entries.size()==11)
+ assert(host.entries.size()==host.SCENES.size())
  g.other()
  assert(not g.noticed)
  assert(not g.grove.home.new_bud.visible)

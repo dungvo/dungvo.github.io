@@ -1,10 +1,10 @@
 extends Node
 # One scene at a time. Legacy slots are inputs only.
-const SCENES=[preload("res://dew.gd"),preload("res://mail.gd"),preload("res://leaf.gd"),preload("res://courier.gd"),preload("res://thread.gd"),preload("res://lantern.gd"),preload("res://rescue.gd"),preload("res://homecoming.gd"),preload("res://lotus_run.gd"),preload("res://pulse.gd"),preload("res://tide.gd")]
-const SECTIONS=["trip","mail","leaf","courier","thread","village","rescue","homecoming","lotus","pulse","tide"]
-const NAMES=["Ba dấu chân sau mưa","Người đưa thư mắc kẹt","Chiếc lá rách đôi","Băng qua sân gạch","Sợi chỉ bắc qua vực","Đèn làng Thanh Diệp","Giải cứu trên tán lá","Ngọn đèn trở về","Đường tới bến sen","Vì sao cổ thụ héo?","Mùa các thế giới gặp nhau"]
-const THINGS=["Đèn hiên","Dây đeo","Bản đồ","Hồi âm","Bện đai","Đèn làng","Lượn lá","Lời hẹn","Bơi","Kính mạch","La bàn triều"]
-const INTRO=["Theo dấu chân tìm đèn cho Mộc.","Đèn soi thấy túi thư mắc trên rễ.","Dây của Mộc buộc được cờ lên lá.","Theo bản đồ, tìm đường đến nhà Hạ.","Hạ cất cuộn chỉ dưới hiên. Hãy tới khe lá.","Hạ đang đợi dầu đèn. Hãy tìm Mộc bên bến.","Mộc  “Có tiếng gọi trên ngọn lá. Theo mình!”","Đưa Vân về giữa đêm hội.","Bên kia bờ có tiếng còi cầu cứu!","Lá vú sữa đã héo. Nhiên đang đợi.","Giọt thứ ba sắp rời lá."]
+const SCENES=[preload("res://dew.gd"),preload("res://mail.gd"),preload("res://leaf.gd"),preload("res://courier.gd"),preload("res://thread.gd"),preload("res://lantern.gd"),preload("res://rescue.gd"),preload("res://homecoming.gd"),preload("res://lotus_run.gd"),preload("res://pulse.gd"),preload("res://tide.gd"),preload("res://glass.gd")]
+const SECTIONS=["trip","mail","leaf","courier","thread","village","rescue","homecoming","lotus","pulse","tide","glass"]
+const NAMES=["Ba dấu chân sau mưa","Người đưa thư mắc kẹt","Chiếc lá rách đôi","Băng qua sân gạch","Sợi chỉ bắc qua vực","Đèn làng Thanh Diệp","Giải cứu trên tán lá","Ngọn đèn trở về","Đường tới bến sen","Vì sao cổ thụ héo?","Mùa các thế giới gặp nhau","Bí mật sau cổng rừng"]
+const THINGS=["Đèn hiên","Dây đeo","Bản đồ","Hồi âm","Bện đai","Đèn làng","Lượn lá","Lời hẹn","Bơi","Kính mạch","La bàn triều","Thư của ông"]
+const INTRO=["Theo dấu chân tìm đèn cho Mộc.","Đèn soi thấy túi thư mắc trên rễ.","Dây của Mộc buộc được cờ lên lá.","Theo bản đồ, tìm đường đến nhà Hạ.","Hạ cất cuộn chỉ dưới hiên. Hãy tới khe lá.","Hạ đang đợi dầu đèn. Hãy tìm Mộc bên bến.","Mộc  “Có tiếng gọi trên ngọn lá. Theo mình!”","Đưa Vân về giữa đêm hội.","Bên kia bờ có tiếng còi cầu cứu!","Lá vú sữa đã héo. Nhiên đang đợi.","Giọt thứ ba sắp rời lá.","Có ánh đèn ở ngoài hiên."]
 const FILE="user://lr-journey-v1.cfg"
 var logbook=ConfigFile.new()
 var page=0
@@ -152,6 +152,8 @@ func launch(i):
    if ant_start:
     game.outing.guard.at_post()
     ant_start=false
+  elif gate==26:
+   game.back_to_porch()
   elif gate==32:
    game.back_to_bay()
   elif gate==37:
@@ -195,7 +197,7 @@ func menu_pressed():
 
 func forward():
  if locked or game.stage!=5:return
- if (from_garden and page<4) or (from_garden and page==5) or page==10:outside()
+ if (from_garden and page<4) or (from_garden and page==5) or page==11:outside()
  elif page==SCENES.size()-1:toggle_book()
  else:switch_to(page+1)
 
@@ -208,7 +210,7 @@ func replay():
 func outside(grow=false):
  if locked or page==4:return
  if page==1 and game.move_kind!="" or page==2 and game.motion_kind!="" or page==6 and game.anim!="":return
- gate={7:5,8:11,9:37,10:32}.get(page,page)
+ gate={7:5,8:11,9:37,10:32,11:26}.get(page,page)
  grow_outside=grow or (page==2 and not game.tiny)
  switch_to(4)
 
@@ -262,8 +264,8 @@ func build_book():
  for i in SCENES.size():
   var line=Button.new()
   game.button(route_art,line,"",choose.bind(i))
-  line.position=Vector2(300,80+i*46)
-  line.custom_minimum_size=Vector2(773,44)
+  line.position=Vector2(300,80+i*42)
+  line.custom_minimum_size=Vector2(773,40)
   line.set_meta("chapter",NAMES[i])
   Ink.bind_btn(line,"chapter","",i)
   line.reset_size()
@@ -279,7 +281,7 @@ func draw_book():
  Ink.glyph(c,"book",Vector2(48,42),60)
  Ink.tile(c,Rect2(9,91,273,420),"0d322f",20,"3a7867")
  var points=[]
- for i in SCENES.size():points.append(Vector2(147+sin(i*1.28)*68,122+i*35.6))
+ for i in SCENES.size():points.append(Vector2(147+sin(i*1.28)*68,119+i*32.8))
  for i in SCENES.size()-1:
   var a=points[i]
   var b=points[i+1]
@@ -290,9 +292,9 @@ func draw_book():
   Ink.circ(c,a.x,a.y,22,"ffcf63" if on else ("3b8669" if earned(i) else "275351"))
   Ink.ring(c,a.x,a.y,22,"fff5c3" if on else "89baa0",2)
   if on:Ink.ring(c,a.x,a.y,27,"ffd483",2)
-  Ink.glyph(c,["pin","bag","leaf","sun","home","star","ant","moon","leaf","star","moon"][i],a,33,Ink.DEEP if on else Ink.PAPER,Ink.JADE if on else Ink.MINT)
+  Ink.glyph(c,["pin","bag","leaf","sun","home","star","ant","moon","leaf","star","moon","sun"][i],a,33,Ink.DEEP if on else Ink.PAPER,Ink.JADE if on else Ink.MINT)
   Ink.glint(c,49 if a.x>137 else 231,a.y,6+i%3*2,"a8deb29b")
- Ink.label(c,"P10  •  r1",929,37,131,23,"ffda83",true,true)
+ Ink.label(c,"P11  •  r1",929,37,131,23,"ffda83",true,true)
 
 func can_hide():
  return page==4 and not locked and not cover.visible and not game.paused and game.outing.kind==0 and game.anim==""
@@ -365,7 +367,7 @@ func _process(dt):
  if page>=7 and not open and game.focus_play():quiet=true
  book.visible=not quiet and not scenic and not cover.visible
  garden.visible=page!=4 and not cover.visible
- if page in [9,10] and game.focus_play():garden.hide()
+ if page in [9,10,11] and game.focus_play():garden.hide()
  if page==7 and game.finale():
   garden.hide()
   book.hide()
@@ -418,7 +420,7 @@ func verify():
   game.menu.pressed.emit()
   await get_tree().process_frame
   await get_tree().process_frame
- assert(page==4 and badges()=="11110000000")
+ assert(page==4 and badges()=="111100000000")
  game.set_process(false)
  for i in 5:
   game.guide()
@@ -444,7 +446,7 @@ func verify():
   game.guide()
   settle()
   game.guide()
-  assert(game.paused and badges()==("11111000000" if i==0 else "11111110000"))
+  assert(game.paused and badges()==("111110000000" if i==0 else "111111100000"))
   toggle_book()
   assert(cover.visible)
   toggle_book()
@@ -533,7 +535,7 @@ func exercise_village():
   assert(game.trust()==3)
   village_act()
   village_act()
-  assert(game.stage==5 and badges()=="11111100000")
+  assert(game.stage==5 and badges()=="111111000000")
   print("PASS P05 route ",scenario," ",entry)
   if scenario<3:replay()
  print("PASS P05 store, blossom press, bottle, carried seed, reload and light")
@@ -602,7 +604,7 @@ func exercise_canopy():
   assert(game.stage==4 and game.moc.position.distance_to(game.hero.position)<3. and game.van.position.distance_to(game.hero.position)<3.)
   village_act()
   village_act()
-  assert(game.paused and game.stage==5 and badges()=="11111110000")
+  assert(game.paused and game.stage==5 and badges()=="111111100000")
   reload_rescue()
   assert(game.stage==5 and game.route==id and game.learned)
   print("PASS P06 route ",id," with ",game.rings()," rings and badges ",badges())

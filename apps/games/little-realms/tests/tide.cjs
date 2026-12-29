@@ -88,11 +88,11 @@ const mode=process.argv[2]||'dish'
   if(await read('lr.tide.backup')!==old)throw Error('Wrong P09 backup')
   await book()
   await shot('BOOK')
-  await tap(490,323,'JOURNEY_SCENE 10 0')
+  await tap(490,301,'JOURNEY_SCENE 10 0')
   await main('TIDE_ROUTE porcelain')
   await shrink()
   await book()
-  await tap(490,298,'JOURNEY_SCENE 9 1')
+  await tap(490,279,'JOURNEY_SCENE 9 1')
   await reload('9 1')
   await shot('TREE')
   if(await read('lr.tide.backup')!==old||!await read('lr.trial.p09.r1'))throw Error('P09 missing')
@@ -182,7 +182,7 @@ const mode=process.argv[2]||'dish'
   await until('TIDE_DONE '+site+' '+(lake?'0':'6'))
   await shot('END')
   if(restore)await reload('10 5')
-  await key('Enter','TIDE_GARDEN '+(lake?'Hồ Súng':'Đĩa Nguyệt'))
+  await key('r','TIDE_GARDEN '+(lake?'Hồ Súng':'Đĩa Nguyệt'))
   await shot('GARDEN')
   if(wide){await book();await shot('WIDEBOOK')}
   else{
@@ -191,7 +191,7 @@ const mode=process.argv[2]||'dish'
    await shot('RETURN')
   }
  }
- if(err.length||pack!==expected)throw Error(err[0]||'Unexpected pack '+pack)
+ if(err.length||pack!==(mode==='release'?hash(readFileSync(__dirname+'/../releases/p10-r1/journey.bin')):expected))throw Error(err[0]||'Unexpected pack '+pack)
  console.log('PASS TIDE',mode)
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

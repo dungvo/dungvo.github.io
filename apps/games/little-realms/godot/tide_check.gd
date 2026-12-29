@@ -156,7 +156,7 @@ func run():
  root.add_child(host)
  load_tide()
  host.build_book()
- assert(host.entries.size()==11)
+ assert(host.entries.size()==host.SCENES.size())
  assert(Chart.date(60.,Chart.PORT)=="N2  06:00" and Chart.date(60.,"leaf_post")=="N1  12:00")
  assert(Chart.PEOPLE[Chart.HOME].pilot==Chart.PILOT)
  course(Chart.DISH,true,false)
@@ -164,7 +164,7 @@ func run():
  assert(g.stage==0 and g.history.size()==1 and host.earned(10))
  course(Chart.LAKE,false,true)
  assert(g.history.size()==2)
- host.forward()
+ host.outside()
  await process_frame
  await process_frame
  assert(host.page==4 and host.game.outing.near()==4 and host.game.tide_btn.visible and host.game.tide_berth=="Hồ Súng")
