@@ -183,7 +183,7 @@ func grounds():
  # Keep this bed open in the middle so the existing sunken culvert remains visible.
  for r in [Rect2(-20,-29,40,23.9),Rect2(-20,4.,40,17.),Rect2(-20,-5.1,15.51,9.1),Rect2(4.5,-5.1,15.5,9.1)]:
   var p=r.get_center()
-  b(p.x,-.064,p.y,r.size.x,.12,r.size.y,"87b950")
+  b(p.x,-.06,p.y,r.size.x,.12,r.size.y,"87b950")
  b(0,-.38,-4,246,.15,220,"759e58")
  for j in 79:
   var t=TAU*j/79.

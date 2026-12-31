@@ -78,7 +78,7 @@ func _ready():
  grove.free()
  grove=Gap.new()
  hero.position=Gap.START
- pitch=.32
+ pitch=.436332
  var village=ConfigFile.new()
  var prior=journey.logbook.get_value("pages","5","")
  if prior!="" and village.parse(prior)==OK:lit=village.get_value("village","lit",false)
@@ -159,7 +159,7 @@ func arrive_home():
  factor=Home.U
  hero.position=Map.xyz(Home.START*Home.U)
  yaw=0.
- pitch=.18
+ pitch=.436332
  mode=0
  eyes=false
  hero.rotation.y=0.
@@ -258,7 +258,7 @@ func look(delta):
 func eye_mode():
  if anim!="" or paused or not big:return
  eyes=not eyes
- pitch=.104 if eyes else .23
+ pitch=.104 if eyes else .436332
  if eyes and home_place()==21 and journey.earned(9):pitch=-.31
  mode=0
  refresh(true)
@@ -522,7 +522,7 @@ func zoom():
   eye_mode()
   return
  mode=(mode+1)%3
- pitch=[.28,.44,.82][mode]
+ pitch=[.436332,.56,.88][mode]
 
 func show_menu():
  super.show_menu()
@@ -986,19 +986,19 @@ func refresh(snap,dt=0.):
  var outside=not Map.little(where())
  var at_home=Home.indoors(where()/Home.U)
  var eye_weight=smoothstep(.62,1.,large) if eyes else 0.
- var land_angle=clampf(pitch,.07,1.43) if outside else .72
- var view_pitch=pitch
+ var land_angle=clampf(pitch,.35,1.43) if outside else .72
+ var view_pitch=maxf(pitch,.35) if not eyes and not Map.inside(where()) else pitch
  if outside and eyes and pitch>.49:
   view_pitch=lerpf(.19,pitch,large)
   land_angle=view_pitch
  tilt=lerpf(tilt,lerpf(lerpf(view_pitch,land_angle,large),view_pitch,eye_weight),smooth)
- dist=lerpf(dist,float([6.5,10.,13.][mode]),smooth)
+ dist=lerpf(dist,float([5.,8.5,12.][mode]),smooth)
  hero.scale=Vector3.ONE*factor
- var focus=hero.position+Vector3.UP*1.23*factor
+ var focus=hero.position+Vector3.UP*1.12*factor
  camera.near=lerpf(.019,.66,large*large*large*large)
- var arm=(dist+(5.4 if outing.mount>0 else 0.))*lerpf(factor,3.8*factor/6.5,large)+side*6.
+ var arm=(dist+(5.4 if outing.mount>0 else 0.))*lerpf(factor,4.6*factor/5.,large)+side*6.
  if outside and large>.0:
-  arm=lerpf(arm,(2.89 if at_home else 4.86)*factor,large)
+  arm=lerpf(arm,(3.1 if at_home else 4.8)*factor,large)
  var angle=tilt+side*.19
  var offset=side*.99
 
