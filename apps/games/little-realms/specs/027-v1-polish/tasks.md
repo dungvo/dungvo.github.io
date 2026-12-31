@@ -3,5 +3,6 @@
 - [x] T02 Polish 01 camera / mặt đỡ
 - [x] T03 Polish 02 đất / cỏ / ánh sáng
 - [x] T04 Polish 03 animation
-- [ ] T05 Regression, gói riêng và đối chiếu render trước/sau trên Pages
+- [x] T05a Regression 12/12 và build gói riêng
+- [ ] T05b Thử runtime Web trên Pages và đối chiếu ảnh trước/sau
 - [ ] T06 Nghiệm thu thiết bị thật

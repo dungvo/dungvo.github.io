@@ -146,3 +146,7 @@ Mốc 21 ở vườn sau nối với ngôi làng dưới rễ. Nhiên dẫn đi 
 ## 026 • [Bí mật sau cổng rừng](handoffs/P11.md) · P11 r1 · 29/12/2026
 
 Từ Bến Trôi, qua hiên và soi chiếc gương đồng. [Chơi trong hành trình](https://dungvo.github.io/apps/games/little-realms/story/?p=11) · [Thử riêng](https://dungvo.github.io/apps/games/little-realms/releases/p11-r1/). Đọc nhật ký ở cỡ người và đến hòm thư ở cỡ 1/100. Cổng và cống tiếp tục khóa. Chú ý kiểm tra hai hướng lệch, thiết bị thật và cảm giác đi bộ trước khi đánh giá thời lượng.
+
+## 027 · V1 Polish · 31/12/2026
+
+Tạm hoãn P12. Ưu tiên ba lát cắt Polish 01 (góc máy và mặt đỡ), 02 (vật liệu vườn và ánh sáng), 03 (đặt chân vào mặt đất). Giữ bản chính P11 r1 làm ổn định. Thử riêng bằng ô lưu `lr.trial.polish.v1.r1`. Chỉ chuyển bản chính khi đã có ảnh render và nghiệm thu URL thật. [Spec](specs/027-v1-polish/spec.md) · [Handoff](handoffs/POLISH.md).
