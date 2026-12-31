@@ -66,6 +66,12 @@
       "script": "res://chapter_check.gd",
       "success_marker": "PASS uninterrupted P00-P11, twelve medals, return and equipment",
       "timeout": 80
+    },
+    {
+      "name": "polish",
+      "script": "res://polish_check.gd",
+      "success_marker": "PASS polish camera, anchor, contact, gait and save",
+      "timeout": 60
     }
   ]
 }

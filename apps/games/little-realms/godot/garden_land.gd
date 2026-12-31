@@ -47,7 +47,16 @@ func block(at,extent,hue,base=null):
  return add_form("box",at,extent,hue,Vector3.ZERO,base)
 
 func deck(a,b,y,c):
- block(Vector3((a.x+b.x)*.5,y-.5,(a.y+b.y)*.5),Vector3(b.x-a.x,1,b.y-a.y),c)
+ var pos=Vector3((a.x+b.x)*.5,y-.5,(a.y+b.y)*.5)
+ var extent=Vector3(b.x-a.x,1,b.y-a.y)
+ if c in ["799f46","509253","789e40","559758"]:
+  var bed=block(pos,extent,c,self)
+  var soil=ShaderMaterial.new()
+  soil.shader=preload("res://garden_soil.gdshader")
+  soil.set_shader_parameter("base_color",Color(c))
+  bed.material_override=soil
+  bed.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ else:block(pos,extent,c)
 
 func board(p,name_at):
  var x=Node3D.new()
@@ -190,15 +199,31 @@ func tunnel():
  board(Vector3(116,-8,-32),"Ngọc nước")
  board(Vector3(132,-8,-10),"Guồng nước")
 
+func garden_detail(bank):
+ # A separate seed keeps all existing procedural placements unchanged.
+ var detail_rng=RandomNumberGenerator.new()
+ detail_rng.seed=2702
+ var grass=[]
+ for i in 640:
+  var q=Vector2(detail_rng.randf_range(-158.,159.),detail_rng.randf_range(-180.,143.))
+  if not Map.little(q) or Map.stream(q) or Map.WALL.grow(7.).has_point(q) or Map.district(q)>=0:continue
+  if absf(q.x)<19. or absf(q.x-60.)<10. or absf(q.y+43.)<7. or absf(q.y+3.)<7.:continue
+  var h=detail_rng.randf_range(.65,2.2)
+  grass.append(Transform3D(Basis(Vector3.UP,detail_rng.randf_range(0.,TAU))*h,Map.xyz(q)))
+ var wind=ShaderMaterial.new()
+ wind.shader=preload("res://grass.gdshader")
+ batch(bank.grassFan,wind,grass)
+
 func landscape(bank):
+ garden_detail(bank)
  for obj in [pearl,wheel,path_lilies,host,lamp_flame]:add_child(obj)
  add_child(havens)
  havens.build(self,bank)
  water_at(Vector3(-62,-.46,-23),200.,40.4)
- deck(Vector2(-162,-3),Vector2(33,146),-.16,"799f46")
- deck(Vector2(-162,-184),Vector2(33,-43),-.16,"509253")
- deck(Vector2(33,21),Vector2(163,146),-.16,"789e40")
- deck(Vector2(33,-184),Vector2(163,-67),-.16,"559758")
+ deck(Vector2(-162,-3),Vector2(33,146),-.006,"799f46")
+ deck(Vector2(-162,-184),Vector2(33,-43),-.006,"509253")
+ deck(Vector2(33,21),Vector2(163,146),-.006,"789e40")
+ deck(Vector2(33,-184),Vector2(163,-67),-.006,"559758")
  deck(Vector2(-161,-3),Vector2(33,-2.9),-.08,"e2bd75")
  deck(Vector2(-161,-43.08),Vector2(33,-43),-.08,"e2bd75")
  tunnel()

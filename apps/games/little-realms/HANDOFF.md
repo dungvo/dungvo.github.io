@@ -1,3 +1,9 @@
+# 027 · V1 Polish r1 · 31/12/2026 · Đang làm
+
+[Handoff Polish](handoffs/POLISH.md) · [Spec](specs/027-v1-polish/spec.md) · [P11 ổn định](https://dungvo.github.io/apps/games/little-realms/story/)
+
+Ba lát cắt đã có code và test Godot 12/12, gói thử riêng. Chưa xác nhận WebGL2 render, hình trước/sau, iPhone hoặc nghiệm thu. Không thay story/ hiện hành. P12 tạm hoãn.
+
 # 026 • Bí mật sau cổng rừng • P11 r1 • 29/12/2026
 
 [Mở P11](https://dungvo.github.io/apps/games/little-realms/story/?p=11) · [Chơi từ P10](https://dungvo.github.io/apps/games/little-realms/story/?p=10) · [Tiếp tục ô đang chơi](https://dungvo.github.io/apps/games/little-realms/story/) · [Thử riêng P11](https://dungvo.github.io/apps/games/little-realms/releases/p11-r1/) · [Thử riêng P10](https://dungvo.github.io/apps/games/little-realms/releases/p10-r1/)

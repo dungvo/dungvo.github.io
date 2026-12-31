@@ -1,0 +1,12 @@
+# V1 Polish r1 · 31/12/2026 · Đang làm / candidate
+
+Bản ổn định: [P11](https://dungvo.github.io/apps/games/little-realms/story/?p=11). Preview dự kiến `releases/polish-v1-r1/` (ô riêng `lr.trial.polish.v1.r1`), không ghi đè story hoặc bản P11 cố định. Từ sân bấm C thu nhỏ, WASD đi một đoạn rồi C lớn lên; F đổi tầm mắt ở cỡ người. Thử sát tường, đi vào nhà, mở lại và kiểm tra cả P09/P11.
+
+- Polish 01: camera mặc định 25°, gần 5 đơn vị mô hình, giữ FOV 55°, cải thiện khoảng cách và giới hạn va chạm camera hiện có. Đất nhỏ cũ thấp 0,16 đơn vị so với mặt đỡ y=0; chỉnh cao độ mặt nền, không đổi Map.level, tránh mặt đảo đồng phẳng. Bóng giả cũ nâng .07 ở mọi tỉ lệ; sửa offset theo kích thước. Boot mesh idle có đáy khoảng −0,009 local, không phải bằng chứng lỗi gravity. Không chuyển sang CharacterBody3D, giữ kinematics có mặt đỡ theo tuyến.
+- Polish 02: hai tỉ lệ nhiễu vật liệu đất, moss, loam và hạt theo world coordinates; lọc hạt ở xa, cỏ gió thêm theo seed riêng và batch, mật độ giới hạn. Chỉnh fog và cân ánh sáng ngày/đêm. Chưa nâng địa hình gồ ghề thật để tránh phá topology, cần review render và performance trước mở rộng.
+- Polish 03: đặt chân theo AABB đế giày chuyển qua chain khớp, hạ/nâng pelvis cục bộ, không chuyển root. Chỉ opt-in nhân vật vườn; không đổi cốt truyện/ô lưu, tư thế đặc biệt vẫn giữ logic cũ. Chưa có IK vật thể dốc hay animation rig mới.
+
+## Bằng chứng
+- Baseline URL mở bằng cloud Chrome ngày 31/12: màn khởi động báo thiếu WebGL2, không render gameplay. Chromium local thiếu binary. Không có ảnh gameplay trước/sau trong phiên hiện tại. Browser script `tests/polish-browser.cjs` dành cho máy hỗ trợ WebGL2; chụp ở 1280×720 và 812×375. Mobile là mô phỏng, không phải iPhone thật.
+- Godot 4.8: 12/12 nhóm đạt (garden, home, orchard, starlight, riverguard, field, passage, sap, tide, glass, chapter, polish); 3.066 tuyến nhà 0 lỗi, P00–P11 đủ 12 huy hiệu. Bài Polish kiểm tra 240 pose, anchor, camera, FOV, 2 chiều zoom, lưu. Gói Web được dựng bằng build.py; giải nén và chạy kiểm tra Journey trên Godot 4.8 đạt. Chưa xác minh runtime Web 4.4.1 shader/render, FPS hay máy thật. SHA256 gói `0dc2ab7eb78b743ca3a5136136251626c1005f6a907270bba1ac7ad8cb905a5f`.
+- P12 không bắt đầu. Bước tiếp: thử riêng trên Chrome/WebGL2 và Safari iPhone, chụp ảnh cùng điểm trước/sau, kiểm tra shader, hiệu năng và cảm giác chân, camera. Chỉ sau đó mới cân nhắc đưa bản thử vào story.

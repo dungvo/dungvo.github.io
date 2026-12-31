@@ -202,10 +202,10 @@ func update_gap(c):
  ring.visible=c.anim=="" and c.stage<5 and c.target_valid()
  ring.position=g+Vector3.UP*.13
  ring.scale=Vector3.ONE*lerpf(1.57,7.,(f-1.)/35.)
- shade.position=p+Vector3.UP*.07
+ shade.position=p+Vector3.UP*maxf(.002,f*.006)
  if c.big and p.y<0.:shade.position.y=-.44
  shade.scale=Vector3(.91,.009,.57)*f
- shade.visible=not sliding
+ shade.visible=not sliding and c.outing.mount==0 and not c.swimming()
  for i in trail.size():
   var d=(i+fposmod(c.elapsed*.84,1.))*1.64*sqrt(f)
   trail[i].visible=ring.visible and d<p.distance_to(g)-1.

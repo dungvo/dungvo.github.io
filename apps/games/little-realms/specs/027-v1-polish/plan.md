@@ -1,0 +1,5 @@
+# Plan
+1. Đối chiếu P11 r1, đo mesh boot, kiểm tra mặt đỡ Map.level và camera. Sửa lớp hình học thay vì đổi kiểu controller.
+2. Nâng cấp bề mặt đất và ánh sáng bằng shader tương thích Web 4.4.1; giữ batch và seed.
+3. Nâng animation explorer có kiểm thử tư thế. Giữ dữ liệu lưu, không dùng gravity động cho đường đi đang xác định theo mặt đỡ.
+4. Tạo gói thử riêng, xác minh trên Pages trước khi đưa lên story chính; chụp cùng vị trí ở hai cỡ và sau khi lớn lại. Không ghi nhận đã nghiệm thu nếu chưa render.
