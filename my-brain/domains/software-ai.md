@@ -15,3 +15,6 @@ AI tạo code nhanh không đồng nghĩa đội ngũ hiểu và vận hành đ�
 
 ## Đo hiệu quả AI
 So sánh cùng nhiệm vụ có/không Brain: correctness, lỗi chưa phát hiện, thời gian review/sửa, token tổng, chi phí và khả năng giải thích. Chưa có kết quả benchmark; không tự đặt tỷ lệ cải thiện.
+
+## Agent Skills
+[Agent Skills — AI Engineering](../engineering/README.md) giải thích skill, AGENTS.md, spec, Graphify, CI và evidence. Dùng [hướng dẫn tích hợp](../engineering/INTEGRATION.md) để tái sử dụng quy trình theo profile; không thay thế workflow hoặc contract hiện có. [Highlights thuyết trình](../engineering/SLIDE-HIGHLIGHTS.md) dành cho người mới.

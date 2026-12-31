@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "source": "https://github.com/addyosmani/agent-skills",
+  "upstream_commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+  "profile": "all",
+  "files": [
+    {
+      "path": ".agents/skills/code-review-and-quality/references/shared/agent-first-clis.md",
+      "sha": "b10dcb010c66f22d8db94e13e5189ca460c2cee0",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/skills/code-review-and-quality/references/shared/performance-checklist.md",
+      "sha": "81f754909440211c3a925a770abccf2da6d1d0fc",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/skills/code-review-and-quality/references/shared/security-checklist.md",
+      "sha": "dbad3cc327ae035b64c762560ff779fae226ae48",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/skills/code-review-and-quality/SKILL.md",
+      "sha": "24607e441094e345150cdf714bc86c11f928d987",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/skills/constraint-driven-development/references/floor-guard.md",
+      "sha": "431bd6e848ced077336801d1bd954f32447ef59b",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/skills/constraint-driven-development/scripts/quality-gate.mjs",
+      "sha": "33b33a728150b71a6ceccecfde09a59fc139d719",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/skills/constraint-driven-development/SKILL.md",
+      "sha": "20cef20c0938923fe784c77c625f9f9256d665fe",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/skills/context-engineering/references/shared/agent-first-clis.md",
+      "sha": "b10dcb010c66f22d8db94e13e5189ca460c2cee0",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/skills/context-engineering/SKILL.md",
+      "sha": "7c8084e595107679326e5beed531f2cd3a1a8b84",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/skills/debugging-and-error-recovery/references/shared/agent-first-clis.md",
+      "sha": "b10dcb010c66f22d8db94e13e5189ca460c2cee0",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/skills/debugging-and-error-recovery/SKILL.md",
+      "sha": "cd94378e451f46a1a51469c82047b8e72d232247",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/skills/documentation-and-adrs/SKILL.md",
+      "sha": "8c144fa000889ac149fc79303cb0d4cb5faaf2c8",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/skills/dungvo-continuous-improvement/SKILL.md",
+      "sha": "d0342a7f69898c5aaefa9340d9838267e6ba0a18",
+      "mode": "100644",
+      "origin": "dungvo"
+    },
+    {
+      "path": ".agents/skills/dungvo-data-engineering/SKILL.md",
+      "sha": "ec31653995198271cc19ba8d0234c5b572c74e0e",
+      "mode": "100644",
+      "origin": "dungvo"
+    },
+    {
+      "path": ".agents/skills/dungvo-game-art-vfx/SKILL.md",
+      "sha": "2370dc17506f0e984a53d6ff4e868b1d80eba383",
+      "mode": "100644",
+      "origin": "dungvo"
+    },
+    {
+      "path": ".agents/skills/dungvo-game-development/SKILL.md",
+      "sha": "7d50d565244dc9bc68cf2f81930ed5792a4eef5d",
+      "mode": "100644",
+      "origin": "dungvo"
+    },
+    {
+      "path": ".agents/skills/dungvo-visual-regression/SKILL.md",
+      "sha": "a5ce12e6fc2dff1ff20b49e466846db2c456a66f",
+      "mode": "100644",
+      "origin": "dungvo"
+    },
+    {
+      "path": ".agents/skills/git-workflow-and-versioning/references/shared/agent-first-clis.md",
+      "sha": "b10dcb010c66f22d8db94e13e5189ca460c2cee0",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/skills/git-workflow-and-versioning/SKILL.md",
+      "sha": "29032bb413f69037f13a3a0c1b0ecea2336be514",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/skills/incremental-implementation/references/shared/definition-of-done.md",
+      "sha": "35e39f9e15f6dd0ff4725a6e5cbce7f2aa69064a",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/skills/incremental-implementation/SKILL.md",
+      "sha": "141010b667e6771779c1cc50a1b7d3b39ad300a3",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/skills/planning-and-task-breakdown/references/shared/definition-of-done.md",
+      "sha": "35e39f9e15f6dd0ff4725a6e5cbce7f2aa69064a",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/skills/planning-and-task-breakdown/SKILL.md",
+      "sha": "a30ecd63ffb7009dc9b4187918fc8838c5697354",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/skills/spec-driven-development/SKILL.md",
+      "sha": "b96b9f757adcff8c71ab9da3bce638791763a8fa",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/skills/test-driven-development/references/shared/testing-patterns.md",
+      "sha": "86abe519a60566535ec2b3092bf6a04a0f6722f7",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/skills/test-driven-development/SKILL.md",
+      "sha": "aa28050a4533a06fdd02e50102649705878e0b24",
+      "mode": "100644",
+      "origin": "upstream"
+    },
+    {
+      "path": ".agents/third-party/agent-skills/LICENSE",
+      "sha": "d67778ada6b9cda6227e9130da182c13e73c8b2e",
+      "mode": "100644",
+      "origin": "upstream"
+    }
+  ]
+}
