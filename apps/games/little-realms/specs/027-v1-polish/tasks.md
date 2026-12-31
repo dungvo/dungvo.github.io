@@ -4,5 +4,5 @@
 - [x] T03 Polish 02 đất / cỏ / ánh sáng
 - [x] T04 Polish 03 animation
 - [x] T05a Regression 12/12 và build gói riêng
-- [ ] T05b Thử runtime Web trên Pages và đối chiếu ảnh trước/sau
+- [x] T05b Thử runtime Web trên Pages và đối chiếu ảnh trước/sau
 - [ ] T06 Nghiệm thu thiết bị thật

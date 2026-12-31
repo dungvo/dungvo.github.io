@@ -1,8 +1,8 @@
-# 027 · V1 Polish r1 · 31/12/2026 · Đang làm
+# 027 · V1 Polish r1 · 31/12/2026 · Sẵn sàng nghiệm thu kỹ thuật
 
 [Handoff Polish](handoffs/POLISH.md) · [Spec](specs/027-v1-polish/spec.md) · [P11 ổn định](https://dungvo.github.io/apps/games/little-realms/story/)
 
-Ba lát cắt đã có code và test Godot 12/12, gói thử riêng. Chưa xác nhận WebGL2 render, hình trước/sau, iPhone hoặc nghiệm thu. Không thay story/ hiện hành. P12 tạm hoãn.
+Ba lát cắt đã có code và test Godot 12/12, [gói thử riêng trên Pages](https://dungvo.github.io/apps/games/little-realms/releases/polish-v1-r1/?home=1). Chrome CI trên URL thật đạt ở 1280×720 và 812×375, cả trước và sau. [Ảnh đối chiếu](handoffs/polish-comparison.jpg) · [16 ảnh gốc và log](https://github.com/dungvo/dungvo.github.io/actions/runs/52931362204). Còn cần nghiệm thu cảm giác khám phá, FPS, cảm ứng và Safari iPhone thật. Không thay story/ hiện hành. P12 tạm hoãn.
 
 # 026 • Bí mật sau cổng rừng • P11 r1 • 29/12/2026
 
