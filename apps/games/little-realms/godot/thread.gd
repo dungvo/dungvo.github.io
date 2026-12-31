@@ -90,9 +90,9 @@ func _ready():
   if child is WorldEnvironment:
    world_env=child.environment
    child.environment.fog_light_color=Color("aedcd1")
-   child.environment.background_color=Color("ffe59a")
+   child.environment.background_color=Color("b9d9c7")
   if child is DirectionalLight3D:
-   child.light_energy=.45
+   child.light_energy=.66
    child.rotation_degrees=Vector3(-51,41,0)
    child.directional_shadow_max_distance=51.
  refresh(true)
@@ -1035,9 +1035,9 @@ func refresh(snap,dt=0.):
  if outside:camera.position.y=maxf(camera.position.y,.23*factor)
  camera.look_at(camera.position-axis,Vector3.UP)
  if world_env:
-  world_env.fog_density=lerpf(.0042,.00031,large)
-  world_env.fog_light_color=Color("1c5667") if under else Color("afd9d5")
-  world_env.ambient_light_energy=.65 if under else .437
+  world_env.fog_density=lerpf(.0023,.00019,large)
+  world_env.fog_light_color=Color("1c5667") if under else Color("9bbeb5")
+  world_env.ambient_light_energy=.65 if under else .36
  grove.update_gap(self)
  grove.update_world(self)
  grove.home.animate(things,elapsed)
