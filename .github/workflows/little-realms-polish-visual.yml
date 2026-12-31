@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save playwright@1.55.1
-      - run: npx playwright install --with-deps chromium
+      - run: google-chrome --version
       - name: Verify published candidate bytes
         run: |
           URL=https://dungvo.github.io/apps/games/little-realms/releases/polish-v1-r1/

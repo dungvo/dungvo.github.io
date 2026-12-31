@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 (async()=>{
- const b=await chromium.launch({args:['--enable-unsafe-swiftshader']});
+ const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
  const base=process.env.GAME_URL;
  const out=process.env.SHOT_DIR||'/tmp/lr-polish-shots';
  fs.mkdirSync(out,{recursive:true});
