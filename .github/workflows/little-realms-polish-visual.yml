@@ -1,0 +1,45 @@
+name: Little Realms Polish visual preview
+on:
+  push:
+    branches: [little-realms/027-browser-polish]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            apps/games/little-realms
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1.55.1
+      - run: npx playwright install --with-deps chromium
+      - name: Verify published candidate bytes
+        run: |
+          URL=https://dungvo.github.io/apps/games/little-realms/releases/polish-v1-r1/
+          for i in $(seq 1 24); do
+            if curl -fsSL "$URL/journey.bin?v=27" -o /tmp/polish.bin && echo "0dc2ab7eb78b743ca3a5136136251626c1005f6a907270bba1ac7ad8cb905a5f  /tmp/polish.bin" | sha256sum -c; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+      - name: Baseline Chrome on Pages
+        env:
+          GAME_URL: https://dungvo.github.io/apps/games/little-realms/story/
+          SHOT_DIR: /tmp/lr-before
+        run: node apps/games/little-realms/tests/polish-browser.cjs
+      - name: Candidate Chrome on Pages
+        env:
+          GAME_URL: https://dungvo.github.io/apps/games/little-realms/releases/polish-v1-r1/
+          SHOT_DIR: /tmp/lr-after
+        run: node apps/games/little-realms/tests/polish-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: polish-real-browser-captures
+          path: |
+            /tmp/lr-before
+            /tmp/lr-after
