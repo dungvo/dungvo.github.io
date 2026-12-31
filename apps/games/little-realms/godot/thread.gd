@@ -86,7 +86,6 @@ func _ready():
  hero.planted_gait=true
  grove.home.canopy(1. if journey.earned(9) else 0.)
  if journey.earned(11):grove.home.light_for_grandfather()
- camera.far=3360.
  for child in get_children():
   if child is WorldEnvironment:
    world_env=child.environment
@@ -95,7 +94,9 @@ func _ready():
   if child is DirectionalLight3D:
    child.light_energy=.66
    child.rotation_degrees=Vector3(-51,41,0)
-   child.directional_shadow_max_distance=51.
+   child.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+   child.directional_shadow_split_1=.43
+   child.shadow_opacity=.68
  refresh(true)
 
 func interface_ui():
@@ -826,7 +827,7 @@ func transition(dt):
  var kind=anim
  anim=""
  if kind=="slide":
-  hero.animate(.01,Vector3.ZERO,true)
+  hero.animate(.01,Vector3.ZERO,true,0.)
   hero.position=Gap.A if backwards else Gap.B
   if backwards:yaw=0.
   arrived=not backwards
@@ -999,7 +1000,7 @@ func refresh(snap,dt=0.):
  dist=lerpf(dist,float([5.,8.5,12.][mode]),smooth)
  hero.scale=Vector3.ONE*factor
  var focus=hero.position+Vector3.UP*1.12*factor
- camera.near=lerpf(.019,.66,large*large*large*large)
+ camera.near=minf(.66,.076*factor)
  var arm=(dist+(5.4 if outing.mount>0 else 0.))*lerpf(factor,4.6*factor/5.,large)+side*6.
  if outside and large>.0:
   arm=lerpf(arm,(3.1 if at_home else 4.8)*factor,large)
@@ -1008,7 +1009,7 @@ func refresh(snap,dt=0.):
 
  var axis=Vector3(0,sin(angle),cos(angle)).rotated(Vector3.UP,orbit+offset)
  var under=Map.inside(where())
- camera.far=lerpf(355.,2330.,large*large)
+ camera.far=2550.
  if under:camera.far=162.
  if under:arm=minf(arm,8.)
  if large<.5 and not slide:
@@ -1040,7 +1041,7 @@ func refresh(snap,dt=0.):
  if not under:camera.position.y=maxf(camera.position.y,hero.position.y+.09*factor)
  camera.look_at(camera.position-axis,Vector3.UP)
  if world_env:
-  world_env.fog_density=lerpf(.0023,.00019,large)
+  world_env.fog_density=.0023 if under else lerpf(.00056,.00028,large)
   world_env.fog_light_color=Color("1c5667") if under else Color("9bbeb5")
   world_env.ambient_light_energy=.65 if under else .36
  grove.update_gap(self)

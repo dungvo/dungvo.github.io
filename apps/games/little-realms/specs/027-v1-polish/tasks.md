@@ -10,5 +10,10 @@
 - [x] R21 Dáng đi/chạy và camera lên trời tại vườn, P05
 - [x] R22 Cỏ phiến mảnh, tỷ lệ thị giác, vật liệu
 - [x] R23a Regression, build ứng viên và handoff
-- [ ] R23b Chrome/WebGL2 trên Pages, ảnh thực tế
+- [x] R23b Chrome/WebGL2 trên Pages, ảnh thực tế (run 52936770249)
 - [ ] R24 Nghiệm thu người chơi & thiết bị thật
+- [x] R31 Tầm xa, giàn và vật liệu theo cỡ
+- [x] R32 Chân trụ, thân, ba lô, dáng đi và chạy
+- [x] R33 Regression, Chrome, ảnh đối chiếu và số đo
+- [ ] R34 Pages và kiểm tra công khai
+- [ ] R35 Nghiệm thu người chơi và iPhone thật

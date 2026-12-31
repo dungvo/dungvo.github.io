@@ -14,6 +14,9 @@ var wake=[]
 var shine
 # A bounded, visual-only near-field LOD. Cells are keyed in world coordinates.
 var near_grass: MultiMeshInstance3D
+var grit=MultiMeshInstance3D.new()
+var sprouts=MultiMeshInstance3D.new()
+var clover=MultiMeshInstance3D.new()
 var last_grass_cell=Vector2i(2147483647,2147483647)
 const GRASS_CELL=1.15
 const GRASS_RADIUS=12
@@ -37,10 +40,37 @@ func fine_blades():
    var points=[a-side*w,a+side*w,b+side*v,a-side*w,b+side*v,b-side*v]
    for k in 6:
     var top=k in [2,4,5]
-    var tone=Color("315c29").lerp(Color("a3c76a"),u if top else t)
+    var tone=Color("244524").lerp(Color("c9da61") if blade%2 else Color("91c95a"),u if top else t)
+    if k in [0,3,5]:tone=tone.darkened(.19)
     surface.set_color(tone)
     surface.set_normal((forward+Vector3.UP*.42).normalized())
     surface.add_vertex(points[k])
+ return surface.commit()
+
+func clover_mesh():
+ var surface=SurfaceTool.new()
+ surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+ for index in 9:
+  var petal=index>=4
+  var angle=(index-4)*TAU/5. if petal else index*PI*.5
+  var stem=Vector3.UP*(.31 if petal else .028)
+  var ray=Vector3(cos(angle),0,sin(angle))
+  var tip=stem+ray*(.116 if petal else .255)+Vector3.UP*(.043 if petal else .112)
+  var crown=stem.lerp(tip,.67)
+  var wing=ray.cross(Vector3.UP)*(.057 if petal else .097)
+  var base=Color("ffad25") if petal else Color("26532f")
+  var edge=Color("fff3c5") if petal else Color("99c949")
+  for vertex in [stem,crown-wing,tip,stem,tip,crown+wing]:
+   surface.set_normal(Vector3.UP)
+   surface.set_color(base if vertex==stem else edge)
+   surface.add_vertex(vertex)
+ for side in [Vector3.RIGHT,Vector3.BACK]:
+  var width=side*.012
+  var end=Vector3.UP*.324
+  for vertex in [-width,width,end+width,-width,end+width,end-width]:
+   surface.set_normal(Vector3.UP)
+   surface.set_color(Color("659033"))
+   surface.add_vertex(vertex)
  return surface.commit()
 
 func make_near_grass():
@@ -55,10 +85,36 @@ func make_near_grass():
  near_grass.multimesh=mm
  var wind=ShaderMaterial.new()
  wind.shader=preload("res://grass.gdshader")
+ wind.set_shader_parameter("close_blades",true)
  near_grass.material_override=wind
  near_grass.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  near_grass.visible=false
  add_child(near_grass)
+ for layer in [grit,sprouts,clover]:
+  near_grass.add_child(layer)
+  var batch_mesh=MultiMesh.new()
+  batch_mesh.transform_format=MultiMesh.TRANSFORM_3D
+  batch_mesh.instance_count=mm.instance_count
+  batch_mesh.visible_instance_count=0
+  batch_mesh.custom_aabb=mm.custom_aabb
+  layer.multimesh=batch_mesh
+ sprouts.multimesh.mesh=mm.mesh
+ sprouts.material_override=wind
+ clover.multimesh.mesh=clover_mesh()
+ clover.material_override=wind
+ var pebble=SphereMesh.new()
+ pebble.radial_segments=7
+ pebble.rings=3
+ grit.multimesh.mesh=pebble
+ grit.material_override=tint("b4784e")
+
+func joint_at(loc):
+ var tile=Map.Home.TILE*Map.Home.U
+ var offset=loc-Map.Home.DRIVE*Map.Home.U
+ var seam=offset.snapped(tile)-offset
+ var across=roundf(offset.y/tile.y-.5)*tile.y+tile.y*.5-offset.y
+ var joint=loc+(Vector2(seam.x,0.) if absf(seam.x)<absf(across) else Vector2(0.,across))
+ return joint if joint.distance_squared_to(loc)<.36 else Vector2.INF
 
 func lawn_at(q):
  if Map.little(q):
@@ -75,6 +131,7 @@ func update_near_grass(c):
  var q=Map.flat(c.hero.position)
  near_grass.visible=c.factor<Map.Home.TINY*3.1 and not Map.inside(q)
  if not near_grass.visible:return
+ near_grass.material_override.set_shader_parameter("walker",q)
  var cell=Vector2i((q/(GRASS_CELL*4.)).floor())*4
  if cell==last_grass_cell:return
  last_grass_cell=cell
@@ -82,18 +139,43 @@ func update_near_grass(c):
  near_grass.position=Map.xyz(center)
  var rand=RandomNumberGenerator.new()
  var k=0
+ var stones=0
+ var shoots=0
+ var blooms=0
  for z in range(-GRASS_RADIUS,GRASS_RADIUS+1):
   for x in range(-GRASS_RADIUS,GRASS_RADIUS+1):
    var at=cell+Vector2i(x,z)
    rand.seed=hash(Vector3i(at.x,27021,at.y))
    var loc=Vector2(at)*GRASS_CELL+Vector2(rand.randf_range(-.46,.46),rand.randf_range(-.46,.46))
-   if not lawn_at(loc):continue
+   var lawn=lawn_at(loc)
+   if not lawn and not Map.Home.paved(loc/Map.Home.U):continue
+   if rand.randf()<.32:
+    var radius=rand.randf_range(.028,.118)
+    var rock=Basis(Vector3.UP,rand.randf_range(0.,TAU))*Basis.from_scale(Vector3(1.4,.56,.94)*radius)
+    grit.multimesh.set_instance_transform(stones,Transform3D(rock,Map.xyz(loc-center)))
+    stones+=1
+   if lawn and rand.randf()<.19:
+    var flower=Basis(Vector3.UP,rand.randf_range(0.,TAU))*rand.randf_range(.65,1.36)
+    clover.multimesh.set_instance_transform(blooms,Transform3D(flower,Map.xyz(loc-center,-.006)))
+    blooms+=1
+    continue
+   if not lawn:
+    var joint=joint_at(loc)
+    if joint.is_finite():
+     var size=rand.randf_range(.10,.48)
+     var shoot=Basis(Vector3.UP,rand.randf_range(0.,TAU))*size
+     sprouts.multimesh.set_instance_transform(shoots,Transform3D(shoot,Map.xyz(joint-center,-.008)))
+     shoots+=1
+    continue
    var height=rand.randf_range(.72,1.76)
    var wide=rand.randf_range(.73,1.13)
    var basis=Basis(Vector3.UP,rand.randf_range(0.,TAU))*Basis.from_scale(Vector3(wide,height,wide))
    near_grass.multimesh.set_instance_transform(k,Transform3D(basis,Map.xyz(loc-center,-.006)))
    k+=1
  near_grass.multimesh.visible_instance_count=k
+ grit.multimesh.visible_instance_count=stones
+ sprouts.multimesh.visible_instance_count=shoots
+ clover.multimesh.visible_instance_count=blooms
 
 # Swap only the shared primitive used by a batch. Keep transforms, colours and
 # all navigation anchors fixed. Two thresholds avoid flicker around the boundary.

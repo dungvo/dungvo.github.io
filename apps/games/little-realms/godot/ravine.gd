@@ -169,10 +169,14 @@ func setup(bank):
  oval(Vector3(0,2.03,0),Vector3(1.19,.27,1.13),"16a077",0.,ha)
  oval(Vector3(0,2.15,0),Vector3(.59,.28,.65),"97ce62",0.,ha)
  ring=add_form("ring",Vector3.ZERO,Vector3.ONE,"ffcd4f",Vector3.ZERO,self)
- shade=oval(Vector3.ZERO,Vector3(1.,.012,.62),"385733",0.,self)
- add_form("box",Vector3(0,1.18,.28),Vector3(.53,.61,.25),"893f25",Vector3.ZERO,motif)
- add_form("box",Vector3(0,1.34,.39),Vector3(.59,.21,.16),"d2853e",Vector3.ZERO,motif)
- add_form("box",Vector3(0,1.28,.48),Vector3(.115,.15,.056),"ffcd4f",Vector3.ZERO,motif)
+ shade=MeshInstance3D.new()
+ shade.mesh=PlaneMesh.new()
+ shade.mesh.size=Vector2.ONE
+ shade.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ var shadow_mat=ShaderMaterial.new()
+ shadow_mat.shader=preload("res://contact.gdshader")
+ shade.material_override=shadow_mat
+ add_child(shade)
  oval(Vector3(-.39,1.13,.32),Vector3(.26,.43,.26),"ffcd4f",0.,wick)
  add_form("ring",Vector3(0,1.02,0),Vector3(.4,.94,.4),"ff9836",Vector3.ZERO,belt)
  for side in [-1,1]:
@@ -188,7 +192,11 @@ func update_gap(c):
  spool.visible=not c.taken
  belt.visible=c.worn and not c.big
  wick.visible=c.journey.earned(0)
- for obj in [motif,wick,belt,loop]:obj.transform=player.transform
+ if motif.get_parent()!=player.body:
+  outfit(player,motif)
+  wick.reparent(motif,false)
+  belt.reparent(player.body,false)
+ loop.transform=player.transform
  var sliding=c.anim=="slide"
  motif.visible=true
  loop.visible=sliding
@@ -202,7 +210,8 @@ func update_gap(c):
  ring.scale=Vector3.ONE*lerpf(1.57,7.,(f-1.)/35.)
  shade.position=p+Vector3.UP*maxf(.002,f*.006)
  if c.big and p.y<0.:shade.position.y=-.44
- shade.scale=Vector3(.91,.009,.57)*f
+ shade.rotation.y=player.rotation.y
+ shade.scale=Vector3(.97,1.,1.26)*f
  shade.visible=not sliding and c.outing.mount==0 and not c.swimming()
  for i in trail.size():
   var d=(i+fposmod(c.elapsed*.84,1.))*1.64*sqrt(f)

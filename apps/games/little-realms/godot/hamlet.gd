@@ -231,16 +231,13 @@ func setup(bank):
  for i in 28:motes.append(oval(Vector3.ZERO,Vector3(.07,.08,.07),"ffeda4",0.,self))
  for i in 9:path.append(oval(Vector3.ZERO,Vector3(.15,.06,.15),"ffeda4",0.,self))
  add_child(pack)
- add_form("box",Vector3(0,1.18,.28),Vector3(.53,.61,.25),"893f25",Vector3.ZERO,pack)
- add_form("box",Vector3(0,1.34,.39),Vector3(.59,.21,.16),"d2853e",Vector3.ZERO,pack)
- add_form("box",Vector3(0,1.28,.48),Vector3(.115,.15,.056),"ffcd4f",Vector3.ZERO,pack)
  mark=torus(Vector3.ZERO,1.3,1.5,"ffcd4f",self)
  shadow=oval(Vector3.ZERO,Vector3(1.1,.021,.67),"20343e",0.,self)
 
 func present(g,dt):
  var t=g.elapsed
  var p=g.hero.position
- pack.transform=g.hero.transform
+ if pack.get_parent()!=g.hero.body:outfit(g.hero,pack)
  shadow.position=p+Vector3.UP*.03
  var at=g.goal()
  var toward=g.waypoint() if p.distance_to(at)>1.4 else at
