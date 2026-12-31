@@ -1,0 +1,35 @@
+name: Little Realms Polish r2 visual
+on:
+  push:
+    branches: [little-realms/027-browser-polish-r2]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            apps/games/little-realms
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1.55.1
+      - run: google-chrome --version
+      - name: Verify public pack
+        run: |
+          URL=https://dungvo.github.io/apps/games/little-realms/releases/polish-v1-r2/
+          for i in $(seq 1 36); do
+            if curl -fsSL "$URL/journey.bin?v=28" -o /tmp/polish.bin && echo "38c37bb801ea222baa76dff11e7d66835b0e5bc11cd21c3f67a58dff539392dc  /tmp/polish.bin" | sha256sum -c; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+      - name: Play r2 on public Pages
+        run: node apps/games/little-realms/tests/polish-r2-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: polish-r2-browser-captures
+          path: /tmp/lr-r2-shots
