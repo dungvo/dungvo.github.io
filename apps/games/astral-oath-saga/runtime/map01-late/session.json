@@ -1,0 +1,21 @@
+{
+  "card":"M1",
+  "base":"6130af72eb9e25fc4f4e6b220a744fe626b2dbc8",
+  "result":"6781ffcc62afccff0e371e4b69cf61e542167f60",
+  "ci_run":51915143584,
+  "kind":"gameplay",
+  "before":"Crowded orders could cross the HUD and rescue prompts still described the pair after a loss.",
+  "after":"Tall lists paginate and late rescue dialogue and goals follow the survivor.",
+  "steps":"Run godot/tests/web_smoke.py on the export. Use the last touch scenario to open both pages, save Ilyra, reload, promote and verify persistence.",
+  "engine":"Godot 4.4.1 CI and Web, local 4.8 supplemental route",
+  "entry":"map-1/?v=6781ffcc",
+  "effects":["Two pages for seven orders","Survivor dialogue and goal"],
+  "test":"test_late_rescue, route.gd, web_seal.py",
+  "regression":"28 Godot suites and Chrome desktop and touch, CI 51915143584",
+  "main_scene":true,
+  "runtime_pass":true,
+  "regression_pass":true,
+  "reviewed":true,
+  "old_media":"runtime/map01-seal/before.png",
+  "new_media":"runtime/map01-late/touch-orders-seven.png"
+}

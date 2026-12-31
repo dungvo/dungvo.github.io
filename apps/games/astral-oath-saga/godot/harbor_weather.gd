@@ -27,15 +27,18 @@ static func draw(c: Node2D, origin: Vector2, t: float, route: String, scale: flo
 	# Long shadows and petals for the village, squalls on the rescue route.
 	if route=="declined": c.draw_rect(Rect2(0,36,640,264),Color("ba55271d"))
 	if storm: c.draw_rect(Rect2(0,36,640,264),Color("1825593a"))
+	var rain:=PackedVector2Array()
 	for i in (84 if storm else 22):
 		var speed:=.66+float(i%7)/9
 		var x:=fposmod(127*i+origin.x+t*speed*(66 if storm else 18),656.0)-8
 		var y:=fposmod(1021*i+origin.y+t*speed*(197 if storm else 9),264.0)+36
 		if storm:
-			c.draw_line(Vector2(x,y),Vector2(x+2,y+7),Color(.74,.88,1,.27),.85,true)
+			rain.append(Vector2(x,y))
+			rain.append(Vector2(x+2,y+7))
 		else:
 			var a:=t*speed+i*.43
 			var p:=Vector2(x,y+5*sin(a*3))
 			var d:=Vector2(1.9*cos(a*2.4),sin(a*3))
 			var hue:=Color("ffef94bc") if i%2==0 else Color("ffbed1e3")
 			c.draw_line(p-d,p+d,hue,1.7,true)
+	if storm: c.draw_multiline(rain,Color(.74,.88,1,.27),.85,true)

@@ -1,0 +1,21 @@
+{
+  "card":"M1",
+  "base":"8ed9f7e00920cd4b4af6c8b5b4dcd38433207bb2",
+  "result":"ec31e159831df4de116bbabe499bf469736fe085",
+  "ci_run":51912815789,
+  "kind":"gameplay",
+  "before":"Bến Sương had no usable seal, class confirmation or promotion sequence.",
+  "after":"Elder grants a shared seal. Three leads can preview and promote from level two, with persistent upgrades and a class ceremony.",
+  "steps":"Visit the elder at (18,20). At level 2 select one of the three heroes and open Túi đồ, Chuyển nghề, Dùng Ấn Sao.",
+  "engine":"Godot 4.4.1 CI and Web, local 4.8 supplemental tests",
+  "entry":"map-1/?v=ec31e159",
+  "effects":["Optional promotion with class reveal", "Separate portrait, skill II and consumed team seal"],
+  "test":"test_coastal_promotion, route.gd, rewind.gd",
+  "regression":"27 Godot suites and Chrome desktop and touch, CI 51912815789",
+  "main_scene":true,
+  "runtime_pass":true,
+  "regression_pass":true,
+  "reviewed":true,
+  "old_media":"runtime/map01-seal/before.png",
+  "new_media":"runtime/map01-seal/after.png"
+}

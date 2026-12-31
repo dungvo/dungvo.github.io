@@ -103,6 +103,12 @@ func forecast(id: String, target_id: String, skill_id: String = "") -> Dictionar
 	if victim.get("side")==GUEST and _units.get(id,{}).get("side")!=ENEMY: return {}
 	return super.forecast(id,target_id,skill_id)
 
+func living_runners() -> Array:
+	var alive:=[]
+	for key in RUNNERS:
+		if _units.get(key,{}).get("hp",0)>0: alive.append(key)
+	return alive
+
 func can_rescue(id: String) -> bool:
 	if branch!="rescue" or rescued or phase!=PLAYER or not _can_act(id): return false
 	for key in RUNNERS:
@@ -141,26 +147,40 @@ func visit(id: String) -> Dictionary:
 		p.weapons[profile[1]] = int(p.weapons.get(profile[1], 0)) + 8
 	u.hp = mini(u.max_hp, u.hp + int(home.get("heal",0)))
 	_gold += int(home.get("gold",0))
+	seals += int(home.get("seals",0))
 	visited[home.id] = round_number
 	Progress.award(u, 15)
 	wait_unit(id)
 	return home
 
+func can_ascend(id:String) -> bool:
+	if phase!=PLAYER or branch=="offered" or seals<1 or not _can_act(id): return false
+	return Progress.promote(unit_snapshot(id))
+
+func promote(id:String) -> bool:
+	if not can_ascend(id) or not super.promote(id): return false
+	return wait_unit(id)
+
 func ids() -> Array:
 	return _units.keys()
 
-func save_snapshot() -> Dictionary:
-	if (phase != PLAYER and not can_advance()) or _animation_id != 0 or _moving_unit != "" or branch == "offered":
+# The fork is an in-memory return point. Never write an unresolved choice to disk.
+func save_snapshot(at_fork:bool=false) -> Dictionary:
+	if (phase != PLAYER and not can_advance()) or _animation_id != 0 or _moving_unit != "" or (branch == "offered" and not at_fork):
 		return {}
-	return {"version":1,"units":_units.duplicate(true),"round":round_number,"gold":_gold,"visited":visited.duplicate(),"branch":branch,"rescued":rescued,"rng":_rng.state,"unlocked_map2":can_advance()}
+	return {"version":1,"seals":seals,"units":_units.duplicate(true),"round":round_number,"gold":_gold,"visited":visited.duplicate(),"branch":branch,"rescued":rescued,"rng":_rng.state,"unlocked_map2":can_advance()}
 
-func restore_snapshot(s: Dictionary) -> bool:
-	if s.get("version") != 1 or not s.has("units") or not s.units.has("aren") or not s.get("branch") in ["unseen","rescue","declined"]:
+func restore_snapshot(s: Dictionary, at_fork:bool=false) -> bool:
+	var branches:=["unseen","rescue","declined"]
+	if at_fork and s.get("round")==5: branches.append("offered")
+	if s.get("version") != 1 or not s.has("units") or not s.units.has("aren") or not s.get("branch") in branches:
 		return false
 	_units = s.units.duplicate(true)
 	round_number = int(s.round)
 	_gold = int(s.gold)
 	visited = s.visited.duplicate()
+	# A pre-seal save may already have consumed the once-only elder visit.
+	seals = clampi(int(s.get("seals",1 if visited.has("elder") else 0)),0,1)
 	branch = s.branch
 	rescued = s.rescued
 	# Previous Web saves drew two fixed markers without actual neutral units.

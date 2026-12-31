@@ -63,6 +63,7 @@ func run():
 		touch(99,arena,false)
 		check(scene.goal_camera==start and scene.pressed, "second finger stole pan")
 		drag(77,arena-Vector2(84,61))
+		check(scene.camera==scene.goal_camera, "camera lagged behind touch")
 		touch(77,arena-Vector2(84,61),false)
 		check(scene.goal_camera==start+Vector2(84,61) and scene.mode=="move" and not scene.locked, "drag failed or ended as a move")
 		scene.reset()

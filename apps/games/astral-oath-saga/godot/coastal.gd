@@ -1,4 +1,8 @@
 extends Node2D
+const Ascension = preload("res://ascension.gd")
+const PAPER = Color("fff7dc")
+const NAMES = {"aren":"Aren","lia":"Lia","neri":"Neri"}
+var ritual:=Ascension.new()
 const Data = preload("res://coastal_data.gd")
 const Rules = preload("res://coastal_turns.gd")
 const Characters = preload("res://character_art.gd")
@@ -12,6 +16,8 @@ var hud: Presentation
 const FieldPanel=preload("res://field_panel.gd")
 var panel:FieldPanel
 var next_idle:=0.0
+var quiet_panel:=false
+var prior_low_power:=false
 var paint_state:=[]
 var cursor_hint:=""
 var recruit_index:=0
@@ -65,9 +71,12 @@ var battle := {}
 var font := ThemeDB.fallback_font
 var homes := []
 var victory_saved := false
+var fork_state:Dictionary={}
 var steps := {}
+var stride:Dictionary={}
 
 func _ready():
+	prior_low_power=OS.low_processor_usage_mode
 	if OS.has_feature("web"):
 		cancel_listener = JavaScriptBridge.create_callback(_web_cancel)
 		JavaScriptBridge.get_interface("window").addEventListener("touchcancel",cancel_listener,true)
@@ -89,6 +98,7 @@ func _ready():
 	tile=TILE_SIZES[zoom_index]
 	homes = Data.read().houses
 	hud=Presentation.new(self)
+	ritual.init(self)
 	panel=FieldPanel.new(self,hud)
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	reset()
@@ -117,6 +127,9 @@ func set_view(which: String):
 		JavaScriptBridge.eval("try{localStorage.setItem('aos.map1.view.v1','%s')}catch(e){}" % prefs)
 
 func reset():
+	ritual.id=""
+	ritual.audio.stop()
+	fork_state={}
 	_release_pointer()
 	panel.reset_choices()
 	game = Rules.new()
@@ -131,6 +144,7 @@ func reset():
 	battle = {}
 	actors.clear()
 	steps.clear()
+	stride.clear()
 	chase_intro=false
 	show_caption=""
 	locked = false
@@ -148,10 +162,16 @@ func focus(c: Vector2i):
 	goal_camera=clamp_cam((Vector2(c)+Vector2(.5,.5))*tile-VIEW*.5)
 func _process(delta: float):
 	clock+=delta
+	if not ritual.id.is_empty():
+		if ritual.time<ritual.READY:
+			ritual.time=minf(ritual.READY,ritual.time+delta)
+			queue_redraw()
+		return
 	motion_phase+=delta
 	if game.can_advance() and not victory_saved:
 		victory_saved=true
-		save_game()
+		save_game("user://aos-coastal-clear.save")
+		if not FileAccess.file_exists(SAVE): save_game()
 	if not locked and lines.is_empty() and game.mission_result().mission_result=="pending" and game.branch!="offered" and mode in ["select","move","target","inspect"]:
 		if not dragging and not pressed and Rect2(0,TOP,640,VIEW.y).has_point(pointer):
 			var direction:=Vector2.ZERO
@@ -164,10 +184,16 @@ func _process(delta: float):
 	if camera.distance_to(goal_camera)<.25: camera=goal_camera
 	# Idle board animation and static modals do not need a full-rate UI pass.
 	# Touch, cursor, animation, targeting and panning always have priority.
-	var stamp:=[mode,game.phase,game.faction,locked,lines.size(),notice,selected,cursor,show_caption]
+	var stamp:=[mode,game.phase,game.faction,locked,lines.size(),notice,selected,cursor,show_caption,notice_time>clock,game.branch,game.mission_result().mission_result]
 	if camera!=goal_camera or locked or paint_state!=stamp or next_idle<=clock:
 		paint_state=stamp
-		next_idle=clock+(.05 if mode in ["select","move","target","inspect"] else .18)
+		var static_panel:bool=mode in ["menu","settings","atlas","profile","inventory","ascend","weapons","trade","forecast","motion","action","roster"] or game.mission_result().mission_result!="pending"
+		# Cached canvas commands still cost a full GPU frame unless the renderer
+		# can sleep. Keep moving scenes and transitions on the normal cadence.
+		quiet_panel=static_panel and not locked and camera==goal_camera
+		if OS.has_feature("web"):
+			OS.low_processor_usage_mode=prior_low_power or quiet_panel
+		next_idle=INF if quiet_panel else clock+.05
 		queue_redraw()
 func _release_pointer():
 	active_touch = null
@@ -190,6 +216,7 @@ func _web_cancel(args: Array):
 			return
 
 func _exit_tree():
+	if OS.has_feature("web"): OS.low_processor_usage_mode=prior_low_power
 	if cancel_listener != null:
 		JavaScriptBridge.get_interface("window").removeEventListener("touchcancel",cancel_listener,true)
 		cancel_listener = null
@@ -198,21 +225,37 @@ func _begin_pointer(pos: Vector2):
 	pressed = true
 	dragging = false
 	drag_start = pos
-	drag_camera = goal_camera
+	drag_camera = camera
 
 func _drag_pointer(pos: Vector2, threshold: float):
 	if not pressed or (not dragging and pos.distance_to(drag_start)<=threshold):
 		return
 	dragging = true
-	if lines.is_empty() and game.branch!="offered" and mode in ["select","move","target","inspect"]:
+	if ritual.id=="" and lines.is_empty() and game.branch!="offered" and mode in ["select","move","target","inspect"]:
 		goal_camera = clamp_cam(drag_camera+drag_start-pos)
+		# Direct manipulation must finish at the finger even on a slow frame.
+		camera = goal_camera
+		queue_redraw()
 
 func _end_pointer(pos: Vector2, canceled: bool):
 	var activate := pressed and not dragging and not canceled
 	_release_pointer()
 	if activate: click(pos)
 
+func _hover_index(at:Vector2) -> int:
+	for i in buttons.size():
+		if buttons[i].rect.has_point(at): return i
+	return -1
+
 func _unhandled_input(event):
+	if ritual.id!="" and event is InputEventKey:
+		if event.pressed and not event.echo and event.keycode in [KEY_ENTER,KEY_ESCAPE,KEY_SPACE]:
+			click(Vector2.ZERO)
+		return
+	if quiet_panel and event is InputEventMouseMotion and not pressed and active_touch==null:
+		var old:=_hover_index(pointer)
+		pointer=event.position
+		if old==_hover_index(pointer): return
 	next_idle=0.0
 	if locked:
 		if not battle.is_empty() and (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:
@@ -258,7 +301,7 @@ func _unhandled_input(event):
 			if not Rect2(64,TOP+48,512,VIEW.y-96).has_point(p): focus(cursor)
 func unit_at(c: Vector2i) -> String:
 	for id in game.ids():
-		var u:=game.unit_snapshot(id)
+		var u:=game.display_unit(id)
 		if u.hp>0 and u.cell==c: return id
 	return ""
 func select_unit(id: String):
@@ -271,6 +314,10 @@ func select_unit(id: String):
 		notice="Chọn ô sáng để đi. Chạm lại ô hiện tại để ra lệnh."
 func click(p: Vector2):
 	next_idle=0.0
+	if ritual.id!="":
+		ritual.click(p)
+		queue_redraw()
+		return
 	if locked: return
 	if not lines.is_empty():
 		lines.pop_front()
@@ -285,7 +332,7 @@ func click(p: Vector2):
 			command(action)
 			return
 	if game.branch=="offered" or game.mission_result().mission_result!="pending": return
-	if mode in ["action","profile","weapons","trade","atlas","motion","forecast","inventory"]:
+	if mode in ["ascend","action","profile","weapons","trade","atlas","motion","forecast","inventory"]:
 		if mode=="action" or p.x<20 or p.x>620: cancel()
 		return
 	if not Rect2(0,44,640,250).has_point(p) or not mode in ["select","move","target","inspect"]: return
@@ -339,7 +386,9 @@ func cancel():
 		mode="select"
 		return
 	if locked or selected=="": return
-	if mode=="inventory":
+	if mode=="ascend":
+		mode="inventory"
+	elif mode=="inventory":
 		panel.open_orders()
 	elif mode=="action":
 		game.cancel_move(selected)
@@ -360,7 +409,7 @@ func attack_ids(skill_id: String = "") -> Array:
 	return ids
 func command(action: String):
 	next_idle=0.0
-	if locked or panel.command(action): return
+	if locked or ritual.id!="" or panel.command(action): return
 	match action:
 		"menu": mode="menu"
 		"settings": mode="settings"
@@ -393,7 +442,13 @@ func command(action: String):
 				clear_selection()
 		"rescue":
 			if game.rescue(selected):
+				var alive:=game.living_runners()
 				lines=["Aren: Lùi về phía sau! Chúng ta sẽ giữ đường về làng."]
+				if alive.size()==1:
+					if alive[0]=="ilyra":
+						lines=["Ilyra: Maerin bảo em cứ chạy… Em quay lại thì chẳng thấy ai nữa.","Aren: Ilyra, đi sát bên tôi. Đường về bến vẫn còn mở."]
+					else:
+						lines=["Maerin: Tôi đã hứa đưa Ilyra qua cầu. Giờ chỉ còn mình tôi.","Aren: Maerin, lùi về phía làng. Để chúng tôi giữ lối này."]
 				clear_selection()
 		"attack","skill":
 			if mode!="action": return
@@ -404,21 +459,43 @@ func command(action: String):
 			var f:=game.projected(selected,target,panel.weapon,skill)
 			if not f.is_empty() and f.attack.legal and game.equip_item(selected,panel.weapon):
 				perform_attack(selected,target,skill)
+		"ascend":
+			if mode=="inventory" and selected in NAMES: mode="ascend"
+		"ascend_confirm":
+			if mode!="ascend" or not selected in NAMES or not game.promote(selected): return
+			ritual.start(selected,false,false)
+			if not full_fx: ritual.time=ritual.READY
+			quiet_panel=false
+			if OS.has_feature("web"): OS.low_processor_usage_mode=prior_low_power
+			clear_selection()
+			queue_redraw()
 		"item": mode="inventory"
 		"heal":
 			if game.use_item(selected,"salve"): clear_selection()
 		"accept","decline":
-			game.choose_rescue(action=="accept")
+			if game.branch!="offered": return
+			fork_state=game.save_snapshot(true)
+			if not game.choose_rescue(action=="accept"): return
 			if action=="accept":
 				focus(Vector2i(24,14))
 				lines=["Aren: Chặn đoàn kỵ binh! Tiếp cận và chọn Cứu. Họ có thể trúng đòn!"]
 			else:
 				focus(game.unit_snapshot("golem").cell)
 				lines=["Lia: Đoàn kỵ binh đã đuổi họ về đường núi. Hai con quái khác đang vào làng!"]
+		"fork":
+			if fork_state.is_empty() or game.mission_result().mission_result=="pending": return
+			var fresh:=Rules.new()
+			if not fresh.restore_snapshot(fork_state,true): return
+			reset()
+			game=fresh
+			lines=[]
+			focus(game.unit_snapshot("ilyra").cell)
+			camera=goal_camera
 		"retry": reset()
 		"save":
 			if mode=="menu": mode="select"
 			save_game()
+		"clear_record": load_game("user://aos-coastal-clear.save")
 		"load": load_game()
 		_:
 			if action.begins_with("unit:"):
@@ -430,24 +507,26 @@ func command(action: String):
 				focus(game.unit_snapshot(id).cell)
 			elif action.begins_with("equip:"):
 				if game.equip_item(selected,action.substr(6)): panel.open_orders()
-func save_game():
+func save_game(path:String=SAVE):
 	var s:=game.save_snapshot()
 	if s.is_empty(): return
-	var f:=FileAccess.open(SAVE,FileAccess.WRITE)
+	var f:=FileAccess.open(path,FileAccess.WRITE)
 	if f:
 		f.store_var(s)
 		f.close()
 		notice="Đã lưu hành trình."
 	else: notice="Không thể lưu trận."
 	notice_time=clock+2.6
-func load_game():
-	if not FileAccess.file_exists(SAVE): return
-	var f:=FileAccess.open(SAVE,FileAccess.READ)
+func load_game(path:String=SAVE):
+	if not FileAccess.file_exists(path): return
+	var f:=FileAccess.open(path,FileAccess.READ)
 	if not f: return
 	var s=f.get_var(false)
 	if s is Dictionary:
 		var fresh:=Rules.new()
 		if fresh.restore_snapshot(s):
+			fork_state={}
+			victory_saved=fresh.can_advance()
 			game=fresh
 			clear_selection()
 			lines=[]
@@ -510,11 +589,14 @@ func chase_paths(paths:Dictionary, seconds:float):
 			sequence.tween_method(pose_step.bind(id,path[i]-path[i-1]),Vector2(path[i-1])*tile,Vector2(path[i])*tile,seconds).set_delay(seconds*(i-1))
 	await sequence.finished
 	for id in paths:
+		stride.erase(id)
 		actors.erase(id)
 		steps.erase(id)
 	sequence=null
 
 func pose_step(v:Vector2,id:String,delta:Vector2i):
+	var previous:Vector2=actors.get(id,v)
+	stride[id]=float(stride.get(id,0.0))+previous.distance_to(v)/tile
 	actors[id]=v
 	steps[id]=delta
 
@@ -588,8 +670,14 @@ func enemy_turn():
 		if game.branch=="offered":
 			await reveal_chase()
 		elif game.branch=="rescue" and not game.rescued:
-			focus(game.unit_snapshot("maerin" if game.unit_snapshot("maerin").hp>0 else "ilyra").cell)
+			var alive:=game.living_runners()
+			if alive.is_empty():
+				locked=false
+				return
+			var runner:=game.display_unit(alive[0])
+			focus(runner.cell)
 			notice="Đang bị chặn! Đến sát để cứu." if game.pinned() else "Đến cạnh một người để cứu cả hai."
+			if alive.size()==1: notice="Đến cạnh "+str(runner.name)+" và chọn Cứu."
 			notice_time=clock+3.4
 	locked=false
 func dist(a: Vector2i,b: Vector2i)->int:
@@ -608,6 +696,7 @@ func animate_route(id:String,path:Array,seconds:float):
 		for i in range(1,path.size()):
 			travel.tween_method(pose_step.bind(id,path[i]-path[i-1]),Vector2(path[i-1])*tile,Vector2(path[i])*tile,seconds*steps_per_tile*walk_rate())
 		await travel.finished
+	stride.erase(id)
 	actors.erase(id)
 	steps.erase(id)
 
@@ -670,6 +759,8 @@ func draw_unit(u:Dictionary):
 	var moving:=actors.has(id)
 	if moving: p=actors[id]+Vector2(tile*.5,tile*.5+TOP)-camera
 	if not Rect2(-30,-30,700,420).has_point(p): return
+	# Drive the gait by ground distance so faster playback never slides.
+	var gait:=float(stride.get(id,0.0))
 	var enemy:bool=u.side=="enemy"
 	var tired:bool=u.side=="player" and u.state==Rules.UnitState.SPENT
 	var tint:=Color("a4a6b2") if tired else Color.WHITE
@@ -677,19 +768,26 @@ func draw_unit(u:Dictionary):
 	var guest:bool=u.side==Rules.GUEST
 	var scale_factor:=tile/32.0
 	if guest: color=Presentation.JADE
+	if id==selected and not moving:
+		var pulse:=.5+.5*sin(clock*4.2)
+		var foot:=p+Vector2(0,10)*scale_factor
+		draw_set_transform(foot,0,Vector2(1,.44))
+		draw_circle(Vector2.ZERO,tile*.67,Color(1,.78,.27,.12+.09*pulse))
+		draw_arc(Vector2.ZERO,tile*(.51+.09*pulse),0,TAU,28,GOLD,1.6,true)
+		draw_set_transform(Vector2.ZERO)
 	shadow(p+Vector2(0,10)*scale_factor,tile*.45,color)
 	if Atlas.has(id):
 		var side: int=-1 if enemy or guest else 1
 		if moving and steps[id].x!=0: side=signi(steps[id].x)
 		var rate:=8 if u.get("flying",false) else 13
-		var pose:=int(clock*rate)%2 if moving or u.get("flying",false) else 0
-		var lift:=absf(sin(clock*rate*PI))*2 if moving else 0.0
+		var pose:=int(gait*2)%2 if moving else (int(clock*rate)%2 if u.get("flying",false) else 0)
+		var lift:=absf(sin(gait*TAU))*2 if moving else 0.0
 		if moving and u.get("mounted",false):
-			pose=[0,1,2,3,2,1][int(motion_phase*13)%6]
-			lift=absf(sin(clock*13))*3.5
+			pose=[0,1,2,3,2,1][int(gait*2.5)%6]
+			lift=absf(sin(gait*PI))*3.5
 		if moving and id in Rules.RUNNERS:
-			pose=int(motion_phase*11)%4
-			lift=absf(sin(clock*17))*3
+			pose=int(gait*2.5)%4
+			lift=absf(sin(gait*TAU))*3
 		if u.get("flying",false): lift+=3+sin(clock*6)*2
 		if moving:
 			for j in 3:
@@ -705,21 +803,21 @@ func draw_unit(u:Dictionary):
 			hud.diamond(p+Vector2(0,-tile*1.14),3,Presentation.ROSE)
 	elif id=="shade01":
 		draw_set_transform(p,0,Vector2(-1,1)*scale_factor)
-		wolf(Rect2(-19,-21,38,33),int(moving and sin(clock*22)>0),tint)
+		wolf(Rect2(-19,-21,38,33),int(moving and sin(gait*TAU)>0),tint)
 		draw_set_transform(Vector2.ZERO)
 	else:
 		var frame:=0
 		var flip:=1
 		var bob:=0.0
 		if moving:
-			bob=absf(sin(clock*23))*3
+			bob=absf(sin(gait*TAU))*2.4
 			for j in 3:
 				var q:=fposmod(clock*4.6+j*.33,1.0)
 				var foot:=p-Vector2(steps[id])*(3+q*14)+Vector2(2-j*2,8-5*q)
 				draw_circle(foot,2.6-q,Color(1,.87,.66,.6*(1-q)))
 			if steps[id].y<0: frame=1
 			if steps[id].x!=0:
-				frame=2+int(clock*12)%2
+				frame=2+int(gait*2)%2
 				flip=signi(steps[id].x)
 		draw_set_transform(p,float(steps[id].x)*.12 if moving else 0.0,Vector2(flip,1)*scale_factor)
 		draw_texture_rect_region(Characters.MARCH,Rect2(-19,-26-bob,38,38),Characters.map_frame(family(id),frame),tint)
@@ -745,6 +843,7 @@ func draw_range():
 		var stops:Dictionary=options.get("stops",{})
 		for c in stops:
 			var v:=center(c)
+			if not Rect2(-18,15,676,308).has_point(v): continue
 			draw_rect(Rect2(v-Vector2.ONE*(tile-1)*.5,Vector2.ONE*(tile-1)),Color(.01,.57,.91,.38))
 			for d in Grid.DIRECTIONS:
 				if stops.has(c+d): continue
@@ -753,7 +852,7 @@ func draw_range():
 				draw_line(v+a+b,v+a-b,Color("8efaff"),1.6,true)
 		var over:=world_cell(pointer) if Rect2(0,45,640,249).has_point(pointer) else cursor
 		if stops.has(over):
-			var route:=Grid.path(options,game.unit_snapshot(selected).cell,over)
+			var route:=Grid.path(options,game.display_unit(selected).cell,over)
 			for i in range(1,route.size()):
 				draw_line(center(route[i-1]),center(route[i]),CREAM,2.5,true)
 				hud.diamond(center(route[i]),3,GOLD)
@@ -763,9 +862,20 @@ func draw_range():
 			draw_rect(Rect2(p-Vector2.ONE*tile*.5,Vector2.ONE*tile),Color("ff433b77"))
 			draw_rect(Rect2(p-Vector2.ONE*tile*.5,Vector2.ONE*tile),Color("ff9a80"),false,2)
 
+# Adapter for the existing class theatre shared with Cầu Tro.
+func label(x:float,y:float,value:String,size:int,color:Color):
+	hud.text(x,y,value,size,color)
+
+func box(x:float,y:float,w:float,height:float,color:Color):
+	draw_rect(Rect2(x,y,w,height),color)
+	draw_rect(Rect2(x,y,w,height),GOLD,false,1.2)
+
 func _draw():
 	if game==null or hud==null: return
 	buttons.clear()
+	if ritual.id!="":
+		ritual.draw(self)
+		return
 	if not battle.is_empty():
 		Duel.draw(self,battle)
 		return
@@ -773,7 +883,10 @@ func _draw():
 	Weather.draw(self,Vector2(0,TOP)-camera,clock,game.branch,tile/32.0)
 	draw_range()
 	markers()
-	for id in game.ids(): draw_unit(game.display_unit(id))
+	# Keep moving sprites in front when crossing friendly tiles.
+	for id in game.ids():
+		if not actors.has(id): draw_unit(game.display_unit(id))
+	for id in actors: draw_unit(game.display_unit(id))
 	if lines.is_empty() and not locked and game.branch!="offered":
 		var p:=center(cursor)
 		for dx in [-1,1]:

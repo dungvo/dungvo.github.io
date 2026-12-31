@@ -273,6 +273,35 @@ func capture_coastal():
 			fail("Ally order")
 			return
 	while scene.locked: await process_frame
+	# Baseline checkouts receive the same capture script. Only candidates
+	# with the coastal seal adapter can display this optional ceremony.
+	if scene.game.has_method("can_ascend"):
+		for who in ["aren","lia","neri"]:
+			scene.reset()
+			scene.lines.clear()
+			scene.full_fx=true
+			scene.game._units.aren.cell=Vector2i(18,20)
+			scene.game.visit("aren")
+			scene.game.end_phase("player")
+			scene.game.end_phase("enemy")
+			scene.game.Progress.award(scene.game._units[who],100)
+			scene.select_unit(who)
+			await scene.move_to(scene.game.unit_snapshot(who).cell)
+			scene.command("item")
+			scene.command("ascend")
+			if not await capture("seal-"+who+".png"):
+				fail("Seal card")
+				return
+			scene.command("ascend_confirm")
+			if scene.ritual.id!=who:
+				fail("Promotion failed")
+				return
+			for tick in 103:
+				if not await capture("seal-%s-%03d.jpg"%[who,tick]):
+					fail("Promotion frame")
+					return
+			scene.click(Vector2(120,304))
+		print("CAPTURE_OK: three coastal promotions")
 	print("CAPTURE_OK: eight stages, separate ally activations, supply trade and loadout")
 	print("CAPTURE_OK: eastern pursuit, commander and settings")
 	print("CAPTURE_OK: harbor recruits, equipment and real sword exchange")

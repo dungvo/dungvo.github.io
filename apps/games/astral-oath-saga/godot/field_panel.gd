@@ -16,6 +16,8 @@ var list_page:=0
 var weapon:=""
 var targets:=[]
 var entries:=[]
+const ORDER_PAGE_SIZE=4
+var order_page:=0
 var partners:=[]
 var map_ids:=[]
 
@@ -26,6 +28,7 @@ func _init(canvas,hud):
 func reset_choices():
 	weapon=""
 	targets=[]
+	order_page=0
 	entries=[]
 	partners=[]
 
@@ -92,6 +95,9 @@ func choose_weapon(key:String):
 func command(action:String) -> bool:
 	var k:=action.get_slice(":",1)
 	match action.get_slice(":",0):
+		"orders_page":
+			if c.mode=="action" and entries.size()>5:
+				order_page=(order_page+1)%ceili(entries.size()/float(ORDER_PAGE_SIZE))
 		"profile": details(c.selected)
 		"tab": page=int(k)
 		"open": details(k)
@@ -123,6 +129,19 @@ func command(action:String) -> bool:
 func orders(u:Dictionary):
 	var pos:Vector2=c.center(u.cell)
 	var left:float=clampf(pos.x+26 if pos.x<423 else pos.x-194,8,464)
+	# Four full-height orders plus a fixed page control. Short menus keep
+	# their original hit targets, including the first-turn sword tutorial.
+	if entries.size()>5:
+		var start:=order_page*ORDER_PAGE_SIZE
+		var pages:=ceili(entries.size()/float(ORDER_PAGE_SIZE))
+		var top_y:=56.0
+		h.frame(Rect2(left-5,top_y-5,178,237),h.AMBER)
+		for i in mini(ORDER_PAGE_SIZE,entries.size()-start):
+			var row:Array=entries[start+i]
+			h.button(Rect2(left,top_y+i*46,168,43),row[0],row[1],i==0)
+		var label:="Lệnh khác" if order_page+1<pages else "Lệnh đầu"
+		h.button(Rect2(left,top_y+184,168,43),"%s   %d/%d"%[label,order_page+1,pages],"orders_page")
+		return
 	var top:float=clampf(pos.y-65,53,286-40*entries.size())
 	h.frame(Rect2(left-5,top-5,178,entries.size()*40+7),h.AMBER)
 	for i in entries.size():
