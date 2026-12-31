@@ -13,3 +13,9 @@ P12 tạm hoãn. Giữ nguyên P00–P11, khóa cổng/cống, hệ số 1/100, 
 ## Polish 03 — Character & Animation
 - Dáng đứng chân chạm mặt đỡ, chuyển tiếp đi/dừng rõ, bước đi bớt trượt, không sửa root motion hoặc chiêu thức. Kiểm tra tư thế chạy, trượt, bơi và nhân vật cũ.
 - Chạy tất cả test Godot, kiểm tra P00–P11, gói Web, trình duyệt thật và ảnh trước/sau; kiểm tra Safari iPhone để chủ game nghiệm thu. Không thay bản ổn định khi thiếu bằng chứng runtime Web.
+
+## Polish r2 — phản hồi chủ game 31/12
+- Đi/chạy: phân biệt dáng bằng độ nghiêng thân, nhịp bước, cánh tay và độ gập gối; giữ tốc độ gameplay, vị trí lưu; áp dụng vườn chung và Thanh Diệp P05.
+- Camera: kéo ngước lên tới khoảng -55° ở góc ba, không bị ép nhìn xuống; camera không chui nền. Giữ hướng qua zoom, hỗ trợ kéo chuột/chạm hiện có.
+- Tí hon: giữ nguyên tỷ lệ 1:100 và tọa độ, tăng thước đo thị giác bằng bụi cỏ phiến mảnh cao 1–4 thân người nhỏ. LOD gần không đổi đường đi, không sinh ở nội thất/nước/lá/lối lát.
+- Mặt cỏ/đất giảm nhiễu tần số cao và nhòe không gian; gân lá có vi chi tiết mịn hơn. Nghiệm thu bằng ảnh thật tại vườn và Thanh Diệp; không tự xác nhận FPS/iPhone.

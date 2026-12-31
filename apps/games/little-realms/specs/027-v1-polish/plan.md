@@ -3,3 +3,5 @@
 2. Nâng cấp bề mặt đất và ánh sáng bằng shader tương thích Web 4.4.1; giữ batch và seed.
 3. Nâng animation explorer có kiểm thử tư thế. Giữ dữ liệu lưu, không dùng gravity động cho đường đi đang xác định theo mặt đỡ.
 4. Tạo gói thử riêng, xác minh trên Pages trước khi đưa lên story chính; chụp cùng vị trí ở hai cỡ và sau khi lớn lại. Không ghi nhận đã nghiệm thu nếu chưa render.
+
+r2: sửa gait opt-in + camera trước; thêm cụm cỏ deterministic quanh người tí hon trên nền đất và shader lá/đất; chạy regression, build riêng r2 giữ nguyên r1 và story; thử render nếu môi trường hỗ trợ.

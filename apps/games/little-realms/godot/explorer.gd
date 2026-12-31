@@ -6,8 +6,9 @@ var time = 0.0
 var parts = {}
 var body
 var head
-# Opt-in for the garden controller only; scripted scenes keep their original poses.
+# Opt-in for the garden and village player; scripted scenes keep their original poses.
 var planted_gait=false
+var run_blend=0.
 
 func piece(lib, key, base, pivot):
  var n = MeshInstance3D.new()
@@ -28,33 +29,38 @@ func assemble(lib):
   var elbow = piece(lib,"wrist",shoulder,Vector3.DOWN*.274)
   parts[side]=[hip,knee,shoe,shoulder,elbow]
 
-func animate(delta,velocity,grounded):
+func animate(delta,velocity,grounded,run_intent=-1.):
  time+=delta
  var speed = velocity.length()
  stride=lerpf(stride,minf(1,speed/3.2),1-exp(-13*delta))
- phase+=delta*(6+speed*.96)*stride
+ # The explicit gait is only used by the controllers that opt in.
+ # Legacy cutscenes retain their exact timing.
+ var target_run=clampf(run_intent,0.,1.) if grounded and speed>.1 else 0.
+ run_blend=lerpf(run_blend,target_run,1.-exp(-9.*delta))
+ phase+=delta*(lerpf(6.8,11.9,run_blend) if run_intent>=0. else 6+speed*.96)*stride
  if speed>.09:
   rotation.y=lerp_angle(rotation.y,atan2(-velocity.x,-velocity.z),1-exp(-17*delta))
  var walk = stride if grounded else 0.0
  body.position.y=.009*sin(time*2.6)+walk*(.018*cos(phase*2)-.02)
- body.rotation.y=walk*.10*sin(phase)
+ body.rotation.x=-.23*run_blend*walk
+ body.rotation.y=walk*lerpf(.10,.16,run_blend)*sin(phase)
  body.rotation.z=.025*walk*cos(phase)
  head.rotation.y=-body.rotation.y*.74+.06*sin(time*.85)*(1-walk)
  for s in parts:
   var chain=parts[s]
   var swing=s*sin(phase)*walk
   var lift=maxf(0,s*cos(phase))*walk
-  chain[0].rotation.x=.57*swing+.36*lift if grounded else .34+.24*s
-  chain[1].rotation.x=-.09-.98*lift if grounded else -.61
+  chain[0].rotation.x=(lerpf(.48,.88,run_blend) if run_intent>=0. else .57)*swing+(lerpf(.25,.51,run_blend) if run_intent>=0. else .36)*lift if grounded else .34+.24*s
+  chain[1].rotation.x=-.09-(lerpf(.83,1.46,run_blend) if run_intent>=0. else .98)*lift if grounded else -.61
   chain[2].rotation.x=-(chain[0].rotation.x+chain[1].rotation.x)*.86
-  chain[3].rotation=Vector3(-.16-.55*swing,0,s*(.14 if grounded else .91))
-  chain[4].rotation.x=.31+.27*walk
+  chain[3].rotation=Vector3(-.16-(lerpf(.48,.91,run_blend) if run_intent>=0. else .55)*swing,0,s*(.14 if grounded else .91))
+  chain[4].rotation.x=.31+lerpf(.27,1.1,run_blend)*walk
  if planted_gait:
   # Correct the visual pelvis, never the world/root or stored coordinates.
   # The foot mesh boot extends below its pivot; measure its transformed bounds.
   for side in parts:parts[side][0].position.y=.869
   if grounded:
-   var correction=clampf(-sole_height(),-.22,.22)
+   var correction=clampf(-sole_height(),-.32,.32)
    for side in parts:parts[side][0].position.y+=correction
    body.position.y+=correction
 

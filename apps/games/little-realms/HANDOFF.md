@@ -1,3 +1,9 @@
+# 027 · V1 Polish r2 · 31/12/2026 · Đang làm
+
+[Handoff r2](handoffs/POLISH-R2.md) · [Spec](specs/027-v1-polish/spec.md) · [r1 dự phòng](https://dungvo.github.io/apps/games/little-realms/releases/polish-v1-r1/)
+
+Phản hồi chủ game: chạy/đi phải khác tư thế, camera ngước trời, tăng cảm giác tí hon, cỏ mịn. Source và gói r2 đã đạt Godot 12/12; chưa xác nhận browser/ảnh/iPhone. Không đổi story hoặc r1, P12 vẫn hoãn.
+
 # 027 · V1 Polish r1 · 31/12/2026 · Sẵn sàng nghiệm thu kỹ thuật
 
 [Handoff Polish](handoffs/POLISH.md) · [Spec](specs/027-v1-polish/spec.md) · [P11 ổn định](https://dungvo.github.io/apps/games/little-realms/story/)

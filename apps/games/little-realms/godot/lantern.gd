@@ -31,6 +31,7 @@ func _ready():
  knows=prior.get_value("thread","skill",false)
  span=prior.get_value("thread","span",false)
  super._ready()
+ hero.planted_gait=true
  if equipped:grove.torus(Vector3.UP*1.02,.41,.99,"ff9836",hero)
  for c in get_children():
   if c is WorldEnvironment:
@@ -129,7 +130,7 @@ func restore():
  yaw=float(data.get("yaw",0.))
  hero.rotation.y=yaw
  mode=clampi(data.get("mode",0),0,2)
- pitch=clampf(data.get("pitch",.26),.12,.85)
+ pitch=clampf(data.get("pitch",.26),-.96,1.20)
  var p=data.get("pos",Village.START)
  hero.position=p if safe(p) else Village.START
 
@@ -141,6 +142,12 @@ func checkpoint():
  ledger=false
  resume()
  save_game()
+
+func look(delta):
+ if delta.length_squared()<.1:return
+ walking=false
+ yaw-=delta.x*.004
+ pitch=clampf(pitch+delta.y*.002,-.96,1.20)
 
 func zoom():
  mode=(mode+1)%3
@@ -341,7 +348,7 @@ func advance(dt,motion):
   if walking:
    reset_input()
    say("Đổi hướng hoặc về mốc ở bến.")
- hero.animate(dt,vel,true)
+ hero.animate(dt,vel,true,1. if speed>4.5 else 0.)
  if walking and near_goal():
   reset_input()
   if stage==4 and not lit:face_lamp()
@@ -368,7 +375,8 @@ func refresh(snap,dt=0.):
   var r=2.42 if h==Village.TOWER else 3.48
   if (a-flat*u).length()<r:reach=minf(reach,maxf(2.53,u-r))
  camera.position=focus+arm*reach
- camera.look_at(focus,Vector3.UP)
+ camera.position.y=maxf(.18,camera.position.y)
+ camera.look_at(camera.position-arm,Vector3.UP)
  grove.present(self,dt)
  map.queue_redraw()
  status.text="P05 r1  •  THANH DIỆP   %d/5   •   TIN CẬY %d/3"%[stage,trust()]

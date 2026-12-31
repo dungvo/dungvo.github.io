@@ -63,10 +63,10 @@ func island(end):
   if i%3==1:
    for s in [-1,1]:
     var q=Vector3(w*.94*s,.018,z+3.9*sign_z)
-    line(Vector3(0,.02,z),q,.08,"b3ce59")
+    line(Vector3(0,.02,z),q,.08,"94b85b")
     for k in [1,2]:
      var mid=Vector3(0,.02,z).lerp(q,k*.3)
-     line(mid,mid+Vector3(w*.22*s,0,sign_z*3.3),.036,"94bd5b")
+     line(mid,mid+Vector3(w*.22*s,0,sign_z*3.3),.036,"81aa55")
   if i>0:
    var old=z-sign_z*run/48.
    for side in [-1,1]:
@@ -79,15 +79,13 @@ func island(end):
  var sheet=MeshInstance3D.new()
  var mesh=ArrayMesh.new()
  mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
- var leaf_mat=StandardMaterial3D.new()
- leaf_mat.vertex_color_use_as_albedo=true
- leaf_mat.cull_mode=BaseMaterial3D.CULL_DISABLED
- leaf_mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+ var leaf_mat=ShaderMaterial.new()
+ leaf_mat.shader=preload("res://leaf_surface.gdshader")
  sheet.mesh=mesh
  sheet.material_override=leaf_mat
  add_child(sheet)
  line(Vector3(-6,-.33,z0),Vector3(6,-.33,z0),.7,"8cc043")
- line(Vector3(0,.025,z0),Vector3(0,.025,z0+run*sign_z),.18,"c3d864")
+ line(Vector3(0,.025,z0),Vector3(0,.025,z0+run*sign_z),.18,"a4bd57")
  line(Vector3(0,-1.,z0),Vector3(0,-3.,z0+run*sign_z),2.85,"468045")
  for i in 19:
   var z=z0+sign_z*rng.randf_range(5.,run-2.)
