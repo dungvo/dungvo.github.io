@@ -152,6 +152,7 @@ func illuminate(c,night,friend,party,boost):
  var e=c.world_env
  var visit=c.outing.kind
  var garden=visit==0 or visit==1
+ sun.directional_shadow_max_distance=clampf(c.factor*17.,8.,560.) if visit==0 else 51.
  if garden:
   if e.sky!=moon:e.sky=moon
   e.background_mode=Environment.BG_SKY
@@ -163,7 +164,7 @@ func illuminate(c,night,friend,party,boost):
   e.fog_light_color=e.fog_light_color.lerp(Color("373775"),night)
   e.fog_sky_affect=.19
   sun.light_color=Color("fff0c4").lerp(Color("83b8ff"),night)
-  sun.light_energy=lerpf(.62,.23,night) if visit==0 else .386-.156*night
+  sun.light_energy=lerpf(.53,.23,night) if visit==0 else .386-.156*night
  else:
   e.background_mode=Environment.BG_COLOR
   e.fog_sky_affect=1.

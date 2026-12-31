@@ -21,6 +21,17 @@ const HOUSE=Rect2(-15,-18,16,12)
 const PORCH=Rect2(-15.7,-18.65,17.4,14.6)
 const SHADE=Rect2(8,-11,6,6)
 const START=Vector2(-7,5.8)
+const TRELLIS=[-14.7,-9.25,-4.75,.7]
+const POST_Z=-4.6
+const POST_WIDTH=.28
+const TILE=Vector2(.81,.835)
+const DRIVE=Vector2(-7.,-5.56)
+
+static func paved(point):
+ var cell=(point-DRIVE)/TILE
+ var row=roundi(cell.y)
+ var count=6 if row<14 else 2
+ return row>=0 and row<32 and absf(cell.x)<count and (cell.x<3. or row>=12)
 const ROOMS=["Sân trước","Phòng khách","Bếp và bàn ăn","Phòng ngủ","Phòng tắm","Phòng nghiên cứu","Vườn cam","Chòi gỗ","Cổng nhà","Hiên trước","Vườn tí hon","Lối sau nhà","Phòng của bé","Thành Kiến","Trái ổi hồng","Ao hoa súng","Cống khóa","Khế sao","Bến Mít","Trạm Kiến","Cổ thụ"]
 const SPOTS=[START,Vector2(-11.5,-8.35),Vector2(-1.14,-9.05),Vector2(-11.45,-13.7),Vector2(-4.22,-12.95),Vector2(-2.25,-15.04),Vector2(-7,-21.7),Vector2(11,-6.5),Vector2(-7,18.8),Vector2(-7,-4),Vector2(0,2.9),Vector2(-7,-19.1),CLIMB[0][0],Vector2(3.8,-21.32),Vector2(-11.05,-22.54),Vector2(14.,9.32),Vector2(-2.18,-12.77),Vector2(-1.15,-20.33),Vector2(15.,-23.45),Vector2(13.7,-15.67),Vector2(-15.20,-24.56)]
 const FACE=[0.,0.,.498,0.,-1.34,.14,-.52,0.,3.14159,0.,0.,3.14159,0.,0.,0.,0.,0.,0.,0.,0.,-.035]
@@ -122,7 +133,7 @@ static func prepare():
   [-17.,9.,2.3,6.,.5],[15.8,-17.,2.7,7.,.48],
   [11.6,-17.,2.7,7.,.48]]:
   solid(box[0],box[1],box[2],box[3],box[4])
- for x in [-14.7,-9.25,-4.75,.7]:solid(x,-4.6,.28,.28,3.45)
+ for column in TRELLIS:solid(column,POST_Z,POST_WIDTH,POST_WIDTH,3.45)
  for x in [8.45,13.55]:
   for z in [-10.55,-5.45]:solid(x,z,.27,.27,3.)
  for t in FRUIT:tree(t[0],t[1],t[2])
@@ -197,6 +208,7 @@ static func over_water(p):
  return false
 
 static func ray_blocked(p,h,margin=.12):
+ if absf(p.y+4.62)<1.33+margin and absf(h-3.11)<.22+margin and absf(p.x+7.)>2.9-margin and absf(p.x+7.)<8.2+margin:return true
  if not LAND.grow(-.08).has_point(p) and h<1.94:return true
  if (PORCH.has_point(p) or NURSERY.grow(.32).has_point(p)) and h>3.06:return true
  if SHADE.grow(.5).has_point(p) and h>2.49:return true

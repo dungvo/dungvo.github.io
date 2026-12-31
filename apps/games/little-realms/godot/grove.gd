@@ -61,6 +61,27 @@ func add_form(kind,p,size,c,rot=Vector3.ZERO,parent=null):
 func oval(pos,size,c,angle=0.,parent=null):
  return add_form("seed",pos,size,c,Vector3(0,0,angle),parent)
 
+func outfit(player,pack):
+ pack.reparent(player.body,false)
+ pack.name="TrailPack"
+ add_form("box",Vector3(0,1.136,.235),Vector3(.441,.434,.218),"773d2c",Vector3.ZERO,pack)
+ oval(Vector3(0,1.116,.317),Vector3(.485,.465,.15),"a6512c",0.,pack)
+ oval(Vector3(0,1.29,.268),Vector3(.51,.198,.313),"d68639",0.,pack)
+ add_form("box",Vector3(0,1.195,.393),Vector3(.102,.156,.024),"65372b",Vector3.ZERO,pack)
+ oval(Vector3(0,1.151,.411),Vector3(.089,.089,.032),"ffcd4f",0.,pack)
+ for side in [-1,1]:
+  var edge=side*.167
+  oval(Vector3(edge,1.385,0),Vector3(.078,.095,.407),"9a552c",0.,pack)
+  add_form("box",Vector3(edge,1.222,-.145),Vector3(.061,.343,.055),"9a552c",Vector3(0,0,-side*.12),pack)
+  add_form("box",Vector3(edge,1.251,-.177),Vector3(.071,.053,.018),"ebb655",Vector3.ZERO,pack)
+  add_form("box",Vector3(edge,1.062,.371),Vector3(.035,.235,.026),"542f27",Vector3.ZERO,pack)
+  oval(Vector3(side*.224,1.058,.24),Vector3(.118,.203,.162),"b66533",0.,pack)
+  oval(Vector3(side*.167,.073,-.084),Vector3(.068,.078,.049),"b56844",0.,player.head)
+  oval(Vector3(side*.132,.206,-.124),Vector3(.071,.177,.085),"452821",side*.37,player.head)
+  oval(Vector3(side*.092,.081,-.155),Vector3(.042,.021,.017),"d97b58",0.,player.head)
+ add_form("ring",Vector3(0,.296,0),Vector3(.201,.32,.201),"b46527",Vector3.ZERO,player.head)
+ oval(Vector3(.162,.314,-.127),Vector3(.072,.072,.043),"ffc951",0.,player.head)
+
 func batch(mesh,material,poses):
  if poses.size()>60:
   var bins={}

@@ -1,4 +1,5 @@
 # Plan
+R3. Chụp R2 tại START, kiểm tra hình học, tầm xa và va chạm. Sửa mái và mặt sân theo dữ liệu dùng chung, đo lại ở hai cỡ. Gắn phụ kiện vào thân, kiểm tra chân trụ và chiều dài bước. Chạy manifest, thử bản Web riêng, đối chiếu ảnh và gói Pages. Giữ story, R1 và R2.
 1. Đối chiếu P11 r1, đo mesh boot, kiểm tra mặt đỡ Map.level và camera. Sửa lớp hình học thay vì đổi kiểu controller.
 2. Nâng cấp bề mặt đất và ánh sáng bằng shader tương thích Web 4.4.1; giữ batch và seed.
 3. Nâng animation explorer có kiểm thử tư thế. Giữ dữ liệu lưu, không dùng gravity động cho đường đi đang xác định theo mặt đỡ.

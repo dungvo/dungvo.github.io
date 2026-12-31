@@ -1,3 +1,7 @@
+# 027 · V1 Polish R3 · 31/12/2026 · Đang làm
+
+Nhánh little-realms/polish-r3 từ 9a6a06d7f33f684ce9a5fc2fa75af0fa7f909ee1. Godot 4.8 đạt 12/12. Chrome cục bộ đạt 1280×720 và 812×375 giả lập. Kiểm tra Pages trước khi nghiệm thu. P12 hoãn, giữ nguyên story và hai bản thử trước.
+
 # 027 · V1 Polish r2 · 31/12/2026 · Đang làm
 
 [Handoff r2](handoffs/POLISH-R2.md) · [Spec](specs/027-v1-polish/spec.md) · [r1 dự phòng](https://dungvo.github.io/apps/games/little-realms/releases/polish-v1-r1/)

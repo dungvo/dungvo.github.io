@@ -35,7 +35,7 @@ func add(kind,p,dim,c,rot=Vector3.ZERO,group=null):
  # Split the largest static batches by site so the GPU can skip other wings.
  if area in ["garden","rooms","patch","court","east"] and maxf(dim.x,dim.z)<8.:
   key+="%d/%d"%[floori((p.x+1.)/9.),floori((p.z+3.)/9.)]
- if not bins.has(key):bins[key]=[kind,[]]
+ if not bins.has(key):bins[key]=[kind,[],area]
  bins[key][1].append([pose,Color(c)])
  return null
 
@@ -83,9 +83,13 @@ func flush():
   m.roughness=.85
   n.material_override=m
   n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-  if area!="near" and data[0]=="orb" and bounds.size.length()<20.:
-   n.visibility_range_end=1120.
-   n.visibility_range_end_margin=95.
+  if data[2]=="paving":
+   var stone=ShaderMaterial.new()
+   stone.shader=preload("res://garden_soil.gdshader")
+   stone.set_shader_parameter("paved",true)
+   n.material_override=stone
+  if data[2]=="trellis" or (data[2] in ["garden","court","house","patch"] and data[0]=="box" and bounds.size.length()<24.):
+   n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON
   add_child(n)
  bins.clear()
 
@@ -208,17 +212,19 @@ func grounds():
   for h in [.22,1.8]:b(-7+s,h,20.7,1.91,.096,.12,DARK)
   o(-7+s*.25,1.,20.61,.19,.19,.19,BRASS)
  # Broad paved drive and a front court, stepping stones to the orchard and pavilion.
+ area="paving"
  for j in 32:
-  var z=-5.56+j*.835
-  var count=6 if j<14 else 2
-  for i in range(-count,count):
-   if i>=3 and z<4.1:continue
-   b(-7.+(i+.5)*.81,-.008,z,.795,.016,.817,["deab78","e5b781","cb9067","d7a476"][rng.randi_range(0,3)])
+  for i in range(-6,6):
+   var center=Plan.DRIVE+Vector2(i+.5,j)*Plan.TILE
+   if not Plan.paved(center):continue
+   b(center.x,-.008,center.y,.795,.016,.817,["deab78","e5b781","cb9067","d7a476"][rng.randi_range(0,3)])
+ area="garden"
  for side in [-1.,1.]:
   for j in 2:
    var z=-.17 if j==0 else 13.1
    var x=-7.+side*(4.84 if j==0 else 1.6)
    b(x,.004,z,.096,.006,11.52 if j==0 else 15.73,WOOD)
+ area="paving"
  for k in 18:
   b(-7.,-.009,-18.25-k*.57,1.84,.017,.54,"d8b781" if k%2 else "cfa77b")
  for k in 26:
@@ -228,6 +234,7 @@ func grounds():
   o(x,-.006,z,1.22,.015,1.36,"e6c28e" if k%2 else "d7b67f")
  for k in 20:
   b(11.,-.006,5.-k*.56,1.64,.014,.5,"dbb88b" if k%2 else "e6c897")
+ area="garden"
  for tr in Plan.trees:orchard_tree(tr[0],tr[1],tr[2])
  for i in 40:
   var a=i*.73
@@ -321,10 +328,19 @@ func shell():
     var dx=x+signum*(w*.5+.48)
     b(dx,1.23,z+.14,.85,2.45,.11,TEAL)
     for y in [.62,1.79]:b(dx,y,z+.21,.59,.85,.036,"398578")
- for x in [-14.7,-9.25,-4.75,.7]:
-  b(x,1.67,-4.6,.28,3.34,.28,"9b4f36")
-  for y in [.22,2.94]:b(x,y,-4.6,.4,.36,.4,CREAM)
-  b(x,3.15,-4.6,.58,.24,.57,WOOD)
+ area="trellis"
+ for column in Plan.TRELLIS:
+  var depth=Plan.POST_Z
+  var width=Plan.POST_WIDTH
+  b(column,1.67,depth,width,3.34,width,"9b4f36")
+  for height in [.22,2.94]:
+   b(column,height,depth,.4,.36,.4,CREAM)
+   b(column,height+.19,depth,.41,.044,.41,BRASS)
+  b(column,3.15,depth,.58,.24,.57,WOOD)
+  var joint=column if absf(column+7.)>5. else -7.+signf(column+7.)*3.1
+  rod(Vector3(column,2.39,depth),Vector3(joint,3.,-3.5),.14,WOOD)
+  b(joint,3.01,-4.63,.18,.14,2.51,DARK)
+ area="house"
  for x in [-8.93,-5.07]:
   jar(x,2.53,-5.53,.345,.56,"ffdf75")
   for y in [2.225,2.835]:jar(x,y,-5.53,.413,.073,DARK)

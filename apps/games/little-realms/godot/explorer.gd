@@ -37,9 +37,16 @@ func animate(delta,velocity,grounded,run_intent=-1.):
  # Legacy cutscenes retain their exact timing.
  var target_run=clampf(run_intent,0.,1.) if grounded and speed>.1 else 0.
  run_blend=lerpf(run_blend,target_run,1.-exp(-9.*delta))
- phase+=delta*(lerpf(6.8,11.9,run_blend) if run_intent>=0. else 6+speed*.96)*stride
  if speed>.09:
   rotation.y=lerp_angle(rotation.y,atan2(-velocity.x,-velocity.z),1-exp(-17*delta))
+ if planted_gait and grounded and run_intent>=0.:
+  phase=fposmod(phase+delta*lerpf(8.4,12.8,run_blend)*smoothstep(0.,.65,stride),TAU)
+  step_pose()
+  return
+ phase+=delta*(6+speed*.96)*stride
+ body.position=Vector3.ZERO
+ head.rotation.x=0.
+ head.rotation.z=0.
  var walk = stride if grounded else 0.0
  body.position.y=.009*sin(time*2.6)+walk*(.018*cos(phase*2)-.02)
  body.rotation.x=-.23*run_blend*walk
@@ -50,10 +57,10 @@ func animate(delta,velocity,grounded,run_intent=-1.):
   var chain=parts[s]
   var swing=s*sin(phase)*walk
   var lift=maxf(0,s*cos(phase))*walk
-  chain[0].rotation.x=(lerpf(.48,.88,run_blend) if run_intent>=0. else .57)*swing+(lerpf(.25,.51,run_blend) if run_intent>=0. else .36)*lift if grounded else .34+.24*s
-  chain[1].rotation.x=-.09-(lerpf(.83,1.46,run_blend) if run_intent>=0. else .98)*lift if grounded else -.61
+  chain[0].rotation.x=.57*swing+.36*lift if grounded else .34+.24*s
+  chain[1].rotation.x=-.09-.98*lift if grounded else -.61
   chain[2].rotation.x=-(chain[0].rotation.x+chain[1].rotation.x)*.86
-  chain[3].rotation=Vector3(-.16-(lerpf(.48,.91,run_blend) if run_intent>=0. else .55)*swing,0,s*(.14 if grounded else .91))
+  chain[3].rotation=Vector3(-.16-.55*swing,0,s*(.14 if grounded else .91))
   chain[4].rotation.x=.31+lerpf(.27,1.1,run_blend)*walk
  if planted_gait:
   # Correct the visual pelvis, never the world/root or stored coordinates.
@@ -63,6 +70,35 @@ func animate(delta,velocity,grounded,run_intent=-1.):
    var correction=clampf(-sole_height(),-.32,.32)
    for side in parts:parts[side][0].position.y+=correction
    body.position.y+=correction
+
+func step_pose():
+ var effort=stride*run_blend
+ var sway=sin(phase)*stride
+ var breath=sin(time*2.6)*(1.-stride)
+ var hips=.856+.006*breath-stride*(.026+.022*run_blend+.021*cos(2.*phase))
+ var pivot=Vector3.UP*.869
+ body.rotation=Vector3(-.024*stride-.18*effort-.008*breath,.125*stride*cos(phase),.044*sway)
+ body.position=Vector3(.022*sway,hips,0)-body.basis*pivot
+ head.rotation=Vector3(-body.rotation.x*.73,-body.rotation.y*.75+.06*sin(time*.85)*(1.-stride),-.032*sway)
+ for side in parts:
+  var chain=parts[side]
+  var cycle=fposmod(phase/TAU+(.5 if side<0 else 0.),1.)
+  var stance=lerpf(.61,.5,run_blend)
+  var swing=clampf((cycle-stance)/(1.-stance),0.,1.)
+  var reach=lerpf(.212,.305,run_blend)*stride
+  var forward=reach*(1.-2.*minf(cycle/stance,1.)+2.*smoothstep(0.,1.,swing))
+  var lift=sin(PI*swing)*stride
+  var height=.125+lift*(.116+.16*run_blend)
+  var drop=hips-height
+  var knee=-acos(clampf((drop*drop+forward*forward-.393*.393-.36*.36)/(2.*.393*.36),-1.,1.))
+  var thigh=atan2(forward,drop)-atan2(.36*sin(knee),.393+.36*cos(knee))
+  chain[0].position.y=hips
+  chain[0].rotation=Vector3(thigh,0,0)
+  chain[1].rotation.x=knee
+  chain[2].rotation.x=-thigh-knee-lift*(.19+.42*run_blend)*(1.-swing)
+  var pump=side*stride*cos(phase-.24)
+  chain[3].rotation=Vector3(-.12-.29*effort-lerpf(.39,.72,run_blend)*pump,0,side*(.13+.062*effort))
+  chain[4].rotation.x=.32+.31*stride+.75*effort-.16*pump
 
 func sole_height():
  var lowest=INF
