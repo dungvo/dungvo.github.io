@@ -12,6 +12,88 @@ var host=preload("res://explorer.gd").new()
 var beacons=[]
 var wake=[]
 var shine
+# A bounded, visual-only near-field LOD. Cells are keyed in world coordinates.
+var near_grass: MultiMeshInstance3D
+var last_grass_cell=Vector2i(2147483647,2147483647)
+const GRASS_CELL=1.15
+const GRASS_RADIUS=12
+
+func fine_blades():
+ var surface=SurfaceTool.new()
+ surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+ for blade in 5:
+  var angle=blade*2.39996
+  var side=Vector3(cos(angle),0,sin(angle))
+  var forward=side.cross(Vector3.UP)
+  var root=side*(.07+blade*.021)
+  var height=.48+.19*blade
+  for segment in 5:
+   var t=segment/5.
+   var u=(segment+1)/5.
+   var a=root+Vector3.UP*height*t+forward*t*t*.39
+   var b=root+Vector3.UP*height*u+forward*u*u*.39
+   var w=.049*(1.-t)*(.75+.25*sin(t*PI))
+   var v=.049*(1.-u)*(.75+.25*sin(u*PI))
+   var points=[a-side*w,a+side*w,b+side*v,a-side*w,b+side*v,b-side*v]
+   for k in 6:
+    var top=k in [2,4,5]
+    var tone=Color("315c29").lerp(Color("a3c76a"),u if top else t)
+    surface.set_color(tone)
+    surface.set_normal((forward+Vector3.UP*.42).normalized())
+    surface.add_vertex(points[k])
+ return surface.commit()
+
+func make_near_grass():
+ near_grass=MultiMeshInstance3D.new()
+ near_grass.name="TinyFineGrassLOD"
+ var mm=MultiMesh.new()
+ mm.transform_format=MultiMesh.TRANSFORM_3D
+ mm.mesh=fine_blades()
+ mm.instance_count=(2*GRASS_RADIUS+1)*(2*GRASS_RADIUS+1)
+ mm.visible_instance_count=0
+ mm.custom_aabb=AABB(Vector3(-17,-.2,-17),Vector3(34,4,34))
+ near_grass.multimesh=mm
+ var wind=ShaderMaterial.new()
+ wind.shader=preload("res://grass.gdshader")
+ near_grass.material_override=wind
+ near_grass.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ near_grass.visible=false
+ add_child(near_grass)
+
+func lawn_at(q):
+ if Map.little(q):
+  if Map.stream(q) or Map.WALL.grow(7.).has_point(q) or Map.district(q)>=0:return false
+  if on_bank(Map.xyz(q)) or absf(q.x)<14. or absf(q.x-60.)<9.:return false
+  for site in Map.SITES:
+   if q.distance_squared_to(site)<81.:return false
+  return true
+ var p=q/Map.Home.U
+ # Only explicit lawn/orchard patches; no pavement, rooms or water.
+ return (Rect2(-19,8,7,11).has_point(p) or Rect2(-3.4,9,10.8,10).has_point(p) or Rect2(-19,-28,11,7).has_point(p) or Rect2(3,-28,6,7).has_point(p)) and not Map.Home.ray_blocked(p,0.,.05)
+
+func update_near_grass(c):
+ var q=Map.flat(c.hero.position)
+ near_grass.visible=c.factor<Map.Home.TINY*3.1 and not Map.inside(q)
+ if not near_grass.visible:return
+ var cell=Vector2i((q/(GRASS_CELL*4.)).floor())*4
+ if cell==last_grass_cell:return
+ last_grass_cell=cell
+ var center=Vector2(cell)*GRASS_CELL
+ near_grass.position=Map.xyz(center)
+ var rand=RandomNumberGenerator.new()
+ var k=0
+ for z in range(-GRASS_RADIUS,GRASS_RADIUS+1):
+  for x in range(-GRASS_RADIUS,GRASS_RADIUS+1):
+   var at=cell+Vector2i(x,z)
+   rand.seed=hash(Vector3i(at.x,27021,at.y))
+   var loc=Vector2(at)*GRASS_CELL+Vector2(rand.randf_range(-.46,.46),rand.randf_range(-.46,.46))
+   if not lawn_at(loc):continue
+   var height=rand.randf_range(.72,1.76)
+   var wide=rand.randf_range(.73,1.13)
+   var basis=Basis(Vector3.UP,rand.randf_range(0.,TAU))*Basis.from_scale(Vector3(wide,height,wide))
+   near_grass.multimesh.set_instance_transform(k,Transform3D(basis,Map.xyz(loc-center,-.006)))
+   k+=1
+ near_grass.multimesh.visible_instance_count=k
 
 # Swap only the shared primitive used by a batch. Keep transforms, colours and
 # all navigation anchors fixed. Two thresholds avoid flicker around the boundary.
@@ -216,6 +298,7 @@ func garden_detail(bank):
 
 func landscape(bank):
  garden_detail(bank)
+ make_near_grass()
  for obj in [pearl,wheel,path_lilies,host,lamp_flame]:add_child(obj)
  add_child(havens)
  havens.build(self,bank)
@@ -320,6 +403,7 @@ func landscape(bank):
 
 func update_world(c):
  update_detail(c.camera.position)
+ update_near_grass(c)
  havens.animate(c)
  var t=c.elapsed
  var p=c.hero.position

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=contain,user-scalable=no">
+<meta name="theme-color" content="#103732">
+<title>Little Realms · V1 Polish</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b2c2b;color:#fff6d9;font:16px/1.45 system-ui,sans-serif;text-align:center}
+canvas,main{position:fixed;inset:0;width:100%;height:100%;outline:0}
+canvas{touch-action:none}
+main{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0,#336d5c,#14443f 55%,#123437);overflow:auto}
+[hidden]{display:none!important}
+.scene{width:100%;height:100%;position:fixed;inset:0;pointer-events:none}
+section{position:relative;max-width:min(94vw,41rem);padding:18px 5px;font-weight:500;text-shadow:0 2px 4px #061e29a6}
+small{font:700 clamp(11px,1.6vw,14px)/1 system-ui;letter-spacing:.24em;color:#ffdb84}
+h1{font:700 clamp(42px,min(9vw,15vh),86px)/1.08 Georgia,serif;letter-spacing:-.045em;margin:.08em 0 .18em;color:#fff4cd;text-shadow:0 .05em #123432,0 .08em .15em #0d272d}
+p{margin:.62em 0}
+#hint{font-size:clamp(14px,1.9vw,18px);line-height:1.48;color:#f6ffe5}
+#state{font-size:14px;margin-top:4px;color:#ffe8a3}
+progress{display:block;appearance:none;border:2px solid #061d27;background:#13342e;box-shadow:0 0 0 1px #ecc779ad,0 4px 8px #081a2044;border-radius:40px;margin:19px auto 8px;width:min(71vw,324px);height:13px;overflow:hidden}
+progress::-webkit-progress-bar{background:#102f30}
+progress::-webkit-progress-value{border-radius:25px;background:linear-gradient(90deg,#d49539,#ffe287);transition:width .26s}
+progress::-moz-progress-bar{background:#ffcf63}
+nav{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+a{color:inherit;font-size:13px;display:inline-block;text-decoration-color:#b4ceaa;text-underline-offset:4px;padding:8px}
+.credit{font-size:11px;color:#b9d4b5;position:fixed;bottom:2px;right:12px}
+.flicker{animation:light 2.6s ease-in-out infinite alternate}
+@keyframes light{from{opacity:.45}to{opacity:1}}
+aside{display:none}
+@media (prefers-reduced-motion:reduce){.flicker{animation:none}}
+@media (orientation:portrait){aside{display:block;position:fixed;bottom:max(34px,env(safe-area-inset-bottom));left:10%;width:80%;padding:8px;background:#102e2ce6;border-radius:14px;pointer-events:none;font-size:14px}}
+@media(max-height:355px){section{padding-top:5px}progress{margin-top:10px}#hint{margin:4px}p{margin:0}}
+</style>
+<canvas id="canvas" tabindex="0" aria-label="Little Realms"></canvas>
+<main>
+<svg class="scene" viewBox="0 0 1280 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <path id="petal" d="M0 0Q-55-30-25-113Q31-83 0 0" fill="currentColor"/>
+ <g id="sprig"><use href="#petal" transform="rotate(-47)"/><use href="#petal" transform="rotate(65) scale(.9)"/><use href="#petal" transform="rotate(10) scale(1.23)"/></g>
+ <g id="edge">
+ <path d="M-25-30Q112 121 258 74Q159 147 101 121Q146 250 55 408L-20 437" fill="#163b34"/>
+ <path d="M0 380Q110 254 37 100L88 144L91 86Q65 8 115 0H0" fill="#0f332d"/>
+ <g color="#225444"><use href="#sprig" x="117" y="88" transform="rotate(88 117 88)"/><use href="#sprig" x="99" y="429" transform="rotate(28 99 429) scale(1.1)"/></g>
+ <g color="#386c4b"><use href="#sprig" transform="translate(247 574) rotate(57) scale(1.15)"/><use href="#sprig" transform="translate(31 290) rotate(99)"/></g>
+ <g color="#123b34"><use href="#sprig" transform="translate(166 586) rotate(-8) scale(1.5)"/><use href="#sprig" transform="translate(297 612) rotate(72) scale(1.38)"/></g>
+ <use href="#sprig" transform="translate(57 567) scale(1.8)" color="#092d2d"/>
+ </g>
+ <g id="lamp">
+ <path d="M-29 27Q-27 0-13-18H16Q16 1 29 27Z" fill="#fff0b0"/>
+ <path d="M-50-12Q-33-54-6-51Q32-48 53-9Q-5 0-50-12Z" fill="#ed8750"/>
+ <ellipse cx="-12" cy="-36" rx="9" ry="6" fill="#ffdb8c"/><circle cx="13" cy="-22" r="6" fill="#ffdb8c"/>
+ <path d="M-8 28V14Q0 1 8 14V28" fill="#8b4830"/><circle cx="5" cy="20" r="2" fill="#ffdc88"/>
+ </g>
+</defs>
+<path d="M0 444Q214 383 403 488T881 500Q1058 385 1280 419V600H0" fill="#275e4b"/>
+<path d="M0 495Q169 421 447 508T861 516Q1095 450 1280 483V600H0" fill="#174639"/>
+<use href="#lamp" transform="translate(211 449) scale(1.35)"/><use href="#lamp" transform="translate(294 482) scale(.67)"/><use href="#lamp" transform="translate(1028 456)"/>
+<use href="#edge"/><use href="#edge" transform="translate(1280 0) scale(-1 1)"/>
+<path d="M0 501Q160 518 342 551T673 560Q935 519 1053 540T1280 486V600H0" fill="#0a302f"/>
+<g fill="#ffe195" class="flicker">
+<circle cx="173" cy="239" r="4"/><circle cx="265" cy="305" r="3"/><circle cx="963" cy="197" r="3"/><circle cx="1080" cy="256" r="6"/><circle cx="365" cy="431" r="3"/><circle cx="943" cy="427" r="4"/><circle cx="200" cy="217" r="2"/><circle cx="1034" cy="177" r="2"/>
+<path d="M1095 280l4 12 11 4-11 3-4 12-4-12-11-3 11-4zM245 160l4 13 12 4-12 4-4 13-4-13-12-4 12-4z"/>
+</g>
+</svg>
+<section><small>VƯỜN SAU MƯA &nbsp; / &nbsp; P11 · GƯƠNG ĐỒNG</small>
+<h1>Little Realms</h1>
+<p id="hint">Chạm một mốc trên sơ đồ để đi tới đó.<br>Dùng nút khung ngắm cạnh Hành trình để ẩn giao diện.</p>
+<progress max="100" aria-label="Tiến độ tải"></progress>
+<p id="state" role="status">Đang mở khu vườn…</p>
+<nav><a href="../polish-v1-r1/">Trở lại Polish r1</a><a href="../../">Chơi bản nhẹ</a><a href="./" hidden id="retry">Thử lại</a></nav>
+<a class="credit" href="https://godotengine.org/license/">Godot Engine · MIT</a></section></main>
+<aside>Xoay ngang điện thoại để thấy đủ các nút</aside>
+<script src="../../../astral-oath-saga/releases/lab-03/index.js"></script>
+<script>
+const panel=document.querySelector('main'),statusText=document.querySelector('#state'),bar=document.querySelector('progress'),screenGame=document.querySelector('canvas');
+const base='../../../astral-oath-saga/releases/lab-03/index';
+const args=new URLSearchParams(location.search);
+const trial=true;
+if(!args.has("p")&&!args.has("demo"))args.set("home","1");
+const slot=trial?'lr.trial.polish.v1.r2':'lr.journey.v1';
+if(trial)document.querySelector('section small').textContent='V1 POLISH r2  /  CHƠI THỬ RIÊNG';
+if(['7','8'].includes(args.get('p')))document.querySelector('#hint').textContent=args.get('p')==='7'?'Trong đêm hội, Mộc muốn hỏi bạn một điều.':'Qua sông bằng bè hoặc theo nhánh cây để gặp Lam.';
+if(args.get('p')==='9')document.querySelector('#hint').textContent='Tìm cành vú sữa héo, cùng Nhiên khám phá bên trong rễ.';
+if(args.get('p')==='10')document.querySelector('#hint').textContent='Đặt đĩa hứng hoặc để giọt nước trôi ra hồ. Tìm Miên dưới lá cờ ba chấm.';
+if(args.get('p')==='11')document.querySelector('#hint').textContent='Tìm cuốn sổ và chiếc gương đồng ngoài hiên. Ánh nắng sẽ chỉ đường đến thư của ông.';
+window.antEntry=()=>args.get("ants")==="1"?1:0;
+window.nightEntry=()=>args.get("night")==="1"?1:0;
+window.homeEntry=()=>args.get("home")==="1"?1:0;
+window.storyEntry=()=>/^(?:[0-9]|10|11)$/.test(args.get('p')||'')?Number(args.get('p')):-1;
+window.storyFrom=()=>/^[0-3]$/.test(args.get('from')||'')?Number(args.get('from')):-1;
+window.readJourney=key=>{try{return trial?(key==='lr.journey.v1'?localStorage.getItem(slot)||localStorage.getItem('lr.trial.polish.v1.r1')||'':''):localStorage.getItem(key)||''}catch{return ''}};
+// Keep the pre-garden journey for P06 r1. Its older serializer drops the new discoveries.
+window.writeJourney=value=>{
+ try{
+  if(trial){ localStorage.setItem(slot,value);return true }
+  if(localStorage.getItem('lr.glass.backup')===null)
+   localStorage.setItem('lr.glass.backup',localStorage.getItem(slot)||localStorage.getItem('lr.trial.polish.v1.r1')||'');
+  if(localStorage.getItem('lr.tide.backup')===null)
+   localStorage.setItem('lr.tide.backup',localStorage.getItem(slot)||localStorage.getItem('lr.trial.polish.v1.r1')||'');
+  if(localStorage.getItem('lr.sap.backup')===null)
+   localStorage.setItem('lr.sap.backup',localStorage.getItem(slot)||localStorage.getItem('lr.trial.polish.v1.r1')||'');
+  if(localStorage.getItem('lr.lotus.backup')===null)
+   localStorage.setItem('lr.lotus.backup',localStorage.getItem(slot)||localStorage.getItem('lr.trial.polish.v1.r1')||'');
+  if(localStorage.getItem('lr.journey.p06.r1')===null)
+   localStorage.setItem('lr.journey.p06.r1',localStorage.getItem('lr.journey.v1')||'');
+  if(localStorage.getItem('lr.home.backup')===null)
+   localStorage.setItem('lr.home.backup',localStorage.getItem('lr.journey.v1')||'');
+  if(localStorage.getItem('lr.fieldbook.backup')===null)
+   localStorage.setItem('lr.fieldbook.backup',localStorage.getItem('lr.journey.v1')||'');
+  if(localStorage.getItem('lr.riverguard.backup')===null)
+   localStorage.setItem('lr.riverguard.backup',localStorage.getItem('lr.journey.v1')||'');
+  if(localStorage.getItem('lr.starlight.backup')===null)
+   localStorage.setItem('lr.starlight.backup',localStorage.getItem('lr.journey.v1')||'');
+  if(localStorage.getItem('lr.orchard.backup')===null)
+   localStorage.setItem('lr.orchard.backup',localStorage.getItem('lr.journey.v1')||'');
+  localStorage.setItem('lr.journey.v1',value);
+  return true
+ }catch{return false}
+};
+let ready=false,failed=false;
+function fail(message){
+ failed=true;panel.hidden=false;statusText.textContent=message;bar.hidden=true;document.querySelector('#retry').hidden=false;
+}
+async function boot(){
+ if(!window.Engine)return fail('Không tải được bộ chạy Godot. Kiểm tra kết nối rồi thử lại.');
+ if(!window.DecompressionStream)return fail('Trình duyệt chưa hỗ trợ giải nén game. Chọn bản nhẹ bên dưới.');
+ const missing=Engine.getMissingFeatures({threads:false});
+ if(missing.length)return fail('Thiếu '+missing.join(', ')+'. Chọn bản nhẹ bên dưới.');
+ const engine=new Engine({canvas:screenGame,executable:'journey',canvasResizePolicy:2,persistentPaths:['/userfs'],args:['--main-pack','journey.pck'],
+ onPrint(...args){
+  console.log(...args);
+  const msg=args.join(' ');
+  if(!failed&&msg.startsWith('JOURNEY_READY')){
+   ready=true;panel.hidden=true;history.replaceState(null,'',location.pathname+(trial?'?demo=1':''));screenGame.focus();
+  }
+ },onPrintError(...args){
+  console.error(...args);
+  if(!ready&&/SCRIPT ERROR|Compilation failed|Failed to load script/i.test(args.join(' ')))fail('Lỗi khởi tạo cảnh hành trình. Chọn bản nhẹ hoặc thử lại.');
+ },onExit(){fail('Game đã đóng. Chọn Thử lại để mở lại.')},
+ onProgress(done,total){if(total>0){bar.value=Math.floor(done*100/total);if(!failed)statusText.textContent=bar.value>=100?'Đang dựng vườn…':'Đang tải Godot · '+bar.value+'%'}}});
+ async function data(){
+  const r=await fetch('journey.bin?v=28');
+  if(!r.ok)throw Error('Dữ liệu game · '+r.status);
+  const pack=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  if(new DataView(pack).getUint32(0)!==0x47445043)throw Error('Sai định dạng gói');
+  await engine.preloadFile(pack,'journey.pck');
+ }
+ await Promise.all([engine.init(base).catch(()=>{throw Error('Không tải được Godot WASM')}),data()]);
+ await engine.start();
+ if(!ready)setTimeout(()=>{if(!ready&&!failed)fail('Không dựng được cảnh. Hãy chọn bản nhẹ hoặc thử lại.')},25000);
+}
+boot().catch(e=>{console.error(e);fail('Lỗi khi tải · '+e.message)});
+</script></html>

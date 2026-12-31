@@ -254,7 +254,7 @@ func look(delta):
  if delta.length_squared()<.1:return
  walking=false
  yaw-=delta.x*.004
- pitch=clampf(pitch+delta.y*.002,-.85 if eyes else -.12,1.42 if eyes and big else .98)
+ pitch=clampf(pitch+delta.y*.002,-.96,1.42 if eyes and big else 1.20)
 
 func eye_mode():
  if anim!="" or paused or not big:return
@@ -490,7 +490,7 @@ func restore():
  worn=cfg.get_value("thread","worn",false) and braid
  stored=cfg.get_value("thread","depot",false)
  mode=clampi(int(cfg.get_value("thread","view",0)),0,2)
- pitch=clampf(cfg.get_value("thread","pitch",.28),-.85,1.42)
+ pitch=clampf(cfg.get_value("thread","pitch",.28),-.96,1.42)
  yaw=float(cfg.get_value("thread","yaw",0.))
  gem=cfg.get_value("thread","pearl",false)==true
  opened=gem and cfg.get_value("thread","wheel",false)==true
@@ -965,7 +965,10 @@ func advance(dt,motion):
  elif after_move:
   after_move=false
   save_game()
- hero.animate(dt,Vector3.ZERO if outing.mount!=0 else (vel/(Home.U*.67 if big else 1.)).limit_length(7.5),not swimming() and outing.mount==0)
+ # Convert movement speed (which varies with world scale) into gait speed.
+ var run_pose=sprint or (walking and running)
+ var gait_speed=vel/maxf(speed,.01)*(5.7 if run_pose else 3.12)
+ hero.animate(dt,Vector3.ZERO if outing.mount!=0 else gait_speed,not swimming() and outing.mount==0,1. if run_pose else 0.)
 
 func refresh(snap,dt=0.):
  frame_dt=dt
@@ -987,8 +990,8 @@ func refresh(snap,dt=0.):
  var outside=not Map.little(where())
  var at_home=Home.indoors(where()/Home.U)
  var eye_weight=smoothstep(.62,1.,large) if eyes else 0.
- var land_angle=clampf(pitch,.35,1.43) if outside else .72
- var view_pitch=maxf(pitch,.35) if not eyes and not Map.inside(where()) else pitch
+ var land_angle=clampf(pitch,-.96,1.43)
+ var view_pitch=pitch
  if outside and eyes and pitch>.49:
   view_pitch=lerpf(.19,pitch,large)
   land_angle=view_pitch
@@ -1023,6 +1026,7 @@ func refresh(snap,dt=0.):
   for i in range(1,n+1):
    var d=arm*i/n
    var sample=focus+axis*d
+   if not under:sample.y=maxf(sample.y,hero.position.y+.09*factor)
    if Home.ray_blocked(Map.flat(sample)/Home.U,sample.y/Home.U,margin):
     arm=maxf(.16,d-margin*31.)
     break
@@ -1033,7 +1037,7 @@ func refresh(snap,dt=0.):
  hero.visible=eye_weight<.82
  var eye=hero.position+Vector3.UP*1.53*factor
  camera.position=(focus+axis*arm).lerp(eye,eye_weight)
- if outside:camera.position.y=maxf(camera.position.y,.23*factor)
+ if not under:camera.position.y=maxf(camera.position.y,hero.position.y+.09*factor)
  camera.look_at(camera.position-axis,Vector3.UP)
  if world_env:
   world_env.fog_density=lerpf(.0023,.00019,large)
