@@ -15,5 +15,5 @@
 - [x] R31 Tầm xa, giàn và vật liệu theo cỡ
 - [x] R32 Chân trụ, thân, ba lô, dáng đi và chạy
 - [x] R33 Regression, Chrome, ảnh đối chiếu và số đo
-- [ ] R34 Pages và kiểm tra công khai
+- [x] R34 Pages và kiểm tra công khai (run 52942622839, handoffs/POLISH-R3.md)
 - [ ] R35 Nghiệm thu người chơi và iPhone thật

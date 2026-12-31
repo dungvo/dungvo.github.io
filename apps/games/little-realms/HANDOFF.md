@@ -1,6 +1,8 @@
-# 027 · V1 Polish R3 · 31/12/2026 · Đang làm
+# 027 · V1 Polish R3 · 31/12/2026 · Sẵn sàng nghiệm thu
 
-Nhánh little-realms/polish-r3 từ 9a6a06d7f33f684ce9a5fc2fa75af0fa7f909ee1. Godot 4.8 đạt 12/12. Chrome cục bộ đạt 1280×720 và 812×375 giả lập. Kiểm tra Pages trước khi nghiệm thu. P12 hoãn, giữ nguyên story và hai bản thử trước.
+[Chơi R3](https://dungvo.github.io/apps/games/little-realms/releases/polish-v1-r3/?home=1) · [Hồ sơ, ảnh và số đo](handoffs/POLISH-R3.md) · [R2](releases/polish-v1-r2/) · [Story](story/)
+
+Nhánh little-realms/polish-r3, [PR #213](https://github.com/dungvo/dungvo.github.io/pull/213), gameplay 84ab8da3001ba51c7322b8aa735a63a432086c7d, main e91913172a2d9a30efa1ca76abb3cb9f8430f580. [Pages thành công](https://github.com/dungvo/dungvo.github.io/actions/runs/52942622839), trang và gói khớp. Godot 4.8 đạt 12/12. Chrome trên Pages đạt 1280×720 và 812×375 giả lập, đọc ô R2, chỉ ghi lr.trial.polish.v1.r3. Phiên sau kiểm tra cỏ trên Safari iPhone thật, độ trượt chân khi chạy và cảm giác quay máy. P12 hoãn, giữ nguyên story và hai bản thử trước.
 
 # 027 · V1 Polish r2 · 31/12/2026 · Đang làm
 
