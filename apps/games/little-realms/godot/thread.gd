@@ -83,6 +83,7 @@ func _ready():
  var prior=journey.logbook.get_value("pages","5","")
  if prior!="" and village.parse(prior)==OK:lit=village.get_value("village","lit",false)
  super._ready()
+ hero.planted_gait=true
  grove.home.canopy(1. if journey.earned(9) else 0.)
  if journey.earned(11):grove.home.light_for_grandfather()
  camera.far=3360.
@@ -964,7 +965,7 @@ func advance(dt,motion):
  elif after_move:
   after_move=false
   save_game()
- hero.animate(dt,Vector3.ZERO if outing.mount!=0 else (vel/(Home.U*.67 if big else 1.)).limit_length(7.5),true)
+ hero.animate(dt,Vector3.ZERO if outing.mount!=0 else (vel/(Home.U*.67 if big else 1.)).limit_length(7.5),not swimming() and outing.mount==0)
 
 func refresh(snap,dt=0.):
  frame_dt=dt

@@ -6,6 +6,8 @@ var time = 0.0
 var parts = {}
 var body
 var head
+# Opt-in for the garden controller only; scripted scenes keep their original poses.
+var planted_gait=false
 
 func piece(lib, key, base, pivot):
  var n = MeshInstance3D.new()
@@ -47,6 +49,26 @@ func animate(delta,velocity,grounded):
   chain[2].rotation.x=-(chain[0].rotation.x+chain[1].rotation.x)*.86
   chain[3].rotation=Vector3(-.16-.55*swing,0,s*(.14 if grounded else .91))
   chain[4].rotation.x=.31+.27*walk
+ if planted_gait:
+  # Correct the visual pelvis, never the world/root or stored coordinates.
+  # The foot mesh boot extends below its pivot; measure its transformed bounds.
+  for side in parts:parts[side][0].position.y=.869
+  if grounded:
+   var correction=clampf(-sole_height(),-.22,.22)
+   for side in parts:parts[side][0].position.y+=correction
+   body.position.y+=correction
+
+func sole_height():
+ var lowest=INF
+ for side in parts:
+  var chain=parts[side]
+  var pose=chain[0].transform*chain[1].transform*chain[2].transform
+  var bounds=chain[2].mesh.get_aabb()
+  for x in [bounds.position.x,bounds.end.x]:
+   for y in [bounds.position.y,bounds.end.y]:
+    for z in [bounds.position.z,bounds.end.z]:
+     lowest=minf(lowest,(pose*Vector3(x,y,z)).y)
+ return lowest
 
 var wings=[]
 func make_wings():

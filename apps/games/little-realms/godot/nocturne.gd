@@ -163,7 +163,7 @@ func illuminate(c,night,friend,party,boost):
   e.fog_light_color=e.fog_light_color.lerp(Color("373775"),night)
   e.fog_sky_affect=.19
   sun.light_color=Color("fff0c4").lerp(Color("83b8ff"),night)
-  sun.light_energy=.386-.156*night
+  sun.light_energy=lerpf(.62,.23,night) if visit==0 else .386-.156*night
  else:
   e.background_mode=Environment.BG_COLOR
   e.fog_sky_affect=1.
