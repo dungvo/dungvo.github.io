@@ -1,0 +1,34 @@
+name: Little Realms F01 public browser QA
+on:
+  push:
+    branches: [little-realms/f01-visual-review]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.55.1
+        working-directory: apps/games/little-realms
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/games/little-realms
+      - name: Verify public pack
+        run: |
+          curl --fail --silent --show-error 'https://dungvo.github.io/apps/games/little-realms/releases/f01-r1/journey.bin?v=f01r1' -o /tmp/f01.bin
+          echo 'e746b00c53844f5ef23ff04a4aa34c814284fa5301a3688518577c08ab778638  /tmp/f01.bin' | sha256sum -c -
+      - name: Exercise public game
+        run: node tests/foundation-f01.cjs
+        working-directory: apps/games/little-realms
+        env:
+          GAME_URL: https://dungvo.github.io/apps/games/little-realms/releases/f01-r1/
+          SHOT_DIR: /tmp/f01-web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: f01-web-evidence
+          path: /tmp/f01-web/
