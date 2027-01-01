@@ -103,11 +103,11 @@ static var hash_bins={}
 
 static func pot(point,size):
  var width=POT_WIDTH*size
- solid(point.x,point.y,width,width,.83*size,true,false,(POT_WIDTH-POT_FOOT)*size*.5)
+ solid(point.x,point.y,width,width,.83*size,true,false,(POT_WIDTH-POT_FOOT)*size*.5,Vector2(.295,.385)*size)
 
-static func solid(x,z,w,d,h,round_base=false,route_only=false,foot_inset=0.):
+static func solid(x,z,w,d,h,round_base=false,route_only=false,foot_inset=0.,camera_rim=Vector2.ZERO):
  var rect=Rect2(x-w*.5,z-d*.5,w,d)
- var obj=[rect,h,round_base,foot_inset]
+ var obj=[rect,h,round_base,foot_inset,camera_rim]
  solids.append(obj)
  if route_only:return
  var lo=(rect.position-Vector2.ONE*.45).floor()
@@ -305,8 +305,8 @@ static func name_at(q):
  if id==0 and q.y< -190.:return "Vườn bên nhà"
  return ROOMS[id]
 
-static func overlaps(point,obj,radius):
- if radius<.04:radius-=obj[3]
+static func overlaps(point,obj,radius,footprint=true):
+ if radius<.04 and footprint:radius-=obj[3]
  if obj[2]:return obj[0].get_center().distance_squared_to(point)<pow(obj[0].size.x*.5+radius,2.)
  return obj[0].grow(radius).has_point(point)
 
@@ -352,12 +352,17 @@ static func over_water(p):
  return false
 
 static func ray_blocked(p,h,margin=.12):
+ prepare()
  if absf(p.y+4.62)<1.33+margin and absf(h-3.11)<.22+margin and absf(p.x+7.)>2.9-margin and absf(p.x+7.)<8.2+margin:return true
  if not LAND.grow(-.08).has_point(p) and h<1.94:return true
  if (PORCH.has_point(p) or NURSERY.grow(.32).has_point(p)) and h>3.06:return true
  if SHADE.grow(.5).has_point(p) and h>2.49:return true
  for obj in hash_bins.get(Vector2i(p.floor()),[]):
-  if h<obj[1]+margin and overlaps(p,obj,margin):return true
+  # Collision for feet must use the pot base; camera at the ceramic
+  # rim needs its wider rendered diameter (same dimensions as flowerpot).
+  var rim=obj[4]
+  var at_rim=rim!=Vector2.ZERO and h>=rim.x-margin and h<=rim.y+margin
+  if h<obj[1]+margin and overlaps(p,obj,margin,not at_rim):return true
  for door in DOORS:
   if h<2.5:continue
   var q=p-Vector2(door[0],door[1])

@@ -1004,6 +1004,28 @@ func advance(dt,motion):
  else:
   hero.animate(dt,Vector3.ZERO if outing.mount!=0 else gait_speed,not swimming() and outing.mount==0,1. if run_pose else 0.)
 
+# F02: sample in proportion to the current avatar size, then refine first
+# hit. Keep the same authored estate ray data and never change movement.
+func estate_camera_arm(focus,axis,arm,under):
+ var step=minf(2.,maxf(.03,factor*.20))
+ var n=clampi(ceili(arm/step),5,160)
+ var margin=clampf(factor*.0033,.002,.12)
+ for i in range(1,n+1):
+  var d=arm*i/n
+  if not estate_camera_blocked(focus+axis*d,under,margin):continue
+  var low=arm*(i-1)/n
+  var high=d
+  for j in range(8):
+   var middle=(low+high)*.5
+   if estate_camera_blocked(focus+axis*middle,under,margin):high=middle
+   else:low=middle
+  return maxf(0.,low-margin*Home.U)
+ return arm
+
+func estate_camera_blocked(sample,under,margin):
+ if not under:sample.y=maxf(sample.y,hero.position.y+.09*factor)
+ return Home.ray_blocked(Map.flat(sample)/Home.U,sample.y/Home.U,margin)
+
 func refresh(snap,dt=0.):
  frame_dt=dt
  outing.before_move()
@@ -1054,16 +1076,7 @@ func refresh(snap,dt=0.):
    if Map.WALL.grow(.45).has_point(q) and (not Map.conduit(q) or sample.y>roof or sample.y<Map.level(q,false)+.25):
     arm=maxf(.75,distance-.61)
     break
- if outside:
-  var n=clampi(ceili(arm/2.),5,92)
-  var margin=clampf(factor*.0033,.002,.12)
-  for i in range(1,n+1):
-   var d=arm*i/n
-   var sample=focus+axis*d
-   if not under:sample.y=maxf(sample.y,hero.position.y+.09*factor)
-   if Home.ray_blocked(Map.flat(sample)/Home.U,sample.y/Home.U,margin):
-    arm=maxf(.16,d-margin*31.)
-    break
+ if outside:arm=estate_camera_arm(focus,axis,arm,under)
  if snap or anim!="" or arm_limit>arm:arm_limit=arm
  else:arm_limit=lerpf(arm_limit,arm,1.-exp(-10.*dt))
  arm=arm_limit

@@ -72,6 +72,13 @@
       "script": "res://polish_check.gd",
       "success_marker": "PASS polish camera, anchor, contact, gait and save",
       "timeout": 60
+    },
+    {
+      "name": "f02-camera",
+      "script": "res://f02_camera_check.gd",
+      "success_marker": "PASS F02 camera rim, foot clearance and refined ray",
+      "timeout": 30,
+      "args": []
     }
   ]
 }
