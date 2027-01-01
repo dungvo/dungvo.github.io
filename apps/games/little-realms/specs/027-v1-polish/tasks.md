@@ -24,5 +24,5 @@
 - [ ] R45 Người chơi và Safari iPhone thật
 - [x] R51 Dáng chạy, tiếp đất và dừng
 - [x] R52 Va chạm, lối vòng và lưu cũ
-- [ ] R53 Kiểm tra Godot, Chrome và phát hành riêng
+- [x] R53 Kiểm tra Godot, Chrome và phát hành riêng (Pages 53065697878, handoffs/POLISH-R5.md)
 - [ ] R54 Nghiệm thu trên iPhone thật

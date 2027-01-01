@@ -1,8 +1,8 @@
-# 027 · V1 Polish R5 · 01/01/2027 · Đang làm
+# 027 · V1 Polish R5 · 01/01/2027 · Sẵn sàng nghiệm thu
 
 [Chơi R5](https://dungvo.github.io/apps/games/little-realms/releases/polish-v1-r5/?home=1) · [Hồ sơ](handoffs/POLISH-R5.md) · [R4](releases/polish-v1-r4/) · [Story](story/)
 
-Nhánh little-realms/polish-r5 từ cfcce34. Đã thử dáng chạy, khôi phục ô cũ, đi chéo và xử lý va chạm, đạt 12/12 nhóm Godot. Đối chiếu gói và ảnh sau khi lên Pages. P12 hoãn.
+Nhánh little-realms/polish-r5, [PR #215](https://github.com/dungvo/dungvo.github.io/pull/215), gameplay adefe09b1dcc72b5c5873710189057d09ad75a8d, main 02c60cdd86628d42fd7a1a4a782419733202b5f5. [Pages thành công](https://github.com/dungvo/dungvo.github.io/actions/runs/53065697878). Godot 12/12, Chrome Pages 1280×720 và 812×375 giả lập đạt. [Chuỗi chạy](handoffs/polish-r5-run812.jpg) · [Va chạm](handoffs/polish-r5-contact.jpg). Tiếp theo thử dừng trước chậu, chạy chéo, đổi hướng trên iPhone thật. Dùng hình bao cho vật cứng. Một số chi tiết nhỏ vẫn có thể giao nhau. Giữ story và hoãn P12.
 
 # 027 · V1 Polish R4 · 01/01/2027 · Sẵn sàng nghiệm thu
 
