@@ -9,8 +9,8 @@
 Master: [MASTER-SPEC.md](MASTER-SPEC.md). P00–P11 và lịch sử bên dưới giữ nguyên. **P12 tạm hoãn**, chỉ mở sau Q01 và nghiệm thu. Trước khi hoàn thành F01/F02, không thêm map mới. Mỗi dòng cần release riêng, regression, browser và handoff.
 | Phase | Deliverable | Trạng thái |
 |---|---|---|
-| F01 | Movement: stride/contact, walk–run–stop, tốc độ camera hợp thân | Đang làm |
-| F02 | Camera + physics: occlusion, sweep và collider | Chờ F01 gate |
+| F01 | Movement: stride/contact, walk–run–stop, tốc độ camera hợp thân | Candidate r1 đã deploy; headless 12/12, browser gate mở |
+| F02 | Camera + physics: occlusion, sweep và collider | Prototype nhánh riêng; chờ F01 gate |
 | F03 | Scale NPC và thế giới | Kế hoạch |
 | F04 | Seamless entrance tự động hai chiều | Kế hoạch |
 | F05 | Connected world graph và lối đi thật | Kế hoạch |

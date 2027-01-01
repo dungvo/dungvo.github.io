@@ -1,3 +1,10 @@
+# 028 · F01 release candidate deployed / F02 prototype · 01/01/2027 · Đang làm
+- [Master](MASTER-SPEC.md) · [Roadmap](PHASES.md) · [F01](handoffs/F01.md) · [F02](handoffs/F02.md).
+- F01 source + release commit 81e6ca82357872f64fde29e4bdb8b6b708ef6b78; [Pages run](https://github.com/dungvo/dungvo.github.io/actions/runs/53069030179) success, [F01 trial](https://dungvo.github.io/apps/games/little-realms/releases/f01-r1/?home=1). Public pack SHA256 khớp; Godot 4.8 manifest 12/12, P00–P11. Browser cloud mở trang HTTP 200 nhưng thiếu WebGL2; local Chromium executable không có, download 403. Chưa xác nhận gameplay browser, Safari, foot lock toàn scope. QA branch little-realms/f01-visual-review, [CI mới](https://github.com/dungvo/dungvo.github.io/actions/runs/53069745978) pin Ubuntu 24.04, chờ kết quả.
+- F02 prototype riêng [branch](https://github.com/dungvo/dungvo.github.io/tree/little-realms/f02-camera-first/apps/games/little-realms), commit cd473a69208b900b2f496756b7095a0e5e10eaee; target test PASS, full regression đang chạy, không merge/deploy trước F01 gate. Camera rim detection/scale-aware samples; collision còn nhiều vật thể/chế độ.
+- P12 hoãn, Story/R5 và P00–P11 giữ nguyên. 5 art references chưa được publish vì chưa xác minh quyền.
+- Bước kế tiếp: đọc kết quả CI, sửa tiếp F01 nếu fail, test iPhone thật và độ trượt khi rẽ; F02 integrate riêng sau gate. Không tự báo nghiệm thu.
+
 # 028 · F01 r1 candidate / F02 audit · 01/01/2027 · Đang làm
 
 [Master Spec](MASTER-SPEC.md) · [F01](handoffs/F01.md) · [F02](handoffs/F02.md). F01 precision locomotion trong vườn thật, không đổi guided/skill/central authored coordinates. Gói Web riêng, Godot polish và garden đạt; full regression/browser chưa xác nhận. F02 source audit bắt đầu, chờ F01 playable gate để triển khai. P12 hoãn.
