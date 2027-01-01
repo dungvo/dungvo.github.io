@@ -129,7 +129,10 @@ func setup(bank):
    trees.append(Transform3D(Basis(Vector3.UP,z)*rng.randf_range(.16,.48),p))
   elif i%7==0:
    flowers.append(Transform3D(Basis(Vector3.UP,z)*rng.randf_range(.25,1.25),p))
-  else:grass.append(Transform3D(Basis(Vector3.UP,z)*h,p))
+  else:
+   # Keep tall foliage beyond the walking corridor; preserve distant canopy.
+   var height_scale=minf(h,1.25) if d<9. else h
+   grass.append(Transform3D(Basis(Vector3.UP,z)*height_scale,p))
   if i%3==0:
    p=point(z)+Vector3.RIGHT*rng.randf_range(1.45,4.1)*s
    if z> -1.4:continue
