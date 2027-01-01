@@ -15,6 +15,7 @@ async function test(browser, width) {
   const ready = () => page.waitForEvent("console", { predicate: m => m.text().includes("JOURNEY_READY 4"), timeout: 60000 });
   const read = key => page.evaluate(key => localStorage.getItem(key), key);
   await Promise.all([ready(), page.goto(url + "?home=1")]);
+  console.log("BOOT F01",width,"JOURNEY_READY 4");
   const template = await read(current);
   assert.ok(template?.includes("Vector3"));
   const fixture = template.replace(/p=Vector3.*/, "p=Vector3(-252,0,-176)").replace("large=true", "large=false").replace(/pitch=.*/, "pitch=0.082").replace(/yaw=.*/, "yaw=0").replace(/run=.*/, "run=false");
@@ -41,14 +42,19 @@ async function test(browser, width) {
       await page.keyboard.down("d");
     }
     await page.waitForTimeout(2000);
-    await page.screenshot({path:dir+"/"+width+"-"+(run?"run":"walk")+".png"});
     if (mobile) await touch("touchEnd");
     else { await page.keyboard.up("d"); if(run)await page.keyboard.up("Shift"); }
     await page.waitForTimeout(900);
     const xyz=(await read(current)).match(/p=Vector3\(([^)]+)\)/)[1].split(",").map(Number);
     assert.equal(await read(prior),fixture);
     assert.equal(await read("lr.journey.v1"),null);
-    return xyz[0]+252;
+    const dx=xyz[0]+252;
+    console.log("F01 runtime displacement",width,run?"run":"walk",dx);
+    // Capture only after input is released; screenshot timeout must not hide
+    // the movement measurements, but remains a separate visual evidence gate.
+    try { await page.screenshot({path:dir+"/"+width+"-"+(run?"run":"walk")+".png",timeout:20000}); }
+    catch (err) { console.log("VISUAL EVIDENCE MISSING",width,run?"run":"walk",err.message); }
+    return dx;
   }
   const walk=await move(false), run=await move(true);
   assert.ok(walk>0.15 && walk<2.0, "walk displacement "+walk);
@@ -58,6 +64,6 @@ async function test(browser, width) {
   await page.close();
 }
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:["--use-angle=swiftshader","--enable-unsafe-swiftshader","--no-sandbox"]});
+ const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,channel:process.env.CHROME_CHANNEL||undefined,args:["--enable-unsafe-swiftshader"]});
  try{for(const width of [1280,812])await test(browser,width);}finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
