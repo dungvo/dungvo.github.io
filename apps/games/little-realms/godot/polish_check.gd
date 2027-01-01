@@ -157,11 +157,32 @@ func run():
   g.hero.position=Map.xyz(start)
   assert(not g.move_to(end) and g.where()==start)
   assert(not Map.clear_line(start,end,false,false))
+ # F01: same open porch fixture for both speeds, actual world displacement.
+ g.hero.position=Map.grounded(Vector2(-252.,-176.),false,g.opened)
+ g.yaw=0.
+ g.running=false
+ g.vel=Vector3.ZERO
+ for i in 60:g.advance(.016,Vector2.RIGHT)
+ var walk_start=g.where()
+ var phase_start=g.hero.phase
+ g.advance(.016,Vector2.RIGHT)
+ var travel=g.where().distance_to(walk_start)
+ assert(absf(travel/Home.TINY/.016-1.15)<.03)
+ assert(absf(fposmod(g.hero.phase-phase_start,TAU)-TAU*travel/Home.TINY/(.424/.61))<.02)
+ g.running=true
+ for i in 60:g.advance(.016,Vector2.RIGHT)
+ var run_start=g.where()
+ g.advance(.016,Vector2.RIGHT)
+ var run_speed=g.where().distance_to(run_start)/Home.TINY/.016
+ assert(absf(run_speed-2.7)<.03)
+ for i in 60:g.advance(.016,Vector2.ZERO)
+ assert(g.hero.stride<.002)
+ print("F01 walk speed ",travel/Home.TINY/.016," run speed ",run_speed," local metres/sec; phase tracks post-collision distance")
  g.hero.position=Map.xyz(Vector2(-10.4,-4.73)*Home.U)
  g.running=true
  g.yaw=0.
  g.vel=Vector3.ZERO
- for index in 100:g.advance(.025,Vector2.UP)
+ for index in 1400:g.advance(.025,Vector2.UP)
  var stop=-5.42+Home.POT_FOOT*.59+Home.TINY_RADIUS
  assert(absf(g.where().y/Home.U-stop)<.0002 and g.hero.stride<.002)
  assert(not Home.walk(g.where(),Home.START*Home.U,false).is_empty())

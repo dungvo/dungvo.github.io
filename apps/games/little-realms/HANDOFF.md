@@ -1,3 +1,7 @@
+# 028 · F01 r1 candidate / F02 audit · 01/01/2027 · Đang làm
+
+[Master Spec](MASTER-SPEC.md) · [F01](handoffs/F01.md) · [F02](handoffs/F02.md). F01 precision locomotion trong vườn thật, không đổi guided/skill/central authored coordinates. Gói Web riêng, Godot polish và garden đạt; full regression/browser chưa xác nhận. F02 source audit bắt đầu, chờ F01 playable gate để triển khai. P12 hoãn.
+
 # 028 · World Foundation & Visual 2.0 · 01/01/2027 · Đang làm
 
 [Master Spec](MASTER-SPEC.md) · [Art Direction](ART-DIRECTION.md) · [Roadmap](PHASES.md) · [Tasks](specs/028-world-foundation-visual/tasks.md). R5 là baseline, giữ Story và tất cả P00–P11. P12 tạm hoãn. Chưa có kết quả F01/F02, không coi R5 là bằng chứng bản mới. Reference chưa có nguồn quyền public nên không nhập bytes. Tiếp theo audit movement/foot contact/camera và collision, đo baseline, sửa và test theo gate.

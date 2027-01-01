@@ -921,6 +921,11 @@ func advance(dt,motion):
   if motion.length()<.1:direction=outing.light.stride_dir
   else:outing.light.stride_dir=direction
   speed=minf(105.,speed*1.76+36.)
+ # F01: precision locomotion at tiny scale; guided routes and unlocked
+ # traversal abilities retain their established speeds and save semantics.
+ var precision_gait=not big and not Map.little(where()) and not walking and outing.mount==0 and not swimming() and outing.light.glow_run<=0.
+ if precision_gait:
+  speed=factor*(2.7 if sprint else 1.15)
  if walking:
   var delta=route[0]-where()
   direction=delta.normalized()
@@ -993,7 +998,11 @@ func advance(dt,motion):
  var moved=Map.xyz(here-previous)/maxf(dt,.00001)
  var gait_speed=moved/maxf(speed,.01)*(5.7 if run_pose else 3.12)
  hero.boot_floor=boot_rise if not big and outing.mount==0 and Home.DECK.grow(.012).has_point(where()/Home.U) else Callable()
- hero.animate(dt,Vector3.ZERO if outing.mount!=0 else gait_speed,not swimming() and outing.mount==0,1. if run_pose else 0.)
+ if precision_gait and not swimming():
+  # Use actual movement after collision in model-local units, not input speed.
+  hero.animate(dt,moved/maxf(factor,.001),true,1. if run_pose else 0.,moved.length()*dt/maxf(factor,.001))
+ else:
+  hero.animate(dt,Vector3.ZERO if outing.mount!=0 else gait_speed,not swimming() and outing.mount==0,1. if run_pose else 0.)
 
 func refresh(snap,dt=0.):
  frame_dt=dt
@@ -1077,7 +1086,7 @@ func refresh(snap,dt=0.):
  outing.light.illuminate(dt,snap)
  if not hero.visible:
   for x in [grove.motif,grove.wick,grove.belt,grove.shade]:x.hide()
- status.text="P04 r7    •    "+("NGƯỜI" if big else "TÍ HON  1/100")+"   /   "+Map.zone(where())
+ status.text="F01 r1    •    "+("NGƯỜI" if big else "TÍ HON  1/100")+"   /   "+Map.zone(where())
  var k=local_target()
  title.text=["Hai bờ, nhiều lối","Lấy chỉ ở hiên","Cuộn chỉ của Hạ","Căng chỉ qua khe","Đai trượt","Bến Thanh Diệp"][stage]
  hint.text=["Lớn để lội • Tí hon đi cống bên phải.","Lớn lên để mang cuộn chỉ.","Gửi cánh hoa để lấy chỗ cho chỉ.","Căng chỉ ở cuống lá đầu tiên.","Bện, đeo đai rồi trượt qua khe.","Đã tới ngôi làng."][stage]
@@ -1131,7 +1140,7 @@ func refresh(snap,dt=0.):
  if outside:
   var action_id=near_action()
   title.text=Map.zone(where())
-  status.text="P04 r7    •    "+("NGƯỜI" if big else "TÍ HON  1/100")+"    /    NHÀ TÔI"
+  status.text="F01 r1    •    "+("NGƯỜI" if big else "TÍ HON  1/100")+"    /    NHÀ TÔI"
   hint.text="Kéo để nhìn  •  Nhà tôi mở sơ đồ"
   action.text=Home.ROOMS[home_suggestion()]
   if action_id>0:

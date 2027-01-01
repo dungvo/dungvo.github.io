@@ -30,10 +30,11 @@ func assemble(lib):
   var elbow = piece(lib,"wrist",shoulder,Vector3.DOWN*.274)
   parts[side]=[hip,knee,shoe,shoulder,elbow]
 
-func animate(delta,velocity,grounded,run_intent=-1.):
+func animate(delta,velocity,grounded,run_intent=-1.,travel_distance=-1.):
  time+=delta
  var speed = velocity.length()
- stride=lerpf(stride,minf(1,speed/3.2),1-exp(-13*delta))
+ var gait_target=lerpf(1.15,2.7,clampf(run_intent,0.,1.)) if travel_distance>=0. else 3.2
+ stride=lerpf(stride,minf(1,speed/gait_target),1-exp(-13*delta))
  # The explicit gait is only used by the controllers that opt in.
  # Legacy cutscenes retain their exact timing.
  var target_run=clampf(run_intent,0.,1.) if grounded and speed>.1 else 0.
@@ -41,7 +42,13 @@ func animate(delta,velocity,grounded,run_intent=-1.):
  if speed>.09:
   rotation.y=lerp_angle(rotation.y,atan2(-velocity.x,-velocity.z),1-exp(-17*delta))
  if planted_gait and grounded and run_intent>=0.:
-  phase=fposmod(phase+delta*lerpf(8.4,11.7,run_blend)*smoothstep(0.,.72,stride),TAU)
+  if travel_distance>=0.:
+   # A stance sweeps .424 walk / .475 run model metres. Divide by
+   # stance fraction to get the cycle length, then advance by distance.
+   var cycle_length=lerpf(.424/.61,.475/.342,run_blend)*maxf(.18,stride)
+   phase=fposmod(phase+TAU*travel_distance/cycle_length,TAU)
+  else:
+   phase=fposmod(phase+delta*lerpf(8.4,11.7,run_blend)*smoothstep(0.,.72,stride),TAU)
   step_pose()
   return
  phase+=delta*(6+speed*.96)*stride
