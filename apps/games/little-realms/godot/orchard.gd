@@ -195,11 +195,9 @@ func orchard_tree(x,z,kind):
  if kind<3:
   super.orchard_tree(x,z,kind)
   return
- var h=[0.,0.,0.,5.2,3.43,4.1,3.17,5.87,3.63][kind]
+ var h=Plan.TREE_HEIGHT[kind]
  var a=Vector3(x,0,z)
- o(x,.004,z,h*.93,.008,h*.81,"669140")
- o(x,.012,z,1.98,.008,1.75,"876538")
- jar(x,h*.29,z,.32 if kind!=7 else .47,h*.58,"915935" if kind!=8 else "91a036")
+ jar(x,h*.29,z,Plan.trunk_width(kind),h*.58,"915935" if kind!=8 else "91a036")
  if kind==8:
   for i in 10:
    var angle=i*2.4

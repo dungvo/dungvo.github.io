@@ -26,6 +26,26 @@ const POST_Z=-4.6
 const POST_WIDTH=.28
 const TILE=Vector2(.81,.835)
 const DRIVE=Vector2(-7.,-5.56)
+const DECK=Rect2(-15.32,-6.,16.64,1.75)
+const TREAD=.027
+const RISE=.003
+const STEPS=4
+const ROOT_BASES=[Vector2(-112.,31.),Vector2(-96.,-147.)]
+const ROOT_SPREAD=Vector2(13.,8.)
+const ROOT_RADIUS=1.18
+const TRUNK_RADIUS=5.5
+
+static func deck_height(point):
+ if not DECK.has_point(point):return 0.
+ var edge=minf(minf(point.x-DECK.position.x,DECK.end.x-point.x),minf(point.y-DECK.position.y,DECK.end.y-point.y))
+ return RISE*minf(STEPS,1.+floorf(edge/TREAD))
+
+static func root_tip(index):
+ return Vector2.from_angle(index*TAU/9.)*ROOT_SPREAD
+
+static func root_bounds(base):
+ var half=ROOT_SPREAD+Vector2.ONE*ROOT_RADIUS
+ return Rect2(base-half,half*2.)
 
 static func paved(point):
  var cell=(point-DRIVE)/TILE
@@ -44,6 +64,11 @@ static var walls=[]
 static var windows=[]
 static var solids=[]
 static var trees=[]
+static var beds=[]
+static var bed_bins={}
+const TREE_HEIGHT=[0.,0.,0.,5.2,3.43,4.1,3.17,5.87,3.63]
+const BED_SIDES=32
+const BED_CAP=.5
 static var lanes=null
 static var hash_bins={}
 
@@ -67,12 +92,47 @@ static func opening(x,z,w,side=false):
  windows.append([x,z,w,side])
  solid(x,z,.16 if side else w,w if side else .16,3.6)
 
+static func trunk_width(kind):
+ return .43 if kind<3 else (.47 if kind==7 else .32)
+
+static func bed(center,size,rise,color):
+ var patch=[center,size,rise,color]
+ beds.append(patch)
+ var start_cell=Vector2i((center-size*.5).floor())
+ var end_cell=Vector2i((center+size*.5).floor())
+ for row in range(start_cell.y,end_cell.y+1):
+  for column in range(start_cell.x,end_cell.x+1):
+   var cell=Vector2i(column,row)
+   if not bed_bins.has(cell):bed_bins[cell]=[]
+   bed_bins[cell].append(patch)
+
+static func tree_ground(point):
+ var height=0.
+ for patch in bed_bins.get(Vector2i(point.floor()),[]):
+  var offset=(point-patch[0])*2./patch[1]
+  if offset.length_squared()>1.:continue
+  var half_angle=PI/BED_SIDES
+  var radius=offset.length()*cos(fposmod(offset.angle(),2.*half_angle)-half_angle)/cos(half_angle)
+  height=maxf(height,patch[2]*clampf((1.-radius)/(1.-BED_CAP),0.,1.))
+ return height
+
 static func tree(x,z,kind):
  trees.append([x,z,kind])
- solid(x,z,.42,.42,3.6)
+ var width=maxf(.42,trunk_width(kind))
+ solid(x,z,width,width,3.6)
+ var center=Vector2(x,z)
+ if kind<3:
+  bed(center+Vector2(.3,.3),Vector2(4.2,3.7),.002,"619044")
+  bed(center,Vector2(2.36,2.2),.005,"567a39")
+ else:
+  bed(center,Vector2(.93,.81)*TREE_HEIGHT[kind],.002,"669140")
+  bed(center,Vector2(1.98,1.75),.005,"876538")
 
 static func prepare():
  if not walls.is_empty():return
+ for base in ROOT_BASES:
+  var roots=root_bounds(base)
+  solid(base.x/U,base.y/U,roots.size.x/U,roots.size.y/U,42./U)
  for z in [-6.,-18.]:
   var gap=1.25 if z==-6. else .95
   for s in [-1.,1.]:
@@ -185,9 +245,9 @@ static func name_at(q):
  if id==0 and q.y< -190.:return "Vườn bên nhà"
  return ROOMS[id]
 
-static func permits(p,big):
+static func permits(p,big,margin=0.):
  prepare()
- var r=.265 if big else .009
+ var r=(.265 if big else .009)+margin
  if not LAND.grow(-r).has_point(p):return false
  for obj in hash_bins.get(Vector2i(p.floor()),[]):
   if obj[0].grow(r).has_point(p):return false
@@ -222,7 +282,7 @@ static func ray_blocked(p,h,margin=.12):
 
 # The central pool has its own fine-grained graph. Arterial routes keep clear of it.
 static func safe(p,big):
- return not Rect2(-4.66,-2.16,9.32,3.05).has_point(p) and permits(p,big)
+ return not Rect2(-4.66,-2.16,9.32,3.05).has_point(p) and permits(p,big,.002)
 
 static func grid():
  if lanes!=null:return lanes

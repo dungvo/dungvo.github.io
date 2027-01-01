@@ -8,6 +8,7 @@ var body
 var head
 # Opt-in for the garden and village player; scripted scenes keep their original poses.
 var planted_gait=false
+var boot_floor=Callable()
 var run_blend=0.
 
 func piece(lib, key, base, pivot):
@@ -89,6 +90,9 @@ func step_pose():
   var forward=reach*(1.-2.*minf(cycle/stance,1.)+2.*smoothstep(0.,1.,swing))
   var lift=sin(PI*swing)*stride
   var height=.125+lift*(.116+.16*run_blend)
+  if boot_floor.is_valid():
+   var rise=boot_floor.call(chain[0].position.x,forward,chain[2].mesh.get_aabb())
+   height=maxf(height,.125+rise+lift*.035)
   var drop=hips-height
   var knee=-acos(clampf((drop*drop+forward*forward-.393*.393-.36*.36)/(2.*.393*.36),-1.,1.))
   var thigh=atan2(forward,drop)-atan2(.36*sin(knee),.393+.36*cos(knee))
