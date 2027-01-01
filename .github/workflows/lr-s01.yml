@@ -5,26 +5,45 @@ on:
 permissions:
   contents: read
 jobs:
-  play:
+  verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 14
-    strategy:
-      fail-fast: false
-      matrix:
-        input: [baseline]
-    env:
-      KIND: ${{ matrix.input }}
+    timeout-minutes: 16
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          sparse-checkout: apps/games/little-realms/tests
-      - run: |
+          sparse-checkout: |
+            apps/games/little-realms/godot
+            apps/games/little-realms/tests
+            apps/games/little-realms/play
+            apps/games/little-realms/.agents
+      - name: Godot runtime and build
+        run: |
+          set -eu
           cd apps/games/little-realms
-          npm install --no-save --ignore-scripts playwright@1.55.1
-          node tests/s01-web.cjs
-      - uses: actions/upload-artifact@v4
+          curl --retry 3 -fsSL https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o /tmp/game-engine.zip
+          unzip -q /tmp/game-engine.zip -d /tmp/
+          mv /tmp/Godot_v4.8-stable_linux.x86_64 /tmp/godot
+          export PATH="/tmp:$PATH"
+          echo "/tmp" >> "$GITHUB_PATH"
+          godot --version
+          python3 play/build.py --s01
+          sha256sum releases/s01-r1/journey.bin
+          gzip -dc releases/s01-r1/journey.bin > /tmp/game.pck
+          godot --headless --main-pack /tmp/game.pck --quit-after 30
+          python3 -c "import base64; s=base64.b64encode(open('releases/s01-r1/journey.bin','rb').read()).decode(); [print('LRPACK '+s[i:i+6000]) for i in range(0,len(s),6000)]"
+      - name: Checks
+        run: |
+          cd apps/games/little-realms
+          python3 .agents/skills/godot-game-verification/scripts/run_checks.py --project godot --manifest tests/garden.json --output /tmp/garden
+      - name: S01
         if: always()
-        with:
-          name: game-${{ matrix.input }}
-          path: apps/games/little-realms/proof/
+        run: |
+          cd apps/games/little-realms
+          python3 .agents/skills/godot-game-verification/scripts/run_checks.py --project godot --manifest tests/opening.json --output /tmp/arrival
+      - if: always()
+        run: |
+          cat /tmp/{arrival,garden}/metadata/report.json || true
+          find /tmp/{arrival,garden} -name '*.log' -exec tail -12 {} \; || true
