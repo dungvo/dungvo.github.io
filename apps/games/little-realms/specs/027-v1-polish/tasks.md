@@ -20,5 +20,5 @@
 - [x] R41 Bậc hiên và mặt đỡ, camera nhìn ngang và xa
 - [x] R42 Gốc cây, rễ, đường vòng, khôi phục lưu
 - [x] R43 Ba lô có ô và hình vật phẩm, tương tác kho
-- [ ] R44 Godot, Chrome, hồ sơ và gói R4
+- [x] R44 Godot, Chrome, hồ sơ và gói R4 (Pages 53063787373, handoffs/POLISH-R4.md)
 - [ ] R45 Người chơi và Safari iPhone thật

@@ -1,8 +1,8 @@
-# 027 · V1 Polish R4 · 01/01/2027 · Đang làm
+# 027 · V1 Polish R4 · 01/01/2027 · Sẵn sàng nghiệm thu
 
 [Thử R4](https://dungvo.github.io/apps/games/little-realms/releases/polish-v1-r4/?home=1) · [Hồ sơ](handoffs/POLISH-R4.md) · [R3](releases/polish-v1-r3/) · [Story](story/)
 
-Nhánh little-realms/polish-r4 từ c2ddb59. Bậc hiên, gốc cây và túi minh họa đã qua 12/12 nhóm Godot. Kiểm tra gói công khai và lưu cũ trước khi nghiệm thu. Chưa thử Safari iPhone thật. P12 hoãn.
+Nhánh little-realms/polish-r4, [PR #214](https://github.com/dungvo/dungvo.github.io/pull/214), gameplay 280e7ac1d5c93bb7b0445a013797abcf57c5ff72, main 5d23958e816c151a3bc737405ec304b8a4aaefb8. [Pages thành công](https://github.com/dungvo/dungvo.github.io/actions/runs/53063787373), trang và gói khớp. Godot 12/12, Chrome công khai 1280×720 và 812×375 giả lập. [Cùng ô R2](handoffs/polish-r4-courtyard.jpg) · [Hiên](handoffs/polish-r4-porch.jpg) · [Thân, rễ và đất](handoffs/polish-r4-roots.jpg) · [Ba lô](handoffs/polish-r4-pack.jpg). Phiên sau mở đúng dấu R4 trên Safari iPhone thật, kiểm tra sát mép bậc, xoay ở gốc và chạm ô khi túi đầy. Giữ P12 hoãn. Chưa thay Story.
 
 # 027 · V1 Polish R3 · 31/12/2026 · Sẵn sàng nghiệm thu
 
