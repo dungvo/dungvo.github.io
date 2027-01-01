@@ -9,3 +9,6 @@ Dựng góc vườn riêng, nối một tương tác có hệ quả, đo trong t
 
 ### VB01 r2
 Đo lại r1, dùng lưới có chỉ mục, phân vật liệu và tạo hình hai nhân vật. Kiểm thử va chạm, đổi trang phục giữa nhiệm vụ, góc gần, thắp đèn, chơi lại, so ảnh và độ trễ trình duyệt ở cùng kích thước.
+
+### VB01 r3
+Tạo lưới Blender chỉnh sửa được, xuất GLB, xem trước tạo hình, kiểm chứng trong Godot và so ảnh gameplay thật. Không dùng ảnh tham khảo làm texture.

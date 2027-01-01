@@ -8,3 +8,6 @@ Yêu cầu bổ sung 01/01/2027: [Story & Quest](../../STORY-DESIGN.md), [Traver
 
 ### VB01 r2
 Chọn Cute hoặc Adventure ngay trong cảnh, giữ vị trí, đốm sáng, cỡ, camera và cùng bước chân. So r1 ở cùng mốc, làm rõ rãnh vỏ khế, tán lá, tóc và bóng tiếp đất. Mẫu hoạt động độc lập, chưa chuyển sang Journey.
+
+### VB01 r3 · Cute
+Ưu tiên một mẫu Cute gốc dựng bằng Blender theo tỉ lệ và trang phục trong ảnh 1. Kiểm tra GLB trong Godot, cận mặt, mặt sau, bước đi và chuyển mẫu r2. Giữ Adventure và cảnh vườn ở r2 cho tới khi người chơi đánh giá.

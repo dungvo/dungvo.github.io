@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const touch = process.argv.includes('--touch');
 const dir = process.env.PROOF_DIR || 'proof';
-const url = process.env.GAME_URL || 'https://dungvo.github.io/apps/games/little-realms/releases/vb01-r2/';
+const url = process.env.GAME_URL || 'https://dungvo.github.io/apps/games/little-realms/releases/vb01-r3/';
 const size = touch ? {width:812,height:375} : {width:1100,height:650};
 (async () => {
  const browser = await chromium.launch({proxy:process.env.TEST_PROXY ? {server:process.env.TEST_PROXY}:undefined,executablePath:process.env.CHROME_BIN || undefined,
@@ -16,7 +16,7 @@ const size = touch ? {width:812,height:375} : {width:1100,height:650};
   page.on('console',m=>{
    let line=m.text();
    if (/SCRIPT ERROR|SHADER ERROR|Failed to load script|Compilation failed/.test(line)) errors.push(line);
-   if (/VB01_|Godot Engine|WebGL/.test(line)) {log.push(line); console.log(Date.now(),line);}
+   if (/SCOUT_GLB_READY|VB01_|Godot Engine|WebGL/.test(line)) {log.push(line); console.log(Date.now(),line);}
   });
   page.on('pageerror',err=>errors.push(String(err)));
   fs.mkdirSync(dir,{recursive:true});
@@ -31,6 +31,7 @@ const size = touch ? {width:812,height:375} : {width:1100,height:650};
   const res=await page.goto(url,{timeout:90000});
   assert.equal(res.status(),200);
   await wait('VB01_READY');
+  assert.ok(log.some(line=>/^SCOUT_GLB_READY [1-9][0-9]+/.test(line)),"Missing Blender model");
   const switchModel=async (mode,stage)=>{
    if(touch) await page.touchscreen.tap(size.width-165,25);
    else await page.keyboard.press('c');

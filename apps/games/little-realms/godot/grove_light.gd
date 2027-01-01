@@ -27,6 +27,33 @@ var travelled=0.
 const SPARK=Vector2(-.64,2.47)
 const LAMP=Vector2(0,-1.04)
 
+const SCOUT_SCALE=.223
+var scout_head:Node3D
+func load_scout(model,joints):
+ # The same GLB is read by native Godot and the portable Web pack.
+ var doc=GLTFDocument.new()
+ var state=GLTFState.new()
+ var bytes=FileAccess.get_file_as_bytes("res://ScoutCute.glb")
+ if bytes.is_empty() or doc.append_from_buffer(bytes,"",state)!=OK:return false
+ var rig=doc.generate_scene(state)
+ if not rig:return false
+ var parts=[]
+ for part in ["LeftLeg","LeftArm","RightLeg","RightArm","Head","Coat"]:
+  var node=rig.find_child(part,true,false)
+  if not node is MeshInstance3D:
+   rig.free()
+   return false
+  parts.append(node)
+ var paint=ShaderMaterial.new()
+ paint.shader=preload("res://scout_cute.gdshader")
+ for node in parts: node.material_override=paint
+ model.add_child(rig)
+ rig.scale=Vector3.ONE*SCOUT_SCALE
+ scout_head=parts[4]
+ for i in range(4):joints.append(parts[i])
+ print("SCOUT_GLB_READY ",bytes.size())
+ return true
+
 func _ready():
  art.build(self)
  add_child(hero)
@@ -34,7 +61,9 @@ func _ready():
   var model=Node3D.new()
   hero.add_child(model)
   var joints=[]
-  art.explorer(model,joints,i==1)
+  if i==1 or not load_scout(model,joints):
+   if i==0:push_warning("Scout GLB unavailable, using VB01 r2")
+   art.explorer(model,joints,i==1)
   models.append(model)
   rigs.append(joints)
   model.visible=i==0
@@ -84,7 +113,7 @@ func _ready():
  cam.near=.035
  ui()
  update_pose(0.,Vector2.ZERO)
- print("VB01_R2 meshes ",art.vertex_count," vertices ",art.triangle_count," triangles")
+ print("VB01_R3 garden and fallback geometry ",art.vertex_count," vertices ",art.triangle_count," triangles")
  print("VB01_READY")
 
 func glow(parent,at,size):
@@ -254,7 +283,21 @@ func update_pose(dt,motion):
   swing=sin(stride)
   hero.rotation.y=lerp_angle(hero.rotation.y,atan2(motion.x,motion.y),1.-exp(-dt*19.))
   hero.position.y+=.014*abs(swing)
+ if scout_head:
+  scout_head.rotation.z=.034*sin(clock*1.7)+swing*.018
+  scout_head.rotation.y=.06*sin(clock*1.19)
+  scout_head.rotation.x=.105+.017*sin(clock*2.6)
  for i in range(4):
+  if not mode and scout_head:
+   var phase=1. if i==0 or i==3 else -1.
+   if i%2==0:
+    var pitch=swing*phase*.195
+    var lift=maxf(0.,cos(stride)*phase)*.046 if motion.length()>.00001 else 0.
+    limbs[i].rotation.x=pitch
+    limbs[i].position.y=1.88*cos(pitch)+(lift-.014*abs(swing))/SCOUT_SCALE
+   else:
+    limbs[i].rotation.x=phase*swing*.265
+   continue
   var pitch=swing*[.56,-.45,-.56,.45][i]
   if mode and i%2==0: pitch*=.69
   limbs[i].rotation.x=pitch
@@ -268,8 +311,8 @@ func update_pose(dt,motion):
  zoom_factor=lerpf(zoom_factor,1. if close_up else 0.,1.-exp(-5.*dt))
  cam.fov=lerpf(48.,40.,zoom_factor)
  var anchor=Vector3(pos.x,.14,pos.y)
- cam.position=anchor+Vector3(0,lerpf(2.15,1.22,zoom_factor),lerpf(3.51,1.99,zoom_factor))
- cam.look_at(anchor+Vector3(0,.60,-1.21+.76*zoom_factor))
+ cam.position=anchor+Vector3(0,lerpf(2.15,1.01,zoom_factor),lerpf(3.51,1.93,zoom_factor))
+ cam.look_at(anchor+Vector3(0,.60-.09*zoom_factor,-1.21+.89*zoom_factor))
 
 func _process(dt):
  clock+=dt

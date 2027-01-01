@@ -5,7 +5,7 @@ root = Path(__file__).resolve().parents[1]
 src = root/'godot'
 config = (src/'project.godot').read_text().replace('Meadow.tscn','GroveLight.tscn').replace('Đại đồng cỏ','VB01').replace('"4.8", "Mobile"', '"4.4", "GL Compatibility"').replace('="mobile"', '="gl_compatibility"').replace('msaa_3d=1','msaa_3d=0')
 files = [(b'project.godot',config.encode())]
-for name in ['GroveLight.tscn','grove_light.gd','grove_art.gd','grove_paint.gdshader']:
+for name in ['GroveLight.tscn','grove_light.gd','grove_art.gd','grove_paint.gdshader','scout_cute.gdshader','ScoutCute.glb']:
     files.append((name.encode(), (src/name).read_bytes()))
 files.append((b'.godot/global_script_class_cache.cfg',b'list=[]\n'))
 def pad(x):return x+b'\0'*(-len(x)%4)
@@ -17,5 +17,5 @@ for name,data in files:
  header+=struct.pack('<I',len(name))+name+struct.pack('<QQ16sI',offset+len(body),len(data),hashlib.md5(data).digest(),0)
  body+=pad(data)
 assert len(header)==offset
-out = root/'releases/vb01-r2/journey.bin'
+out = root/'releases/vb01-r3/journey.bin'
 out.write_bytes(gzip.compress(header+body,mtime=0))

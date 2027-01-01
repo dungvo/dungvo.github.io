@@ -7,3 +7,6 @@ Mỗi asset cần tên/path, tác giả, URL nguồn, giấy phép/version, ngà
 
 ## VB01 r2 · 01/01/2027
 Hai nhân vật Cute và Adventure, tóc, kính, phụ kiện, dây leo và lá được tạo bằng mã gốc trong [grove_art.gd](godot/grove_art.gd). Vân thân cây tạo bằng FastNoiseLite tích hợp Godot và hàm tuần hoàn, áp theo tọa độ UV của từng đoạn thân và rễ. Vật liệu trong [grove_paint.gdshader](godot/grove_paint.gdshader). Cùng phạm vi sử dụng và liên kết giấy phép Godot như r1. Không nhập ảnh tham khảo, âm thanh hoặc mô hình ngoài.
+
+## VB01 r3 · 01/01/2027
+Cute do dự án Little Realms tự dựng. Nguồn [Scout.blend](art/cute/Scout.blend) và [scout.py](art/cute/scout.py), Blender 4.3.2. Xuất [ScoutCute.glb](godot/ScoutCute.glb), hiển thị qua [shader riêng](godot/scout_cute.gdshader). Dùng trong Web và native của dự án. Hình học, màu đỉnh và phụ kiện tạo mới. Không tái phân phối ảnh 1 hoặc tài sản bên thứ ba. MPFB2 được khảo sát, không dùng tài nguyên MPFB2. Giữ ghi công Godot như r1.

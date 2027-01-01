@@ -6,6 +6,9 @@ func exercise():
  var g=preload("res://GroveLight.tscn").instantiate()
  root.add_child(g)
  g.set_process(false)
+ assert(g.scout_head and g.scout_head.name=="Head")
+ assert(g.rigs[0].size()==4 and g.rigs[0][0].name=="LeftLeg")
+ assert(g.scout_head.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR].size()>1000)
  var start=g.pos
  assert(g.models.size()==2 and g.models[0].visible and not g.models[1].visible)
  assert(g.art.vertex_count<g.art.triangle_count*2)
