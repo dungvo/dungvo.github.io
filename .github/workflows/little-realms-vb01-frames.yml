@@ -1,0 +1,35 @@
+name: Little Realms VB01 r1 and r2 browser frame comparison
+on:
+  push:
+    branches: [little-realms/vb01-r2-frame-review]
+permissions:
+  contents: read
+jobs:
+  frames:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CHROME_BIN: /usr/bin/google-chrome
+      SOFTWARE_GL: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            apps/games/little-realms/tests
+            apps/games/little-realms/releases/vb01-r1
+            apps/games/little-realms/releases/vb01-r2
+            apps/games/astral-oath-saga/releases/lab-03
+      - name: Compare both builds sequentially on one isolated runner
+        run: |
+          set -eu
+          python3 -m http.server 8182 --bind 127.0.0.1 >/tmp/server.log 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          cd apps/games/little-realms
+          npm install --no-save --ignore-scripts playwright@1.55.1
+          sha256sum releases/vb01-*/journey.bin
+          for rev in r1 r2 r2 r1; do
+            export GAME_URL=http://127.0.0.1:8182/apps/games/little-realms/releases/vb01-$rev/
+            node tests/vb01-frames.cjs
+          done
