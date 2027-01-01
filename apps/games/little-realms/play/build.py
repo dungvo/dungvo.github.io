@@ -16,12 +16,28 @@ p00='--p00' in sys.argv or p01 or p02 or p03
 with tempfile.TemporaryDirectory() as td:
  d=Path(td)
  names=['project.godot','Meadow.tscn','grass.gdshader','earth.gdshader','atlas.gd','explorer.gd','terrain.gd','trails.gd','yard.gd','meadow.gd','scout.res','trails.res']
- if p00:names=['project.godot','Dew.tscn','dew.gd','grove.gd','explorer.gd','scout.res','grass.gdshader','rain_path.gdshader']
+ if p00:names=['project.godot','Dew.tscn','dew.gd','grove.gd','explorer.gd','scout.res','grass.gdshader','rain_path.gdshader','field_ui.gd','ink.gd']
  if p01:names+=['Mail.tscn','mail.gd','root_hollow.gd','hollow.gdshader']
  if p02:names+=['Leaf.tscn','leaf.gd','pond.gd','pond.gdshader','blade.gdshader']
  if p03:names+=['Courier.tscn','courier.gd','courtyard.gd','breeze.gdshader','paving.gdshader']
- if story:names+=['Journey.tscn','glass.gd','glass_lock.gd','veranda.gd','tide.gd','tide_chart.gd','tide_bay.gd','tide_water.gdshader','tide_signals.gd','field_ui.gd','ink.gd','pulse.gd','cambium.gd','sap_fleet.gd','sluice.gd','resin.gdshader','homecoming.gd','reunion.gd','lotus_run.gd','lotus_harbor.gd','silk_water.gdshader','journey.gd','thread.gd','ravine.gd','garden_land.gd','garden_soil.gdshader','leaf_surface.gdshader','basin.gd','estate.gd','homestead.gd','orchard.gd','expedition.gd','terrarium.gd','festival.gd','starlight.gd','riverguard.gd','floodplain.gd','reed_water.gdshader','nocturne.gd','glow.gdshader','night_sky.gdshader','atlas_panel.gd','havens.gd','lagoon.gdshader','lantern.gd','hamlet.gd','lotus.gdshader','canopy.gd','rescue.gd','veins.gdshader']
+ if story:names+=['Journey.tscn','glass.gd','glass_lock.gd','veranda.gd','tide.gd','tide_chart.gd','tide_bay.gd','tide_water.gdshader','tide_signals.gd','pulse.gd','cambium.gd','sap_fleet.gd','sluice.gd','resin.gdshader','homecoming.gd','reunion.gd','lotus_run.gd','lotus_harbor.gd','silk_water.gdshader','journey.gd','thread.gd','ravine.gd','garden_land.gd','garden_soil.gdshader','leaf_surface.gdshader','basin.gd','estate.gd','homestead.gd','orchard.gd','expedition.gd','terrarium.gd','festival.gd','starlight.gd','riverguard.gd','floodplain.gd','reed_water.gdshader','nocturne.gd','glow.gdshader','night_sky.gdshader','atlas_panel.gd','havens.gd','lagoon.gdshader','lantern.gd','hamlet.gd','lotus.gdshader','canopy.gd','rescue.gd','veins.gdshader']
  if story:names+=['contact.gdshader','satchel.gd','bark.gdshader']
+ # Check the selected source closure before invoking Godot or writing a pack.
+ selected=set(names)
+ missing=[]
+ for name in names:
+  source=src/name
+  if not source.is_file():
+   missing.append(name)
+   continue
+  if source.suffix in ('.gd','.tscn','.gdshader'):
+   for dependency in re.findall(r'res://([^"\s]+)',source.read_text()):
+    if dependency not in selected:
+     missing.append(f'{name}: {dependency}')
+ if missing:raise SystemExit('Missing pack dependencies: '+', '.join(sorted(set(missing))))
+ if '--check-deps' in sys.argv:
+  print(f'PASS dependency check: {len(selected)} source files')
+  sys.exit(0)
  for name in names:
   shutil.copy(src/name,d)
  shutil.copy(root/'convert.gd',d)
