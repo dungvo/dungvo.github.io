@@ -34,18 +34,24 @@ var note=""
 var timer=0.
 var near_now=false
 var last_move=false
+var near_meshes=[]
+var slow=0
+var initial_scale=1.
 var beacon
 var prism
 var returned=false
 
 func _ready():
  super._ready()
+ initial_scale=get_viewport().scaling_3d_scale
+ for item in get_children():
+  if item is MeshInstance3D and item not in [light,lamp,tracks]:near_meshes.append(item)
  add_child(room)
  room.scale=Vector3.ONE*100.
  art.oval(Vector3.ZERO,Vector3(.083,.128,.083),0xffb52e)
  prism=art.flush(hero,2)
- prism.position=Vector3(.36,.51,-.03)
- glow(prism,Vector3.ZERO,.38)
+ prism.position=Vector3(.194,.47,-.134)
+ prism.scale=Vector3.ONE*.51
  art.oval(Vector3.ZERO,Vector3(.068,.092,.068),0xfff6a3)
  beacon=art.flush(self,2)
  glow(beacon,Vector3.ZERO,.62)
@@ -293,7 +299,7 @@ func draw_state():
  task.text=["Chiếc lá đang héo","Có tiếng gọi trong lá","“Đèn tắt rồi, giúp mình với!”","Thắp đèn cho Mộc","Đường về đã sáng"][stage]
  help.text=info
  use.text="E   "+["Lấy Lăng Kính","Thu nhỏ","Đón đốm sáng","Châm đèn","Theo dấu chân"][stage] if ok else "E   Chỉ đường"
- if stage==STUDY and not ok and not opening:info="WASD / ↑ hoặc kéo trái • Đi tới sổ phát sáng"
+ if stage==STUDY and not ok and not opening and abs(pos.x)<29.:help.text="WASD / ↑ hoặc kéo bên trái • Đi tới sổ"
  if opening:
   hud.text="LITTLE REALMS    /    MỞ ĐẦU"
   task.text="Tiếng gọi sau mưa"
@@ -303,7 +309,7 @@ func draw_state():
  if resizing:
   use.text="Đang đổi cỡ…"
   help.text="Lăng Kính đang bắt tín hiệu từ chiếc lá."
- if timer>0.:help.text=note
+ if timer>0. and not ok:help.text=note
  if storage_error:hud.text+="  •  Chưa lưu được"
  use.disabled=resizing
  alt.visible=(opening and (can_import or resume_page>=0 or resume_step>0)) or (not opening and stage==BANK and not resizing)
@@ -338,13 +344,14 @@ func render_player(dt,motion):
  cam.near=.032*factor
  cam.far=maxf(26.,factor*12.)
  room.visible=ratio>.06
+ for mesh in near_meshes:mesh.visible=ratio<.83
  hero.scale=Vector3.ONE*factor
  shadow.scale=Vector3(1,.65,1)*factor
  beacon.visible=stage<BANK and ratio>.5
  beacon.position=Vector3(-34,25+4*sin(clock*2.6),8)
  beacon.scale=Vector3.ONE*80.
  room.shine.position.y=.006*sin(clock*2.)
- if stage==BANK:light.position.y=.59+.075*sin(clock*3.)
+ if stage==BANK:light.position=Vector3(SPARK.x,.59+.075*sin(clock*3.),SPARK.y)
  if stage==LIT:lamp.scale=Vector3.ONE*(1.+.008*sin(clock*3.))
 
 func advance(move,dt):
@@ -381,7 +388,15 @@ func advance(move,dt):
  last_move=motion.length()>.00001
  render_player(dt,motion)
 
+func _exit_tree():
+ if is_inside_tree():get_viewport().scaling_3d_scale=initial_scale
+
 func _process(dt):
+ if OS.has_feature("web") and slow<12:
+  slow=clampi(slow+(1 if dt>.060 else -1),0,12)
+  if slow==12:
+   get_viewport().scaling_3d_scale=minf(initial_scale,.68)
+   print("S01_ADAPT")
  timer=maxf(0.,timer-dt)
  super._process(dt)
  draw_state()
