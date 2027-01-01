@@ -42,3 +42,6 @@ Xem ART-DIRECTION.md. 5 ảnh người chơi chọn là chuẩn tham khảo, kh�
 
 ## Bổ sung 01/01/2027 — Linh hồn cốt truyện, phương tiện, vũ trụ vi mô, Terrain3D
 Bốn tài liệu [STORY-DESIGN.md](STORY-DESIGN.md), [DESIGN-TRAVERSAL.md](DESIGN-TRAVERSAL.md), [DESIGN-MICRO-TRANSITION.md](DESIGN-MICRO-TRANSITION.md), [DESIGN-TERRAIN3D.md](DESIGN-TERRAIN3D.md) là yêu cầu cùng Master. Bắt đầu normal, tình cờ vào phòng nghiên cứu, nhận thiết bị co giãn và thông điệp; mọi map/quest có lý do, nguyên nhân, hệ quả nhìn thấy, clue và phần thưởng mở bước sau. Giữ P00–P11; không tiết lộ ông ở đâu, cổng/cống khóa và P12 hoãn. Giữ đi bộ hợp bước F01, mở phương tiện/xe/thú cưỡi theo quest để đưa người chơi đi xa nhanh hơn. Tiny↔micro có cinematic zoom thiên hà/hành tinh ẩn dụ morph thành cấu trúc vi mô; giữ anchor, save, luồng zoom normal↔tiny. Terrain3D thực tế trong T01 prototype và benchmark Web/native trước V03, fallback minh bạch nếu không đạt. Vertical slice phải thể hiện lý do khám phá và hệ quả, không chỉ đi qua map đẹp. Các chi tiết lore/tuning cụ thể là đề xuất cần owner review.
+
+## Chuẩn hình ảnh bổ sung
+[VB01](VISUAL-BENCHMARK.md) là cổng duyệt hình ảnh bắt buộc trước khi nhân rộng Visual 2.0. Đánh giá trực tiếp trong bản có thể điều khiển. Giữ đủ 14 vấn đề và các tiêu chí cũ.

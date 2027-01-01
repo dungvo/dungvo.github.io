@@ -201,3 +201,6 @@ for mode in glass shade dawn restore11 large old10 trial11 porch letter; do node
 ```
 
 Với WEBKIT=1 dùng WebKit có màn hình. Các ảnh SHOT trong log chụp trực tiếp từ trình duyệt, kích thước 812 × 375 hoặc 1280 × 720. Thử thêm trên Safari iPhone để đánh giá độ mượt chuyển cảnh, bấm liên tiếp và đổi nền.
+
+## VB01 · Đèn dưới gốc khế
+Từ thư mục little-realms chạy `godot --path godot GroveLight.tscn` hoặc `python3 play/build_visual.py` rồi phục vụ từ gốc repository để dùng runtime chung. Chạy manifest tests/vb01.json và tests/garden.json. Dùng Playwright chạy `node tests/vb01-browser.cjs` và thêm `--touch` cho lần hai. Đặt GAME_URL nếu chạy ở localhost. VB01 là mẫu riêng, không đọc/ghi Journey. Xem [chuẩn](../VISUAL-BENCHMARK.md).

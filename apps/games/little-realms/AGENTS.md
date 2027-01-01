@@ -18,3 +18,8 @@ Mọi phiên thủ công/lịch tự động đọc [MASTER-SPEC.md](MASTER-SPEC
 
 ## Bổ sung bắt buộc: Story-first & travel/terrain
 Mọi phiên đọc [STORY-DESIGN.md](STORY-DESIGN.md) khi làm quest/map; không thêm quest vô nghĩa, phải có nguyên nhân, prerequisite, hậu quả, phần thưởng/năng lực/clue và next hook. Đường chính bắt đầu normal tại nhà/phòng nghiên cứu, nối P00–P11 bằng lối thật. Đọc DESIGN-TRAVERSAL khi sửa speed/mount; giữ stride F01, không tăng speed để giả di chuyển. Đọc DESIGN-MICRO-TRANSITION khi sửa zoom; bảo toàn quy tắc DESIGN-SCALE, micro cinematic là ẩn dụ và có reduced-motion. Đọc DESIGN-TERRAIN3D trước V03; T01 benchmark plugin Native/Web, không gắn nhãn Terrain3D cho mesh fallback. S01–S03, TD01, Z01, T01 là gate mới của F/V/Q; trước F01/F02 chỉ prototype tách riêng. Mỗi gate playable, test, handoff; chưa có proof runtime thì giữ kế hoạch/đang làm.
+
+## Quy tắc nghiệm thu hình ảnh áp dụng cả lịch tự động
+- Đọc [chuẩn VB01](VISUAL-BENCHMARK.md) trước mọi thay đổi hình ảnh. Ưu tiên khu mẫu 10 × 10 m của 028 ngay trong lúc xác minh F01/F02. Chỉ thử trên bản độc lập cho tới khi đủ điều kiện tích hợp. Không mở rộng sản xuất đồng loạt, không chuyển sang P12.
+- Ghi nhãn Reference, Concept Art hoặc Actual Gameplay trên từng bằng chứng. Khi báo kết quả phải dùng ảnh gốc từ đúng bản Godot chơi được, kèm URL, SHA, môi trường và góc máy. Không dùng tranh, màn tải, ảnh dựng ngoại tuyến hoặc ảnh cũ để chứng minh chất lượng. Thiếu ảnh hoặc không chơi được thì ghi Đang làm.
+- Chuẩn bị asset gốc, kiểm vật liệu, ánh sáng, chuyển động, tiếp xúc, LOD và hiệu năng. So cùng cảnh trước và sau. Ghi phần còn thiếu khi chưa có baseline tương ứng. Chỉ nhân rộng khi chủ game duyệt gameplay thật, đủ các gate nền tảng và thiết bị liên quan. Không tự duyệt.

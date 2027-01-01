@@ -3,3 +3,6 @@
 
 ## Bổ sung story-first
 F01/F02 giữ gate, F03/F04/F05 kết hợp quest/world graph. S01 prologue normal→P00; S02 P00–P07; TD01 travel sau nền movement/physics; Z01 micro P09; T01 terrain prototype Native/Web trước V03; S03 P08–P11/kết V1. V07/Q01 kiểm toàn hành trình save trắng và regression; các bước phụ thuộc cụ thể xem PHASES.md. Mỗi gate playable, riêng release, runtime proof và handoff; các chi tiết lore/tuning cần owner review. Chưa triển khai trong phiên lập kế hoạch.
+
+## Ưu tiên VB01
+Dựng góc vườn riêng, nối một tương tác có hệ quả, đo trong trình duyệt, lưu ảnh gameplay và sai khác. F01/F02 giữ gate tích hợp.
