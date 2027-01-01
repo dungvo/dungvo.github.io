@@ -114,6 +114,18 @@ func interface_ui():
  pad.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  pad.mouse_filter=Control.MOUSE_FILTER_IGNORE
  pad.draw.connect(draw_pad)
+ # Persistent keyboard help; mouse drag rotates the view, not the touch stick.
+ var controls=Label.new()
+ hud.add_child(controls)
+ controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+ controls.position+=Vector2(44,-43)
+ controls.text="WASD / ↑ ↓ ← → : Đi   |   Kéo chuột: Nhìn"
+ controls.add_theme_font_size_override("font_size",20)
+ controls.add_theme_color_override("font_color",Color("fff8d8"))
+ controls.add_theme_color_override("font_outline_color",Color("102b29"))
+ controls.add_theme_constant_override("outline_size",8)
+ controls.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ modal.visibility_changed.connect(func():controls.visible=not modal.visible)
  var pane=PanelContainer.new()
  hud.add_child(pane)
  pane.add_theme_stylebox_override("panel",box("102b29df",19))
