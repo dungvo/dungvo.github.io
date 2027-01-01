@@ -1,2 +1,5 @@
 # Plan
 1. Baseline R5, audit movement and camera/collider; F01 đo và sửa theo quãng đường thật, regression. 2. F02 xử lý collision/camera rồi kiểm thử. 3. F03–F05 scale/transition/world graph. 4. V01–V07 original art và vertical slice. 5. Q01 kiểm thử, hiệu năng và nghiệm thu. Giữ release riêng; xem Master Spec và PHASES.
+
+## Bổ sung story-first
+F01/F02 giữ gate, F03/F04/F05 kết hợp quest/world graph. S01 prologue normal→P00; S02 P00–P07; TD01 travel sau nền movement/physics; Z01 micro P09; T01 terrain prototype Native/Web trước V03; S03 P08–P11/kết V1. V07/Q01 kiểm toàn hành trình save trắng và regression; các bước phụ thuộc cụ thể xem PHASES.md. Mỗi gate playable, riêng release, runtime proof và handoff; các chi tiết lore/tuning cần owner review. Chưa triển khai trong phiên lập kế hoạch.
