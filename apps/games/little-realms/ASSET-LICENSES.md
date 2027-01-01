@@ -10,3 +10,6 @@ Hai nhân vật Cute và Adventure, tóc, kính, phụ kiện, dây leo và lá 
 
 ## VB01 r3 · 01/01/2027
 Cute do dự án Little Realms tự dựng. Nguồn [Scout.blend](art/cute/Scout.blend) và [scout.py](art/cute/scout.py), Blender 4.3.2. Xuất [ScoutCute.glb](godot/ScoutCute.glb), hiển thị qua [shader riêng](godot/scout_cute.gdshader). Dùng trong Web và native của dự án. Hình học, màu đỉnh và phụ kiện tạo mới. Không tái phân phối ảnh 1 hoặc tài sản bên thứ ba. MPFB2 được khảo sát, không dùng tài nguyên MPFB2. Giữ ghi công Godot như r1.
+
+## VB01 r4 · 01/01/2027
+Cùng tác giả và phạm vi sử dụng như Cute r3. [scout.py](art/cute/scout.py) tạo thêm lọn tóc cong, tách đầu gối, giày và khăn, [export_scout.py](art/cute/export_scout.py) xuất từ bản sửa thủ công. [grove_paint.gdshader](godot/grove_paint.gdshader) dùng vân có sẵn để giảm phản quang. Không dùng ảnh mẫu, texture, rig hay chuyển động ngoài. Ảnh ba góc Blender là Concept Art. Ảnh chụp gameplay do dự án ghi trực tiếp trong Chromium.

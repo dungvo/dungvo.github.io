@@ -23,3 +23,5 @@
 - [ ] VB01 sau r2. Kiểm tra GPU thật, bóng và chân bám mặt cầu, phản sáng mặt nước và khối lá xa. Chưa phê duyệt nhân rộng.
 
 - [x] VB01 r3 kiểm tra mẫu Cute Blender → GLB → Godot, đi bộ và thay mẫu.
+- [ ] VB01 r4 sửa tóc, bước, khăn và nước, build riêng, đối chiếu Godot Web r3/r4 rồi viết hướng dẫn.
+- [ ] Sau r4 kiểm thiết bị, lá xa, va chạm chân ở các góc chéo và duyệt hình trước tích hợp.

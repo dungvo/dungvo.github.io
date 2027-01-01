@@ -11,3 +11,6 @@ Chọn Cute hoặc Adventure ngay trong cảnh, giữ vị trí, đốm sáng, c
 
 ### VB01 r3 · Cute
 Ưu tiên một mẫu Cute gốc dựng bằng Blender theo tỉ lệ và trang phục trong ảnh 1. Kiểm tra GLB trong Godot, cận mặt, mặt sau, bước đi và chuyển mẫu r2. Giữ Adventure và cảnh vườn ở r2 cho tới khi người chơi đánh giá.
+
+### VB01 r4 · Nhìn từ phía sau
+Người chơi đã thử r3 trên Chrome desktop. Cảm nhận về tóc giống mép mũ, bước cứng, nước sáng gắt và lá góc cạnh là đánh giá thị giác. Khi đi cùng Cute qua cầu, cần thấy lọn tóc lệch tự nhiên, chân có pha trụ và nhấc rõ, tay đối chân và khăn phản ứng nhẹ. Giữ nguyên Adventure, góc máy, tốc độ, bố cục, lộ trình, Story First và save. So sánh r3/r4 bằng ảnh gameplay cùng khung hình. Lá để vòng riêng.

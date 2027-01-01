@@ -33,10 +33,14 @@ void fragment(){
  vec3 col=dye;
  vec2 p=world.xz+world.y*vec2(.51,.77);
  if(kind==1){
-  vec2 q=p*vec2(.29,2.15)+vec2(TIME*.18,.0);
-  float ripple=textureLod(grain,q+.09*textureLod(grain,q*.37+TIME*.06,0.).gg,0.).g;
-  ripple=smoothstep(.24,.76,ripple);
-  col=mix(vec3(.055,.32,.39),vec3(.36,.84,.77),ripple)+smoothstep(.76,.98,ripple)*vec3(.65,.54,.37);
+  // Filter fine bands at grazing angles and break highlights into small pools.
+  vec2 q=p*vec2(.27,1.38)+vec2(TIME*.105,.0);
+  vec2 flow=texture(grain,q*.42+vec2(.0,TIME*.027)).gb;
+  float ripple=texture(grain,q+.13*flow).g;
+  float pool=smoothstep(.26,.77,flow.x);
+  float crest=smoothstep(.68,.92,ripple)*pool;
+  col=mix(vec3(.065,.35,.41),vec3(.27,.69,.65),smoothstep(.12,.9,ripple));
+  col+=vec3(.22,.18,.105)*crest+vec3(.035,.065,.047)*pool;
   col*=mix(vec3(.29,.53,.59),vec3(1.),smoothstep(.43,.93,abs(p.x)));
   col*=1.-.45*smoothstep(.36,.72,abs(p.y-1.15-.42*sin(.96*p.x)));
  }else if(kind==0){

@@ -12,3 +12,6 @@ Dựng góc vườn riêng, nối một tương tác có hệ quả, đo trong t
 
 ### VB01 r3
 Tạo lưới Blender chỉnh sửa được, xuất GLB, xem trước tạo hình, kiểm chứng trong Godot và so ảnh gameplay thật. Không dùng ảnh tham khảo làm texture.
+
+### VB01 r4
+Tạo lọn cong quanh gáy trong Blender, tách các khớp chân và đuôi khăn. Tính tư thế theo quãng đường đi thật và mặt cầu. Giảm tương phản riêng shader nước. Đóng gói URL mới, chạy Godot và kiểm Chrome bàn phím, touch giả lập. Dùng cùng điểm đầu và giới hạn cuối đường để chụp lại hai bản. Phân biệt phép đo với cảm nhận và lưu cách dựng lại cho người mới.

@@ -116,17 +116,48 @@ ball(0,.629,3.846,.093,.071,.059,'ee885f',18,8)
 sweep([(-.18,.577,3.689),(-.125,.584,3.664),(-.06,.587,3.655),(.036,.588,3.654),(.116,.585,3.67),(.18,.58,3.701)],[.004,.01,.012,.011,.01,.003],'86372b')
 sweep([(-.091,.566,3.63),(0,.574,3.628),(.081,.568,3.637)],[.001,.013,.001],'ff946f')
 # Hair cap and shaped locks, shaded with lighter ridges.
-ball(0,-.127,4.25,.679,.586,.571,'64220f',24,14)
+# The underlayer stays within the curls. A low sphere used to protrude at the nape.
+ball(0,-.065,4.30,.644,.513,.493,'70260f',32,16)
 def lock(pts,w,c):
  sweep(pts,[.033,w*.82,w,w*.58,.003],c,9,.60)
  if w>.12:
   ridge=[(x,y+zoff,z+.012) for (x,y,z),zoff in zip(pts,[.02,w*.49,w*.59,w*.32,.002])]
   sweep(ridge,[.002,.011,.008,.004,.001],'c65a25',5)
-for i in range(21):
- a=.94+i*(tau-1.88)/20
- u=sin(a);d=cos(a)
- path=[(.23*u,-.06+.24*d,4.74),(.5*u,-.04+.48*d,4.62),(.65*u,-.04+.565*d,4.35),(.635*u,-.017+.524*d,4.11),(.592*u+.042,-.02+.5*d,3.85+.07*sin(i*4))]
- sweep(path,[.05,.139,.143,.099,.006],rng.choice(['782910','953612','68220e','a84417']),8,.74,(0,0,1))
+# Curved, tapered tufts in two overlapping whorls. Keep cross-sections
+# tangent to the head rather than switching frames near a vertical tangent.
+def tuft(a,idx,upper):
+ shift=.12*sin(2.42*idx)+.065*cos(3*a)
+ curl=.14+.135*cos(3.7*idx)
+ depth=.025*sin(1.8*idx)
+ end=3.66+.22*abs(sin(a))+.09*sin(idx*2.31)+.04*cos(idx*1.2)
+ if upper:
+  knots=[(.105,4.772,.045),(.36,4.739,.144),(.607,4.573,.156),
+         (.716,4.387,.105),(.747+depth,4.248+shift,.049),(.785+depth,4.215+shift,.003)]
+ else:
+  knots=[(.35,4.606,.06),(.573,4.47,.139),(.665,4.236,.147),
+         (.642,4.035,.113),(.569+depth,end+.111,.060),(.539+depth,end,.004)]
+ base=rng.choice(['8e3215','9b3816','843012','983514','903116'] if upper else ['782811','8b3011','853017','913515'])
+ rows=[]
+ for t in range(16):
+  u=t/15; seg=min(4,t//3); f=u*5-seg
+  def spline(k):
+   x,y,z,w=[knots[max(0,min(5,seg+j))][k] for j in (-1,0,1,2)]
+   return .5*((2*y)+(-x+z)*f+(2*x-5*y+4*z-w)*f*f+(-x+3*y-3*z+w)*f**3)
+  r,h,width=[spline(k) for k in range(3)]
+  ang=a-.17*(1-u)+shift*sin(pi*u)+curl*u**4
+  row=[]
+  for j in range(10):
+   v=tau*j/10
+   side=width*cos(v)
+   radius=r+width*.63*sin(v)
+   x=radius*sin(ang)+side*cos(ang)
+   y=-.041+radius*.958*cos(ang)-side*sin(ang)
+   tone=.72+.22*(1-u)+.19*max(0,sin(v))+.14*max(0,cos(v-1.09))**18
+   row.append(((x,y,h+.34*width*sin(v)*(1-u)),dye(base,tone)))
+  rows.append(row)
+ band(rows)
+for i in range(18):tuft(1.08+i*(tau-2.16)/17,i,False)
+for i in range(14):tuft(1.04+i*(tau-2.08)/13,i+18,True)
 for s in (-1,1):
  for i in range(4):
   h=4.78-.089*i
@@ -162,11 +193,6 @@ for j in range(3):
   return (x,y,z-.098*cos(a)+.041*sin(2*a+j)-.036*sin(a)),dye(['d1841e','f3a923','ffba2f'][j],.71+.29*sin(i*pi/3))
  z=3.11+j*.077
  loft([(0,0,z+dz,.377+k,.325+k) for dz,k in [(-.065,-.033),(-.043,.018),(.023,.025),(.074,-.034)]],gold,28,scarf)
-for i in range(2):
- sweep([(.185,-.181,3.149),(.351,-.247,3.087),(.618,-.29,3.039-i*.085),(.834-i*.112,-.358,2.922-.148*i)],[.081,.101,.093,.071],'efa627' if i==0 else 'cb7512',8,.38)
- for j in range(5):
-  a=(.831-i*.112,-.355,2.87-.148*i+j*.026)
-  line([a,(a[0]+.063,a[1],a[2]-.036)],.007,gold,4)
 # Belt, buckle, shoulder strap and satchel.
 loft([(0,0,2.071,.413,.272),(0,0,2.246,.401,.27)],leather,28)
 line([(-.103,.28,2.064),(-.103,.291,2.248),(.103,.291,2.248),(.103,.291,2.064),(-.103,.28,2.064)],.018,gold)
@@ -188,6 +214,12 @@ for i in range(4):
  a=i*pi/2+.46
  sweep([(-.389,.352,1.859),(-.389+cos(a)*.094,.355,1.859+sin(a)*.094)],[.023,.001],'183c48',5)
 finish('Coat',(0,0,2.1))
+for i in range(2):
+ sweep([(.185,-.181,3.149),(.351,-.247,3.087),(.618,-.29,3.039-i*.085),(.834-i*.112,-.358,2.922-.148*i)],[.081,.101,.093,.071],'efa627' if i==0 else 'cb7512',8,.38)
+ for j in range(5):
+  a=(.831-i*.112,-.355,2.87-.148*i+j*.026)
+  line([a,(a[0]+.063,a[1],a[2]-.036)],.007,gold,4)
+finish('Scarf',( .185,-.181,3.149))
 for sign,side in [(-1,'Left'),(1,'Right')]:
  def shape(data):return [(sign*x,y,z,w,d) for x,y,z,w,d in data]
  loft(shape([(.33,0,3.018,.062,.078),(.403,0,2.962,.136,.154),(.484,.01,2.778,.142,.166),(.559,.005,2.583,.152,.144),(.59,.042,2.501,.156,.164),(.596,.085,2.465,.14,.146),(.593,.113,2.393,.158,.156),(.568,.165,2.32,.121,.133)]),cream,16)
@@ -198,10 +230,15 @@ for sign,side in [(-1,'Left'),(1,'Right')]:
   ball(sign*(.395+.036*j),.237,1.943+.012*abs(j-1),.027,.055,.069,skin,7,4)
  ball(sign*.391,.279,2.057,.054,.045,.089,skin)
  finish(side+'Arm',(sign*.355,0,2.956))
- loft(shape([(.319,0,.639,.177,.182),(.321,0,.702,.194,.181),(.3,.012,.83,.228,.21),(.296,.013,.905,.197,.181),(.28,.014,.97,.223,.197),(.264,.02,1.12,.202,.202),(.235,.026,1.318,.209,.212),(.211,.005,1.52,.222,.22),(.186,0,1.82,.231,.236),(.187,0,1.976,.20,.225)]),'236273',18)
- line([(sign*.538,.013,.767),(sign*.493,.011,1.151),(sign*.453,.022,1.52),(sign*.401,0,1.831)],.008,'46828a')
+ # Overlap the rounded cuff at the knee so flexion never opens a seam.
+ loft(shape([(.264,.019,.945,.141,.145),(.264,.02,1.038,.204,.203),(.264,.02,1.12,.202,.202),(.235,.026,1.318,.209,.212),(.211,.005,1.52,.222,.22),(.186,0,1.82,.231,.236),(.187,0,1.976,.20,.225)]),'236273',18)
+ line([(sign*.47,.011,1.089),(sign*.453,.022,1.52),(sign*.401,0,1.831)],.008,'46828a')
+ finish(side+'Leg',(sign*.19,0,1.88))
+ loft(shape([(.319,0,.639,.177,.182),(.321,0,.702,.194,.181),(.3,.012,.83,.228,.21),(.296,.013,.905,.197,.181),(.28,.014,.97,.223,.197),(.264,.02,1.067,.207,.204),(.264,.017,1.163,.173,.17),(.264,0,1.21,.097,.093)]),'236273',18)
+ line([(sign*.538,.013,.767),(sign*.47,.011,1.09)],.008,'46828a')
  loft(shape([(.315,0,.625,.215,.2),(.315,0,.656,.237,.218),(.315,0,.772,.234,.215),(.315,0,.798,.207,.185)]),'cdaa76',18)
  loft(shape([(.318,0,.41,.132,.129),(.318,0,.681,.157,.183)]),cream,16)
+ finish(side+'Shin',(sign*.264,0,1.07))
  x=sign*.324
  loft([(x,0,.12,.179,.217),(x,0,.331,.167,.179),(x,0,.463,.153,.17),(x,0,.541,.174,.178)],boot,16)
  ball(x+sign*.022,.11,.191,.201,.306,.149,'874420',18,8)
@@ -209,8 +246,8 @@ for sign,side in [(-1,'Left'),(1,'Right')]:
  for j in range(3):
   for k in (-1,1):
    line([(x+.083*k,.212-j*.018,.287+j*.064),(x-.083*k,.192-j*.018,.344+j*.064)],.009,'d89d58',5)
- finish(side+'Leg',(sign*.19,0,1.88))
-# Small independent pivot rig. Godot animates these same six objects.
+ finish(side+'Boot',(sign*.324,0,.23))
+# Independent local origins for the distance-driven poses in Godot.
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'Scout.blend'),compress=True)
 bpy.ops.export_scene.gltf(filepath=str(root.parents[1]/'godot'/'ScoutCute.glb'),export_format='GLB',export_vertex_color='ACTIVE',export_materials='EXPORT',export_animations=False)
 if 'preview' in sys.argv:

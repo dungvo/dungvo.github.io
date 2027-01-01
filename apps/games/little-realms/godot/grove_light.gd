@@ -29,6 +29,10 @@ const LAMP=Vector2(0,-1.04)
 
 const SCOUT_SCALE=.223
 var scout_head:Node3D
+var scout_shin=[]
+var scout_boot=[]
+var scarf:Node3D
+var gait=0.
 func load_scout(model,joints):
  # The same GLB is read by native Godot and the portable Web pack.
  var doc=GLTFDocument.new()
@@ -38,7 +42,7 @@ func load_scout(model,joints):
  var rig=doc.generate_scene(state)
  if not rig:return false
  var parts=[]
- for part in ["LeftLeg","LeftArm","RightLeg","RightArm","Head","Coat"]:
+ for part in ["LeftLeg","LeftArm","RightLeg","RightArm","Head","Coat","LeftShin","RightShin","LeftBoot","RightBoot","Scarf"]:
   var node=rig.find_child(part,true,false)
   if not node is MeshInstance3D:
    rig.free()
@@ -50,6 +54,9 @@ func load_scout(model,joints):
  model.add_child(rig)
  rig.scale=Vector3.ONE*SCOUT_SCALE
  scout_head=parts[4]
+ scout_shin=[parts[6],parts[7]]
+ scout_boot=[parts[8],parts[9]]
+ scarf=parts[10]
  for i in range(4):joints.append(parts[i])
  print("SCOUT_GLB_READY ",bytes.size())
  return true
@@ -113,7 +120,7 @@ func _ready():
  cam.near=.035
  ui()
  update_pose(0.,Vector2.ZERO)
- print("VB01_R3 garden and fallback geometry ",art.vertex_count," vertices ",art.triangle_count," triangles")
+ print("VB01_R4 garden and fallback geometry ",art.vertex_count," vertices ",art.triangle_count," triangles")
  print("VB01_READY")
 
 func glow(parent,at,size):
@@ -239,6 +246,7 @@ func reset():
  stage=0
  pos=Vector2(0,3.48)
  stride=0.
+ gait=0.
  travelled=0.
  lamp.visible=false
  tracks.visible=false
@@ -273,6 +281,63 @@ func advance(move,dt):
   message()
  update_pose(dt,pos-old)
 
+# Each planted boot moves backward in local space by exactly the root's
+# forward distance on a straight walk. The free leg passes it on a cubic arc.
+func scout_step(side:int,amount:float,forward:Vector2):
+ var sign_x=side*2.-1.
+ var phase=fposmod(stride/TAU+side*.5,1.)
+ var swing=phase>=.5
+ var u=phase*2.-(1. if swing else 0.)
+ var offset=.155-.31*u
+ var arch=0.
+ if swing:
+  offset=-.155+.31*(2.*smoothstep(0.,1.,u)-u)
+  arch=pow(sin(PI*u),2.)
+ offset*=amount
+ var foot=pos+forward*offset+Vector2(forward.y,-forward.x)*sign_x*.324*SCOUT_SCALE
+ var a=foot-forward*.04
+ var b=foot+forward*.04
+ var slope=clampf((art.floor_at(b.x,b.y)-art.floor_at(a.x,a.y))/.08,-.28,.28)
+ var floor_y=art.floor_at(foot.x,foot.y)
+ # The bridge has rounded timbers above the walk surface.
+ floor_y+=.034*(1.-smoothstep(1.08,1.18,abs(foot.y-1.15)))*(1.-smoothstep(.57,.66,abs(foot.x)))
+ var boot:Node3D=scout_boot[side]
+ var shin:Node3D=scout_shin[side]
+ var thigh:Node3D=limbs[side*2]
+ var ankle_y=.23+(clampf(floor_y-hero.position.y,-.063,.085)+.066*arch*amount)/SCOUT_SCALE
+ var ankle_z=offset/SCOUT_SCALE
+ boot.position=Vector3(sign_x*.324,ankle_y,ankle_z)
+ boot.rotation.x=-atan(slope)+.25*arch*(1.-1.6*u)*amount
+ # Solve in the sagittal plane. A small stretch is allowed on slopes.
+ var down=1.88-ankle_y
+ var reach=sqrt(down*down+ankle_z*ankle_z)
+ var bend=sqrt(maxf(0.,.825*.825-.25*reach*reach))
+ var knee_z=.5*ankle_z+down*bend/reach
+ var knee_drop=.5*down-ankle_z*bend/reach
+ shin.position=Vector3(sign_x*.264,1.88-knee_drop,knee_z)
+ thigh.rotation.x=-atan2(knee_z,knee_drop)
+ shin.rotation.x=-atan2(ankle_z-knee_z,down-knee_drop)
+ thigh.scale.y=Vector2(knee_drop,knee_z).length()/.81
+ shin.scale.y=Vector2(down-knee_drop,ankle_z-knee_z).length()/.84
+ var arm:Node3D=limbs[side*2+1]
+ arm.rotation.x=amount*(.38*cos(phase*TAU-.21)-.048*sin(phase*TAU*2.))-.045
+ arm.rotation.z=sign_x*(.062+.032*amount*sin(phase*TAU))
+
+func pose_scout(dt:float,motion:Vector2):
+ var moving=motion.length()>.00001
+ gait=move_toward(gait,1. if moving else 0.,dt*(10. if moving else 6.))
+ var forward=Vector2(sin(hero.rotation.y),cos(hero.rotation.y))
+ var sway=sin(stride)*gait
+ var bounce=gait*pow(sin(stride),2.)
+ var deck=(1.-smoothstep(1.08,1.18,abs(pos.y-1.15)))*(1.-smoothstep(.57,.66,abs(pos.x)))
+ hero.position.y+=deck*.034+.012*bounce-.016*gait
+ scout_head.rotation.z=.025*sin(clock*1.7)+sway*.038
+ scout_head.rotation.y=.045*sin(clock*1.19)-.054*cos(stride)*gait
+ scout_head.rotation.x=.105+.014*sin(clock*2.6)+.023*bounce
+ scarf.rotation.y=.046*sin(clock*2.)+(.29+.10*sin(stride-.62))*gait
+ scarf.rotation.z=.024*sin(clock*2.4)+(.16+.092*sin(stride*2.-1.1))*gait
+ for side in range(2):scout_step(side,gait,forward)
+
 func update_pose(dt,motion):
  hero.position=Vector3(pos.x,art.floor_at(pos.x,pos.y),pos.y)
  shadow.position=hero.position+Vector3.UP*.028
@@ -282,29 +347,18 @@ func update_pose(dt,motion):
  if motion.length()>.00001:
   swing=sin(stride)
   hero.rotation.y=lerp_angle(hero.rotation.y,atan2(motion.x,motion.y),1.-exp(-dt*19.))
+ if not mode and scout_head:
+  pose_scout(dt,motion)
+ else:
   hero.position.y+=.014*abs(swing)
- if scout_head:
-  scout_head.rotation.z=.034*sin(clock*1.7)+swing*.018
-  scout_head.rotation.y=.06*sin(clock*1.19)
-  scout_head.rotation.x=.105+.017*sin(clock*2.6)
- for i in range(4):
-  if not mode and scout_head:
-   var phase=1. if i==0 or i==3 else -1.
+  for i in range(4):
+   var pitch=swing*[.56,-.45,-.56,.45][i]
+   if mode and i%2==0: pitch*=.69
+   limbs[i].rotation.x=pitch
    if i%2==0:
-    var pitch=swing*phase*.195
-    var lift=maxf(0.,cos(stride)*phase)*.046 if motion.length()>.00001 else 0.
-    limbs[i].rotation.x=pitch
-    limbs[i].position.y=1.88*cos(pitch)+(lift-.014*abs(swing))/SCOUT_SCALE
-   else:
-    limbs[i].rotation.x=phase*swing*.265
-   continue
-  var pitch=swing*[.56,-.45,-.56,.45][i]
-  if mode and i%2==0: pitch*=.69
-  limbs[i].rotation.x=pitch
-  if i%2==0:
-   var rest=.279 if mode else .206
-   var lift=maxf(0.,cos(stride)*(1. if i==0 else -1.))*.046 if motion.length()>.00001 else 0.
-   limbs[i].position.y=rest-(rest-.061)*(1.-cos(pitch))-.014*abs(swing)+lift
+    var rest=.279 if mode else .206
+    var lift=maxf(0.,cos(stride)*(1. if i==0 else -1.))*.046 if motion.length()>.00001 else 0.
+    limbs[i].position.y=rest-(rest-.061)*(1.-cos(pitch))-.014*abs(swing)+lift
  light.position=Vector3(SPARK.x,.79,SPARK.y) if stage==0 else hero.position+Vector3(.46,.95,-.16)
  light.position.y+=.068*sin(clock*3)
  mote.position=Vector3(.12*sin(clock),.066*cos(clock*1.4),0)

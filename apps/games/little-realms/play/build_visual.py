@@ -17,5 +17,6 @@ for name,data in files:
  header+=struct.pack('<I',len(name))+name+struct.pack('<QQ16sI',offset+len(body),len(data),hashlib.md5(data).digest(),0)
  body+=pad(data)
 assert len(header)==offset
-out = root/'releases/vb01-r3/journey.bin'
+out = root/'releases/vb01-r4/journey.bin'
+out.parent.mkdir(parents=True,exist_ok=True)
 out.write_bytes(gzip.compress(header+body,mtime=0))
