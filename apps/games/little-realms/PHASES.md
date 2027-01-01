@@ -23,6 +23,19 @@ Master: [MASTER-SPEC.md](MASTER-SPEC.md). P00–P11 và lịch sử bên dưới
 | V07 | Tích hợp vertical slice | Kế hoạch |
 | Q01 | Performance + QA + iPhone thực; owner gate | Kế hoạch |
 
+## Narrative, Traversal, Cosmic Micro & Terrain — bổ sung 01/01/2027
+[Story Design](STORY-DESIGN.md) · [Traversal](DESIGN-TRAVERSAL.md) · [Micro Transition](DESIGN-MICRO-TRANSITION.md) · [Terrain3D](DESIGN-TERRAIN3D.md).
+S01/S02/S03 và TD01/Z01/T01 bổ sung gate cho roadmap F/V/Q, không thay hoặc tuyên bố hoàn thành P00–P11. Khi F01/F02 chưa qua gate, chỉ thiết kế/prototype isolated; giữ bản chơi ổn định.
+| Phase/gate | Kết quả chơi được cần đạt | Phụ thuộc |
+|---|---|---|
+| S01 | Prologue normal → tình cờ vào phòng nghiên cứu → nhận Lăng Kính và tín hiệu → vào P00 bằng lối thật | F01/F02 với F03/F04, F05 |
+| S02 | Chuỗi nguyên nhân–kết quả P00–P07 qua quest/world graph, nhiệm vụ và lối đi có mục đích | S01, F05 |
+| TD01 | Đi nhanh bằng phương tiện/mount đã mở, trước hết một tuyến vườn thật có kiểm thử | F01/F02, F03; kết hợp P04/P06/P08 |
+| Z01 | Zoom tiny↔micro kiểu vũ trụ, giữ anchor, vật chủ và trạng thái, P09 thử trước | F03/F04, S02, P09 |
+| T01 | Terrain3D mảnh vườn Native + benchmark Web hoặc bake fallback minh bạch | F01/F02/F03, trước V03 |
+| S03 | P08–P11 có nguyên nhân, hệ quả và kết V1, vẫn giữ bí ẩn/khóa phần sau | S02, TD01, Z01 |
+| V07/Q01 | Vertical slice, narrative/quest graph từ save trắng, travel, micro và terrain; hồi quy toàn bộ bản cũ, nghiệm thu | Tất cả các gate trên |
+
 ## Chơi liền mạch
 
 [Hành trình P00–P06](https://dungvo.github.io/apps/games/little-realms/story/?p=0) · [Vườn sau mưa](https://dungvo.github.io/apps/games/little-realms/story/?p=4) · [Đến làng](https://dungvo.github.io/apps/games/little-realms/story/?p=5) · [Lên tán lá](https://dungvo.github.io/apps/games/little-realms/story/?p=6)

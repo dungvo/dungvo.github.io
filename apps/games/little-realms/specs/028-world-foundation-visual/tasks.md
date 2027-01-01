@@ -6,3 +6,12 @@
 - [ ] V01–V07 original art, rig, garden, cave, village, atmosphere, vertical slice.
 - [ ] Q01 perf, save migration, desktop/touch/Safari iPhone thật và owner approval.
 - [ ] Xác minh quyền public của 5 reference trước khi publish bytes; ghi asset registry.
+
+- [x] Lưu kế hoạch bổ sung story/quest cause-effect, phương tiện, micro cinematic và Terrain3D; chưa implementation.
+- [ ] S01 mở đầu normal, phòng nghiên cứu/Lăng Kính, tín hiệu và lối vào P00.
+- [ ] S02 nối P00–P07 bằng quest graph và world graph, có cause/effect và nhánh.
+- [ ] TD01 một tuyến travel thực tế bằng phương tiện/mount, đo thời gian và giữ movement.
+- [ ] Z01 cinematic tiny↔micro tại P09, anchor/save/skip/reduced motion.
+- [ ] T01 Terrain3D native prototype, Web export/fallback, so ảnh runtime/performance/collision trước V03.
+- [ ] S03 nối P08–P11, kết V1 có bí ẩn, save migration, lối đi hai chiều.
+- [ ] V07/Q01 nghiệm thu story từ save trắng, quest graph, travel, zoom và terrain cùng regression; P12 vẫn hoãn.
