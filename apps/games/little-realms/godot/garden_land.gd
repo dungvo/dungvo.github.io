@@ -12,6 +12,30 @@ var host=preload("res://explorer.gd").new()
 var beacons=[]
 var wake=[]
 var shine
+var bark=ShaderMaterial.new()
+var limbs=[]
+
+func timber(start,end,width):
+ var direction=end-start
+ var basis=Basis(Quaternion(Vector3.UP,direction.normalized()))
+ limbs.append(Transform3D(basis*Basis.from_scale(Vector3(width,direction.length(),width)),(start+end)*.5))
+
+func build_timber():
+ var log_mesh=CylinderMesh.new()
+ log_mesh.height=1.
+ log_mesh.bottom_radius=.5
+ log_mesh.top_radius=.32
+ log_mesh.radial_segments=16
+ var wood=MultiMesh.new()
+ wood.transform_format=MultiMesh.TRANSFORM_3D
+ wood.mesh=log_mesh
+ wood.instance_count=limbs.size()
+ for index in limbs.size():wood.set_instance_transform(index,limbs[index])
+ var layer=MultiMeshInstance3D.new()
+ layer.multimesh=wood
+ bark.shader=preload("res://bark.gdshader")
+ layer.material_override=bark
+ add_child(layer)
 # A bounded, visual-only near-field LOD. Cells are keyed in world coordinates.
 var near_grass: MultiMeshInstance3D
 var grit=MultiMeshInstance3D.new()
@@ -117,6 +141,7 @@ func joint_at(loc):
  return joint if joint.distance_squared_to(loc)<.36 else Vector2.INF
 
 func lawn_at(q):
+ if Map.Home.DECK.has_point(q/Map.Home.U):return false
  if Map.little(q):
   if Map.stream(q) or Map.WALL.grow(7.).has_point(q) or Map.district(q)>=0:return false
   if on_bank(Map.xyz(q)) or absf(q.x)<14. or absf(q.x-60.)<9.:return false
@@ -147,6 +172,7 @@ func update_near_grass(c):
    var at=cell+Vector2i(x,z)
    rand.seed=hash(Vector3i(at.x,27021,at.y))
    var loc=Vector2(at)*GRASS_CELL+Vector2(rand.randf_range(-.46,.46),rand.randf_range(-.46,.46))
+   if Map.Home.DECK.has_point(loc/Map.Home.U):continue
    var lawn=lawn_at(loc)
    if not lawn and not Map.Home.paved(loc/Map.Home.U):continue
    if rand.randf()<.32:
@@ -370,7 +396,7 @@ func garden_detail(bank):
  var grass=[]
  for i in 640:
   var q=Vector2(detail_rng.randf_range(-158.,159.),detail_rng.randf_range(-180.,143.))
-  if not Map.little(q) or Map.stream(q) or Map.WALL.grow(7.).has_point(q) or Map.district(q)>=0:continue
+  if not Map.little(q) or Map.stream(q) or Map.WALL.grow(7.).has_point(q) or Map.district(q)>=0 or Map.Home.DECK.has_point(q/Map.Home.U):continue
   if absf(q.x)<19. or absf(q.x-60.)<10. or absf(q.y+43.)<7. or absf(q.y+3.)<7.:continue
   var h=detail_rng.randf_range(.65,2.2)
   grass.append(Transform3D(Basis(Vector3.UP,detail_rng.randf_range(0.,TAU))*h,Map.xyz(q)))
@@ -432,15 +458,20 @@ func landscape(bank):
   for s in [-1,1]:oval(Vector3(43*s,.13,z),Vector3(1.7,.27,1.7),"755337")
  for i in 8:
   for j in 6:block(Vector3(-124.+8.8*i,-.13,101.+6*j),Vector3(8.61,.27,5.8),"c88c64" if (i+j)%2 else "d8996a")
- for i in [1,6]:
-  var p=Map.xyz(Map.SITES[i])+Vector3(0,0,-12)
-  line(p,p+Vector3(0,42,-7),11.,"785238")
+ for base in Map.Home.ROOT_BASES:
+  var p=Map.xyz(base)
+  timber(p-Vector3.UP,p+Vector3(0,42,-7),Map.Home.TRUNK_RADIUS*2.)
   for j in 9:
    var a=j*TAU/9.
    var tip=p+Vector3(cos(a)*18,29.+j*.7,sin(a)*18)
-   line(p+Vector3.UP*21.,tip,3.7,"684233")
+   timber(p+Vector3.UP*21.,tip,3.7)
    oval(tip,Vector3(31,12,29),"409754" if j%2 else "7fae3e",.09)
-   line(p+Vector3.UP*9.,p+Vector3(cos(a)*13,0,sin(a)*8),2.35,"895132")
+   var toe=Map.xyz(Map.Home.root_tip(j))
+   var bend=p+toe*.63+Vector3.UP*1.45
+   var direction=toe.normalized()
+   timber(p+Vector3.UP*9.,bend+direction*.32,Map.Home.ROOT_RADIUS*2.)
+   timber(bend-direction*.42,p+toe-Vector3.UP*.25,Map.Home.ROOT_RADIUS*1.45)
+ build_timber()
  var leaf=Map.xyz(Map.SITES[2])
  oval(leaf,Vector3(27,.25,40),"469760")
  line(leaf,leaf+Vector3.UP*7,.21,"633c2e")
@@ -484,6 +515,8 @@ func landscape(bank):
    oval(a,Vector3(1.25,.09,.98),"ffdb89")
 
 func update_world(c):
+ bark.set_shader_parameter("walker",c.hero.position+Vector3.UP*c.factor)
+ bark.set_shader_parameter("body_size",c.factor)
  update_detail(c.camera.position)
  update_near_grass(c)
  havens.animate(c)

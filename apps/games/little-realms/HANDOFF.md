@@ -1,3 +1,9 @@
+# 027 · V1 Polish R4 · 01/01/2027 · Đang làm
+
+[Thử R4](https://dungvo.github.io/apps/games/little-realms/releases/polish-v1-r4/?home=1) · [Hồ sơ](handoffs/POLISH-R4.md) · [R3](releases/polish-v1-r3/) · [Story](story/)
+
+Nhánh little-realms/polish-r4 từ c2ddb59. Bậc hiên, gốc cây và túi minh họa đã qua 12/12 nhóm Godot. Kiểm tra gói công khai và lưu cũ trước khi nghiệm thu. Chưa thử Safari iPhone thật. P12 hoãn.
+
 # 027 · V1 Polish R3 · 31/12/2026 · Sẵn sàng nghiệm thu
 
 [Chơi R3](https://dungvo.github.io/apps/games/little-realms/releases/polish-v1-r3/?home=1) · [Hồ sơ, ảnh và số đo](handoffs/POLISH-R3.md) · [R2](releases/polish-v1-r2/) · [Story](story/)

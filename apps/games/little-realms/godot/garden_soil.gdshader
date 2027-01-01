@@ -4,6 +4,8 @@ uniform vec4 base_color : source_color = vec4(.47,.59,.27,1.);
 varying vec3 world_pos;
 varying vec2 local_pos;
 uniform bool paved=false;
+uniform bool wood=false;
+uniform bool mulch=false;
 void vertex(){
  world_pos=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
  local_pos=VERTEX.xz;
@@ -30,7 +32,18 @@ void fragment(){
   chips=(1.-smoothstep(.07,.29,length(offset)))*step(.72,fleck)*detail;
   grain+=(noise21(p*44.)-.5)*.54*(1.-smoothstep(.006,.035,footprint));
  }
- if(paved){
+ if(wood){
+  vec2 plank=p/vec2(43.2,4.14);
+  plank.x+=.46*mod(floor(plank.y),2.);
+  float tint=hash21(floor(plank));
+  float fiber=noise21(p*vec2(.19,5.)+moss*1.7);
+  float rings=sin(p.y*10.+fiber*4.+patches*18.);
+  vec2 edge=(.5-abs(fract(plank)-.5))*vec2(43.2,4.14);
+  float seam=smoothstep(.0,max(.055,footprint),min(edge.x,edge.y));
+  ALBEDO=COLOR.rgb*(.73+tint*.17+detail*((fiber-.5)*.27+rings*.04+grain*.095))*mix(.48,1.,seam);
+ }else if(mulch){
+  ALBEDO=COLOR.rgb*mix(.71,1.08,moss)*(1.+grain*.53+chips*.32);
+ }else if(paved){
   float rim=.5-max(abs(local_pos.x),abs(local_pos.y));
   float wear=smoothstep(.0,.021,rim+.009*grain);
   vec3 clay=COLOR.rgb*mix(.63,.85,moss)*mix(.88,1.08,patches);

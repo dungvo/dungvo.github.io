@@ -48,6 +48,7 @@ var backwards=false
 var arrived=false
 var mode=0
 var backpack=Button.new()
+var satchel=preload("res://satchel.gd").new()
 var depot=Button.new()
 var remove=Button.new()
 var pouch=false
@@ -145,6 +146,8 @@ func interface_ui():
  hud.add_child(atlas)
  atlas.build(self)
  backpack.custom_minimum_size=Vector2(196,77)
+ menu.get_parent().add_child(satchel)
+ menu.get_parent().move_child(satchel,0)
  button(menu.get_parent(),depot,"Gửi cánh hoa",store_petal)
  button(menu.get_parent(),remove,"Tháo chỉ",unmake)
  depot.hide()
@@ -513,7 +516,7 @@ func restore():
   valid_p=Map.flat(at) if on_wing and Map.can_fly(Map.flat(at)) else Map.relocate(Map.flat(at),big,opened,swim_skill)
  if valid_p!=null:
   hero.position=Map.grounded(valid_p,big,opened)
-  if not Map.little(where()):hero.position.y=outing.floor_delta()
+  if not Map.little(where()):hero.position.y+=outing.floor_delta()
  else:hero.position=Gap.MEET if arrived else Gap.START
  hero.rotation.y=yaw
  outing.restore(cfg)
@@ -564,15 +567,8 @@ func show_menu():
 
 func inventory():
  var carrying=taken and not built
- var items="Kim móc"+("  •  Cánh hoa" if not stored else "")+("  •  Cuộn chỉ" if carrying else "")
- var how="Dây đeo của Mộc" if journey.earned(1) else "Sợi dự phòng"
- var gear="Đang đeo đai" if worn else ("Đai đã bện" if braid else how)
- var skill="Đã học" if learned else "Chưa học"
- letter.text="BA LÔ    •    %d / 2     |     Hạt nắng  %d/3\n\n%s\nKho hiên   •   %s\nTrang bị   •   %s\nBện đai   •   %s"%[1+int(not stored)+int(carrying),journey.sun(),items,"Cánh hoa" if stored else "Trống",gear,skill]
- letter.text+="\n"+("Guồng đã chạy • Lối sen mở" if opened else "Ngọc nước • Chưa lắp" if gem else "Ngọc nước • Dưới cống")
- if things.has("orange"):letter.text+="\nVườn sau  •  Cam chín"
- if swim_skill or journey.earned(9) or outing.kind or outing.items[1]>0 or outing.light.won(6) or outing.guard.won:letter.text+="\n"+outing.rewards()
- if remove.visible:letter.text+="\nTháo cầu trả chỉ về túi và giữ kỹ năng."
+ letter.hide()
+ satchel.fill(self)
  depot.text="Lấy lại cánh hoa" if stored else "Gửi cánh hoa vào kho"
  depot.disabled=stored and carrying
  if depot.disabled:depot.text="Túi đầy • Chờ dùng chỉ"
@@ -609,6 +605,8 @@ func unmake():
 
 func resume():
  pouch=false
+ satchel.hide()
+ letter.show()
  depot.hide()
  remove.hide()
  paused=false
@@ -853,11 +851,12 @@ func transition(dt):
 
 func move_to(q):
  var old=where()
+ if old!=q and not Map.clears_roots(old,q,big):return false
  if outing.mount==2:
   if not Map.can_fly(q):return false
  elif not Map.allows(q,big,opened,swim_skill and outing.mount==0):return false
  hero.position=Map.grounded(q,big,opened)
- if not Map.little(q):hero.position.y=outing.floor_delta()
+ if not Map.little(q):hero.position.y+=outing.floor_delta()
  if q.y<=-43. and not Map.inside(q):
   if not arrived:
    arrived=true
@@ -871,6 +870,15 @@ func move_to(q):
    backwards=false
    save_game()
  return true
+
+func boot_rise(lateral,forward,bounds):
+ var top=hero.position.y
+ for edge in [bounds.position.x,bounds.end.x]:
+  for tip in [bounds.position.z,bounds.end.z]:
+   var offset=Vector2(lateral+edge,tip-forward).rotated(-hero.rotation.y)
+   var probe=(where()+offset*factor)/Home.U
+   top=maxf(top,Home.deck_height(probe)*Home.U)
+ return clampf((top-hero.position.y)/factor,0.,.31)
 
 func advance(dt,motion):
  if paused:return
@@ -969,6 +977,7 @@ func advance(dt,motion):
  # Convert movement speed (which varies with world scale) into gait speed.
  var run_pose=sprint or (walking and running)
  var gait_speed=vel/maxf(speed,.01)*(5.7 if run_pose else 3.12)
+ hero.boot_floor=boot_rise if not big and outing.mount==0 and Home.DECK.grow(.012).has_point(where()/Home.U) else Callable()
  hero.animate(dt,Vector3.ZERO if outing.mount!=0 else gait_speed,not swimming() and outing.mount==0,1. if run_pose else 0.)
 
 func refresh(snap,dt=0.):
@@ -1039,6 +1048,8 @@ func refresh(snap,dt=0.):
  var eye=hero.position+Vector3.UP*1.53*factor
  camera.position=(focus+axis*arm).lerp(eye,eye_weight)
  if not under:camera.position.y=maxf(camera.position.y,hero.position.y+.09*factor)
+ if factor<Home.U and not under:
+  camera.position.y=maxf(camera.position.y,Home.deck_height(Map.flat(camera.position)/Home.U)*Home.U+.1*factor)
  camera.look_at(camera.position-axis,Vector3.UP)
  if world_env:
   world_env.fog_density=.0023 if under else lerpf(.00056,.00028,large)

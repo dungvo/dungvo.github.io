@@ -86,6 +86,8 @@ func focus_sheet():
  queue_redraw()
 
 func refresh_sheet():
+ heading.visible=not (in_garden and g.pouch)
+ if not heading.visible:return
  if g.letter.text==body and original!="":return
  original=g.letter.text
  var parts=original.split("\n",true,1)
@@ -139,6 +141,7 @@ func update_heading():
    if tour.mount==0:mode_line=("CỠ NGƯỜI" if g.big else "TÍ HON")+("    /    ĐÊM" if tour.light.evening else "")
    if tour.mount==1:emblem="ant"
   elif tour.kind==2:emblem="ant"
+  if tour.kind==0:mode_line+="   ·   R4"
  var f=Art.font()
  width=clampf(maxf(f.get_string_size(sub,HORIZONTAL_ALIGNMENT_LEFT,-1,22).x+123.,Art.font(true).get_string_size(pin_text,HORIZONTAL_ALIGNMENT_LEFT,-1,33).x+123.),384.,503.)
 

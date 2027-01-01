@@ -3,7 +3,9 @@ import sys, subprocess, tempfile, shutil, base64, re
 from pathlib import Path
 root=Path(__file__).resolve().parent
 src=root.parent/'godot'
-polish='--polish-r3' in sys.argv
+polish='--polish-r4' in sys.argv
+if any(arg.startswith('--polish') and arg!='--polish-r4' for arg in sys.argv):
+ raise SystemExit('Use --polish-r4 for the current trial')
 story='--story' in sys.argv or polish
 p03='--p03' in sys.argv or story
 p02='--p02' in sys.argv or story
@@ -17,7 +19,7 @@ with tempfile.TemporaryDirectory() as td:
  if p02:names+=['Leaf.tscn','leaf.gd','pond.gd','pond.gdshader','blade.gdshader']
  if p03:names+=['Courier.tscn','courier.gd','courtyard.gd','breeze.gdshader','paving.gdshader']
  if story:names+=['Journey.tscn','glass.gd','glass_lock.gd','veranda.gd','tide.gd','tide_chart.gd','tide_bay.gd','tide_water.gdshader','tide_signals.gd','field_ui.gd','ink.gd','pulse.gd','cambium.gd','sap_fleet.gd','sluice.gd','resin.gdshader','homecoming.gd','reunion.gd','lotus_run.gd','lotus_harbor.gd','silk_water.gdshader','journey.gd','thread.gd','ravine.gd','garden_land.gd','garden_soil.gdshader','leaf_surface.gdshader','basin.gd','estate.gd','homestead.gd','orchard.gd','expedition.gd','terrarium.gd','festival.gd','starlight.gd','riverguard.gd','floodplain.gd','reed_water.gdshader','nocturne.gd','glow.gdshader','night_sky.gdshader','atlas_panel.gd','havens.gd','lagoon.gdshader','lantern.gd','hamlet.gd','lotus.gdshader','canopy.gd','rescue.gd','veins.gdshader']
- if story:names+=['contact.gdshader']
+ if story:names+=['contact.gdshader','satchel.gd','bark.gdshader']
  for name in names:
   shutil.copy(src/name,d)
  shutil.copy(root/'convert.gd',d)
@@ -61,5 +63,5 @@ with tempfile.TemporaryDirectory() as td:
  if p02:out=root.parent/"releases/p02-r1/leaf.bin"
  if p03:out=root.parent/"releases/p03-r1/courier.bin"
  if story:out=root.parent/"story/journey.bin"
- if polish:out=root.parent/"releases/polish-v1-r3/journey.bin"
+ if polish:out=root.parent/"releases/polish-v1-r4/journey.bin"
  out.write_bytes(gzip.compress(header+body,mtime=0))

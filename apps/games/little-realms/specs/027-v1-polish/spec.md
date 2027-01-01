@@ -1,5 +1,8 @@
 # 027 · V1 Polish · Exploration & Immersion
 
+## R4 · Bước lên hiên
+Ở cỡ tí hon, đi từ gạch qua các bậc gỗ lên hiên, thấy mũi giày trên mặt ván cả khi quay ngang và tải lại. Từ sân nhìn xa vẫn thấy cửa nhà. Chặn thân và rễ hai cây bên lạch, giữ đường đi vòng và nhân vật trong khung nhìn. Ba lô mở thành túi có ô đồ minh họa, chọn được để đọc công dụng và giữ chức năng kho, tháo chỉ. So ảnh Chrome ở hai khung hình, kiểm tra lưu R3, P00–P11 và khả năng dùng Terrain3D trên Web. P12 vẫn hoãn.
+
 ## R3 · Sân trước và bước chạy
 Từ sân trước, hạ máy ngang tầm mắt sau khi thu nhỏ. Hai giàn có trụ chạm đất, thấy nhà, cây và nền xa liên tục. Khi chạy ngang, ba lô áp lưng, gối co luân phiên, chân trụ tiếp đất. Đứng lại hoặc chuyển sang đi bộ không giật thân. Giữ cách điều khiển, khoảng ngước trời, tọa độ, nhiệm vụ và zoom đến vi mô. Thêm chi tiết vật liệu đường, đất, cỏ, bóng và trang phục có giới hạn chi phí. So ảnh cùng điểm, chuỗi chạy và thời gian khung hình Chrome trên hai kích thước. Tách ô lưu R3, đọc lại R2.
 P12 tạm hoãn. Giữ nguyên P00–P11, khóa cổng/cống, hệ số 1/100, tọa độ, lưu và đường về. Không thêm khu mới.

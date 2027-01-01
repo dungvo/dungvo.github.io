@@ -77,6 +77,51 @@ static func glint(c,x,y,r,col):
 static func glyph(c,id,p,d,tint=PAPER,aux=GOLD):
  c.draw_set_transform(p,0,Vector2.ONE*d/48.)
  match id:
+  "hook":
+   var curve=[13,-17,-9,5,-11,12,-7,17,0,17,6,10]
+   strip(c,curve,"343946",8)
+   strip(c,curve,"a4c5c8",5)
+   strip(c,[12,-17,-9,4],"f1ffff",2)
+   ring(c,14,-17,5,"63402c",4)
+   ring(c,14,-17,5,"ffd36d",2)
+   for index in 4:
+    var at=index*2.5
+    strip(c,[at-4,-6-at,at+3,1-at],"ae542c",3.5)
+    strip(c,[at-4,-6-at,at+2,-at],"ffb641",1.6)
+   poly(c,[1,8,9,4,8,14],"536678")
+  "petal":
+   poly(c,[-15,17,-17,2,-12,-12,-4,-19,2,-16,8,-20,16,-14,18,-4,13,6,1,14],"a03644")
+   poly(c,[-14,15,-14,1,-10,-12,-4,-16,2,-12,9,-17,14,-12,15,-4,10,5],"fb7868")
+   poly(c,[-12,12,-8,-8,-4,-13,0,-8],"ffc1a0")
+   strip(c,[-19,21,-8,8,6,-5],"a73e44",2)
+   glint(c,16,12,6,"ffb534")
+  "empty":
+   ring(c,0,0,16,"b98a5f",2)
+   strip(c,[-8,0,8,0],"b98a5f",3)
+   strip(c,[0,-8,0,8],"b98a5f",3)
+  "spool":
+   tile(c,Rect2(-13,-15,26,30),"bd3843",5)
+   for index in 5:strip(c,[-12,index*5-8,12,index*5-12],"ff9071",2)
+   for top in [-18,12]:tile(c,Rect2(-17,top,34,7),"d48c48",3,"894525",2)
+   strip(c,[11,4,18,7,20,16],"ad3749",2)
+  "chest":
+   tile(c,Rect2(-20,-15,40,32),"82432b",7)
+   tile(c,Rect2(-18,-13,36,11),"d47a3c",5)
+   tile(c,Rect2(-17,1,34,12),"b76332",3)
+   for left in [-14,9]:tile(c,Rect2(left,-14,5,30),"f6ae40",2)
+   tile(c,Rect2(-5,-4,10,11),"ffdc70",2)
+   circ(c,0,1,2,"623830")
+  "strap":
+   ring(c,0,0,15,"5f3627",9)
+   ring(c,0,0,15,"ae6133",6)
+   tile(c,Rect2(-9,8,18,12),"ffbc4c",3,"864223",2)
+   tile(c,Rect2(-5,12,10,4),"714222",1)
+  "gem":
+   poly(c,[-20,-5,-10,-16,10,-16,20,-5,0,19],"175e73")
+   poly(c,[-17,-5,-9,-14,9,-14,17,-5,0,14],"25afbd")
+   poly(c,[-17,-5,0,-14,17,-5],"a2ffff")
+   poly(c,[-7,-4,7,-4,0,14],"59e4eb")
+   glint(c,10,-12,7,"ffffff")
   "ant","crimson","onyx","honey":
    var shell={"ant":"d96241","crimson":"e95b3d","onyx":"415471","honey":"ffab31"}[id]
    for s in [-1.,1.]:

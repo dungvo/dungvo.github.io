@@ -652,7 +652,7 @@ func floor_delta():
  if p.distance_squared_to(Plan.SPOTS[17])<.29:return .007*Plan.U
  if p.distance_squared_to(Plan.SPOTS[19])<.17:return .009*Plan.U
  if p.distance_to(Plan.SPOTS[14])<.53 or p.distance_to(Plan.SPOTS[13])<.54:return .006*Plan.U
- return 0.
+ return Plan.tree_ground(p)*Plan.U
 
 func draw_zone(snap,dt):
  if kind==8:

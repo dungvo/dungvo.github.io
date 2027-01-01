@@ -17,3 +17,8 @@
 - [x] R33 Regression, Chrome, ảnh đối chiếu và số đo
 - [x] R34 Pages và kiểm tra công khai (run 52942622839, handoffs/POLISH-R3.md)
 - [ ] R35 Nghiệm thu người chơi và iPhone thật
+- [x] R41 Bậc hiên và mặt đỡ, camera nhìn ngang và xa
+- [x] R42 Gốc cây, rễ, đường vòng, khôi phục lưu
+- [x] R43 Ba lô có ô và hình vật phẩm, tương tác kho
+- [ ] R44 Godot, Chrome, hồ sơ và gói R4
+- [ ] R45 Người chơi và Safari iPhone thật

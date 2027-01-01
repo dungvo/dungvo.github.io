@@ -83,6 +83,63 @@ func run():
  host.launch(4)
  assert(host.game.big and host.game.hero.position.distance_to(original)<.01)
  assert(host.game.pitch<-.5)
+ g=host.game
+ g.set_process(false)
+ g.big=false
+ g.factor=Home.TINY
+ for stair in [0,1,2,3,4,3,2,1,0]:
+  var point=Vector2(-7.,Home.DECK.end.y-(stair-.5)*Home.TREAD)*Home.U
+  assert(g.move_to(point))
+  assert(absf(g.hero.position.y-stair*Home.RISE*Home.U)<.0001)
+  if stair==4:
+   g.save_game()
+   g.hero.position=original
+   g.restore()
+   assert(g.hero.position.distance_to(Map.grounded(point,false))<.001)
+   assert(not g.grove.lawn_at(point))
+ for tree in Home.trees:
+  var center=Vector2(tree[0],tree[1])
+  assert(not Map.allows(center*Home.U,false,false))
+  assert(absf(Home.tree_ground(center)-.005)<.0001)
+ g.hero.rotation.y=0.
+ assert(g.move_to(Vector2(-7.,Home.DECK.end.y+.0001)*Home.U))
+ g.advance(.016,Vector2.ZERO)
+ assert(g.hero.boot_floor.is_valid() and g.hero.sole_height()>.28)
+ var bank=Vector2(-16.,-25.56)
+ assert(g.move_to(bank*Home.U))
+ assert(absf(g.hero.position.y-.005*Home.U)<.0001)
+ for base in Home.ROOT_BASES:
+  var from=base-Vector2(21.,0.)
+  var finish=base+Vector2(21.,0.)
+  for large in [false,true]:
+   assert(not Map.clear_line(from,finish,large,false))
+   var steps=Map.route(from,finish,large,false)
+   assert(steps.size()>1)
+   var current=from
+   for waypoint in steps:
+    assert(Map.clears_roots(current,waypoint,large))
+    current=waypoint
+   assert(current==finish)
+  for index in 9:
+   assert(not Map.can_fly(base+Home.root_tip(index)*.95))
+  g.hero.position=Map.xyz(from)
+  assert(not g.move_to(finish) and g.where()==from)
+  g.hero.position=Map.xyz(base)
+  g.save_game()
+  g.restore()
+  assert(Map.allows(g.where(),false,false) and g.where().distance_to(base)<20.)
+ g.bag()
+ assert(g.satchel.visible and not g.letter.visible)
+ assert(g.satchel.cards[1][0]=="petal" and g.satchel.capacity==2)
+ g.stored=true
+ g.inventory()
+ assert(g.satchel.cards[1][0]=="empty" and g.satchel.capacity==1)
+ g.taken=true
+ g.inventory()
+ assert(g.satchel.cards[1][0]=="spool" and g.satchel.capacity==2)
+ g.resume()
+ assert(not g.satchel.visible and g.letter.visible)
+ print("R4 steps, beds, trunk sweep, detours, restore and pack passed")
  host.launch(5)
  var village=host.game
  village.set_process(false)

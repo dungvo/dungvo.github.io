@@ -83,10 +83,12 @@ func flush():
   m.roughness=.85
   n.material_override=m
   n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-  if data[2]=="paving":
+  if data[2] in ["paving","deck","mulch"]:
    var stone=ShaderMaterial.new()
    stone.shader=preload("res://garden_soil.gdshader")
-   stone.set_shader_parameter("paved",true)
+   stone.set_shader_parameter("paved",data[2]=="paving")
+   stone.set_shader_parameter("wood",data[2]=="deck")
+   stone.set_shader_parameter("mulch",data[2]=="mulch")
    n.material_override=stone
   if data[2]=="trellis" or (data[2] in ["garden","court","house","patch"] and data[0]=="box" and bounds.size.length()<24.):
    n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -108,6 +110,12 @@ func build():
  cyl.height=1.
  cyl.radial_segments=12
  shapes["jar"]=cyl
+ var bank=CylinderMesh.new()
+ bank.height=1.
+ bank.bottom_radius=.5
+ bank.top_radius=.5*Plan.BED_CAP
+ bank.radial_segments=Plan.BED_SIDES
+ shapes["bank"]=bank
  for i in 7:
   var g=Node3D.new()
   add_child(g)
@@ -143,9 +151,7 @@ func bloom(x,y,z,s,color):
 func orchard_tree(x,z,kind):
  var h=rng.randf_range(4.39,5.04) if kind==1 else rng.randf_range(4.59,6.1)
  var center=Vector3(x,0,z)
- o(x+.3,.002,z+.3,4.2,.004,3.7,"619044")
- o(x,.006,z,2.36,.006,2.2,"567a39")
- jar(x,1.,z,.43,2.1,"7c4a35")
+ jar(x,1.,z,Plan.trunk_width(kind),2.1,"7c4a35")
  for k in 5:
   var a=k*2.4
   var tip=center+Vector3(cos(a)*1.12,h-.31+.35*sin(k*3.6),sin(a)*1.12)
@@ -223,7 +229,7 @@ func grounds():
   for j in 2:
    var z=-.17 if j==0 else 13.1
    var x=-7.+side*(4.84 if j==0 else 1.6)
-   b(x,.004,z,.096,.006,11.52 if j==0 else 15.73,WOOD)
+   b(x,-.0028,z,.096,.006,11.52 if j==0 else 15.73,WOOD)
  area="paving"
  for k in 18:
   b(-7.,-.009,-18.25-k*.57,1.84,.017,.54,"d8b781" if k%2 else "cfa77b")
@@ -236,6 +242,10 @@ func grounds():
   b(11.,-.006,5.-k*.56,1.64,.014,.5,"dbb88b" if k%2 else "e6c897")
  area="garden"
  for tr in Plan.trees:orchard_tree(tr[0],tr[1],tr[2])
+ area="mulch"
+ for patch in Plan.beds:
+  add("bank",Vector3(patch[0].x,patch[2]*.5,patch[0].y),Vector3(patch[1].x,patch[2],patch[1].y),patch[3])
+ area="garden"
  for i in 40:
   var a=i*.73
   for side in [-1.,1.]:
@@ -348,7 +358,13 @@ func shell():
  for x in [-13.45,-10.4,-3.8,-1.1]:flowerpot(x,0,-5.42,1.18,TEAL)
  b(-7.,3.35,-12.,16.57,.22,12.83,"fce5b6")
  for i in 12:b(-7.,3.205,-17.5+i,16.1,.095,.1,"b57e50")
- for j in 15:b(-7.,-.01,-6.+j*.115,16.64,.024,.108,"b57955" if j%2 else "c68e59")
+ area="deck"
+ for index in Plan.STEPS:
+  var tread=Plan.DECK.grow(-index*Plan.TREAD)
+  var center=tread.get_center()
+  var top=(index+1)*Plan.RISE
+  b(center.x,top-Plan.RISE*.5,center.y,tread.size.x,Plan.RISE,tread.size.y,["804128","bc7244","a95935","cb8651"][index])
+ area="house"
  # Sloped overlapping tiles, gable insets, ridge cap and front portico.
  for s in [-1.,1.]:
   for j in 25:

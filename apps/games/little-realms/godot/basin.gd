@@ -43,14 +43,26 @@ static func lily(p):
 static func inside(p):
  return WALL.has_point(p) and conduit(p)
 
+static func roots_block(p,big):
+ for base in Home.ROOT_BASES:
+  var offset=p-base
+  if absf(offset.x)>17. or absf(offset.y)>12.:continue
+  if big:return Home.root_bounds(base).grow(2.1).has_point(p)
+  if offset.length_squared()<pow(Home.TRUNK_RADIUS+.24,2.):return true
+  for index in 9:
+   var nearest=Geometry2D.get_closest_point_to_segment(offset,Vector2.ZERO,Home.root_tip(index))
+   if nearest.distance_squared_to(offset)<pow(Home.ROOT_RADIUS+.2,2.):return true
+ return false
+
 static func allows(p,big,open,swim=false):
  if not little(p) and not Home.permits(p/Home.U,big):return false
+ if roots_block(p,big):return false
  if big:return not WALL.grow(5.).has_point(p)
  if WALL.has_point(p):return conduit(p)
  return swim or not stream(p) or (open and lily(p))
 
 static func can_fly(p):
- if little(p):return not WALL.grow(.76).has_point(p)
+ if little(p):return not WALL.grow(.76).has_point(p) and not roots_block(p,false)
  return Home.flyable(p/Home.U)
 
 # A save predating the new wing or pond can be inside its footprint.
@@ -64,6 +76,8 @@ static func relocate(p,big,open,swim=false):
  return null
 
 static func level(p,big,open=false):
+ var deck=Home.deck_height(p/Home.U)
+ if deck>0.:return deck*Home.U
  if inside(p):return -8.*smoothstep(0.,20.,minf(21.-p.y,p.y+67.))
  if big and stream(p):
   var depth=-6.*smoothstep(0.,10.,minf(-3.-p.y,p.y+43.))
@@ -92,7 +106,18 @@ static func zone(p):
  return "Sân sau mưa"
 
 # Visibility graph over the bends in the actual channels. No teleporting between pins.
+static func clears_roots(a,b,big):
+ for base in Home.ROOT_BASES:
+  if not Home.crosses(a,b,Home.root_bounds(base).grow(2.1)):continue
+  if big:return false
+  if Geometry2D.get_closest_point_to_segment(base,a,b).distance_to(base)<Home.TRUNK_RADIUS+.24:return false
+  for index in 9:
+   var closest=Geometry2D.get_closest_points_between_segments(a,b,base,base+Home.root_tip(index))
+   if closest[0].distance_to(closest[1])<Home.ROOT_RADIUS+.2:return false
+ return true
+
 static func clear_line(a,b,big,open,swim=false):
+ if not clears_roots(a,b,big):return false
  var steps=maxi(1,ceili(a.distance_to(b)*1.25))
  for k in steps+1:
   if not allows(a.lerp(b,float(k)/steps),big,open,swim):return false
@@ -124,6 +149,15 @@ static func pocket(a,b,big,open,swim=false):
  if not allows(b,big,open,swim):return []
  if clear_line(a,b,big,open,swim):return [b]
  var pts=[a,b]
+ for base in Home.ROOT_BASES:
+  if not Home.crosses(a,b,Home.root_bounds(base).grow(3.)):continue
+  var bounds=Home.root_bounds(base).grow(2.6)
+  if not big and (bounds.has_point(a) or bounds.has_point(b)):
+   for index in 9:
+    var waypoint=base+Vector2.from_angle((index+.5)*TAU/9.)*(Home.ROOT_SPREAD+Vector2.ONE*2.6)
+    if allows(waypoint,big,open,swim):pts.append(waypoint)
+  for corner in [bounds.position,bounds.end,Vector2(bounds.position.x,bounds.end.y),Vector2(bounds.end.x,bounds.position.y)]:
+   pts.append(corner)
  for p in HUBS:
   if allows(p,big,open,swim) and not pts.has(p):pts.append(p)
  var distance={0:0.}
