@@ -28,7 +28,7 @@ const STORE=Vector2(0,78)
 const LOOT=[Vector2(-130,-74),Vector2(124,116),Vector2(112,-144)]
 const PINS=[SITES[0],SITES[1],SITES[2],SITES[3],SITES[4],SITES[5],SITES[6],MOUTH,PEARL,WHEEL,Vector2(LOTUS,3),FERRY,STORE,EXIT,LOOT[0],LOOT[1],LOOT[2]]
 const MEETING=11
-const HUBS=[MOUTH,EXIT,FORK,Vector2(101,-23),Vector2(60,16),Vector2(60,-62),Vector2(24,30),Vector2(24,-76),Vector2(LOTUS,3),Vector2(LOTUS,-49),Vector2(0,5),FERRY]
+const HUBS=[MOUTH,EXIT,FORK,Vector2(101,-23),Vector2(60,16),Vector2(60,-62),Vector2(24,30),Vector2(24,-76),Vector2(LOTUS,3),Vector2(LOTUS,-49),Vector2(0,5),FERRY,Vector2(-11,-57),Vector2(-47,-55),Vector2(-48,-123),Vector2(23,-123)]
 
 static func flat(p):
  return Vector2(p.x,p.z)
@@ -55,15 +55,14 @@ static func roots_block(p,big):
  return false
 
 static func allows(p,big,open,swim=false):
- if not little(p) and not Home.permits(p/Home.U,big):return false
+ if not Home.permits(p/Home.U,big):return false
  if roots_block(p,big):return false
  if big:return not WALL.grow(5.).has_point(p)
  if WALL.has_point(p):return conduit(p)
  return swim or not stream(p) or (open and lily(p))
 
 static func can_fly(p):
- if little(p):return not WALL.grow(.76).has_point(p) and not roots_block(p,false)
- return Home.flyable(p/Home.U)
+ return not WALL.grow(.76).has_point(p) and not roots_block(p,false) and Home.flyable(p/Home.U)
 
 # A save predating the new wing or pond can be inside its footprint.
 static func relocate(p,big,open,swim=false):
@@ -117,7 +116,7 @@ static func clears_roots(a,b,big):
  return true
 
 static func clear_line(a,b,big,open,swim=false):
- if not clears_roots(a,b,big):return false
+ if not clears_roots(a,b,big) or not Home.swept(a/Home.U,b/Home.U,big):return false
  var steps=maxi(1,ceili(a.distance_to(b)*1.25))
  for k in steps+1:
   if not allows(a.lerp(b,float(k)/steps),big,open,swim):return false
@@ -136,7 +135,7 @@ static func route(a,b,big,open,swim=false):
   reverse.append(b)
   return reverse
  if small_a:
-  var near=Vector2(-144.,-104. if a.y< -43. else 55.)
+  var near=Vector2(-65.,-99.) if a.y< -43. else Vector2(-78.,91.)
   if b.x>130.:near.x=142.
   var first=pocket(a,near,big,open,swim)
   var second=Home.walk(near,b,big)

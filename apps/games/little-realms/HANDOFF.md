@@ -1,3 +1,9 @@
+# 027 · V1 Polish R5 · 01/01/2027 · Đang làm
+
+[Chơi R5](https://dungvo.github.io/apps/games/little-realms/releases/polish-v1-r5/?home=1) · [Hồ sơ](handoffs/POLISH-R5.md) · [R4](releases/polish-v1-r4/) · [Story](story/)
+
+Nhánh little-realms/polish-r5 từ cfcce34. Đã thử dáng chạy, khôi phục ô cũ, đi chéo và xử lý va chạm, đạt 12/12 nhóm Godot. Đối chiếu gói và ảnh sau khi lên Pages. P12 hoãn.
+
 # 027 · V1 Polish R4 · 01/01/2027 · Sẵn sàng nghiệm thu
 
 [Thử R4](https://dungvo.github.io/apps/games/little-realms/releases/polish-v1-r4/?home=1) · [Hồ sơ](handoffs/POLISH-R4.md) · [R3](releases/polish-v1-r3/) · [Story](story/)

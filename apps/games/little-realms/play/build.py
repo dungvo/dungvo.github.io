@@ -3,9 +3,9 @@ import sys, subprocess, tempfile, shutil, base64, re
 from pathlib import Path
 root=Path(__file__).resolve().parent
 src=root.parent/'godot'
-polish='--polish-r4' in sys.argv
-if any(arg.startswith('--polish') and arg!='--polish-r4' for arg in sys.argv):
- raise SystemExit('Use --polish-r4 for the current trial')
+polish='--polish-r5' in sys.argv
+if any(arg.startswith('--polish') and arg!='--polish-r5' for arg in sys.argv):
+ raise SystemExit('Use --polish-r5 for the current trial')
 story='--story' in sys.argv or polish
 p03='--p03' in sys.argv or story
 p02='--p02' in sys.argv or story
@@ -63,5 +63,5 @@ with tempfile.TemporaryDirectory() as td:
  if p02:out=root.parent/"releases/p02-r1/leaf.bin"
  if p03:out=root.parent/"releases/p03-r1/courier.bin"
  if story:out=root.parent/"story/journey.bin"
- if polish:out=root.parent/"releases/polish-v1-r4/journey.bin"
+ if polish:out=root.parent/"releases/polish-v1-r5/journey.bin"
  out.write_bytes(gzip.compress(header+body,mtime=0))

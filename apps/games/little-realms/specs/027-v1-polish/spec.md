@@ -1,5 +1,8 @@
 # 027 · V1 Polish · Exploration & Immersion
 
+## R5 · Chạy và va chạm
+Phân biệt chạy bằng tư thế nghiêng, gối vươn trước, gót thu về, hai chân có lúc rời mặt đất, khuỷu tay đánh đối bên. Dừng ở vật cản phải hạ chân. Khi đi nhanh, đi chéo, đổi cỡ hoặc tải lại, không xuyên vật cứng ở sân, hiên, phòng và làng Thanh Diệp trên bản đồ vườn. Giữ đường nhiệm vụ, cỏ mềm, cửa, lối nước và góc máy. Kiểm tra ảnh ngang R4/R5 cùng điểm, cả cảm ứng giả lập.
+
 ## R4 · Bước lên hiên
 Ở cỡ tí hon, đi từ gạch qua các bậc gỗ lên hiên, thấy mũi giày trên mặt ván cả khi quay ngang và tải lại. Từ sân nhìn xa vẫn thấy cửa nhà. Chặn thân và rễ hai cây bên lạch, giữ đường đi vòng và nhân vật trong khung nhìn. Ba lô mở thành túi có ô đồ minh họa, chọn được để đọc công dụng và giữ chức năng kho, tháo chỉ. So ảnh Chrome ở hai khung hình, kiểm tra lưu R3, P00–P11 và khả năng dùng Terrain3D trên Web. P12 vẫn hoãn.
 

@@ -43,6 +43,10 @@ func probe(a,b,big):
   return
  var q=a
  for p in r:
+  if not Home.swept(q/Home.U,p/Home.U,big) or not Map.clears_roots(q,p,big):
+   print("BLOCKED SEGMENT ",q,p,big)
+   missed+=1
+   return
   var count=ceili(q.distance_to(p)/1.33)+1
   for i in range(1,count+1):
    var v=q.lerp(p,float(i)/count)

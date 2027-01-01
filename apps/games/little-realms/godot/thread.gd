@@ -849,12 +849,24 @@ func transition(dt):
    outing.auto_next=-1
    set_pin(next)
 
+func can_reach(old,q):
+ if not Map.clears_roots(old,q,big) or not Home.swept(old/Home.U,q/Home.U,big,outing.mount==2):return false
+ if outing.mount==2:return Map.can_fly(q)
+ return Map.allows(q,big,opened,swim_skill and outing.mount==0)
+
+func settle_at_edge(target):
+ var start_point=where()
+ var low=0.
+ var high=1.
+ for iteration in 8:
+  var mid=(low+high)*.5
+  if can_reach(start_point,start_point.lerp(target,mid)):low=mid
+  else:high=mid
+ if low>0.:move_to(start_point.lerp(target,low))
+
 func move_to(q):
  var old=where()
- if old!=q and not Map.clears_roots(old,q,big):return false
- if outing.mount==2:
-  if not Map.can_fly(q):return false
- elif not Map.allows(q,big,opened,swim_skill and outing.mount==0):return false
+ if not can_reach(old,q):return false
  hero.position=Map.grounded(q,big,opened)
  if not Map.little(q):hero.position.y+=outing.floor_delta()
  if q.y<=-43. and not Map.inside(q):
@@ -896,6 +908,7 @@ func advance(dt,motion):
  if motion.length()>.1:
   pin=-1
   walking=false
+ var previous=where()
  var direction=motion.rotated(-yaw)
  var sprint=running or Input.is_key_pressed(KEY_SHIFT)
  var speed=12.6 if sprint else 6.9
@@ -954,6 +967,7 @@ func advance(dt,motion):
     var p=hero.position
     p[axis]+=vel[axis]*dt
     if not move_to(Map.flat(p)):
+     settle_at_edge(Map.flat(p))
      vel[axis]=0.
      if Map.WALL.grow(5.).has_point(Map.flat(p)):say("Chỉ tí hon lọt qua hốc có hai đèn.")
      elif Map.stream(Map.flat(p)):say("Lớn lên để lội, hoặc đi theo cống.")
@@ -976,7 +990,8 @@ func advance(dt,motion):
   save_game()
  # Convert movement speed (which varies with world scale) into gait speed.
  var run_pose=sprint or (walking and running)
- var gait_speed=vel/maxf(speed,.01)*(5.7 if run_pose else 3.12)
+ var moved=Map.xyz(here-previous)/maxf(dt,.00001)
+ var gait_speed=moved/maxf(speed,.01)*(5.7 if run_pose else 3.12)
  hero.boot_floor=boot_rise if not big and outing.mount==0 and Home.DECK.grow(.012).has_point(where()/Home.U) else Callable()
  hero.animate(dt,Vector3.ZERO if outing.mount!=0 else gait_speed,not swimming() and outing.mount==0,1. if run_pose else 0.)
 

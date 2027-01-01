@@ -123,9 +123,11 @@ func bonsai(x,z,index):
   a=tip
 
 func courtyard():
+ area="foliage"
  for i in Plan.BONSAI.size():
   var v=Plan.BONSAI[i]
   bonsai(v[0],v[1],i)
+ area="court"
  for s in [-1.,1.]:
   for k in 12:
    var x=-7.+s*(2.91+k*.43)
@@ -140,8 +142,9 @@ func courtyard():
   b(-7+s*5.55,3.007,-3.5,5.28,.136,.193,DARK)
   b(-7+s*5.55,3.176,-4.65,5.28,.064,2.6,"e79555",Vector3(.089,0,0))
   for j in 5:
-   var x=-7.+s*(2.55+.069*sin(j))
-   flowerpot(x,0,-2.68+j*1.49,.73,WOOD)
+   var point=Plan.court_pot(s,j)
+   var x=point.x
+   flowerpot(x,0,point.y,.73,WOOD)
    for i in 3:bloom(x+.16*cos(2.1*i),.61,-2.68+j*1.49+.16*sin(2.1*i),1.08,["fff6d7","ea5985","ffbd30"][(i+j)%3])
  # A gravel parking bay and curved bodywork with contrasting window pillars.
  var x=Plan.CAR.x

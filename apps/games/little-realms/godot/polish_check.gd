@@ -42,23 +42,36 @@ func run():
  var plant_count=0
  var planted=[0,0]
  var peak=0.
+ var airborne=0
+ var highest=0.
+ var backswing=0.
+ var recovery=0.
  for i in 240:
   g.hero.animate(.016,Vector3(0.,0.,-3.12) if i<80 else (Vector3(0.,0.,-5.7) if i<160 else Vector3.ZERO),true,1. if i>=80 and i<160 else 0.)
-  assert(absf(g.hero.sole_height())<.002)
+  var sole=g.hero.sole_height()
+  assert(sole>-.002)
+  if i<80:assert(sole<.002)
+  if i>=110 and i<160 and sole>.015:airborne+=1
   assert(g.grove.motif.get_parent()==g.hero.body and g.grove.motif.transform==Transform3D.IDENTITY)
   var boots=[]
   for side in [-1,1]:
    var limb=g.hero.parts[side]
    var boot=limb[0].transform*limb[1].transform*limb[2].transform
    boots.append(boot.origin)
-   if i>=110 and i<160 and absf(boot.origin.y-.125)<.001:planted[boots.size()-1]+=1
+   if i>=110 and i<160:
+    if absf(boot.origin.y-.125)<.001:planted[boots.size()-1]+=1
+    highest=maxf(highest,sole)
+    backswing=minf(backswing,limb[3].rotation.x)
+    if boot.origin.z>.23:recovery=maxf(recovery,boot.origin.y)
   peak=maxf(peak,absf(boots[0].z-boots[1].z))
   if i==79:assert(g.hero.run_blend<.01 and absf(g.hero.body.rotation.x)<.03)
   if i==159:assert(g.hero.run_blend>.97 and g.hero.body.rotation.x<-.18 and g.hero.parts[1][4].rotation.x>1.1)
   plant_count+=1
  assert(g.hero.position==original and plant_count==240)
- assert(peak>.51 and peak<.63 and planted.min()>15 and g.hero.stride<.001)
- print("R3 foot span ",peak," contacts ",planted)
+ print("R5 span ",peak," contacts ",planted," flight ",airborne," clearance ",highest," rear arm ",backswing," heel ",recovery)
+ assert(peak>.51 and peak<.74 and planted.min()>10 and g.hero.stride<.001)
+ assert(airborne>=8 and airborne<=22 and highest>.07 and backswing< -1.23 and recovery>.41)
+ assert(absf(g.hero.sole_height())<.002)
  # Near-field grass is deterministic, bounded, and never on the leaf path.
  g.hero.position=Vector3(-120.,0,55.)
  g.refresh(true)
@@ -106,6 +119,7 @@ func run():
  g.advance(.016,Vector2.ZERO)
  assert(g.hero.boot_floor.is_valid() and g.hero.sole_height()>.28)
  var bank=Vector2(-16.,-25.56)
+ g.hero.position=Map.xyz((bank+Vector2(0.,.27))*Home.U)
  assert(g.move_to(bank*Home.U))
  assert(absf(g.hero.position.y-.005*Home.U)<.0001)
  for base in Home.ROOT_BASES:
@@ -128,6 +142,36 @@ func run():
   g.save_game()
   g.restore()
   assert(Map.allows(g.where(),false,false) and g.where().distance_to(base)<20.)
+ for column in Home.PORCH_POTS+Home.HALL_POTS+Home.TV_POTS:
+  var depth=-5.42 if column in Home.PORCH_POTS else (-11.62 if column in Home.HALL_POTS else -11.47)
+  for large in [false,true]:assert(not Map.allows(Vector2(column,depth)*Home.U,large,false))
+ for index in 8:
+  assert(not Map.allows(Home.cottage_center(index),false,false))
+ for side in [-1.,1.]:
+  for index in 5:assert(not Map.allows(Home.court_pot(side,index)*Home.U,false,false))
+  for index in 6:assert(not Map.allows(Home.port_house(side,index),false,false))
+ for fixture in [[Vector2(-10.4,-5.42),Vector2(.37,.31)],[Vector2(-5.4,-11.2),Vector2(.24,.15)],[Vector2(.7,-4.6),Vector2(.34,.26)],[Vector2(-11.72,-9.5),Vector2(1.14,.22)]]:
+  var start=(fixture[0]-fixture[1])*Home.U
+  var end=(fixture[0]+fixture[1])*Home.U
+  assert(Map.allows(start,false,false) and Map.allows(end,false,false))
+  g.hero.position=Map.xyz(start)
+  assert(not g.move_to(end) and g.where()==start)
+  assert(not Map.clear_line(start,end,false,false))
+ g.hero.position=Map.xyz(Vector2(-10.4,-4.73)*Home.U)
+ g.running=true
+ g.yaw=0.
+ g.vel=Vector3.ZERO
+ for index in 100:g.advance(.025,Vector2.UP)
+ var stop=-5.42+Home.POT_FOOT*.59+Home.TINY_RADIUS
+ assert(absf(g.where().y/Home.U-stop)<.0002 and g.hero.stride<.002)
+ assert(not Home.walk(g.where(),Home.START*Home.U,false).is_empty())
+ g.resize_here()
+ assert(not g.big and g.anim=="")
+ g.hero.position=Map.xyz(Vector2(-10.4,-5.42)*Home.U)
+ g.save_game()
+ g.restore()
+ assert(Map.allows(g.where(),false,false) and not g.big)
+ print("R5 pot base, furniture, jambs, cottages, diagonal sweeps, blocked sprint, grow denial and restore passed")
  g.bag()
  assert(g.satchel.visible and not g.letter.visible)
  assert(g.satchel.cards[1][0]=="petal" and g.satchel.capacity==2)

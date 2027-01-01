@@ -1,6 +1,7 @@
 shader_type spatial;
 uniform vec3 walker;
 uniform float body_size;
+uniform bool foliage=false;
 varying vec3 world;
 varying vec2 grain;
 void vertex(){
@@ -24,6 +25,6 @@ void fragment(){
  vec3 timber=mix(vec3(.23,.105,.064),vec3(.56,.302,.155),.52+.18*sin(ridge*.4)+detail*(fiber-split*.46));
  vec3 moss=vec3(.21,.30,.09);
  vec3 color=mix(moss,timber,smoothstep(.0,.52,world.y+sin(ridge*.35)*.13));
- ALBEDO=OUTPUT_IS_SRGB?color:pow(color,vec3(2.2));
+ ALBEDO=foliage?COLOR.rgb:(OUTPUT_IS_SRGB?color:pow(color,vec3(2.2)));
  ROUGHNESS=.94;
 }
