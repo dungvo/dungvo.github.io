@@ -49,8 +49,8 @@ fs.mkdirSync(dir,{recursive:true})
    assert.equal(r.status(),200)
   }
   let found=false
-  for(let i=0;i<32;i++){
-   const probe=await p.request.get(url+'journey.bin?v=s01r1&check='+i)
+  for(let i=0;i<54;i++){
+   const probe=await p.request.get(url+'journey.bin?v=s01r1b&check='+i)
    if(probe.ok()&&sha(await probe.body())===expected){found=true;break}
    await sleep(7000)
   }
@@ -59,6 +59,73 @@ fs.mkdirSync(dir,{recursive:true})
   await open(garden?'?home=1':'')
   assert.equal(sha(await (await pack).body()),expected)
   await wait(garden?'JOURNEY_READY 4':'JOURNEY_READY S01')
+  if(kind==='legacy'||kind==='frames'){
+
+  if(kind==='legacy'){
+   await open('../../story/?p=0')
+   await wait('JOURNEY_READY 0')
+   await p.keyboard.press('Space')
+   await wait('P00_STEP 1')
+   const old=await p.evaluate(()=>localStorage.getItem('lr.journey.v1'))
+   assert.match(old,/step=1/)
+   const at=logs.length
+   await open('')
+   await wait('JOURNEY_READY S01',at)
+   await p.keyboard.press('g')
+   await wait('JOURNEY_READY 0 1',at)
+   const after=await p.evaluate(()=>[localStorage.getItem('lr.journey.v1'),localStorage.getItem('lr.journey.s01.r1')])
+   assert.equal(old,after[0])
+   assert.match(after[1],/step=1/)
+   console.log('PASS import P00 and preserve original save')
+  }else{
+   await action('S01_BEGIN')
+   const sample=async where=>{
+    const frames=await p.evaluate(()=>new Promise(resolve=>{
+     const data=[]
+     let last=0
+     function tick(now){if(last>0)data.push(now-last);last=now;if(data.length===40)resolve(data);else requestAnimationFrame(tick)}
+     requestAnimationFrame(tick)
+    }))
+    frames.sort((a,b)=>a-b)
+    console.log("FRAME",where,frames.length,"p50",frames[19],"p95",frames[37])
+   }
+   await sample('study')
+   await forward('S01_RANGE 0 true')
+   await action('S01_LENS')
+   await action('S01_STEP 2')
+   await sample('bank')
+   await shot('bank')
+   const at=logs.length
+   await p.keyboard.press('g')
+   await wait('S01_STEP 1',at)
+   await wait('S01_ZOOM true')
+   console.log('PASS frame timings and reverse zoom input')
+  }
+  assert.deepEqual(errors,[])
+
+   return
+  }
+  if(kind==='continuity'){
+
+  await action('S01_BEGIN')
+  await forward('S01_RANGE 0 true')
+  await action('S01_LENS')
+  await action('S01_STEP 2')
+  await forward('S01_RANGE 2 true')
+  await action('S01_PICKUP')
+  await forward('S01_RANGE 3 true')
+  await action('S01_LAMP')
+  await action('JOURNEY_READY 0')
+  for(let n=1;n<=5;n++)await action('P00_STEP '+n)
+  await wait('JOURNEY_END 0')
+  await p.keyboard.press('Enter')
+  await wait('JOURNEY_SCENE 1')
+  await shot('rescue')
+  assert.deepEqual(errors,[])
+  console.log('PASS continuous S01 to P00 to P01')
+
+   return
+  }
   if(garden){
    await shot('entry')
    await p.keyboard.press('q')

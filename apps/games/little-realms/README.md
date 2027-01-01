@@ -1,5 +1,7 @@
 # Little Realms • Thành phố trong giọt sương
 
+**[Vào chơi · Tiếng gọi sau mưa](https://dungvo.github.io/apps/games/little-realms/releases/s01-r1/)** — Bản nghiệm thu S01. Đi từ phòng ông đến cây cầu và tiếp tục hành trình P00–P11 trong một lần mở game. Dùng phím E hoặc nút vàng để tương tác. Các liên kết bên dưới phục vụ chơi lại bản cũ.
+
 [P10 · Bến Trôi](https://dungvo.github.io/apps/games/little-realms/story/?p=10) · [P11 · Bí mật sau cổng rừng](https://dungvo.github.io/apps/games/little-realms/story/?p=11) · [Tiếp tục](https://dungvo.github.io/apps/games/little-realms/story/)
 
 Ở **Nhà tôi → 16 Ao hoa súng**, chọn Bến Trôi để theo Miên qua hai thế giới. Từ bến chọn Tiếp hoặc ghé **10 Hiên trước** để tìm thư của ông. [Thử riêng P10](https://dungvo.github.io/apps/games/little-realms/releases/p10-r1/) và [thử riêng P11](https://dungvo.github.io/apps/games/little-realms/releases/p11-r1/) dùng hai ô độc lập.

@@ -56,6 +56,19 @@ func _ready():
  for j in range(22):
   block(Vector3(0,-.047,-2.55+j*.32),Vector3(8,.085,.314),[0xc88550,0xb97645,0xd9975d,0xcb8554][j%4])
  block(Vector3(0,1.5,-2.72),Vector3(8,3.2,.12),0x30665a)
+ # Side walls, wainscoting, baseboards and two trails of ivy.
+ for side in [-1,1]:
+  var x=side*3.1
+  block(Vector3(x,1.48,.94),Vector3(.14,3.12,7.32),0x437d68)
+  for j in 24:
+   block(Vector3(x-.07*side,.35,-2.52+j*.30),Vector3(.07,.74,.29),0x2b5243)
+  for h in [.065,.76]:
+   block(Vector3(x-.12*side,h,.94),Vector3(.087,.09,7.32),0x81452a)
+  for z in [-1.4,.24,1.9,3.4]:
+   block(Vector3(x-.09*side,1.51,z),Vector3(.095,3.1,.10),0x80432a)
+   for k in 8:
+    var p=Vector3(x-.18*side,1.87-.13*k,z+sin(k*.87)*.10)
+    a.leaf(p,Vector3(-.13*side,-.211,.19*(1-2*(k%2))),.124,0x71a644 if k%2 else 0xa4c748)
  for i in 25:
   block(Vector3(-3.6+.3*i,.38,-2.62),Vector3(.285,.78,.08),0x23463e)
  block(Vector3(0,.80,-2.57),Vector3(8,.09,.15),WOOD)
