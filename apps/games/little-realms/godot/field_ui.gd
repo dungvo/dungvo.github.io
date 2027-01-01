@@ -141,7 +141,7 @@ func update_heading():
    if tour.mount==0:mode_line=("CỠ NGƯỜI" if g.big else "TÍ HON")+("    /    ĐÊM" if tour.light.evening else "")
    if tour.mount==1:emblem="ant"
   elif tour.kind==2:emblem="ant"
-  if tour.kind==0:mode_line+="   ·   R4"
+  if tour.kind==0:mode_line+="   ·   R5"
  var f=Art.font()
  width=clampf(maxf(f.get_string_size(sub,HORIZONTAL_ALIGNMENT_LEFT,-1,22).x+123.,Art.font(true).get_string_size(pin_text,HORIZONTAL_ALIGNMENT_LEFT,-1,33).x+123.),384.,503.)
 

@@ -18,6 +18,7 @@ var breeze=[]
 var oranges=[]
 var area="garden"
 var finishes={}
+var foliage=ShaderMaterial.new()
 var sun_disk
 var screen_birds=[]
 
@@ -83,6 +84,7 @@ func flush():
   m.roughness=.85
   n.material_override=m
   n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  if data[2]=="foliage":n.material_override=foliage
   if data[2] in ["paving","deck","mulch"]:
    var stone=ShaderMaterial.new()
    stone.shader=preload("res://garden_soil.gdshader")
@@ -110,6 +112,11 @@ func build():
  cyl.height=1.
  cyl.radial_segments=12
  shapes["jar"]=cyl
+ var ceramic=cyl.duplicate()
+ ceramic.radial_segments=40
+ shapes["ceramic"]=ceramic
+ foliage.shader=preload("res://bark.gdshader")
+ foliage.set_shader_parameter("foliage",true)
  var bank=CylinderMesh.new()
  bank.height=1.
  bank.bottom_radius=.5
@@ -132,8 +139,8 @@ func build():
  flush()
 
 func flowerpot(x,y,z,s,pot=CLAY):
- jar(x,y+.18*s,z,.45*s,.36*s,pot)
- jar(x,y+.34*s,z,.51*s,.09*s,pot)
+ add("ceramic",Vector3(x,y+.18*s,z),Vector3(Plan.POT_FOOT,.36,Plan.POT_FOOT)*s,pot)
+ jar(x,y+.34*s,z,Plan.POT_WIDTH*s,.09*s,pot)
  jar(x,y+.39*s,z,.41*s,.03*s,DARK)
  for i in 9:
   var t=i*2.4
@@ -210,10 +217,10 @@ func grounds():
   fence(-20,-4+25*s,40,false)
   fence(20*s,-29,50,true)
  for s in [-1.,1.]:
-  b(-7+s*2,.99,20.82,.44,2.1,.44,CREAM)
+  b(-7+s*2,.99,Plan.GATE_Z,.44,2.1,.44,CREAM)
   b(-7+s*2,2.11,20.82,.56,.16,.56,DARK)
   jar(-7+s*2,2.39,20.82,.31,.49,"ffc254")
-  b(-7+s,1.,20.88,1.98,2.,.2,TEAL)
+  b(-7+s,1.,Plan.GATE_Z+.06,1.98,2.,.2,TEAL)
   for j in 8:b(-7+s*(.15+j*.24),1.,20.76,.045,1.82,.04,"479d7e")
   for h in [.22,1.8]:b(-7+s,h,20.7,1.91,.096,.12,DARK)
   o(-7+s*.25,1.,20.61,.19,.19,.19,BRASS)
@@ -247,10 +254,10 @@ func grounds():
   add("bank",Vector3(patch[0].x,patch[2]*.5,patch[0].y),Vector3(patch[1].x,patch[2],patch[1].y),patch[3])
  area="garden"
  for i in 40:
-  var a=i*.73
   for side in [-1.,1.]:
-   var z=-3.95+i*.57
-   var x=-7.+side*((5.26 if i<18 else 2.06)+.21*sin(a))
+   var shrub=Plan.border_shrub(side,i)
+   var z=shrub.y
+   var x=shrub.x
    if side>0 and i<=18:continue
    o(x,.23,z,.83,.71,.82,"468e52" if i%3 else "6f9f3f")
    bloom(x,.58,z,1.36,["ffc23d","fff2cc","ed6546","ff9e83"][i%4])
@@ -345,7 +352,7 @@ func shell():
   b(column,1.67,depth,width,3.34,width,"9b4f36")
   for height in [.22,2.94]:
    b(column,height,depth,.4,.36,.4,CREAM)
-   b(column,height+.19,depth,.41,.044,.41,BRASS)
+   b(column,height+.19,depth,Plan.POST_BASE,.044,Plan.POST_BASE,BRASS)
   b(column,3.15,depth,.58,.24,.57,WOOD)
   var joint=column if absf(column+7.)>5. else -7.+signf(column+7.)*3.1
   rod(Vector3(column,2.39,depth),Vector3(joint,3.,-3.5),.14,WOOD)
@@ -355,7 +362,7 @@ func shell():
   jar(x,2.53,-5.53,.345,.56,"ffdf75")
   for y in [2.225,2.835]:jar(x,y,-5.53,.413,.073,DARK)
   b(x,3.,-5.53,.04,.32,.04,DARK)
- for x in [-13.45,-10.4,-3.8,-1.1]:flowerpot(x,0,-5.42,1.18,TEAL)
+ for x in Plan.PORCH_POTS:flowerpot(x,0,-5.42,1.18,TEAL)
  b(-7.,3.35,-12.,16.57,.22,12.83,"fce5b6")
  for i in 12:b(-7.,3.205,-17.5+i,16.1,.095,.1,"b57e50")
  area="deck"
@@ -395,7 +402,7 @@ func shell():
   jar(-7.,3.,z,.04,.4,DARK)
   jar(-7.,2.81,z,.56,.28,BRASS)
   o(-7.,2.68,z,.4,.18,.4,"fffebb",Vector3.ZERO,self)
- for x in [-8.24,-5.76]:flowerpot(x,0,-11.62,.91)
+ for x in Plan.HALL_POTS:flowerpot(x,0,-11.62,.91)
  for z in [-9.15,-15.32]:
   b(-7.,.005,z,.43,.007,.43,CREAM,Vector3(0,.785,0))
   b(-7.,.009,z,.23,.009,.23,CLAY,Vector3(0,.785,0))
@@ -468,7 +475,7 @@ func living():
   var x=-12.71+.33*j
   var h=.37+.24*sin(j*1.9)
   o(x,1.17,-11.54,.82,h+.26,.035,"256955" if j%2 else "60aa67",Vector3.ZERO,live[0])
- for x in [-13.49,-9.6]:flowerpot(x,0.,-11.47,1.53,WHITE)
+ for x in Plan.TV_POTS:flowerpot(x,0.,-11.47,1.53,WHITE)
  for side in [true,false]:
   var x=-14.15 if side else -10.9
   var z=-9.1 if side else -6.75

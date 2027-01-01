@@ -352,8 +352,8 @@ func tunnel():
  for side in [-1,1]:
   water_at(Vector3(79,-7.95,-23+side*4.8),26.,2.36)
   for i in 6:
-   var home=Vector3(98.+i*8.,-8,-23.+21.*side)
-   cottage(home,.84+float(i%3)*.23)
+   var home=Map.xyz(Map.Home.port_house(side,i),-8.)
+   cottage(home,Map.Home.port_size(i))
    for j in 7:
     var foot=home+Vector3(-2.9+j,-.12,-5.*side)
     var cap=foot+Vector3.UP*rng.randf_range(.7,2.65)
@@ -442,9 +442,7 @@ func landscape(bank):
   board(Map.xyz(Map.PINS[i]),Map.NAMES[i])
  # Landmarks visible from the other bank.
  for i in 8:
-  var a=i*TAU/8.
-  var at=Map.xyz(Map.SITES[5])+Vector3(18*cos(a),0,18*sin(a))
-  cottage(at,1.36 if i%2 else 1.)
+  cottage(Map.xyz(Map.Home.cottage_center(i)),Map.Home.cottage_size(i))
  for k in 2:
   var center=Vector3(-11,1.+k*1.23,-95)
   for i in 12:
@@ -515,8 +513,9 @@ func landscape(bank):
    oval(a,Vector3(1.25,.09,.98),"ffdb89")
 
 func update_world(c):
- bark.set_shader_parameter("walker",c.hero.position+Vector3.UP*c.factor)
- bark.set_shader_parameter("body_size",c.factor)
+ for material in [bark,home.foliage]:
+  material.set_shader_parameter("walker",c.hero.position+Vector3.UP*c.factor)
+  material.set_shader_parameter("body_size",c.factor)
  update_detail(c.camera.position)
  update_near_grass(c)
  havens.animate(c)

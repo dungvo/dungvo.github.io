@@ -41,7 +41,7 @@ func animate(delta,velocity,grounded,run_intent=-1.):
  if speed>.09:
   rotation.y=lerp_angle(rotation.y,atan2(-velocity.x,-velocity.z),1-exp(-17*delta))
  if planted_gait and grounded and run_intent>=0.:
-  phase=fposmod(phase+delta*lerpf(8.4,12.8,run_blend)*smoothstep(0.,.65,stride),TAU)
+  phase=fposmod(phase+delta*lerpf(8.4,11.7,run_blend)*smoothstep(0.,.72,stride),TAU)
   step_pose()
   return
  phase+=delta*(6+speed*.96)*stride
@@ -76,20 +76,24 @@ func step_pose():
  var effort=stride*run_blend
  var sway=sin(phase)*stride
  var breath=sin(time*2.6)*(1.-stride)
- var hips=.856+.006*breath-stride*(.026+.022*run_blend+.021*cos(2.*phase))
+ var loading=cos(2.*phase-2.14)
+ var hips=.856+.006*breath-stride*lerpf(.026+.021*cos(2.*phase),.061+.043*loading,run_blend)
  var pivot=Vector3.UP*.869
- body.rotation=Vector3(-.024*stride-.18*effort-.008*breath,.125*stride*cos(phase),.044*sway)
+ body.rotation=Vector3(-.024*stride-(.285+.021*loading)*effort-.008*breath,.16*stride*cos(phase+.32),.05*sway)
  body.position=Vector3(.022*sway,hips,0)-body.basis*pivot
  head.rotation=Vector3(-body.rotation.x*.73,-body.rotation.y*.75+.06*sin(time*.85)*(1.-stride),-.032*sway)
  for side in parts:
   var chain=parts[side]
   var cycle=fposmod(phase/TAU+(.5 if side<0 else 0.),1.)
-  var stance=lerpf(.61,.5,run_blend)
+  var stance=lerpf(.61,.342,run_blend)
   var swing=clampf((cycle-stance)/(1.-stance),0.,1.)
-  var reach=lerpf(.212,.305,run_blend)*stride
-  var forward=reach*(1.-2.*minf(cycle/stance,1.)+2.*smoothstep(0.,1.,swing))
+  var contact=minf(cycle/stance,1.)
+  var walk=.212*(1.-2.*contact+2.*smoothstep(0.,1.,swing))
+  var drive=.20-.475*contact-.078*sin(PI*minf(1.,swing/.48))
+  drive+=.59*smoothstep(.22,.84,swing)-.115*smoothstep(.84,1.,swing)
+  var forward=stride*lerpf(walk,drive,run_blend)
   var lift=sin(PI*swing)*stride
-  var height=.125+lift*(.116+.16*run_blend)
+  var height=.125+lift*lerpf(.116,.37+.09*cos(PI*swing),run_blend)
   if boot_floor.is_valid():
    var rise=boot_floor.call(chain[0].position.x,forward,chain[2].mesh.get_aabb())
    height=maxf(height,.125+rise+lift*.035)
@@ -99,10 +103,10 @@ func step_pose():
   chain[0].position.y=hips
   chain[0].rotation=Vector3(thigh,0,0)
   chain[1].rotation.x=knee
-  chain[2].rotation.x=-thigh-knee-lift*(.19+.42*run_blend)*(1.-swing)
-  var pump=side*stride*cos(phase-.24)
-  chain[3].rotation=Vector3(-.12-.29*effort-lerpf(.39,.72,run_blend)*pump,0,side*(.13+.062*effort))
-  chain[4].rotation.x=.32+.31*stride+.75*effort-.16*pump
+  chain[2].rotation.x=-thigh-knee-lift*(.19+.94*run_blend)*(1.-swing)
+  var pump=side*stride*cos(phase+lerpf(-.24,.36,run_blend))
+  chain[3].rotation=Vector3(-.12-.17*effort-lerpf(.39,1.08,run_blend)*pump,0,side*(.13+.095*effort))
+  chain[4].rotation.x=.32+.31*stride+.86*effort-.19*pump
 
 func sole_height():
  var lowest=INF

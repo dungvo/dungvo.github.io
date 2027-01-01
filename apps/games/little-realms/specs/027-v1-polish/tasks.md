@@ -22,3 +22,7 @@
 - [x] R43 Ba lô có ô và hình vật phẩm, tương tác kho
 - [x] R44 Godot, Chrome, hồ sơ và gói R4 (Pages 53063787373, handoffs/POLISH-R4.md)
 - [ ] R45 Người chơi và Safari iPhone thật
+- [x] R51 Dáng chạy, tiếp đất và dừng
+- [x] R52 Va chạm, lối vòng và lưu cũ
+- [ ] R53 Kiểm tra Godot, Chrome và phát hành riêng
+- [ ] R54 Nghiệm thu trên iPhone thật

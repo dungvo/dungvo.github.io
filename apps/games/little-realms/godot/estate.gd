@@ -8,7 +8,7 @@ const CAR=Vector2(-14.44,.63)
 const BIKE=Vector2(-10.57,1.64)
 const PLANTS=["Hoa giấy","Cam","Cây bóng mát","Vú sữa","Khế","Mận","Ổi","Mít","Chuối"]
 const FRUIT=[[ -16.,-25.96,3],[-11.05,-25.96,4],[-6.1,-25.96,1],[-1.15,-25.96,5],[3.8,-25.96,6],[8.75,-25.96,8],[-16.,-21.66,8],[-11.05,-23.71,6],[-5.7,-23.48,1],[-1.15,-21.66,4],[3.8,-22.95,7],[8.75,-21.66,5],[15.,-25.,7],[12.4,-23.18,3],[16.64,-22.9,8]]
-const BONSAI=[[-10.88,-3.35],[-3.12,-3.35],[-10.5,5.08],[-3.5,5.08],[7.95,-3.42],[13.95,-3.42]]
+const BONSAI=[[-10.88,-3.35],[-3.12,-3.09],[-10.5,5.08],[-3.5,5.08],[7.95,-3.42],[13.95,-3.42]]
 const DESK=Vector2(3.88,-11.26)
 const SEAT=Vector2(3.88,-10.27)
 const CLIMB=[ [Vector2(3.88,-9.38),SEAT,.45,DESK,.745,Vector2(1.84,.82)], [Vector2(-11.5,-8.35),Vector2(-11.5,-9.5),.48,Vector2(-11.5,-9.5),.48,Vector2(1.85,.86)], [Vector2(-1.14,-9.05),Vector2(-1.43,-8.327),.464,Vector2(-1.43,-7.6),.78,Vector2(2.52,1.06)] ]
@@ -24,6 +24,35 @@ const START=Vector2(-7,5.8)
 const TRELLIS=[-14.7,-9.25,-4.75,.7]
 const POST_Z=-4.6
 const POST_WIDTH=.28
+const POST_BASE=.41
+const POT_WIDTH=.51
+const POT_FOOT=.45
+const PORCH_POTS=[-13.45,-10.4,-3.8,-1.1]
+const HALL_POTS=[-8.24,-5.76]
+const TV_POTS=[-13.49,-9.6]
+const HUMAN_RADIUS=.265
+const TINY_RADIUS=.0046
+const GATE_Z=20.82
+const VILLAGE=Vector2(-11.,-89.)
+const COTTAGE_RADIUS=2.45
+
+static func cottage_center(index):
+ return VILLAGE+Vector2.from_angle(deg_to_rad(136.+index*268./7.))*19.5
+
+static func port_house(side,index):
+ return Vector2(98.+index*8.,-23.+21.*side)
+
+static func port_size(index):
+ return .84+float(index%3)*.23
+
+static func cottage_size(index):
+ return 1.36 if index%2 else 1.
+
+static func court_pot(side,index):
+ return Vector2(-7.+side*(2.55+.069*sin(index)),-2.68+index*1.49)
+
+static func border_shrub(side,index):
+ return Vector2(-7.+side*((5.26 if index<18 else 2.06)+.21*sin(index*.73)),-3.95+index*.57)
 const TILE=Vector2(.81,.835)
 const DRIVE=Vector2(-7.,-5.56)
 const DECK=Rect2(-15.32,-6.,16.64,1.75)
@@ -72,10 +101,15 @@ const BED_CAP=.5
 static var lanes=null
 static var hash_bins={}
 
-static func solid(x,z,w,d,h):
+static func pot(point,size):
+ var width=POT_WIDTH*size
+ solid(point.x,point.y,width,width,.83*size,true,false,(POT_WIDTH-POT_FOOT)*size*.5)
+
+static func solid(x,z,w,d,h,round_base=false,route_only=false,foot_inset=0.):
  var rect=Rect2(x-w*.5,z-d*.5,w,d)
- var obj=[rect,h]
+ var obj=[rect,h,round_base,foot_inset]
  solids.append(obj)
+ if route_only:return
  var lo=(rect.position-Vector2.ONE*.45).floor()
  var hi=(rect.end+Vector2.ONE*.45).floor()
  for j in range(int(lo.y),int(hi.y)+1):
@@ -119,7 +153,7 @@ static func tree_ground(point):
 static func tree(x,z,kind):
  trees.append([x,z,kind])
  var width=maxf(.42,trunk_width(kind))
- solid(x,z,width,width,3.6)
+ solid(x,z,width,width,3.6,true,false,(width-trunk_width(kind))*.5)
  var center=Vector2(x,z)
  if kind<3:
   bed(center+Vector2(.3,.3),Vector2(4.2,3.7),.002,"619044")
@@ -132,7 +166,28 @@ static func prepare():
  if not walls.is_empty():return
  for base in ROOT_BASES:
   var roots=root_bounds(base)
-  solid(base.x/U,base.y/U,roots.size.x/U,roots.size.y/U,42./U)
+  solid(base.x/U,base.y/U,roots.size.x/U,roots.size.y/U,42./U,false,true)
+ for column in PORCH_POTS:pot(Vector2(column,-5.42),1.18)
+ for column in HALL_POTS:pot(Vector2(column,-11.62),.91)
+ for column in TV_POTS:pot(Vector2(column,-11.47),1.53)
+ for side in [-1.,1.]:
+  for index in 5:pot(court_pot(side,index),.73)
+  for index in 40:
+   if side>0 and index<=18:continue
+   var bush=border_shrub(side,index)
+   solid(bush.x,bush.y,.79,.79,.58,true)
+  solid(-7.+side*2.,GATE_Z,.44,.44,2.1)
+ solid(-7.,GATE_Z-.035,3.98,.29,2.)
+ for index in 8:
+  var center=cottage_center(index)/U
+  var width=COTTAGE_RADIUS*2.*cottage_size(index)/U
+  solid(center.x,center.y,width,width,5.2*cottage_size(index)/U,true)
+ for index in 6:
+  solid(13.1+.43*sin(index),2.28-.22*index,2.35-.165*index,1.45,.565+index*.204)
+  for side in [-1.,1.]:
+   var center=port_house(side,index)/U
+   var width=COTTAGE_RADIUS*2.*port_size(index)/U
+   solid(center.x,center.y,width,width,.15,true)
  for z in [-6.,-18.]:
   var gap=1.25 if z==-6. else .95
   for s in [-1.,1.]:
@@ -176,7 +231,7 @@ static func prepare():
  for box in [
   [2.04,-10.21,1.23,2.61,.82],[DESK.x,DESK.y,1.84,.82,.745],[SEAT.x,SEAT.y,.47,.45,.66],
   [6.22,-10.31,.72,2.79,2.1],[5.84,-6.56,1.46,.63,.72],
-  [CAR.x,CAR.y,1.94,4.27,1.52],[BIKE.x,BIKE.y,.75,1.98,1.14],
+  [CAR.x,CAR.y,2.07,4.34,1.52],[BIKE.x,BIKE.y,.87,1.98,1.14],
   [-5.9,-22.2,1.35,.91,.57],[3.8,-22.28,1.34,.94,.51],
   [-11.55,-11.5,3.1,.61,.72],[-14.15,-9.1,1.04,3.4,1.1],
   [-11.72,-9.5,1.85,.86,.47],[-10.9,-6.75,3.15,1.0,1.],
@@ -188,14 +243,19 @@ static func prepare():
   [.12,-13.25,1.38,2.18,.5],[-2.55,-17.38,4.6,.91,1.],
   [.41,-16.15,.78,2.78,2.6],[-3.94,-16.41,.78,.7,1.3],
   [11.,-8.25,1.88,1.05,.85],[11.,-9.66,3.8,.6,.78],
-  [8.65,-8.,.52,3.3,.86],[13.35,-8.,.52,3.3,.86],
+  [8.65,-8.,.6,3.32,.86],[13.35,-8.,.6,3.32,.86],
   [-13.6,4.5,3.5,.74,.76],[-12.85,-5.42,2.68,.56,.9],
   [-17.,9.,2.3,6.,.5],[15.8,-17.,2.7,7.,.48],
   [11.6,-17.,2.7,7.,.48]]:
   solid(box[0],box[1],box[2],box[3],box[4])
- for column in TRELLIS:solid(column,POST_Z,POST_WIDTH,POST_WIDTH,3.45)
+ for column in TRELLIS:solid(column,POST_Z,POST_BASE,POST_BASE,3.45,false,false,(POST_BASE-POST_WIDTH)*.5)
+ for door in DOORS:
+  for side in [-1.,1.]:
+   var jamb=Vector2(door[0],door[1])
+   jamb[door[3]]+=side*door[2]*.5
+   solid(jamb.x,jamb.y,.15 if door[3]==0 else .26,.26 if door[3]==0 else .15,2.56)
  for x in [8.45,13.55]:
-  for z in [-10.55,-5.45]:solid(x,z,.27,.27,3.)
+  for z in [-10.55,-5.45]:solid(x,z,.33,.33,3.)
  for t in FRUIT:tree(t[0],t[1],t[2])
  for x in [-18.,18.]:
   for i in 6:tree(x,-18.+i*6.36,2 if i%2==0 else 0)
@@ -245,19 +305,43 @@ static func name_at(q):
  if id==0 and q.y< -190.:return "Vườn bên nhà"
  return ROOMS[id]
 
+static func overlaps(point,obj,radius):
+ if radius<.04:radius-=obj[3]
+ if obj[2]:return obj[0].get_center().distance_squared_to(point)<pow(obj[0].size.x*.5+radius,2.)
+ return obj[0].grow(radius).has_point(point)
+
+static func intersects_path(start,end,obj,radius):
+ if not obj[2]:return crosses(start,end,obj[0].grow(radius-obj[3] if radius<.04 else radius))
+ var center=obj[0].get_center()
+ return overlaps(Geometry2D.get_closest_point_to_segment(center,start,end),obj,radius)
+
+static func swept(start,end,big,flying=false):
+ if start==end:return true
+ prepare()
+ var radius=.016 if flying else (HUMAN_RADIUS if big else TINY_RADIUS)
+ var low=Vector2i(start.min(end).floor())
+ var high=Vector2i(start.max(end).floor())
+ for row in range(low.y,high.y+1):
+  for column in range(low.x,high.x+1):
+   for obj in hash_bins.get(Vector2i(column,row),[]):
+    if flying and obj[1]<=.31:continue
+    if intersects_path(start,end,obj,radius):return false
+ return true
+
 static func permits(p,big,margin=0.):
  prepare()
- var r=(.265 if big else .009)+margin
+ var r=(HUMAN_RADIUS if big else TINY_RADIUS)+margin
  if not LAND.grow(-r).has_point(p):return false
  for obj in hash_bins.get(Vector2i(p.floor()),[]):
-  if obj[0].grow(r).has_point(p):return false
+  if overlaps(p,obj,r):return false
  return true
 
 # Low banks can be crossed in flight. Closed doors, structures and perimeter always block.
 static func flyable(p):
+ prepare()
  if not LAND.grow(-.08).has_point(p):return false
  for obj in hash_bins.get(Vector2i(p.floor()),[]):
-  if obj[1]>.31 and obj[0].grow(.016).has_point(p):return false
+  if obj[1]>.31 and overlaps(p,obj,.016):return false
  return true
 
 static func over_water(p):
@@ -273,7 +357,7 @@ static func ray_blocked(p,h,margin=.12):
  if (PORCH.has_point(p) or NURSERY.grow(.32).has_point(p)) and h>3.06:return true
  if SHADE.grow(.5).has_point(p) and h>2.49:return true
  for obj in hash_bins.get(Vector2i(p.floor()),[]):
-  if h<obj[1]+margin and obj[0].grow(margin).has_point(p):return true
+  if h<obj[1]+margin and overlaps(p,obj,margin):return true
  for door in DOORS:
   if h<2.5:continue
   var q=p-Vector2(door[0],door[1])
@@ -282,18 +366,23 @@ static func ray_blocked(p,h,margin=.12):
 
 # The central pool has its own fine-grained graph. Arterial routes keep clear of it.
 static func safe(p,big):
- return not Rect2(-4.66,-2.16,9.32,3.05).has_point(p) and permits(p,big,.002)
+ if Rect2(-4.66,-2.16,9.32,3.05).has_point(p) or not permits(p,big,.002):return false
+ for base in ROOT_BASES:
+  if root_bounds(base).grow((HUMAN_RADIUS+.002)*U).has_point(p*U):return false
+ for obj in hash_bins.get(Vector2i(p.floor()),[]):
+  if obj[2] and overlaps(p,obj,HUMAN_RADIUS+.026):return false
+ return true
 
 static func grid():
  if lanes!=null:return lanes
  var g=AStarGrid2D.new()
- g.region=Rect2i(-40,-58,81,101)
- g.cell_size=Vector2.ONE*.5
+ g.region=Rect2i(-80,-116,161,201)
+ g.cell_size=Vector2.ONE*.25
  g.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
  g.update()
- for x in range(-40,41):
-  for z in range(-58,43):
-   if not safe(Vector2(x,z)*.5,true):g.set_point_solid(Vector2i(x,z))
+ for x in range(g.region.position.x,g.region.end.x):
+  for z in range(g.region.position.y,g.region.end.y):
+   if not safe(Vector2(x,z)*g.cell_size,true):g.set_point_solid(Vector2i(x,z))
  lanes=g
  return g
 
@@ -316,18 +405,19 @@ static func crosses(a,b,r):
 
 static func sight(a,b,big):
  if crosses(a,b,Rect2(-4.66,-2.16,9.32,3.05)):return false
- var radius=.266 if big else .01
+ var radius=HUMAN_RADIUS if big else TINY_RADIUS
+ var bounds=Rect2(a,b-a).abs().grow(radius+.0001)
  for ob in solids:
-  if crosses(a,b,ob[0].grow(radius)):return false
+  if bounds.intersects(ob[0]) and intersects_path(a,b,ob,radius):return false
  return true
 
 static func anchor(p,big,g):
- var home=Vector2i((p*2.).round())
- for r in 5:
+ var home=Vector2i((p/g.cell_size).round())
+ for r in 9:
   for x in range(-r,r+1):
    for z in range(-r,r+1):
     var k=home+Vector2i(x,z)
-    if g.is_in_boundsv(k) and not g.is_point_solid(k) and sight(p,Vector2(k)*.5,big):return k
+    if g.is_in_boundsv(k) and not g.is_point_solid(k) and sight(p,Vector2(k)*g.cell_size,big):return k
  return Vector2i(99,99)
 
 static func walk(start,end,big):
