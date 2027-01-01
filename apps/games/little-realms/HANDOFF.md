@@ -1,3 +1,10 @@
+# 028 · VB01 r2 · 01/01/2027 · Đang làm
+
+- [Chơi r2](https://dungvo.github.io/apps/games/little-realms/releases/vb01-r2/) · [Ảnh và bàn giao r2](handoffs/VB01.md) · [r1](handoffs/VB01-r1.md) · [Story](https://dungvo.github.io/apps/games/little-realms/story/).
+- Main gameplay 5e4527232f2301c973207744fea744b648b633ce. [Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/53123868409) success, HTML và pack public khớp từng byte. Nhấn C hoặc dùng nút đổi Cute và Adventure trước, giữa hoặc sau nhiệm vụ. Dùng chung tiến độ, camera, vị trí, va chạm và điều khiển. Bản thử không sửa save cũ.
+- Godot 4.8 VB01 đạt 1/1 sau khi tăng thời gian chờ nhập dự án. Garden đạt 11/12 lượt đầu và home đạt khi chạy lại riêng. [Chrome 158 trên Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/53124271268) bàn phím và touch giả lập đều PASS. [So r1/r2](https://github.com/dungvo/dungvo.github.io/actions/runs/53123982664) không cho thấy cải thiện tốc độ đáng kể. Nhánh little-realms/vb01-r2-frame-review chỉ làm QA, không merge.
+- Tiếp theo kiểm Safari/iPhone và GPU thật, tinh chỉnh phản sáng nước, tán lá xa và tiếp đất tại cầu. Chờ chủ game duyệt hình. Mẫu chỉ đến cửa hang, chưa có Terrain3D, chưa áp tỉ lệ Tiny chính thức. F01/F02, T01 và các gate đã chốt giữ nguyên. Chưa mở rộng ra Journey, P12 hoãn.
+
 # 028 · VB01 r1 · Đèn dưới gốc khế · 01/01/2027 · Đang làm
 
 - Chủ game ưu tiên chất lượng đồ họa. Xem [quy tắc](AGENTS.md), [VB01](VISUAL-BENCHMARK.md) và [bàn giao kèm ảnh gameplay](handoffs/VB01.md). Phiên chạy lịch tự động cũng phải đối chiếu ảnh thực. Nhãn và tệp được kiểm bằng specs/review.cjs. Không tự duyệt chất lượng.

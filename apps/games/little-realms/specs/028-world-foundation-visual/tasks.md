@@ -19,4 +19,5 @@
 - [x] VB01 dựng bản thử riêng, kiểm thử chuyển động, tương tác, ảnh gameplay và lưu bằng chứng.
 - [ ] VB01 kiểm thiết bị, so cùng góc và duyệt chất lượng trước khi nhân rộng.
 
-- [ ] VB01 r2 dựng và đo hai mẫu nhân vật, chi tiết môi trường, ảnh so sánh với r1 và xác minh Pages.
+- [x] VB01 r2 dựng và đo hai mẫu nhân vật, chi tiết môi trường, ảnh so sánh với r1 và xác minh Pages.
+- [ ] VB01 sau r2. Kiểm tra GPU thật, bóng và chân bám mặt cầu, phản sáng mặt nước và khối lá xa. Chưa phê duyệt nhân rộng.
