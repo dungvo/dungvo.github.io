@@ -210,4 +210,8 @@ Lệnh build ở trên hiện ghi vào releases/vb01-r2, giữ nguyên gói r1. 
 
 ## 028 · VB01 r3 · Cute
 
-Mở GroveLight.tscn và chạy F6 để thử [cảnh 10 × 10 m](../handoffs/VB01.md). Mẫu [ScoutCute.glb](ScoutCute.glb) được nạp trực tiếp bằng GLTFDocument, cần giữ nguyên tệp GLB trong gói Web. Kiểm tra dòng `SCOUT_GLB_READY 535896` ở r3. Nếu thiếu, game có thể đang dùng mẫu dự phòng. [Quy trình Blender](../art/cute/README.md) và [chơi r3](https://dungvo.github.io/apps/games/little-realms/releases/vb01-r3/). Adventure vẫn dùng mẫu r2. Bản thử không thay cảnh chính.
+Mở GroveLight.tscn tại phiên bản r3 và chạy F6 để thử [cảnh 10 × 10 m](../handoffs/VB01-r3.md). Mẫu [ScoutCute.glb](ScoutCute.glb) được nạp trực tiếp bằng GLTFDocument, cần giữ nguyên tệp GLB trong gói Web. Kiểm tra dòng `SCOUT_GLB_READY 535896` ở r3. Nếu thiếu, game có thể đang dùng mẫu dự phòng. [Quy trình Blender](../art/cute/README.md) và [chơi r3](https://dungvo.github.io/apps/games/little-realms/releases/vb01-r3/). Adventure vẫn dùng mẫu r2. Bản thử không thay cảnh chính.
+
+## 028 · VB01 r4 · Cute qua cầu
+
+[Quy trình cho người mới](../handoffs/VB01-guide.md) · [Hồ sơ và ảnh gameplay](../handoffs/VB01.md) · [Chơi r4](https://dungvo.github.io/apps/games/little-realms/releases/vb01-r4/). Chạy GroveLight.tscn bằng F6. Với GLB gốc đã phát hành, tìm `SCOUT_GLB_READY 762024` và `VB01_R4` trong log. 11 phần độc lập, góc xoay ở hông, gối, cổ chân, vai, gáy và gốc khăn. Story First, bản lưu và cảnh F5 không đổi.

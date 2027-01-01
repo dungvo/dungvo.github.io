@@ -1,6 +1,16 @@
+# 028 · VB01 r4 · 01/01/2027 · Đang làm
+
+[Chơi r4](https://dungvo.github.io/apps/games/little-realms/releases/vb01-r4/) · [Ảnh cùng góc r3/r4, phép đo và giới hạn](handoffs/VB01.md) · [Hướng dẫn người mới từ Blender tới Pages](handoffs/VB01-guide.md) · [Trở về Story](https://dungvo.github.io/apps/games/little-realms/story/)
+
+- **Đã phát hành riêng** trên main, [SHA gameplay 61e49503d101ab172a6d4b6da4a6b6c0a682cb42](https://github.com/dungvo/dungvo.github.io/commit/61e49503d101ab172a6d4b6da4a6b6c0a682cb42). [Pages thành công](https://github.com/dungvo/dungvo.github.io/actions/runs/53127055053), gói và HTML công khai khớp từng byte. R3 vẫn chơi được. Không thay đổi Story First, Adventure, bản lưu hoặc hình học vườn.
+- **Mục tiêu vòng này**. Người chơi nhận ra mặt và khăn r3 nhưng tóc sau giống mép mũ, bước cứng và vân nước chói. R4 thay tóc sau gáy, chia khớp, thêm pha trụ và vung tay, khăn theo bước và giảm vệt sáng nước. Lá vẫn góc cạnh. Xem gần, giữ W đến hết lối rồi thả để so tóc sau. Bài đổi mẫu C giữa đường là lượt chơi riêng.
+- **Hồi quy**. Lượt đầu garden.json đạt 10/12. Garden và home bị timeout. Lượt thử lại garden trong lúc chạy chung vẫn timeout. Khi chạy lần lượt với giới hạn gốc, home và garden đều đạt.
+- **Đã kiểm**. Godot 4.8 VB01 1/1. [Năm job thử trên URL thật](https://github.com/dungvo/dungvo.github.io/actions/runs/53127089966) đạt, nhánh little-realms/vb01-r4-browser chỉ dùng QA. Ảnh được lấy từ Godot Web 4.4.1 chạy bằng Chrome 158 và SwiftShader. Có kiểm cảm ứng giả lập, chưa thử phần cứng đích. Gói tăng từ 221.318 lên 344.413 byte.
+- **Việc tiếp theo**. Kiểm Safari iPhone 13 mini và GPU thật, quay bước chéo, đổi hướng và tiếp xúc mép cầu. Duyệt tóc, tay, khăn, vân nước với người chơi rồi mới cân nhắc lá tiền cảnh. Chưa đạt chuẩn ảnh mẫu. Giữ VB01 độc lập 10 × 10 m, giữ các điều kiện F01/F02, S01–S03, TD01, Z01, T01, Q01. Không mở P12.
+
 # 028 · VB01 r3 · 01/01/2027 · Đang làm
 
-- [Chơi r3](https://dungvo.github.io/apps/games/little-realms/releases/vb01-r3/) · [Đối chiếu ảnh thật r2 và r3](handoffs/VB01.md) · [Nguồn Blender](art/cute/README.md) · [Story](https://dungvo.github.io/apps/games/little-realms/story/).
+- [Chơi r3](https://dungvo.github.io/apps/games/little-realms/releases/vb01-r3/) · [Đối chiếu ảnh thật r2 và r3](handoffs/VB01-r3.md) · [Nguồn Blender](art/cute/README.md) · [Story](https://dungvo.github.io/apps/games/little-realms/story/).
 - Gameplay main f1435d0c668b12e1397d926843aa6d243abe61f8. [Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/53125994529) đã triển khai và xác minh HTML cùng gói game. Chọn Xem gần để xem Cute mới, C hoặc nút trên cùng để đổi Adventure. Chỉ thay Cute và góc gần trong bản thử 10 × 10 m. Adventure, cảnh vườn và save Story giữ nguyên.
 - Godot 4.8 VB01 1/1, Garden 12/12. [Chrome trên Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/53126023249) đạt cả phím và cảm ứng giả lập. Đã kiểm log nạp GLB, hoàn thành, đổi nhân vật và chơi lại. Nhánh little-realms/vb01-r3-browser chỉ chạy QA.
 - Tiếp theo cần chủ game đánh giá, kiểm tra GPU thật và Safari iPhone 13 mini, quan sát bước chân trên cầu. Tóc và nếp vải cần cải thiện, chưa có rig biến dạng hay biểu cảm. Chưa nhân rộng sang Adventure và map chính. Giữ các điều kiện F01, F02, T01 và tiếp tục hoãn P12.
