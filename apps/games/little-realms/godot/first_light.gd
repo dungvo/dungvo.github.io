@@ -290,20 +290,20 @@ func draw_state():
  if near_now!=ok:
   near_now=ok
   print("S01_RANGE ",stage," ",ok)
- var info=direction() if not ok else ["Nhặt Lăng Kính cạnh nhật ký của ông.","Soi giọt sương để nghe lời nhắn của Mộc.","Mộc gọi từ bờ bên kia. Đem ánh sáng tới đó!","Đặt đốm sáng vào đèn để Mộc thấy đường.","Mộc đã tìm được lối. Dấu chân này của ai?"][stage]
+ var info=direction() if not ok else ["Nhặt Lăng Kính cạnh nhật ký của ông.","Soi giọt sương để nghe lời nhắn của Mộc.","Mộc gọi từ bờ bên kia. Đem ánh sáng tới đó!","Đặt đốm sáng vào đèn để Mộc thấy đường.","Mộc đã thấy lối. Ai bỏ quên đèn tay ngoài kia?"][stage]
  if stage==CARRY and not ok and pos.y>1.9:info="Đã có đốm sáng. Mang qua cầu thắp đèn."
  var state=str([ok,info,stage,opening,resizing,timer>0.,note,storage_error,can_import])
  if state==previous:return
  previous=state
  hud.text="SAU MƯA    /    "+("PHÒNG CỦA ÔNG" if stage<BANK else "HIÊN NHÀ   •   1/100")+"      "+str(stage)+" / 4"
- task.text=["Chiếc lá đang héo","Có tiếng gọi trong lá","“Đèn tắt rồi, giúp mình với!”","Thắp đèn cho Mộc","Đường về đã sáng"][stage]
+ task.text=["Chiếc lá đang héo","Có tiếng gọi trong lá","“Đèn tắt rồi, giúp mình với!”","Thắp đèn cho Mộc","Đèn cửa hang đã sáng"][stage]
  help.text=info
  use.text="E   "+["Lấy Lăng Kính","Thu nhỏ","Đón đốm sáng","Châm đèn","Theo dấu chân"][stage] if ok else "E   Chỉ đường"
- if stage==STUDY and not ok and not opening and abs(pos.x)<29.:help.text="WASD / ↑ hoặc kéo bên trái • Đi tới sổ"
+ if stage==STUDY and not ok and not opening and abs(pos.x)<29.:help.text="WASD hoặc kéo bên trái • Đi tới sổ"
  if opening:
   hud.text="LITTLE REALMS    /    MỞ ĐẦU"
   task.text="Tiếng gọi sau mưa"
-  help.text="Lá héo rơi trên sàn. Sổ của ông đang phát sáng."
+  help.text="Lá héo rơi trên sàn. Có ánh sáng bên sổ ông."
   use.text="E   Vào phòng" if resume_page<0 and resume_step==0 else "E   Tiếp tục"
   if resume_page>=0:use.text+=" P%02d"%resume_page
  if resizing:

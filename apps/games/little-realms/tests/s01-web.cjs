@@ -50,7 +50,7 @@ fs.mkdirSync(dir,{recursive:true})
   }
   let found=false
   for(let i=0;i<54;i++){
-   const probe=await p.request.get(url+'journey.bin?v=s01r1b&check='+i)
+   const probe=await p.request.get(url+'journey.bin?v=s01r1c&check='+i)
    if(probe.ok()&&sha(await probe.body())===expected){found=true;break}
    await sleep(7000)
   }
