@@ -14,3 +14,6 @@ Chọn Cute hoặc Adventure ngay trong cảnh, giữ vị trí, đốm sáng, c
 
 ### VB01 r4 · Nhìn từ phía sau
 Người chơi đã thử r3 trên Chrome desktop. Cảm nhận về tóc giống mép mũ, bước cứng, nước sáng gắt và lá góc cạnh là đánh giá thị giác. Khi đi cùng Cute qua cầu, cần thấy lọn tóc lệch tự nhiên, chân có pha trụ và nhấc rõ, tay đối chân và khăn phản ứng nhẹ. Giữ nguyên Adventure, góc máy, tốc độ, bố cục, lộ trình, Story First và save. So sánh r3/r4 bằng ảnh gameplay cùng khung hình. Lá để vòng riêng.
+
+### S01 · Tiếng gọi sau mưa
+Trong phòng nghiên cứu, lần theo ánh đèn tới nhật ký và Lăng Kính. Dùng kính thu nhỏ tại điểm đứng, tự lấy đốm sáng và châm đèn bên kia cầu để Mộc tìm lối. Theo dấu P00 ngay trong Journey. Một đường vào, phím và cảm ứng, không sửa bản lưu hoặc URL cũ.

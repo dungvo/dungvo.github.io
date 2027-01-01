@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "name": "arrival",
+      "script": "res://prologue_check.gd",
+      "success_marker": "PASS S01 input, gates, growth, lamp, replay, P00 to P01",
+      "timeout": 60
+    },
+    {
+      "name": "vb01",
+      "script": "res://grove_light_check.gd",
+      "success_marker": "PASS VB01 creek, collision, gait, spark, lamp, return and reset",
+      "timeout": 45
+    }
+  ]
+}

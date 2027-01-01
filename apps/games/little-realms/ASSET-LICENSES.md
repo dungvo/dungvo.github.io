@@ -13,3 +13,6 @@ Cute do dự án Little Realms tự dựng. Nguồn [Scout.blend](art/cute/Scout
 
 ## VB01 r4 · 01/01/2027
 Cùng tác giả và phạm vi sử dụng như Cute r3. [scout.py](art/cute/scout.py) tạo thêm lọn tóc cong, tách đầu gối, giày và khăn, [export_scout.py](art/cute/export_scout.py) xuất từ bản sửa thủ công. [grove_paint.gdshader](godot/grove_paint.gdshader) dùng vân có sẵn để giảm phản quang. Không dùng ảnh mẫu, texture, rig hay chuyển động ngoài. Ảnh ba góc Blender là Concept Art. Ảnh chụp gameplay do dự án ghi trực tiếp trong Chromium.
+
+## S01 · Tiếng gọi sau mưa
+Dự án Little Realms tái sử dụng ScoutCute.glb, Adventure, cầu, cây và shader tự tạo của VB01 r4 (xem bên trên). Phòng, sách, Lăng Kính, chậu cây, cửa sổ và ánh sáng do dự án tạo bằng GDScript và shader trong study.gd, study.gdshader. Cùng điều kiện phân phối trong dự án, không dùng ảnh tham khảo hoặc các tài nguyên bên ngoài. Giữ giấy phép Godot và attribution của phiên bản gốc.

@@ -25,3 +25,8 @@
 - [x] VB01 r3 kiểm tra mẫu Cute Blender → GLB → Godot, đi bộ và thay mẫu.
 - [x] VB01 r4 sửa tóc, bước, khăn và nước, build riêng, đối chiếu Godot Web r3/r4 rồi viết hướng dẫn.
 - [ ] Sau r4 kiểm thiết bị, lá xa, va chạm chân ở các góc chéo và duyệt hình trước tích hợp.
+
+### S01 · Tiếng gọi sau mưa
+- [x] Tái hiện F01 bằng gói main.
+- [ ] Nối mở đầu với Journey, kiểm bàn phím, chạm, chơi lại, đo và chụp ảnh Pages.
+- [ ] Chủ game, máy thật và kiểm tra đồ họa.

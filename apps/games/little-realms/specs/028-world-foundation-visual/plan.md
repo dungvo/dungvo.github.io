@@ -15,3 +15,6 @@ Tạo lưới Blender chỉnh sửa được, xuất GLB, xem trước tạo hì
 
 ### VB01 r4
 Tạo lọn cong quanh gáy trong Blender, tách các khớp chân và đuôi khăn. Tính tư thế theo quãng đường đi thật và mặt cầu. Giảm tương phản riêng shader nước. Đóng gói URL mới, chạy Godot và kiểm Chrome bàn phím, touch giả lập. Dùng cùng điểm đầu và giới hạn cuối đường để chụp lại hai bản. Phân biệt phép đo với cảm nhận và lưu cách dựng lại cho người mới.
+
+### S01 · Tiếng gọi sau mưa
+Tái hiện vào sân F01, leo và lấy kim. Dùng lại GLB và cầu r4, viết điều khiển nhiệm vụ có điều kiện, lưu riêng. Đối chiếu khi vào, sau tương tác, chơi lại, sang P00 và hồi quy. Chỉ xuất gói mới.

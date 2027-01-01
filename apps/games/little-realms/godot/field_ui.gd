@@ -117,6 +117,7 @@ func layout_controls():
  queue_redraw()
 
 func _process(_dt):
+ if g.journey and g.journey.has_method("opening_hint"):g.journey.opening_hint()
  if in_garden:layout_controls()
  if g.modal.visible:refresh_sheet()
  var value=str(g.title.text,"|",g.status.text,"|",g.hint.text,"|",g.paused)
@@ -141,7 +142,7 @@ func update_heading():
    if tour.mount==0:mode_line=("CỠ NGƯỜI" if g.big else "TÍ HON")+("    /    ĐÊM" if tour.light.evening else "")
    if tour.mount==1:emblem="ant"
   elif tour.kind==2:emblem="ant"
-  if tour.kind==0:mode_line+="   ·   R5"
+  if tour.kind==0:mode_line+=("   ·   S01" if g.journey and g.journey.has_method("opening_hint") else "   ·   R5")
  var f=Art.font()
  width=clampf(maxf(f.get_string_size(sub,HORIZONTAL_ALIGNMENT_LEFT,-1,22).x+123.,Art.font(true).get_string_size(pin_text,HORIZONTAL_ALIGNMENT_LEFT,-1,33).x+123.),384.,503.)
 
