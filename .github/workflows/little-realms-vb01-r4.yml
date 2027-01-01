@@ -1,0 +1,55 @@
+name: Little Realms VB01 r4 public browser controls
+on:
+  push:
+    branches: [little-realms/vb01-r4-browser]
+permissions:
+  contents: read
+jobs:
+  play:
+    strategy:
+      fail-fast: false
+      matrix:
+        input: [desktop, touch, compare-r3, compare-r4, timings]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CHROME_BIN: /usr/bin/google-chrome
+      SOFTWARE_GL: 1
+      PROOF_DIR: /tmp/proof
+      GAME_URL: https://dungvo.github.io/apps/games/little-realms/releases/vb01-r4/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/games/little-realms/tests
+      - name: Verify pack and play
+        run: |
+          set -eu
+          cd apps/games/little-realms
+          npm install --no-save --ignore-scripts playwright@1.55.1
+          input='${{ matrix.input }}'
+          if [ "$input" = compare-r3 ]; then
+            export GAME_URL="${GAME_URL/r4/r3}"
+            curl -fsSL "${GAME_URL}journey.bin?v=vb01r3" -o /tmp/past
+            echo "6b70e23026d382f34b2ac2d6bb5b488d56db76a90315c12c9b5f0ef88b65a87a  /tmp/past" | sha256sum -c -
+            node tests/vb01-compare.cjs r3
+            exit
+          fi
+          for i in $(seq 1 30); do
+            if curl -fsSL --max-time 15 "${GAME_URL}journey.bin?v=vb01r4&probe=$i" -o /tmp/game; then break; fi
+            sleep 12
+          done
+          echo '2f17e73e12fed2a150277c6beaebfda20d4e0dc69d92ddc217cad6c76fb71ea3  /tmp/game' | sha256sum -c -
+          case "$input" in
+            timings)
+              GAME_URL="${GAME_URL/r4/r3}" node tests/vb01-frames.cjs
+              node tests/vb01-frames.cjs ;;
+            compare-r4) node tests/vb01-compare.cjs r4 ;;
+            *) node tests/vb01-browser.cjs --"$input" ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.input != 'timings'
+        with:
+          name: gameplay-${{ matrix.input }}
+          path: /tmp/proof/
+          retention-days: 7
