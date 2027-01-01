@@ -22,7 +22,7 @@ fs.mkdirSync(dir,{recursive:true})
    if(/S01_|JOURNEY_|SCOUT_|VB01_|P00_|P04_|GARDEN_|HOME_|ORCHARD_|WebGL|Godot Engine|[Ee]rror|ERROR/.test(x)){logs.push(x);console.log(x.slice(0,245))}
   })
   const wait=async (label,from=0)=>{
-   const until=Date.now()+145000
+   const until=Date.now()+(garden&&label==='GARDEN_AT 29'?360000:145000)
    while(!errors.length&&!logs.slice(from).some(l=>l.startsWith(label))&&Date.now()<until)await sleep(120)
    assert.deepEqual(errors,[])
    assert.ok(logs.slice(from).some(l=>l.startsWith(label)),'Missing '+label)
@@ -132,6 +132,7 @@ fs.mkdirSync(dir,{recursive:true})
    await wait('GARDEN_AT 29')
    for(const step of ['P04_BIG false','ORCHARD_LEVEL 1','ORCHARD_LEVEL 2','ORCHARD_NEAR 1','ORCHARD_STEP 1 1']){
     await sleep(700);await action(step)
+    if(step==="ORCHARD_LEVEL 1")await shot("chair")
    }
    await shot('needle')
    await action('ORCHARD_EXIT 1')

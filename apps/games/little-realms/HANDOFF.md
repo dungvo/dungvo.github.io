@@ -1,3 +1,11 @@
+# 028 · S01 · Tiếng gọi sau mưa · 01/01/2027 · Chờ nghiệm thu
+
+**[Chơi từ một đường dẫn](https://dungvo.github.io/apps/games/little-realms/releases/s01-r1/)** · [Cách chơi, ảnh trước và sau, kiểm thử, dựng lại](handoffs/S01.md) · [Gameplay 542ae3ac](https://github.com/dungvo/dungvo.github.io/commit/542ae3ace27d93ef62fbbf08a4e0ea029fbb0f52)
+
+- Bản S01 trong Journey bắt đầu từ phòng nghiên cứu, dùng Lăng Kính, lấy đốm sáng và châm đèn cửa hang. Tiếp tục qua P00 sang P01 trong cùng phiên. Các chặng cũ giữ trang phục và hoạt cảnh cũ. Không thay đường dẫn Story, F01, VB01 hay ghi đè dữ liệu cũ.
+- [Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/53153005719), [Godot 14/14](https://github.com/dungvo/dungvo.github.io/actions/runs/53152829654) và [Chrome 5/6 ở lượt đầu](https://github.com/dungvo/dungvo.github.io/actions/runs/53153024289), [tuyến leo kiểm riêng sau timeout](https://github.com/dungvo/dungvo.github.io/actions/runs/53153770876). Cảm ứng giả lập, SwiftShader chậm. Chưa xác nhận GPU thật hoặc Safari iPhone.
+- Mở bản trên bằng iPhone 13 mini nằm ngang để đánh giá thao tác chỉnh hướng ở cầu, độ đọc của chữ và thời gian chuyển cảnh. Tiếp tục chỉnh lối nối tới P00 và nhân vật sau chuyển cảnh khi đủ điều kiện. Không coi toàn bộ truyện, F01/F02 hay Q01 đã đạt. Giữ P12 hoãn.
+
 # 028 · VB01 r4 · 01/01/2027 · Đang làm
 
 [Chơi r4](https://dungvo.github.io/apps/games/little-realms/releases/vb01-r4/) · [Ảnh cùng góc r3/r4, phép đo và giới hạn](handoffs/VB01.md) · [Hướng dẫn người mới từ Blender tới Pages](handoffs/VB01-guide.md) · [Trở về Story](https://dungvo.github.io/apps/games/little-realms/story/)

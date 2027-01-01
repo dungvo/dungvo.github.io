@@ -28,5 +28,5 @@
 
 ### S01 · Tiếng gọi sau mưa
 - [x] Tái hiện F01 bằng gói main.
-- [ ] Nối mở đầu với Journey, kiểm bàn phím, chạm, chơi lại, đo và chụp ảnh Pages.
+- [x] Nối mở đầu với Journey, kiểm bàn phím, chạm, chơi lại, đo và chụp ảnh Pages.
 - [ ] Chủ game, máy thật và kiểm tra đồ họa.
