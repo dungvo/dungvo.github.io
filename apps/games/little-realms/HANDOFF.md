@@ -1,3 +1,7 @@
+# 028 · World Foundation & Visual 2.0 · 01/01/2027 · Đang làm
+
+[Master Spec](MASTER-SPEC.md) · [Art Direction](ART-DIRECTION.md) · [Roadmap](PHASES.md) · [Tasks](specs/028-world-foundation-visual/tasks.md). R5 là baseline, giữ Story và tất cả P00–P11. P12 tạm hoãn. Chưa có kết quả F01/F02, không coi R5 là bằng chứng bản mới. Reference chưa có nguồn quyền public nên không nhập bytes. Tiếp theo audit movement/foot contact/camera và collision, đo baseline, sửa và test theo gate.
+
 # 027 · V1 Polish R5 · 01/01/2027 · Sẵn sàng nghiệm thu
 
 [Chơi R5](https://dungvo.github.io/apps/games/little-realms/releases/polish-v1-r5/?home=1) · [Hồ sơ](handoffs/POLISH-R5.md) · [R4](releases/polish-v1-r4/) · [Story](story/)

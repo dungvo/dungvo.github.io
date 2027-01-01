@@ -22,7 +22,7 @@ function issues(id,doc) {
 module.exports=issues;
 if(require.main===module){
  const id=process.argv[2]||'';
- if(!/^P(0[0-9]|1[0-2])$/.test(id))throw Error('Dùng mã P00 đến P12');
+ if(!/^(P(0[0-9]|1[0-2])|F0[1-5]|V0[1-7]|Q01)$/.test(id))throw Error('Dùng mã P00–P12, F01–F05, V01–V07 hoặc Q01');
  const file=path.join(__dirname,'../handoffs',id+'.md');
  if(!fs.existsSync(file)){console.error('Chưa bàn giao '+id+' • dùng handoffs/TEMPLATE.md');process.exit(1)}
  const errors=issues(id,fs.readFileSync(file,'utf8'));

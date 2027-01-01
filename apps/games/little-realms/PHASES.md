@@ -5,6 +5,24 @@
 
 **Mỗi phase thêm một hành trình có thể tự chơi từ đầu đến cuối.** Người nghiệm thu mở một liên kết trên điện thoại và có thể vào thẳng cảnh mới. Không cần cài Godot, chạy lệnh, đăng nhập ChatGPT hoặc chơi lại các chương cũ. Ngoài lối thử nhanh phải kiểm tra cả lối vào từ bản lưu thật.
 
+## Ưu tiên mới 01/01/2027 — Foundation & Visual 2.0
+Master: [MASTER-SPEC.md](MASTER-SPEC.md). P00–P11 và lịch sử bên dưới giữ nguyên. **P12 tạm hoãn**, chỉ mở sau Q01 và nghiệm thu. Trước khi hoàn thành F01/F02, không thêm map mới. Mỗi dòng cần release riêng, regression, browser và handoff.
+| Phase | Deliverable | Trạng thái |
+|---|---|---|
+| F01 | Movement: stride/contact, walk–run–stop, tốc độ camera hợp thân | Đang làm |
+| F02 | Camera + physics: occlusion, sweep và collider | Chờ F01 gate |
+| F03 | Scale NPC và thế giới | Kế hoạch |
+| F04 | Seamless entrance tự động hai chiều | Kế hoạch |
+| F05 | Connected world graph và lối đi thật | Kế hoạch |
+| V01 | Hai mode nhân vật | Kế hoạch |
+| V02 | Rig/animation/biểu cảm | Kế hoạch |
+| V03 | Living garden PBR/geometry | Kế hoạch |
+| V04 | Root tunnel/cave | Kế hoạch |
+| V05 | Miniature village | Kế hoạch |
+| V06 | Ánh sáng/nước/thời tiết/âm thanh | Kế hoạch |
+| V07 | Tích hợp vertical slice | Kế hoạch |
+| Q01 | Performance + QA + iPhone thực; owner gate | Kế hoạch |
+
 ## Chơi liền mạch
 
 [Hành trình P00–P06](https://dungvo.github.io/apps/games/little-realms/story/?p=0) · [Vườn sau mưa](https://dungvo.github.io/apps/games/little-realms/story/?p=4) · [Đến làng](https://dungvo.github.io/apps/games/little-realms/story/?p=5) · [Lên tán lá](https://dungvo.github.io/apps/games/little-realms/story/?p=6)
@@ -85,7 +103,7 @@ Thời gian dưới đây là thời gian cho lượt nghiệm thu nhanh, không
 **Thử** tìm gương ở hiên → chỉnh ánh sáng → trở lại tầm nhỏ đọc dấu đường và nhận thư.  
 **Đạt khi** hướng gương có hệ quả, vẫn chơi tiếp được nếu chọn sai. Mở đường ra rừng là mốc mở rộng sau V1.
 
-### P12 · Hai nhà thám hiểm · 15 phút trên hai máy
+### P12 · Hai nhà thám hiểm (TẠM HOÃN) · 15 phút trên hai máy
 **Làm** thử hợp tác riêng sau V1, mời bạn, quyền của chủ vườn, đồng bộ vật chủ và khôi phục kết nối.  
 **Thử** gặp nhau ở tầm người → một người đỡ lá, người kia thu nhỏ tìm tín hiệu → ngắt kết nối rồi vào lại.  
 **Đạt khi** cùng thấy đúng trạng thái lá, khách không phá được vườn khi chưa có quyền, không nhân đôi đồ. Bản offline vẫn chơi được khi máy chủ không hoạt động.
