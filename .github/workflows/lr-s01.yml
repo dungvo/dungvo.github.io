@@ -5,45 +5,30 @@ on:
 permissions:
   contents: read
 jobs:
-  verify:
+  play:
     runs-on: ubuntu-24.04
-    timeout-minutes: 16
-    permissions:
-      contents: read
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        input: [desktop, touch, garden, frames, legacy, continuity]
+    env:
+      CHROME_BIN: /usr/bin/google-chrome
+      SOFTWARE_GL: '1'
+      REPORT_PHOTOS: '1'
+      PACK_HASH: '711341280ad66bf35fda74f52d82c2e57d7b4d5a1d3eda2d6bbaddfe38938726'
+      KIND: ${{ matrix.input }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          sparse-checkout: |
-            apps/games/little-realms/godot
-            apps/games/little-realms/tests
-            apps/games/little-realms/play
-            apps/games/little-realms/.agents
-      - name: Godot runtime and build
-        run: |
-          set -eu
+          sparse-checkout: apps/games/little-realms/tests
+      - run: |
           cd apps/games/little-realms
-          curl --retry 3 -fsSL https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o /tmp/game-engine.zip
-          unzip -q /tmp/game-engine.zip -d /tmp/
-          mv /tmp/Godot_v4.8-stable_linux.x86_64 /tmp/godot
-          export PATH="/tmp:$PATH"
-          echo "/tmp" >> "$GITHUB_PATH"
-          godot --version
-          python3 play/build.py --s01
-          sha256sum releases/s01-r1/journey.bin
-          gzip -dc releases/s01-r1/journey.bin > /tmp/game.pck
-          godot --headless --main-pack /tmp/game.pck --quit-after 30
-          python3 -c "import base64; s=base64.b64encode(open('releases/s01-r1/journey.bin','rb').read()).decode(); [print('LRPACK '+s[i:i+6000]) for i in range(0,len(s),6000)]"
-      - name: Checks
-        run: |
-          cd apps/games/little-realms
-          python3 .agents/skills/godot-game-verification/scripts/run_checks.py --project godot --manifest tests/garden.json --output /tmp/garden
-      - name: S01
+          npm install --no-save --ignore-scripts playwright@1.55.1
+          node tests/s01-web.cjs
+      - uses: actions/upload-artifact@v4
         if: always()
-        run: |
-          cd apps/games/little-realms
-          python3 .agents/skills/godot-game-verification/scripts/run_checks.py --project godot --manifest tests/opening.json --output /tmp/arrival
-      - if: always()
-        run: |
-          cat /tmp/{arrival,garden}/metadata/report.json || true
-          find /tmp/{arrival,garden} -name '*.log' -exec tail -12 {} \; || true
+        with:
+          name: game-${{ matrix.input }}
+          path: apps/games/little-realms/proof/
