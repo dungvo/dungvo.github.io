@@ -1,0 +1,41 @@
+name: Little Realms VB01 r3 public browser controls
+on:
+  push:
+    branches: [little-realms/vb01-r3-browser]
+permissions:
+  contents: read
+jobs:
+  play:
+    strategy:
+      fail-fast: false
+      matrix:
+        input: [desktop, touch]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CHROME_BIN: /usr/bin/google-chrome
+      SOFTWARE_GL: 1
+      PROOF_DIR: /tmp/proof
+      GAME_URL: https://dungvo.github.io/apps/games/little-realms/releases/vb01-r3/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/games/little-realms/tests
+      - name: Verify pack and play
+        run: |
+          set -eu
+          cd apps/games/little-realms
+          npm install --no-save --ignore-scripts playwright@1.55.1
+          for i in $(seq 1 28); do
+            if curl -fsSL --max-time 15 "${GAME_URL}journey.bin?v=vb01r3&probe=$i" -o /tmp/game; then break; fi
+            sleep 12
+          done
+          echo '6b70e23026d382f34b2ac2d6bb5b488d56db76a90315c12c9b5f0ef88b65a87a  /tmp/game' | sha256sum -c -
+          node tests/vb01-browser.cjs --${{ matrix.input }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-${{ matrix.input }}
+          path: /tmp/proof/
+          retention-days: 7
