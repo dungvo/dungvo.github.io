@@ -17,6 +17,14 @@ function issues(id,doc) {
  const urls=['Link chơi','Link ổn định trước'].map(k=>fields[k]);
  for(const url of urls)if(!/^https:\/\/(dungvo\.github\.io|dungvo\.io)\/apps\/games\/little-realms\//.test(url))errors.push('Kiểm tra link Pages');
  if(urls[0]===urls[1])errors.push('Cần đường lui riêng');
+ if(/^V(B01|0[1-7])$/.test(id)){
+   // Check evidence is present. Only a reviewer can judge what it depicts.
+   if(!/\bActual Gameplay\b/i.test(fields['Bằng chứng']||''))errors.push('Thiếu nhãn Actual Gameplay');
+   const shots=[...doc.matchAll(/\]\(([a-z0-9_-]+\/[a-z0-9_.-]+\.(?:png|jpe?g|webp))\)/ig)]
+     .map(m=>m[1]).filter(name=>name.startsWith(id.toLowerCase()+'/'));
+   if(!shots.some(name=>fs.existsSync(path.join(__dirname,'../handoffs',name))))
+     errors.push('Thiếu ảnh gameplay tại handoffs/'+id.toLowerCase()+'/');
+ }
  return errors;
 }
 module.exports=issues;

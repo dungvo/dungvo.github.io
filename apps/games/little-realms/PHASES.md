@@ -9,7 +9,7 @@
 Master: [MASTER-SPEC.md](MASTER-SPEC.md). P00–P11 và lịch sử bên dưới giữ nguyên. **P12 tạm hoãn**, chỉ mở sau Q01 và nghiệm thu. Trước khi hoàn thành F01/F02, không thêm map mới. Mỗi dòng cần release riêng, regression, browser và handoff.
 | Phase | Deliverable | Trạng thái |
 |---|---|---|
-| [VB01](VISUAL-BENCHMARK.md) | Ưu tiên thử hình ảnh độc lập 10 × 10 m song song F01/F02. Chưa mở map chính | Đang làm |
+| [VB01](VISUAL-BENCHMARK.md) | Ưu tiên thử hình ảnh độc lập 10 × 10 m song song F01/F02. Chưa mở map chính | [r1 chơi thử](https://dungvo.github.io/apps/games/little-realms/releases/vb01-r1/) · [bàn giao](handoffs/VB01.md) · Đang làm |
 | F01 | Movement: stride/contact, walk–run–stop, tốc độ camera hợp thân | Candidate r1 đã deploy; headless 12/12, browser gate mở |
 | F02 | Camera + physics: occlusion, sweep và collider | Prototype nhánh riêng; chờ F01 gate |
 | F03 | Scale NPC và thế giới | Kế hoạch |

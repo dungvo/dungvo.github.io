@@ -16,5 +16,5 @@
 - [ ] S03 nối P08–P11, kết V1 có bí ẩn, save migration, lối đi hai chiều.
 - [ ] V07/Q01 nghiệm thu story từ save trắng, quest graph, travel, zoom và terrain cùng regression; P12 vẫn hoãn.
 
-- [ ] VB01 dựng bản thử riêng, kiểm thử chuyển động, tương tác, ảnh gameplay và lưu bằng chứng.
+- [x] VB01 dựng bản thử riêng, kiểm thử chuyển động, tương tác, ảnh gameplay và lưu bằng chứng.
 - [ ] VB01 kiểm thiết bị, so cùng góc và duyệt chất lượng trước khi nhân rộng.
