@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        input: [legacy, frames]
+        input: [continuity]
     env:
       CHROME_BIN: /usr/bin/google-chrome
       SOFTWARE_GL: '1'
