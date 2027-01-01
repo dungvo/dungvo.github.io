@@ -1,35 +1,38 @@
-name: Little Realms VB01 r1 and r2 browser frame comparison
+name: Little Realms VB01 r2 public browser controls
 on:
   push:
     branches: [little-realms/vb01-r2-frame-review]
 permissions:
   contents: read
 jobs:
-  frames:
+  play:
+    strategy:
+      fail-fast: false
+      matrix:
+        input: [desktop, touch]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
       CHROME_BIN: /usr/bin/google-chrome
       SOFTWARE_GL: 1
+      PROOF_DIR: /tmp/proof
+      GAME_URL: https://dungvo.github.io/apps/games/little-realms/releases/vb01-r2/
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          sparse-checkout: |
-            apps/games/little-realms/tests
-            apps/games/little-realms/releases/vb01-r1
-            apps/games/little-realms/releases/vb01-r2
-            apps/games/astral-oath-saga/releases/lab-03
-      - name: Compare both builds sequentially on one isolated runner
+          sparse-checkout: apps/games/little-realms/tests
+      - name: Verify pack and play
         run: |
           set -eu
-          python3 -m http.server 8182 --bind 127.0.0.1 >/tmp/server.log 2>&1 &
-          server=$!
-          trap 'kill "$server"' EXIT
           cd apps/games/little-realms
           npm install --no-save --ignore-scripts playwright@1.55.1
-          sha256sum releases/vb01-*/journey.bin
-          for rev in r1 r2 r2 r1; do
-            export GAME_URL=http://127.0.0.1:8182/apps/games/little-realms/releases/vb01-$rev/
-            node tests/vb01-frames.cjs
-          done
+          curl -fsSL --retry 8 --retry-all-errors --retry-delay 8 "${GAME_URL}journey.bin?v=vb01r2" -o /tmp/game
+          echo '21d7bb4d5425547e363f7c9f577cebb42991e2d3e4de87fed5a06ccd7f4f0474  /tmp/game' | sha256sum -c -
+          node tests/vb01-browser.cjs --${{ matrix.input }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-${{ matrix.input }}
+          path: /tmp/proof/
+          retention-days: 7
