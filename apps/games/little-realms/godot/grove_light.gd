@@ -3,6 +3,10 @@ extends Node3D
 var art=preload("res://grove_art.gd").new()
 var hero=Node3D.new()
 var limbs=[]
+var models=[]
+var rigs=[]
+var mode=0
+var mode_button=Button.new()
 var cam=Camera3D.new()
 var light
 var tracks
@@ -26,9 +30,29 @@ const LAMP=Vector2(0,-1.04)
 func _ready():
  art.build(self)
  add_child(hero)
- art.explorer(hero,limbs)
- art.oval(Vector3.ZERO,Vector3(.237,.019,.163),0x805235,14,4)
- shadow=art.flush(self,2)
+ for i in range(2):
+  var model=Node3D.new()
+  hero.add_child(model)
+  var joints=[]
+  art.explorer(model,joints,i==1)
+  models.append(model)
+  rigs.append(joints)
+  model.visible=i==0
+ limbs=rigs[0]
+ shadow=Sprite3D.new()
+ var falloff=Gradient.new()
+ falloff.offsets=PackedFloat32Array([0.,.32,.67,1.])
+ falloff.colors=PackedColorArray([Color("241023bf"),Color("31132790"),Color("3f1a263a"),Color("40172500")])
+ var contact=GradientTexture2D.new()
+ contact.gradient=falloff
+ contact.fill=GradientTexture2D.FILL_RADIAL
+ contact.fill_from=Vector2(.5,.5)
+ contact.fill_to=Vector2(1.,.5)
+ shadow.texture=contact
+ shadow.pixel_size=.012
+ shadow.rotation.x=-PI/2
+ shadow.scale.y=.65
+ add_child(shadow)
  art.oval(Vector3.ZERO,Vector3.ONE*.085,0xffeb68)
  for i in [-1,1]:
   art.oval(Vector3(i*.084,.062,0),Vector3(.066,.042,.023),0xfffce0)
@@ -60,6 +84,7 @@ func _ready():
  cam.near=.035
  ui()
  update_pose(0.,Vector2.ZERO)
+ print("VB01_R2 meshes ",art.vertex_count," vertices ",art.triangle_count," triangles")
  print("VB01_READY")
 
 func glow(parent,at,size):
@@ -111,6 +136,20 @@ func ui():
   close_up=not close_up
   btn.text="Toàn cảnh" if close_up else "Xem gần"
   print("VB01_CAMERA ",close_up))
+ layer.add_child(mode_button)
+ mode_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+ mode_button.offset_left=-440
+ mode_button.offset_right=-199
+ mode_button.offset_top=22
+ mode_button.offset_bottom=78
+ mode_button.add_theme_font_size_override("font_size",20)
+ mode_button.text="Đổi sang Adventure"
+ mode_button.focus_mode=Control.FOCUS_NONE
+ mode_button.add_theme_stylebox_override("normal",style)
+ mode_button.pressed.connect(switch_model)
+ for control in [btn,mode_button]:
+  control.add_theme_stylebox_override("hover",style)
+  control.add_theme_stylebox_override("pressed",style)
  var again=Button.new()
  layer.add_child(again)
  again.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -136,6 +175,14 @@ func ui():
  pad.name="Pad"
  message()
 
+func switch_model():
+ models[mode].visible=false
+ mode=1-mode
+ models[mode].visible=true
+ limbs=rigs[mode]
+ mode_button.text="Đổi sang Cute" if mode else "Đổi sang Adventure"
+ print("VB01_MODEL ",mode," STAGE ",stage)
+
 func message():
  $CanvasLayer/Replay.visible=stage==2
  hud.text=["Đèn hang đã tắt  ·  Đón đốm sáng","Qua cầu  ·  Thắp đèn cửa hang","Đèn đã sáng  ·  Có dấu chân dưới rễ!"][stage]
@@ -151,6 +198,8 @@ func _unhandled_input(event):
    stick=Vector2.ZERO
  elif event is InputEventScreenDrag and event.index==drag:
   stick=((event.position-origin)/60.).limit_length()
+ elif event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_C:
+  switch_model()
  elif event is InputEventKey and event.pressed and event.keycode==KEY_R:
   reset()
 
@@ -197,14 +246,22 @@ func advance(move,dt):
 
 func update_pose(dt,motion):
  hero.position=Vector3(pos.x,art.floor_at(pos.x,pos.y),pos.y)
- shadow.position=hero.position+Vector3.UP*.013
+ shadow.position=hero.position+Vector3.UP*.028
+ var slope=art.floor_at(pos.x,pos.y+.08)-art.floor_at(pos.x,pos.y-.08)
+ shadow.rotation.x=-PI/2-atan(slope/.16)
  var swing=0.
  if motion.length()>.00001:
   swing=sin(stride)
   hero.rotation.y=lerp_angle(hero.rotation.y,atan2(motion.x,motion.y),1.-exp(-dt*19.))
-  hero.position.y+=.03*abs(swing)
+  hero.position.y+=.014*abs(swing)
  for i in range(4):
-  limbs[i].rotation.x=swing*[.56,-.45,-.56,.45][i]
+  var pitch=swing*[.56,-.45,-.56,.45][i]
+  if mode and i%2==0: pitch*=.69
+  limbs[i].rotation.x=pitch
+  if i%2==0:
+   var rest=.279 if mode else .206
+   var lift=maxf(0.,cos(stride)*(1. if i==0 else -1.))*.046 if motion.length()>.00001 else 0.
+   limbs[i].position.y=rest-(rest-.061)*(1.-cos(pitch))-.014*abs(swing)+lift
  light.position=Vector3(SPARK.x,.79,SPARK.y) if stage==0 else hero.position+Vector3(.46,.95,-.16)
  light.position.y+=.068*sin(clock*3)
  mote.position=Vector3(.12*sin(clock),.066*cos(clock*1.4),0)
@@ -222,5 +279,10 @@ func _process(dt):
  if Input.is_key_pressed(KEY_A):move.x-=1
  if Input.is_key_pressed(KEY_D):move.x+=1
  if stick.length()>.05:move=stick
- advance(move.limit_length(),min(dt,.06))
+ # Bound long frames while keeping the collision step shorter than a boot.
+ var remaining=min(dt,.15)
+ while remaining>.00001:
+  var step=min(remaining,.03)
+  advance(move.limit_length(),step)
+  remaining-=step
  $CanvasLayer/Pad.queue_redraw()

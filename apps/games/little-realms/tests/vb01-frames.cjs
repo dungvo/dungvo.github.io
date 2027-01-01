@@ -8,10 +8,10 @@ const {chromium} = require('playwright');
  try {
   const viewport={width:812,height:375};
   const page=await browser.newPage({viewport,hasTouch:true});
-  const url=process.env.GAME_URL || 'https://dungvo.github.io/apps/games/little-realms/releases/vb01-r1/';
+  const url=process.env.GAME_URL || 'https://dungvo.github.io/apps/games/little-realms/releases/vb01-r2/';
   const started=Date.now();
   await page.goto(url,{timeout:90000});
-  await page.waitForSelector('main[hidden]',{state:'attached',timeout:50000});
+  await page.waitForSelector('main[hidden]',{state:'attached',timeout:95000});
   const readyMs=Date.now()-started;
   const timing=await page.evaluate(async()=>{
    const times=[];

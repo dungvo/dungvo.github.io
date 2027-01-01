@@ -4,3 +4,6 @@ Mỗi asset cần tên/path, tác giả, URL nguồn, giấy phép/version, ngà
 ## VB01 r1 · 01/01/2027
 - Little Realms, hình học và vật liệu nguyên bản tạo bằng mã cho dự án. Nguồn [grove_art.gd](godot/grove_art.gd), [grove_light.gd](godot/grove_light.gd), [grove_paint.gdshader](godot/grove_paint.gdshader). Thân khế, quả, lá, đất, hang, cầu, nhà, đom đóm và nhân vật Cute thử nghiệm được tạo lúc chạy. Dùng trong bản native và Web của dự án. Không có tài sản bên thứ ba nhập vào hoặc ảnh tham khảo đóng gói. Chưa cấp giấy phép tái phân phối riêng cho mô hình.
 - Dùng lại trình tải và SVG của dự án từ F01 với lời dẫn mới. Dùng Godot Engine Web 4.4.1 dùng chung từ astral-oath-saga/releases/lab-03, [Godot contributors, MIT và thông báo bản quyền](https://godotengine.org/license/). Giữ liên kết giấy phép trên màn tải. Không thêm nhạc.
+
+## VB01 r2 · 01/01/2027
+Hai nhân vật Cute và Adventure, tóc, kính, phụ kiện, dây leo và lá được tạo bằng mã gốc trong [grove_art.gd](godot/grove_art.gd). Vân thân cây tạo bằng FastNoiseLite tích hợp Godot và hàm tuần hoàn, áp theo tọa độ UV của từng đoạn thân và rễ. Vật liệu trong [grove_paint.gdshader](godot/grove_paint.gdshader). Cùng phạm vi sử dụng và liên kết giấy phép Godot như r1. Không nhập ảnh tham khảo, âm thanh hoặc mô hình ngoài.

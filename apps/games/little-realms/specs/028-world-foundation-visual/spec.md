@@ -5,3 +5,6 @@ Yêu cầu bổ sung 01/01/2027: [Story & Quest](../../STORY-DESIGN.md), [Traver
 
 ## VB01
 [Chuẩn duyệt hình ảnh](../../VISUAL-BENCHMARK.md). Sau mưa đèn chỉ đường bị tắt. Đón đốm sáng, qua cầu, thắp lại đèn để lộ manh mối. Thử độc lập, không đổi save hay khóa quest.
+
+### VB01 r2
+Chọn Cute hoặc Adventure ngay trong cảnh, giữ vị trí, đốm sáng, cỡ, camera và cùng bước chân. So r1 ở cùng mốc, làm rõ rãnh vỏ khế, tán lá, tóc và bóng tiếp đất. Mẫu hoạt động độc lập, chưa chuyển sang Journey.

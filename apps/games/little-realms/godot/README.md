@@ -204,3 +204,6 @@ Với WEBKIT=1 dùng WebKit có màn hình. Các ảnh SHOT trong log chụp tr�
 
 ## VB01 · Đèn dưới gốc khế
 Từ thư mục little-realms chạy `godot --path godot GroveLight.tscn` hoặc `python3 play/build_visual.py` rồi phục vụ từ gốc repository để dùng runtime chung. Chạy manifest tests/vb01.json và tests/garden.json. Dùng Playwright chạy `node tests/vb01-browser.cjs` và thêm `--touch` cho lần hai. Đặt GAME_URL nếu chạy ở localhost. VB01 là mẫu riêng, không đọc/ghi Journey. Xem [chuẩn](../VISUAL-BENCHMARK.md).
+
+### VB01 r2
+Lệnh build ở trên hiện ghi vào releases/vb01-r2, giữ nguyên gói r1. Mở bằng bàn phím hoặc cảm ứng, nhấn C hoặc nút đổi nhân vật. Chọn giữa Cute và Adventure, cả hai dùng chung camera và vị trí. Chơi lại giữ mẫu đang chọn trong phiên, mở lại trang bắt đầu với Cute. Các lệnh kiểm tra browser mặc định dùng r2. Có thể đặt GAME_URL trỏ đến r1 cho tests/vb01-frames.cjs.

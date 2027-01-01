@@ -6,3 +6,6 @@ F01/F02 giữ gate, F03/F04/F05 kết hợp quest/world graph. S01 prologue norm
 
 ## Ưu tiên VB01
 Dựng góc vườn riêng, nối một tương tác có hệ quả, đo trong trình duyệt, lưu ảnh gameplay và sai khác. F01/F02 giữ gate tích hợp.
+
+### VB01 r2
+Đo lại r1, dùng lưới có chỉ mục, phân vật liệu và tạo hình hai nhân vật. Kiểm thử va chạm, đổi trang phục giữa nhiệm vụ, góc gần, thắp đèn, chơi lại, so ảnh và độ trễ trình duyệt ở cùng kích thước.

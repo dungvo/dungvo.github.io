@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const touch = process.argv.includes('--touch');
 const dir = process.env.PROOF_DIR || 'proof';
-const url = process.env.GAME_URL || 'https://dungvo.github.io/apps/games/little-realms/releases/vb01-r1/';
+const url = process.env.GAME_URL || 'https://dungvo.github.io/apps/games/little-realms/releases/vb01-r2/';
 const size = touch ? {width:812,height:375} : {width:1100,height:650};
 (async () => {
  const browser = await chromium.launch({proxy:process.env.TEST_PROXY ? {server:process.env.TEST_PROXY}:undefined,executablePath:process.env.CHROME_BIN || undefined,
@@ -31,20 +31,26 @@ const size = touch ? {width:812,height:375} : {width:1100,height:650};
   const res=await page.goto(url,{timeout:90000});
   assert.equal(res.status(),200);
   await wait('VB01_READY');
+  const switchModel=async (mode,stage)=>{
+   if(touch) await page.touchscreen.tap(size.width-165,25);
+   else await page.keyboard.press('c');
+   await wait('VB01_MODEL '+mode+' STAGE '+stage);
+  };
   await shot('start');
   const session=await page.context().newCDPSession(page);
   const send=(type,y)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:y?[{x:62,y,id:1}]:[]});
   if(touch){await send('touchStart',319);await send('touchMove',218);}
   else await page.keyboard.down('ArrowUp');
   await wait('VB01_STAGE 1');
-  if(!touch){
-   await page.keyboard.up('ArrowUp');
-   await shot('walk');
-   await page.keyboard.down('ArrowUp');
-  }
+  if(touch) await send('touchEnd'); else await page.keyboard.up('ArrowUp');
+  await switchModel(1,1);
+  await shot('walk');
+  if(touch){await send('touchStart',319);await send('touchMove',218);}
+  else await page.keyboard.down('ArrowUp');
   await wait('VB01_STAGE 2');
   if(touch) await send('touchEnd'); else await page.keyboard.up('ArrowUp');
   await shot('lamp');
+  await switchModel(0,2);
   if(touch) await page.touchscreen.tap(size.width-54,size.height-25);
   else await page.keyboard.press('r');
   const end=Date.now()+75000;
@@ -55,6 +61,8 @@ const size = touch ? {width:812,height:375} : {width:1100,height:650};
   await wait('VB01_CAMERA true');
   await page.waitForTimeout(1300);
   await shot('near');
+  await switchModel(1,0);
+  await shot('adventure');
   assert.deepEqual(errors,[]);
   console.log('PASS VB01 browser',touch?'touch':'keyboard');
  }finally{await browser.close();}
