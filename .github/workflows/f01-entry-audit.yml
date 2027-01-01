@@ -1,0 +1,38 @@
+name: Little Realms f01-entry-audit
+on:
+  push:
+    branches: [little-realms/f01-entry-audit]
+permissions:
+  contents: read
+jobs:
+  play:
+    strategy:
+      fail-fast: false
+      matrix:
+        input: [desktop, touch]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    env:
+      CHROME_BIN: /usr/bin/google-chrome
+      SOFTWARE_GL: 1
+      PROOF_DIR: /tmp/proof
+      GAME_URL: https://dungvo.github.io/apps/games/little-realms/releases/f01-r1/
+      KIND: ${{ matrix.input }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/games/little-realms/tests
+      - name: Open game
+        run: |
+          set -eu
+          cd apps/games/little-realms
+          npm install --no-save --ignore-scripts playwright@1.55.1
+          mkdir -p /tmp/proof
+          node tests/play-qa.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-${{ matrix.input }}
+          path: /tmp/proof/
+          retention-days: 7
