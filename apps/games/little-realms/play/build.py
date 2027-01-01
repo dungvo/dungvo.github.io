@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory() as td:
    missing.append(name)
    continue
   if source.suffix in ('.gd','.tscn','.gdshader'):
-   for dependency in re.findall(r'res://([^"\s]+)',source.read_text()):
+   for dependency in re.findall(r'res://([^"\s]+\.(?:gd|tscn|gdshader|res|tres|png|svg|ttf|otf|wav|ogg))"',source.read_text()):
     if dependency not in selected:
      missing.append(f'{name}: {dependency}')
  if missing:raise SystemExit('Missing pack dependencies: '+', '.join(sorted(set(missing))))
