@@ -207,3 +207,7 @@ Từ thư mục little-realms chạy `godot --path godot GroveLight.tscn` hoặc
 
 ### VB01 r2
 Lệnh build ở trên hiện ghi vào releases/vb01-r2, giữ nguyên gói r1. Mở bằng bàn phím hoặc cảm ứng, nhấn C hoặc nút đổi nhân vật. Chọn giữa Cute và Adventure, cả hai dùng chung camera và vị trí. Chơi lại giữ mẫu đang chọn trong phiên, mở lại trang bắt đầu với Cute. Các lệnh kiểm tra browser mặc định dùng r2. Có thể đặt GAME_URL trỏ đến r1 cho tests/vb01-frames.cjs.
+
+## 028 · VB01 r3 · Cute
+
+Mở GroveLight.tscn và chạy F6 để thử [cảnh 10 × 10 m](../handoffs/VB01.md). Mẫu [ScoutCute.glb](ScoutCute.glb) được nạp trực tiếp bằng GLTFDocument, cần giữ nguyên tệp GLB trong gói Web. Kiểm tra dòng `SCOUT_GLB_READY 535896` ở r3. Nếu thiếu, game có thể đang dùng mẫu dự phòng. [Quy trình Blender](../art/cute/README.md) và [chơi r3](https://dungvo.github.io/apps/games/little-realms/releases/vb01-r3/). Adventure vẫn dùng mẫu r2. Bản thử không thay cảnh chính.

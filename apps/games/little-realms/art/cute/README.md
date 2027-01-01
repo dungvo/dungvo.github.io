@@ -6,3 +6,4 @@ Mẫu 3D nguyên bản dựng bằng Blender 4.3.2 cho Little Realms, lấy ản
 - Để dựng lại từ mã, tạo nhánh riêng rồi chạy `blender -b --factory-startup -P art/cute/scout.py` từ thư mục little-realms. Lệnh ghi lại cả hai tệp. Không chạy sau khi chỉnh tay nếu chưa sao lưu. Chỉ thêm `-- preview` nếu cần hình duyệt ngoại tuyến ở /tmp/scout.png.
 - Dùng `python3 play/build_visual.py` đóng gói r3. Mở GroveLight.tscn để thử trong Godot, chạy tests/vb01.json và tests/vb01-browser.cjs. Web đọc GLB bằng GLTFDocument. Lệnh C đổi nhân vật.
 - Game điều khiển sáu bộ phận theo quãng đường. Chưa có bộ xương biến dạng da, chuyển động ngón tay hoặc nét mặt. Đây là thử nghiệm so sánh tạo hình.
+- Xem màu trong Blender bằng Material Preview. Để dựng ảnh ba góc ngoài game, chạy `cd art/cute && blender -b Scout.blend -P turnaround.py` từ thư mục little-realms. Kết quả ghi vào turnaround.jpg. Dùng ảnh chụp trực tiếp trong Godot Web để đánh giá khi chơi.

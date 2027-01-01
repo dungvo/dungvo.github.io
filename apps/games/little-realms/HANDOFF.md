@@ -1,13 +1,20 @@
+# 028 · VB01 r3 · 01/01/2027 · Đang làm
+
+- [Chơi r3](https://dungvo.github.io/apps/games/little-realms/releases/vb01-r3/) · [Đối chiếu ảnh thật r2 và r3](handoffs/VB01.md) · [Nguồn Blender](art/cute/README.md) · [Story](https://dungvo.github.io/apps/games/little-realms/story/).
+- Gameplay main f1435d0c668b12e1397d926843aa6d243abe61f8. [Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/53125994529) đã triển khai và xác minh HTML cùng gói game. Chọn Xem gần để xem Cute mới, C hoặc nút trên cùng để đổi Adventure. Chỉ thay Cute và góc gần trong bản thử 10 × 10 m. Adventure, cảnh vườn và save Story giữ nguyên.
+- Godot 4.8 VB01 1/1, Garden 12/12. [Chrome trên Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/53126023249) đạt cả phím và cảm ứng giả lập. Đã kiểm log nạp GLB, hoàn thành, đổi nhân vật và chơi lại. Nhánh little-realms/vb01-r3-browser chỉ chạy QA.
+- Tiếp theo cần chủ game đánh giá, kiểm tra GPU thật và Safari iPhone 13 mini, quan sát bước chân trên cầu. Tóc và nếp vải cần cải thiện, chưa có rig biến dạng hay biểu cảm. Chưa nhân rộng sang Adventure và map chính. Giữ các điều kiện F01, F02, T01 và tiếp tục hoãn P12.
+
 # 028 · VB01 r2 · 01/01/2027 · Đang làm
 
-- [Chơi r2](https://dungvo.github.io/apps/games/little-realms/releases/vb01-r2/) · [Ảnh và bàn giao r2](handoffs/VB01.md) · [r1](handoffs/VB01-r1.md) · [Story](https://dungvo.github.io/apps/games/little-realms/story/).
+- [Chơi r2](https://dungvo.github.io/apps/games/little-realms/releases/vb01-r2/) · [Ảnh và bàn giao r2](handoffs/VB01-r2.md) · [r1](handoffs/VB01-r1.md) · [Story](https://dungvo.github.io/apps/games/little-realms/story/).
 - Main gameplay 5e4527232f2301c973207744fea744b648b633ce. [Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/53123868409) success, HTML và pack public khớp từng byte. Nhấn C hoặc dùng nút đổi Cute và Adventure trước, giữa hoặc sau nhiệm vụ. Dùng chung tiến độ, camera, vị trí, va chạm và điều khiển. Bản thử không sửa save cũ.
 - Godot 4.8 VB01 đạt 1/1 sau khi tăng thời gian chờ nhập dự án. Garden đạt 11/12 lượt đầu và home đạt khi chạy lại riêng. [Chrome 158 trên Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/53124271268) bàn phím và touch giả lập đều PASS. [So r1/r2](https://github.com/dungvo/dungvo.github.io/actions/runs/53123982664) không cho thấy cải thiện tốc độ đáng kể. Nhánh little-realms/vb01-r2-frame-review chỉ làm QA, không merge.
 - Tiếp theo kiểm Safari/iPhone và GPU thật, tinh chỉnh phản sáng nước, tán lá xa và tiếp đất tại cầu. Chờ chủ game duyệt hình. Mẫu chỉ đến cửa hang, chưa có Terrain3D, chưa áp tỉ lệ Tiny chính thức. F01/F02, T01 và các gate đã chốt giữ nguyên. Chưa mở rộng ra Journey, P12 hoãn.
 
 # 028 · VB01 r1 · Đèn dưới gốc khế · 01/01/2027 · Đang làm
 
-- Chủ game ưu tiên chất lượng đồ họa. Xem [quy tắc](AGENTS.md), [VB01](VISUAL-BENCHMARK.md) và [bàn giao kèm ảnh gameplay](handoffs/VB01.md). Phiên chạy lịch tự động cũng phải đối chiếu ảnh thực. Nhãn và tệp được kiểm bằng specs/review.cjs. Không tự duyệt chất lượng.
+- Chủ game ưu tiên chất lượng đồ họa. Xem [quy tắc](AGENTS.md), [VB01](VISUAL-BENCHMARK.md) và [bàn giao kèm ảnh gameplay](handoffs/VB01-r1.md). Phiên chạy lịch tự động cũng phải đối chiếu ảnh thực. Nhãn và tệp được kiểm bằng specs/review.cjs. Không tự duyệt chất lượng.
 - Nhánh main, SHA gameplay ac6d900d43009e4eba6635c18031d81962a64501, [chơi riêng](https://dungvo.github.io/apps/games/little-realms/releases/vb01-r1/), [về Story](https://dungvo.github.io/apps/games/little-realms/story/). Không thay save. Nguồn Godot 4.8, Web 4.4.1. Đón đốm sáng → qua cầu → thắp đèn → dấu chân. Không đổi hành trình chính. Đèn là kết thúc mẫu, chưa tự qua cửa.
 - [Pages run 53073874743](https://github.com/dungvo/dungvo.github.io/actions/runs/53073874743) thành công, SHA-256 HTML và gói public khớp. Đã chơi trực tiếp URL Pages Chromium 131 bàn phím 1100 × 650 và cảm ứng giả lập 812 × 375. Cả hai PASS tới thắp đèn, reset và góc gần. Ảnh nguyên bản kèm trong handoffs/VB01.md.
 - Đã kiểm 12/12 garden, 1/1 vb01, kiểm nhãn/tệp ảnh. Chromium 131 WebGL trên HTTP cục bộ touch 812 × 375 đã qua 0 → 1 → 2 → 0 và chuyển camera gần. SwiftShader chậm, xem số đo ở handoff. Cần kiểm Safari iPhone 13 mini và GPU thật. Review giữ Đang làm.

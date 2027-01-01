@@ -22,4 +22,4 @@
 - [x] VB01 r2 dựng và đo hai mẫu nhân vật, chi tiết môi trường, ảnh so sánh với r1 và xác minh Pages.
 - [ ] VB01 sau r2. Kiểm tra GPU thật, bóng và chân bám mặt cầu, phản sáng mặt nước và khối lá xa. Chưa phê duyệt nhân rộng.
 
-- [ ] VB01 r3 kiểm tra mẫu Cute Blender → GLB → Godot, đi bộ và thay mẫu.
+- [x] VB01 r3 kiểm tra mẫu Cute Blender → GLB → Godot, đi bộ và thay mẫu.
