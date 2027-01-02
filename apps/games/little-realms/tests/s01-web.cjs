@@ -63,7 +63,7 @@ fs.mkdirSync(dir,{recursive:true})
   }
   let found=false
   for(let i=0;i<54;i++){
-   const probe=await p.request.get(url+'journey.bin?v=s01r2a&check='+i)
+   const probe=await p.request.get(url+'journey.bin?v=s01r2b&check='+i)
    if(probe.ok()&&sha(await probe.body())===expected){found=true;break}
    await sleep(7000)
   }
@@ -102,13 +102,16 @@ fs.mkdirSync(dir,{recursive:true})
    await shot('in')
    await drive(true,'S01_OUTSIDE',true)
    await resetFrames()
+   const beforePorch=logs.length
    await drive(false,'JOURNEY_READY 0')
-   await sleep(1300)
+   await shot('light')
+   await wait('S01_FADE_DONE',beforePorch)
    await report('to porch')
    await shot('porch')
    await resetFrames()
+   const beforeHollow=logs.length
    await drive(true,'S01_RETURN')
-   await sleep(1300)
+   await wait('S01_FADE_DONE',beforeHollow)
    await report('to hollow')
    await shot('deep')
    await drive(true,'S01_OUTSIDE',true)

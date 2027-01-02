@@ -11,6 +11,7 @@ var cam=Camera3D.new()
 var light
 var tracks
 var lamp
+var dim_lamp
 var mote
 var shadow
 var pos=Vector2(0,3.48)
@@ -110,7 +111,7 @@ func _ready():
  tracks=art.flush(self,2)
  tracks.visible=false
  art.oval(hook,Vector3(.119,.15,.119),0x76462d)
- art.flush(self)
+ dim_lamp=art.flush(self)
  for i in range(105):
   art.oval(Vector3(art.r(-4,4),art.r(.21,2.78),art.r(-4,3)),Vector3.ONE*art.r(.006,.017),0xffef8d,4,3)
  mote=art.flush(self,2)

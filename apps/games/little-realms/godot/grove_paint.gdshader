@@ -31,9 +31,13 @@ void vertex(){
  haze=smoothstep(6.,17.,distance(world,CAMERA_POSITION_WORLD));
 }
 void fragment(){
- if(bore>0. && world.z < -1.85 && world.y>.10 && world.y<2.12 && abs(world.x)<bore){
-  discard;
+ // Clip to the curved lining, leaving the trunk and canopy above the arch.
+ if(bore>0. && world.z < -1.81 && world.y>.10 && abs(world.x)<bore){
+  vec2 arch=vec2(world.x/bore,(world.y-.07)/2.02);
+  if(dot(arch,arch)<1.){discard;}
  }
+ // Clear the low root that crosses the left shoulder at the entrance.
+ if(bore>0. && world.z< -1.28 && world.y>.13 && world.y<.94 && world.x<0. && world.x>-.76){discard;}
  vec3 col=dye;
  if(kind==4){
   float depth=smoothstep(1.95,7.25,-world.z);

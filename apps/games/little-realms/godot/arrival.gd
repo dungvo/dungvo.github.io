@@ -9,6 +9,10 @@ var crossing=false
 var connected=false
 var last_z=0.
 var afterimage
+var fade_picture
+var fade_time=0.
+var fade_frames=0
+const PASSAGE_DURATION=1.12
 const SLOT="user://lr-s01-r2.cfg"
 var preview=false
 
@@ -158,7 +162,7 @@ func _exit_tree():
    if is_instance_valid(widget) and not widget.get_parent():widget.free()
 
 # Keep the actual last rendered frame while the paired entrance comes into view.
-func dissolve():
+func dissolve(returning=false):
  if DisplayServer.get_name()=="headless":return
  var image=get_viewport().get_texture().get_image()
  if not image or image.is_empty():return
@@ -172,9 +176,26 @@ func dissolve():
  picture.mouse_filter=Control.MOUSE_FILTER_IGNORE
  afterimage.add_child(picture)
  picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- var tween=afterimage.create_tween()
- tween.tween_property(picture,"modulate:a",0.,1.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
- tween.tween_callback(afterimage.queue_free)
+ var blend=ShaderMaterial.new()
+ blend.shader=preload("res://root_light.gdshader")
+ blend.set_shader_parameter("returning",returning)
+ picture.material=blend
+ fade_picture=picture
+ fade_time=0.
+ fade_frames=0
+
+func fade_step(dt):
+ if not is_instance_valid(fade_picture):return
+ # Do not charge scene setup or the whole cost of a long frame to the dissolve.
+ fade_frames+=1
+ if fade_frames==1:return
+ fade_time+=minf(dt,.12)
+ var t=minf(1.,fade_time/PASSAGE_DURATION)
+ fade_picture.material.set_shader_parameter("progress",t)
+ if t>=1.:
+  afterimage.queue_free()
+  fade_picture=null
+  print("S01_FADE_DONE ",fade_frames)
 
 func launch(i):
  if connected and i==0 and game:
@@ -194,13 +215,7 @@ func launch(i):
  intro.hero.reparent(game,false)
  intro.hero.scale=Vector3.ONE*2.5
  last_z=game.hero.position.z
- for j in 7:
-  game.grove.oval(Vector3(.17 if j%2 else -.17,.093,.22+j*.37),Vector3(.18,.024,.28),"ffcd4f",0.,game.grove)
- for side in [-1,1]:
-  for j in 8:
-   var a=j*PI/16.
-   game.grove.oval(Vector3(side*2.28*cos(a),3.85*sin(a),Passage.PORCH+.46),Vector3(.64,1.17,.72),"784935",side*a,game.grove)
-  game.grove.oval(Vector3(side*2.01,1.54,Passage.PORCH),Vector3(.38,.52,.38),"ffeda4",0.,game.grove)
+ Passage.porch(game,intro)
  sync_scout(0.)
 
 func sync_scout(dt):
@@ -213,6 +228,7 @@ func sync_scout(dt):
  intro.hero.scale=Vector3.ONE*2.5
 
 func _process(dt):
+ fade_step(dt)
  super._process(dt)
  if not connected or not game or locked or crossing:return
  sync_scout(dt)
@@ -226,7 +242,7 @@ func _process(dt):
 func return_to_root():
  crossing=false
  if not game or locked or not connected or game.paused or cover.visible:return
- dissolve()
+ dissolve(true)
  game.reset_input()
  # Save on the porch side, never on the return trigger itself.
  var lateral=clampf(game.hero.position.x/2.5,-.43,.43)
