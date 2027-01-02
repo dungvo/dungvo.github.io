@@ -37,4 +37,4 @@
 - [ ] S01 r2 · Đo độ mượt trên Mac và Safari iPhone thật, lấy phản hồi của người chơi.
 
 - [x] S01 R2 · Tái hiện lỗi ở rìa vùng châm đèn trên Pages, sửa vùng tương tác và kiểm tra bật và dừng ở bốn điểm bằng Godot.
-- [ ] S01 R2 · Ghi nhận kết quả kiểm tra lại gói đã sửa trên Pages.
+- [x] S01 R2 · Chrome 5/5 trên Pages ở bản 6f1233a, xác nhận SHA-256 gói s01r2c và R1 nguyên vẹn.

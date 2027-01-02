@@ -1,3 +1,7 @@
+# 028 · S01 R2 · Đã kiểm tra bản công khai ngày 02/01/2027
+
+**[Chơi R2](https://dungvo.github.io/apps/games/little-realms/releases/s01-r2/)** · [Pages 6f1233a7233363617690d979c8c755a38affabe9](https://github.com/dungvo/dungvo.github.io/actions/runs/53232823476) · [Chrome 5/5](https://github.com/dungvo/dungvo.github.io/actions/runs/53232707454). Nhánh `little-realms/s01-root-passage`. Đã kiểm gói s01r2c công khai, dùng E ngay sau khi thắp đèn, lùi từ hiên qua hốc, tải lại, giữ ô R1 và đi tiếp tới P01. Bước tiếp theo là đánh giá độ mượt trên Safari iPhone thật.
+
 # 028 · Hốc khế hai chiều · 02/01/2027 · Bản thử trên Pages
 
 **[Chơi S01 R2](https://dungvo.github.io/apps/games/little-realms/releases/s01-r2/)** · [Lần phát hành đầu 27d6da8](https://github.com/dungvo/dungvo.github.io/actions/runs/53231217633) · [Kiểm tra lần đầu](https://github.com/dungvo/dungvo.github.io/actions/runs/53231241155) · [Hướng dẫn và ảnh](handoffs/S01-r2.md) · [R1](https://dungvo.github.io/apps/games/little-realms/releases/s01-r1/)
