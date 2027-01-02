@@ -26,3 +26,6 @@ Chạy Chrome trong nhánh QA tách biệt và phục vụ gói bằng HTTP cụ
 
 ### S01 R2 · Mép vùng châm đèn
 Tái hiện vị trí (0, -0.527229) từ Chrome trên Pages. Cho phép dùng hướng dẫn trong toàn vùng châm đèn, kiểm cả sát biên và ngoài vùng, đóng gói lại rồi kiểm Web.
+
+## Chapter 03 · Chronicles
+Đối chiếu C01/C02 và master; viết/lưu 17 cảnh + phụ lục và style guide, tạo concept art gốc, kiểm HTML/caption/đường dẫn và diff; cập nhật link index, commit main theo owner, kiểm trang Pages desktop/mobile và asset. Giữ gate gameplay hiện hành.

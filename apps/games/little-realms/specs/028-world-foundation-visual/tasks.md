@@ -38,3 +38,10 @@
 
 - [x] S01 R2 · Tái hiện lỗi ở rìa vùng châm đèn trên Pages, sửa vùng tương tác và kiểm tra bật và dừng ở bốn điểm bằng Godot.
 - [ ] S01 R2 · Ghi nhận kết quả kiểm tra lại gói đã sửa trên Pages.
+
+## Chapter 03 · Chronicles
+- [x] Lưu 17 cảnh, style guide, thiết kế riêng, kiểm continuity C02 (không đổi nội dung cũ).
+- [x] Tạo 6 cảnh + 9 vật phẩm concept art, registry, HTML đọc responsive, cập nhật index.
+- [x] Xác minh Pages dad8971 (#636) và cả hai atlas, mục lục, 17 section, mở phụ lục trong Chrome desktop; không coi là nghiệm thu gameplay.
+- [ ] Kiểm hiển thị trên Safari iPhone thật (CSS responsive đã có).
+- [ ] Khi đến gate tích hợp C03: triển khai trong Godot và test save/runtime theo master.

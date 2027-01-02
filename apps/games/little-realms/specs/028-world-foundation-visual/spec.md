@@ -25,3 +25,6 @@ Người chơi có thể dừng bên trong hốc, sang hiên, lùi qua vòm trê
 
 ### S01 R2 · Mép vùng châm đèn
 Ngay tại mọi vị trí châm được đèn, phím E hoặc nút vàng cho đi theo dấu chân mà không phải nhích thêm. Đi bộ vẫn được.
+
+## Chapter 03 · Chronicles (documentation only)
+17 cảnh đầy đủ, truyện đọc độc lập tối thiểu 10–15 phút, ảnh concept nguyên bản, trang responsive và link index; phụ lục/guide riêng, không spoiler trên trang đọc. Canon và continuity trong [Chapter 03 Design](../../CHAPTER-03-DESIGN.md). Không sửa source Godot, release, saves, Chapter 01–02 hoặc gate 028.

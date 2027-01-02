@@ -45,3 +45,6 @@ Bốn tài liệu [STORY-DESIGN.md](STORY-DESIGN.md), [DESIGN-TRAVERSAL.md](DESI
 
 ## Chuẩn hình ảnh bổ sung
 [VB01](VISUAL-BENCHMARK.md) là cổng duyệt hình ảnh bắt buộc trước khi nhân rộng Visual 2.0. Đánh giá trực tiếp trong bản có thể điều khiển. Giữ đủ 14 vấn đề và các tiêu chí cũ.
+
+## Narrative canon bổ sung 02/01/2027 — Chapter 03
+[Narrative Style Guide](NARRATIVE-STYLE-GUIDE.md) và [Chapter 03 Design](CHAPTER-03-DESIGN.md) là chuẩn cho tuyến truyện mới. Prototype lúc đầu chỉ thu nhỏ; cơ chế phục hồi kích thước phải nghiên cứu và tìm vật liệu qua nhiều nhiệm vụ. Quy tắc zoom và bảo toàn vị trí vẫn áp dụng khi mở khóa về sau; không khóa lại legacy. Các mô tả Normal↔Tiny cũ là capability dài hạn/legacy, không phải unlock của Chapter 03. Đây là thay đổi tài liệu, không thay gameplay, phase hoặc gate hiện hành.
