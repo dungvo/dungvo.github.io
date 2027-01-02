@@ -1,3 +1,7 @@
+# Chapter 01 Concept Art · 02/01/2027 · Chờ owner review
+
+Nhánh `little-realms/chapter01-story-design`, parent kiểm tra `cdb83559d14ba7d11fc7ca3db6a05e87b885acf6`. [Gallery concept](art/chapter-01/README.md) và [thiết kế có ảnh](CHAPTER-01-DESIGN.md). Năm PNG tạo mới: environment, characters, items, storyboard 8 khung, ending 6 khung; local verify/decode và Git blob SHA khớp. [Nguồn](ASSET-LICENSES.md). Không có asset bên thứ ba được đưa vào. Phạm vi chỉ concept/tài liệu, không gameplay, không thay CURRENT, không merge/deploy; không phải ảnh Actual Gameplay hay bằng chứng VB01. Giới hạn: storyboard/ending cần chỉnh sự nhất quán nhân vật và clue, ending Cute sheet chưa là 6 cinematic still hoặc bản Adventure; 1:100 là contract thiết kế, không xác nhận bằng tranh. Bước đầu tiên phiên sau: owner review bộ ảnh, chốt các sửa đổi và tách still từng mode trước khi sản xuất; giữ các gate hiện có.
+
 # 028 · Hốc khế hai chiều · 02/01/2027 · Bản thử trên Pages
 
 **[Chơi S01 R2](https://dungvo.github.io/apps/games/little-realms/releases/s01-r2/)** · [Lần phát hành đầu 27d6da8](https://github.com/dungvo/dungvo.github.io/actions/runs/53231217633) · [Kiểm tra lần đầu](https://github.com/dungvo/dungvo.github.io/actions/runs/53231241155) · [Hướng dẫn và ảnh](handoffs/S01-r2.md) · [R1](https://dungvo.github.io/apps/games/little-realms/releases/s01-r1/)

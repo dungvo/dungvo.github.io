@@ -16,3 +16,10 @@ Cùng tác giả và phạm vi sử dụng như Cute r3. [scout.py](art/cute/sco
 
 ## S01 · Tiếng gọi sau mưa
 Dự án Little Realms tái sử dụng ScoutCute.glb, Adventure, cầu, cây và shader tự tạo của VB01 r4 (xem bên trên). Phòng, sách, Lăng Kính, chậu cây, cửa sổ và ánh sáng do dự án tạo bằng GDScript và shader trong study.gd, study.gdshader. Cùng điều kiện phân phối trong dự án, không dùng ảnh tham khảo hoặc các tài nguyên bên ngoài. Giữ giấy phép Godot và attribution của phiên bản gốc.
+
+
+## Chapter 01 Concept Art · 02/01/2027
+- File: [01-environment.png](art/chapter-01/01-environment.png), [02-characters.png](art/chapter-01/02-characters.png), [03-items.png](art/chapter-01/03-items.png), [04-storyboard.png](art/chapter-01/04-storyboard.png), [05-ending.png](art/chapter-01/05-ending.png).
+- Nguồn tạo: OpenAI Image Generation (AI-generated concept artwork), dự án Little Realms; 02/01/2027. Nguồn chỉ dẫn: [CHAPTER-01-DESIGN.md](CHAPTER-01-DESIGN.md), [ART-DIRECTION.md](ART-DIRECTION.md), [MASTER-SPEC.md](MASTER-SPEC.md); storyboard và ending tham chiếu hai bảng nguyên bản environment/items của chính lần tạo này.
+- Không nhập ảnh bên thứ ba hoặc năm ảnh reference chưa xác minh quyền. Bản PNG gốc, không chuyển đổi. Dùng làm concept nội bộ dự án và hiển thị trong tài liệu GitHub theo yêu cầu của chủ dự án; chưa cấp giấy phép tái phân phối độc lập hoặc quyền sản xuất thương mại ngoài dự án. Không phải model, texture runtime hoặc Actual Gameplay.
+- Chi tiết các bảng, cảnh và giới hạn: [art/chapter-01/README.md](art/chapter-01/README.md).
