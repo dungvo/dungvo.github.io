@@ -37,6 +37,7 @@ var consume_water=Button.new()
 var consume_biscuit=Button.new()
 var memory_only=false
 var save_slot=Story.FILE
+var web_slot
 var save_loaded=false
 var save_blocked=false
 var finishing=false
@@ -125,7 +126,14 @@ func _ready():
 
 func restore():
  var cfg=ConfigFile.new()
- if not memory_only and FileAccess.file_exists(save_slot):
+ if OS.has_feature("web") and not memory_only:
+  web_slot=JavaScriptBridge.get_interface("window")
+  var stored=web_slot.readChapterOne()
+  if stored is String and not stored.is_empty():
+   save_loaded=cfg.parse(stored)==OK and story.decode(cfg)
+   save_blocked=not save_loaded
+   valid=not save_blocked
+ elif not memory_only and FileAccess.file_exists(save_slot):
   save_loaded=cfg.load(save_slot)==OK and story.decode(cfg)
   save_blocked=not save_loaded
   valid=not save_blocked
@@ -149,6 +157,10 @@ func save_game():
  cfg.set_value("chapter","yaw",yaw)
  cfg.set_value("chapter","pitch",pitch)
  cfg.set_value("chapter","lamp_on",lamp_on)
+ if web_slot:
+  valid=web_slot.writeChapterOne(cfg.encode_to_text())==true
+  save_time=elapsed
+  return
  var temp=save_slot+".tmp"
  valid=cfg.save(temp)==OK
  if valid:valid=DirAccess.rename_absolute(ProjectSettings.globalize_path(temp),ProjectSettings.globalize_path(save_slot))==OK

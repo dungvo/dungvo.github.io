@@ -75,6 +75,9 @@ aside{display:none}
 <script>
 const panel=document.querySelector('main'),statusText=document.querySelector('#state'),bar=document.querySelector('progress'),screenGame=document.querySelector('canvas');
 const base='../../../astral-oath-saga/releases/lab-03/index';
+const saveKey='lr.chapter01.v1';
+window.readChapterOne=()=>{try{return localStorage.getItem(saveKey)||''}catch{return ''}};
+window.writeChapterOne=s=>{try{localStorage.setItem(saveKey,s);return true}catch{return false}};
 let ready=false,failed=false;
 function fail(message){
  failed=true;panel.hidden=false;statusText.textContent=message;bar.hidden=true;document.querySelector('#retry').hidden=false;
