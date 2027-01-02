@@ -15,6 +15,7 @@ func can_walk(q):
  if stage==LIT and q.y< -1.1 and abs(q.x)<=Passage.GATE:return true
  return super.can_walk(q)
 
+const LAMP_REACH=.61
 const START=Vector2(0,236)
 const DROP=Vector2(0,3.48)
 const STUDY=0
@@ -257,8 +258,8 @@ func ready_to_use():
  match stage:
   STUDY,LENS:return pos.distance_to(DROP)<43.
   BANK:return pos.distance_to(SPARK)<.87
-  CARRY:return pos.distance_to(LAMP)<.61
-  LIT:return pos.y<-.55 and abs(pos.x)<.74
+  CARRY:return pos.distance_to(LAMP)<LAMP_REACH
+  LIT:return pos.distance_to(LAMP)<LAMP_REACH or (pos.y<-.55 and abs(pos.x)<.74)
  return false
 
 func act():

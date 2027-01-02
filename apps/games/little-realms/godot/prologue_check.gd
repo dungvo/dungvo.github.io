@@ -50,6 +50,24 @@ func run():
   key()
   assert(g.stage==3 and host.logbook.get_value("opening","step")==3)
   if attempt==1:g.restore_point(3)
+  if attempt==1:
+   var start=g.pos
+   for edge in [Vector2(0,-.527229),Vector2(0,-.431),Vector2(.15,-.46),Vector2(-.15,-.46)]:
+    g.pos=edge
+    assert(g.can_walk(g.pos) and g.ready_to_use())
+    key()
+    assert(g.stage==4 and g.ready_to_use())
+    key()
+    assert(g.guided)
+    walk(24,Vector2.ZERO)
+    assert(g.pos.y<edge.y and abs(g.pos.x)<.05)
+    key()
+    assert(not g.guided)
+    g.restore_point(3)
+   g.pos=Vector2(0,-.42)
+   assert(not g.ready_to_use())
+   g.pos=start
+   print("PASS immediate guide at lamp edge")
   walk(170)
   key()
   assert(g.stage==4 and not g.light.visible and g.lamp.visible and g.tracks.visible)
