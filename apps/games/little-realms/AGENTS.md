@@ -27,3 +27,6 @@ Mọi phiên đọc [STORY-DESIGN.md](STORY-DESIGN.md) khi làm quest/map; khôn
 
 ## Narrative canon từ Chapter 03
 Trước khi viết hoặc triển khai chapter mới, đọc [NARRATIVE-STYLE-GUIDE.md](NARRATIVE-STYLE-GUIDE.md), [CHAPTER-03-DESIGN.md](CHAPTER-03-DESIGN.md) (hồ sơ có spoiler) và truyện trong [chronicles](chronicles/index.html). Bản truyện tối thiểu 10–15 phút đọc, không hé lộ kiến thức vượt NPC; phụ lục game tách riêng. Canon mới cho tuyến truyện: Prototype chỉ thu nhỏ, chức năng trở về cần nghiên cứu/vật liệu; không thay khóa của legacy save/release. Không đưa spoiler thiết kế vào trang đọc. Giữ nguyên gate gameplay/master và lịch sử phát hành.
+
+## Tầm nhìn dài hạn Phần I
+Trước khi lập arc/chapter hoặc thiết kế combat/quest, đọc [VISION-PART-I.md](VISION-PART-I.md). Mục tiêu khoảng 120 chương là định hướng, chưa phải canon; lập tổng quan và danh sách chương trước C04, giữ C01–03, gate hiện hành và gameplay/save. Không mở rộng sản xuất khi chưa đủ gate.
