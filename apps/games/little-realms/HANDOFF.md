@@ -1,3 +1,8 @@
+# Chapter 03 · Con đường trở về · 02/01/2027 · Hồ sơ truyện (không phải release game)
+- Main: [Chronicles C03](chronicles/chapter-03.html), [17 cảnh Markdown](chronicles/chapter-03.md), [thiết kế có spoiler](CHAPTER-03-DESIGN.md), [chuẩn kể chuyện](NARRATIVE-STYLE-GUIDE.md). Hai atlas concept art nguyên bản, 6 cảnh và 9 item, registry ASSET-LICENSES.
+- Canon C03: vòng hiện chỉ thu nhỏ, nghiên cứu chức năng về normal dài hạn; giữ C02 túi 8 ô, thêm balo 6 ô, giữ item/skill. Không thay C01–02, source Godot, release và save. C03 không tiết lộ danh tính khách cũ hoặc Micro.
+- Kiểm nội dung: 17 heading, mỗi ảnh có alt/caption concept art, index chỉ thêm link. Cần kiểm Pages/asset theo commit thực; chưa nghiệm thu gameplay. Bước tiếp: owner đọc C03, phát triển C04 theo guide; chưa triển khai C03 runtime và không thay các gate gameplay đang dở bên dưới.
+
 # 028 · Hốc khế hai chiều · 02/01/2027 · Bản thử trên Pages
 
 **[Chơi S01 R2](https://dungvo.github.io/apps/games/little-realms/releases/s01-r2/)** · [Lần phát hành đầu 27d6da8](https://github.com/dungvo/dungvo.github.io/actions/runs/53231217633) · [Kiểm tra lần đầu](https://github.com/dungvo/dungvo.github.io/actions/runs/53231241155) · [Hướng dẫn và ảnh](handoffs/S01-r2.md) · [R1](https://dungvo.github.io/apps/games/little-realms/releases/s01-r1/)
