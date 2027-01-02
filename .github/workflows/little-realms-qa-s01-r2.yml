@@ -1,4 +1,4 @@
-name: Little Realms S01 R2 browser check
+name: Little Realms S01 R2 Pages check
 on:
   push:
     branches: [little-realms/qa-s01-r2]
@@ -19,21 +19,24 @@ jobs:
           sparse-checkout: |
             apps/games/little-realms
             apps/games/astral-oath-saga/releases/lab-03
-      - name: Play local Godot pack in Chrome
+      - name: Play released Pages build in Chrome
         working-directory: apps/games/little-realms
         env:
           KIND: ${{ matrix.kind }}
-          GAME_URL: http://127.0.0.1:8111/apps/games/little-realms/releases/s01-r2/
+          GAME_URL: https://dungvo.github.io/apps/games/little-realms/releases/s01-r2/
           CHROME_BIN: /usr/bin/google-chrome
           SOFTWARE_GL: '1'
           REPORT_PHOTOS: '1'
         run: |
           npm install --no-save --ignore-scripts playwright@1.55.1
-          python3 -m http.server 8111 --bind 127.0.0.1 --directory ../../.. &
-          server=$!
-          trap 'kill "$server"' EXIT
-          for attempt in {1..15}; do curl -fsS -o /dev/null "$GAME_URL" && break || sleep 1; done
           node tests/s01-web.cjs
+          curl -fsSL --retry 3 "$GAME_URL" -o /tmp/public-r2.html
+          cmp releases/s01-r2/index.html /tmp/public-r2.html
+          curl -fsSL --retry 3 "https://dungvo.github.io/apps/games/little-realms/releases/s01-r1/" -o /tmp/public-r1.html
+          cmp releases/s01-r1/index.html /tmp/public-r1.html
+          curl -fsSL --retry 3 "https://dungvo.github.io/apps/games/little-realms/releases/s01-r1/journey.bin" -o /tmp/public-r1.bin
+          cmp releases/s01-r1/journey.bin /tmp/public-r1.bin
+          echo "Public R2 HTML and previous R1 files match"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
