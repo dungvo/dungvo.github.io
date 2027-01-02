@@ -1,7 +1,7 @@
 # Chapter 03 · Con đường trở về · 02/01/2027 · Hồ sơ truyện (không phải release game)
 - Main: [Chronicles C03](chronicles/chapter-03.html), [17 cảnh Markdown](chronicles/chapter-03.md), [thiết kế có spoiler](CHAPTER-03-DESIGN.md), [chuẩn kể chuyện](NARRATIVE-STYLE-GUIDE.md). Hai atlas concept art nguyên bản, 6 cảnh và 9 item, registry ASSET-LICENSES.
 - Canon C03: vòng hiện chỉ thu nhỏ, nghiên cứu chức năng về normal dài hạn; giữ C02 túi 8 ô, thêm balo 6 ô, giữ item/skill. Không thay C01–02, source Godot, release và save. C03 không tiết lộ danh tính khách cũ hoặc Micro.
-- Kiểm nội dung: 17 heading, mỗi ảnh có alt/caption concept art, index chỉ thêm link. Cần kiểm Pages/asset theo commit thực; chưa nghiệm thu gameplay. Bước tiếp: owner đọc C03, phát triển C04 theo guide; chưa triển khai C03 runtime và không thay các gate gameplay đang dở bên dưới.
+- Xác minh bản nội dung [dad8971](https://github.com/dungvo/dungvo.github.io/commit/dad8971b3b0d620745dbbdfe2455a2f6e7ff33ef), [Pages #636](https://github.com/dungvo/dungvo.github.io/actions/runs/53299991951): build/report/deploy success. Chrome 1363px trên URL công khai: 17 section, index C01/C02 + link C03 mở đúng, phụ lục mở được, hai atlas có kích thước tự nhiên 2172×724 và 1254×1254, không overflow ngang; ảnh mở đầu và vật phẩm thấy trên trang. Blob SHA hai ảnh khớp file local. Chưa thử Safari/iPhone thật; không nghiệm thu gameplay. Bước tiếp: owner đọc C03, phát triển C04 theo guide; chưa triển khai C03 runtime và không thay các gate gameplay đang dở bên dưới.
 
 # 028 · Hốc khế hai chiều · 02/01/2027 · Bản thử trên Pages
 

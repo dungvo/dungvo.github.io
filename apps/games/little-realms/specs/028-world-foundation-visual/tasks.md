@@ -42,5 +42,6 @@
 ## Chapter 03 · Chronicles
 - [x] Lưu 17 cảnh, style guide, thiết kế riêng, kiểm continuity C02 (không đổi nội dung cũ).
 - [x] Tạo 6 cảnh + 9 vật phẩm concept art, registry, HTML đọc responsive, cập nhật index.
-- [ ] Xác minh Pages đúng commit và tải ảnh/trang; không coi là nghiệm thu gameplay.
+- [x] Xác minh Pages dad8971 (#636) và cả hai atlas, mục lục, 17 section, mở phụ lục trong Chrome desktop; không coi là nghiệm thu gameplay.
+- [ ] Kiểm hiển thị trên Safari iPhone thật (CSS responsive đã có).
 - [ ] Khi đến gate tích hợp C03: triển khai trong Godot và test save/runtime theo master.
