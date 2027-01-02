@@ -1,0 +1,48 @@
+name: Little Realms Chapter 01 browser QA
+on:
+  push:
+    branches: [little-realms/chapter01-playable]
+    paths:
+      - 'apps/games/little-realms/releases/chapter01-r1/index.html'
+      - 'apps/games/little-realms/releases/chapter01-r1/chapter01.bin'
+      - 'apps/games/little-realms/play/portable_chapter01.py'
+      - 'apps/games/little-realms/tests/chapter01-web.cjs'
+      - '.github/workflows/little-realms-chapter01-qa.yml'
+permissions:
+  contents: read
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            apps/games/little-realms/releases/chapter01-r1
+            apps/games/little-realms/tests
+            apps/games/little-realms/play
+            apps/games/astral-oath-saga/releases/lab-03
+      - name: Play opening and test save on Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/c01" --ignore-scripts --no-fund --no-audit playwright@1.51.1
+          python3 -m http.server 8123 --bind 127.0.0.1 &
+          trap 'kill $!' EXIT
+          export CHROME_BIN="$(which google-chrome)"
+          export NODE_PATH="$RUNNER_TEMP/c01/node_modules"
+          node apps/games/little-realms/tests/chapter01-web.cjs
+      - name: Play directly from the download using the public Web engine
+        if: always()
+        run: |
+          export CHROME_BIN="$(which google-chrome)"
+          export NODE_PATH="$RUNNER_TEMP/c01/node_modules"
+          python3 apps/games/little-realms/play/portable_chapter01.py "$RUNNER_TEMP/Choi-tren-Chrome.html"
+          export GAME_URL="file://$RUNNER_TEMP/Choi-tren-Chrome.html"
+          sha256sum "$RUNNER_TEMP/Choi-tren-Chrome.html"
+          node apps/games/little-realms/tests/chapter01-web.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chapter01-browser
+          path: chapter01-*.png
+          retention-days: 7

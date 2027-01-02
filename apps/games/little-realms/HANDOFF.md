@@ -1,7 +1,17 @@
+# 029 · Chapter 01 release candidate · 02/01/2027
+- Owner authorized publication. Tested head `589a40ab5e315972643b4c3423386524e9849102`; [Chromium QA](https://github.com/dungvo/dungvo.github.io/actions/runs/53300955576) passed opening/save and downloaded launcher. Public Pages and physical iPhone not yet verified. [Candidate](releases/chapter01-r1/) · [C01 notes](handoffs/C01.md).
+
 # Chapter 03 · Con đường trở về · 02/01/2027 · Hồ sơ truyện (không phải release game)
 - Main: [Chronicles C03](chronicles/chapter-03.html), [17 cảnh Markdown](chronicles/chapter-03.md), [thiết kế có spoiler](CHAPTER-03-DESIGN.md), [chuẩn kể chuyện](NARRATIVE-STYLE-GUIDE.md). Hai atlas concept art nguyên bản, 6 cảnh và 9 item, registry ASSET-LICENSES.
 - Canon C03: vòng hiện chỉ thu nhỏ, nghiên cứu chức năng về normal dài hạn; giữ C02 túi 8 ô, thêm balo 6 ô, giữ item/skill. Không thay C01–02, source Godot, release và save. C03 không tiết lộ danh tính khách cũ hoặc Micro.
 - Xác minh bản nội dung [dad8971](https://github.com/dungvo/dungvo.github.io/commit/dad8971b3b0d620745dbbdfe2455a2f6e7ff33ef), [Pages #636](https://github.com/dungvo/dungvo.github.io/actions/runs/53299991951): build/report/deploy success. Chrome 1363px trên URL công khai: 17 section, index C01/C02 + link C03 mở đúng, phụ lục mở được, hai atlas có kích thước tự nhiên 2172×724 và 1254×1254, không overflow ngang; ảnh mở đầu và vật phẩm thấy trên trang. Blob SHA hai ảnh khớp file local. Chưa thử Safari/iPhone thật; không nghiệm thu gameplay. Bước tiếp: owner đọc C03, phát triển C04 theo guide; chưa triển khai C03 runtime và không thay các gate gameplay đang dở bên dưới.
+
+# 029 · C01 — Manh mối bằng hình · 02/01/2027 · Đang làm
+- Gameplay `4c21d7eaedd01c6e0eafb0a981d5b3f804dc90f7` trên `little-realms/chapter01-playable`: bản đồ 4 mảnh, kính soi, bản sao ngày/đêm, chọn ký hiệu trước khi nhận vòng tay, mở map từ túi. 26 bước headless PASS; garden 12/12; native PCK boot PASS. [Chi tiết](handoffs/C01.md) · [Tasks](specs/029-chapter01-playable/tasks.md). Chưa có QA hình/điều khiển thực tế, không phát hành.
+
+# 029 · Chapter 01 — Bí ẩn dưới gốc cây · 02/01/2027 · Đang làm
+- Nhánh `little-realms/chapter01-playable`, gameplay/QA a3eee16cd2ca94745000d1efb049588faa76ff51. [Bàn giao C01](handoffs/C01.md) · [Tasks](specs/029-chapter01-playable/tasks.md). Chạy `godot --path godot Journey.tscn -- --chapter01`. 26 bước kiểm headless, lưu/tải lại/chơi lại PASS, garden 12/12. Không merge, không phát hành; giữ S01 R2 và save cũ.
+- Chưa đủ art, lầu, NPC schedule, map puzzle chuẩn, cinematic, Web/browser/iPhone. Tiếp theo review native và hoàn thiện các gate trong tasks. Không coi Chapter 01 hoàn thành.
 
 # 028 · Hốc khế hai chiều · 02/01/2027 · Bản thử trên Pages
 

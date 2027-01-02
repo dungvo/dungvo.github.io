@@ -1,0 +1,15 @@
+# Current tasks · Đang làm
+- [x] Audit canon, S01 R2 and estate architecture.
+- [x] Sprint 1 prototype: opt-in Journey mode, 26 sequential interactions, isolated v1 save.
+- [x] Sprint 2 prototype: all target anchors connected with existing estate movement/routing, day/night return.
+- [x] Sprint 3 prototype: simple original props, family placeholders, dialogue, basic Bông following.
+- [x] Sprint 4 prototype: inventory pickup/use, focus slider, rotation puzzle, four clues, progress.
+- [x] Sprint 5 prototype: three-second wait, night, device, two-second same-world 1:100 shrink, save and replay.
+- [x] Sprint 6 headless: 26 interactions, per-step disk save, ending restore/replay, unchanged legacy slot; existing garden manifest 12/12.
+- [ ] Sprint 2 production: actual upstairs room/stairs, correct child/hero bedrooms, physically walk by pond and gazebo to root, root hollow and device clearance/drop collision; no invented teleport.
+- [ ] Sprint 3 production: distinct rigged family and scheduled movement, Bông safe navigation and sniff pose, real interactions/poses, distinct two explorer looks.
+- [x] Sprint 4 follow-up: original in-engine illustrated clue fragments, four-tile rotation/connected path puzzle, completed map in inventory, day/night side-by-side visual comparison with wrong-answer retry, persistent night clue gate. Headless 26-step verified; render/user QA still pending.
+- [ ] Sprint 4 production: grip/drop transforms and visually precise pickups, four clue sources in flexible order, real microscope/loupe interaction, full inventory semantics, optional quests, energy tuning, skill tree/journal. Tiny skills remain locked for Chapter 02.
+- [ ] Sprint 5 production: wrist device attached to actor, preserved physical equipment, cinematic six frames/skip/replay, same-anchor Chapter 02 start (only when Chapter 02 implemented).
+- [ ] Sprint 6 production: Web 4.4.1 export, real browser keyboard/touch, actual gameplay frames and timing, native Mac/Safari iPhone, owner gate, release and rollback. Keep S01 R2.
+- [ ] Direct boot, contextual controls, readable prompts, clue selection, ending and packaged input test.
