@@ -19,6 +19,7 @@ static func build(art,parent):
   art.mats.erase(k)
  var up=Vector3.UP
  var right=Vector3.RIGHT
+ rim(art,parent,-1.91)
  for j in 24:
   var z=-1.83-.25*j
   var p=Vector3(0,.116,z)
@@ -75,3 +76,47 @@ static func build(art,parent):
   art.oval(Vector3(.72*sin(j*1.57+.6),.32+fmod(j*.333,1.21),-2.-j*.10),Vector3.ONE*(.006+.007*abs(sin(j))),0xffefa4,4,3)
  var dust=art.flush(parent,2)
  return [path,dust]
+
+static func rim(art,parent,z):
+ # The rim wraps the tunnel lip back into the tree. Keep its centre clear.
+ var seam=[]
+ var girth=[]
+ for i in 33:
+  var theta=PI*i/32.
+  var h=sin(theta)
+  var point=Vector3((WALL+.13)*cos(theta),.045+2.03*h,z+.046*sin(5.*theta))
+  seam.append(point)
+  girth.append(.166+.035*cos(7.*theta))
+  if i%2==0:
+   var tuft=point+Vector3(.145*cos(theta),.16*h,.095)
+   art.oval(tuft,Vector3(.24,.135+.052*sin(i*3.71),.18),0x588235 if i%4 else 0x779f36,8,4)
+   for k in [-1,1]:
+    var tip=Vector3(k*.135,.13+.13*h,.12)
+    art.leaf(tuft,tip,.068,0x9dca46 if k>0 else 0x689c42)
+  if i in [6,10,19,24,27]:
+   var sprig=point+Vector3(0,.055,.166)
+   for k in 4:
+    art.leaf(sprig+Vector3.DOWN*.084*k,Vector3(.103 if k%2 else -.086,-.15,.034),.049,0xb3d755 if k%2 else 0x729943)
+ art.tube(seam,girth,0x90462e,12,.11)
+ return art.flush(parent)
+
+static func porch(game,source):
+ # Same rim in the units of the P00 deck. Both arches face the traveller.
+ var arch=rim(source.art,game.grove,0.)
+ arch.position=Vector3(0,.035,PORCH+.32)
+ arch.scale=Vector3(2.48,2.23,2.48)
+ for j in 7:
+  var foot=Vector3(.17 if j%2 else -.17,.098,.22+j*.37)
+  source.art.oval(foot,Vector3(.087,.014,.12),0xffd45c,8,4)
+  source.art.oval(foot+Vector3.BACK*.146,Vector3(.077,.014,.041),0xffea98,7,3)
+ for side in [-1,1]:
+  var at=Vector3(side*1.96,1.38,PORCH+.58)
+  source.art.oval(at,Vector3(.16,.213,.16),0xffec89,9,5)
+  source.glow(game.grove,at,1.12)
+ source.art.flush(game.grove,2)
+ for side in [-1,1]:
+  var at=Vector3(side*1.96,1.38,PORCH+.58)
+  for h in [-.21,.21]:
+   source.art.oval(at+Vector3.UP*h,Vector3(.23,.07,.23),0xb86c3d,10,4)
+  source.art.tube([at+Vector3.UP*.22,at+Vector3.UP*.72,Vector3(side*2.24,2.20,PORCH+.27)],[.028,.023,.046],0x90462e)
+ source.art.flush(game.grove)

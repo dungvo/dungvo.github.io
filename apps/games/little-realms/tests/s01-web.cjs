@@ -1,7 +1,7 @@
 const {chromium}=require('playwright')
 const fs=require('node:fs'), assert=require('node:assert/strict')
 const crypto=require('node:crypto')
-const kind=process.env.KIND||'desktop', touch=kind==='touch', garden=kind==='garden'
+const kind=process.env.KIND||'desktop', touch=kind==='touch'||kind==='return-touch', garden=kind==='garden'
 const url=process.env.GAME_URL||'https://dungvo.github.io/apps/games/little-realms/releases/s01-r2/'
 const viewport=touch?{width:812,height:375}:{width:1280,height:720}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
@@ -11,6 +11,19 @@ fs.mkdirSync(dir,{recursive:true})
  const b=await chromium.launch({executablePath:process.env.CHROME_BIN||undefined,args:process.env.SOFTWARE_GL?['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']:[]})
  try {
   const p=await b.newPage({viewport,hasTouch:touch})
+  const roundTrip=kind==='return-touch'||kind==='return-mouse'
+  // A fresh context per run. Start with the old slot at the lit lamp.
+  const oldLamp='[opening]\nstep=4\n'
+  if(roundTrip)await p.addInitScript(old=>{
+   if(!localStorage.getItem('lr.journey.s01.r1'))localStorage.setItem('lr.journey.s01.r1',old)
+   const times=window.rootFrames=[]
+   let previous
+   requestAnimationFrame(function sample(t){
+    if(previous!==undefined)times.push(t-previous)
+    previous=t
+    requestAnimationFrame(sample)
+   })
+  },oldLamp)
   const logs=[], errors=[]
   const sha=data=>crypto.createHash('sha256').update(data).digest('hex')
   const expected=process.env.PACK_HASH||sha(fs.readFileSync('releases/s01-r2/journey.bin'))
@@ -50,7 +63,7 @@ fs.mkdirSync(dir,{recursive:true})
   }
   let found=false
   for(let i=0;i<54;i++){
-   const probe=await p.request.get(url+'journey.bin?v=s01r2a&check='+i)
+   const probe=await p.request.get(url+'journey.bin?v=s01r2b&check='+i)
    if(probe.ok()&&sha(await probe.body())===expected){found=true;break}
    await sleep(7000)
   }
@@ -59,6 +72,63 @@ fs.mkdirSync(dir,{recursive:true})
   await open(garden?'?home=1':'')
   assert.equal(sha(await (await pack).body()),expected)
   await wait(garden?'JOURNEY_READY 4':'JOURNEY_READY S01')
+  if(roundTrip){
+   await wait('JOURNEY_READY S01 4')
+   await action('S01_BEGIN')
+   await shot('lamp')
+   async function drive(back,stop,mouse=false){
+    const from=logs.length, key=back?'s':'w'
+    if(touch){
+     await finger('touchStart',260)
+     await finger('touchMove',back?356:157)
+    }else if(mouse){
+     await p.mouse.move(150,570);await p.mouse.down()
+     await p.mouse.move(150,back?680:455,{steps:4})
+    }else await p.keyboard.down(key)
+    try{await wait(stop,from)}
+    finally{
+     if(touch)await finger('touchEnd')
+     else if(mouse)await p.mouse.up()
+     else await p.keyboard.up(key)
+    }
+   }
+   const resetFrames=()=>p.evaluate(()=>window.rootFrames.length=0)
+   async function report(where){
+    const a=await p.evaluate(()=>window.rootFrames.slice().sort((a,b)=>a-b))
+    assert.ok(a.length>0)
+    console.log('ROOT_FRAMES_MS',where,'n',a.length,'p50',a[Math.floor(.5*a.length)],'p95',a[Math.floor(.95*a.length)],'max',a.at(-1))
+   }
+   await drive(false,'S01_INSIDE',true)
+   await shot('in')
+   await drive(true,'S01_OUTSIDE',true)
+   await resetFrames()
+   const beforePorch=logs.length
+   await drive(false,'JOURNEY_READY 0')
+   await shot('light')
+   await wait('S01_FADE_DONE',beforePorch)
+   await report('to porch')
+   await shot('porch')
+   await resetFrames()
+   const beforeHollow=logs.length
+   await drive(true,'S01_RETURN')
+   await wait('S01_FADE_DONE',beforeHollow)
+   await report('to hollow')
+   await shot('deep')
+   await drive(true,'S01_OUTSIDE',true)
+   await shot('outside')
+   const at=logs.length
+   await p.reload({timeout:100000})
+   await wait('JOURNEY_READY S01 4',at)
+   await action('S01_BEGIN')
+   await action('JOURNEY_READY 0')
+   const slots=await p.evaluate(()=>[localStorage.getItem('lr.journey.s01.r1'),localStorage.getItem('lr.journey.s01.r2')])
+   assert.equal(slots[0],oldLamp)
+   assert.match(slots[1],/step=4/)
+   assert.match(slots[1],/current=0/)
+   assert.deepEqual(errors,[])
+   console.log('PASS root round trip and legacy slot',kind)
+   return
+  }
   if(kind==='legacy'||kind==='frames'){
 
   if(kind==='legacy'){

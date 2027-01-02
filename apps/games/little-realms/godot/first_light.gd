@@ -55,6 +55,8 @@ var returned=false
 
 func _ready():
  super._ready()
+ # The lamp at the rim must never be clipped by the carved tree shader.
+ lamp.material_override=lamp.material_override.duplicate()
  trail=Passage.build(art,self)
  initial_scale=get_viewport().scaling_3d_scale
  for item in get_children():
@@ -381,8 +383,9 @@ func render_player(dt,motion):
  room.shine.position.y=.006*sin(clock*2.)
  if stage==BANK:light.position=Vector3(SPARK.x,.59+.075*sin(clock*3.),SPARK.y)
  for part in trail:part.visible=stage==LIT
+ dim_lamp.visible=stage!=LIT and ratio<.83
  if stage==LIT:
-  lamp.scale=Vector3.ONE*(1.+.008*sin(clock*3.))
+  lamp.get_child(0).modulate.a=.91+.075*sin(clock*3.)
   trail[1].position.y=.08*sin(clock*1.6)
   trail[1].position.x=.054*sin(clock*1.2)
   var depth=smoothstep(.88,3.78,-pos.y)

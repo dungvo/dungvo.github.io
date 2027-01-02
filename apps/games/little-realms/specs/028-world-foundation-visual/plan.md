@@ -20,3 +20,6 @@ Tạo lọn cong quanh gáy trong Blender, tách các khớp chân và đuôi kh
 Tái hiện vào sân F01, leo và lấy kim. Dùng lại GLB và cầu r4, viết điều khiển nhiệm vụ có điều kiện, lưu riêng. Đối chiếu khi vào, sau tương tác, chơi lại, sang P00 và hồi quy. Chỉ xuất gói mới.
 ## S01 r2
 Dựng lòng hốc theo giới hạn đi, đổi ánh sáng và camera theo độ sâu. Nối hai ngưỡng với P00, giữ nhân vật và lưu mốc. Kiểm thử hai chiều, phím, chạm, lưu cũ và P01 ở bản riêng.
+
+### Kiểm tra bản đóng gói
+Chạy Chrome trong nhánh QA tách biệt và phục vụ gói bằng HTTP cục bộ. Kiểm SHA-256, đối chiếu ảnh phòng, hốc, hiên, chiều về. Đo khoảng thời gian giữa các khung hình lúc qua cửa. Kiểm tra riêng ô lưu cũ. Sửa khi có bằng chứng rồi kiểm tra lại.

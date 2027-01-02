@@ -15,4 +15,10 @@ fi
 temp="$(mktemp -d)"
 trap 'rm -f "$temp/Journey.pck"; rmdir "$temp"' EXIT
 gzip -dc journey.bin >"$temp/Journey.pck"
-"$engine" --main-pack "$temp/Journey.pck" "$@" -- --root-preview
+root_args=()
+if [[ "${1:-}" == "--full-story" ]]; then
+  shift
+else
+  root_args+=(--root-preview)
+fi
+"$engine" --main-pack "$temp/Journey.pck" "$@" -- "${root_args[@]}"
