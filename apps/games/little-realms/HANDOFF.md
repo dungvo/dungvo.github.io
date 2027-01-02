@@ -1,3 +1,7 @@
+# 028 · Hốc khế hai chiều · 02/01/2027 · Bản thử
+
+[Phiếu S01 r2](handoffs/S01-r2.md) · Nhánh `little-realms/s01-root-passage` · SHA 547fc8525187a470b679c51d3633c845132a7a2e. 14/14 headless Godot. Đã kiểm tra đi bộ qua hốc, quay về khi giữ tiến độ, tiếp tục tới P01. Cần thử hình và tốc độ hai chiều trên trình duyệt, iPhone. Chưa phát hành R2, R1 bên dưới vẫn là bản online.
+
 # 028 · S01 · Tiếng gọi sau mưa · 01/01/2027 · Chờ nghiệm thu
 
 **[Chơi từ một đường dẫn](https://dungvo.github.io/apps/games/little-realms/releases/s01-r1/)** · [Cách chơi, ảnh trước và sau, kiểm thử, dựng lại](handoffs/S01.md) · [Gameplay 542ae3ac](https://github.com/dungvo/dungvo.github.io/commit/542ae3ace27d93ef62fbbf08a4e0ea029fbb0f52)
