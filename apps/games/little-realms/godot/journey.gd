@@ -9,6 +9,7 @@ const FILE="user://lr-journey-v1.cfg"
 var logbook=ConfigFile.new()
 var page=0
 var game
+var chapter01_mode=false
 var layer=CanvasLayer.new()
 var cover=ColorRect.new()
 const Ink=preload("res://ink.gd")
@@ -35,6 +36,14 @@ var ant_start=false
 var from_garden=false
 
 func _ready():
+ chapter01_mode="--chapter01" in OS.get_cmdline_user_args() or "--chapter01-test" in OS.get_cmdline_user_args()
+ if chapter01_mode:
+  page=4
+  for unused in [layer,cover,book,viewfinder,route_art,ledger,tag,heading,garden]:unused.free()
+  game=preload("res://chapter01.gd").new()
+  game.journey=self
+  add_child(game)
+  return
  testing="--test" in OS.get_cmdline_user_args()
  if OS.has_feature("web"):web=JavaScriptBridge.get_interface("window")
  if not testing:load_story()
@@ -340,6 +349,7 @@ func toggle_book():
  print("JOURNEY_BOOK ",page," ",badges())
 
 func _input(e):
+ if chapter01_mode:return
  if e is InputEventKey and e.pressed and not e.echo:
   if e.keycode==KEY_P or (scenic and e.keycode==KEY_ESCAPE):
    toggle_scenic()
@@ -355,6 +365,7 @@ func _input(e):
    get_viewport().set_input_as_handled()
 
 func _process(dt):
+ if chapter01_mode:return
  if not game or locked:return
  var view=get_viewport().get_visible_rect().size
  var open=game.paused
@@ -608,3 +619,4 @@ func exercise_canopy():
   reload_rescue()
   assert(game.stage==5 and game.route==id and game.learned)
   print("PASS P06 route ",id," with ",game.rings()," rings and badges ",badges())
+
