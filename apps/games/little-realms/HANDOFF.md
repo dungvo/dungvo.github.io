@@ -1,3 +1,7 @@
+# 029 · Chapter 01 — Bí ẩn dưới gốc cây · 02/01/2027 · Đang làm
+- Nhánh `little-realms/chapter01-playable`, gameplay/QA a3eee16cd2ca94745000d1efb049588faa76ff51. [Bàn giao C01](handoffs/C01.md) · [Tasks](specs/029-chapter01-playable/tasks.md). Chạy `godot --path godot Journey.tscn -- --chapter01`. 26 bước kiểm headless, lưu/tải lại/chơi lại PASS, garden 12/12. Không merge, không phát hành; giữ S01 R2 và save cũ.
+- Chưa đủ art, lầu, NPC schedule, map puzzle chuẩn, cinematic, Web/browser/iPhone. Tiếp theo review native và hoàn thiện các gate trong tasks. Không coi Chapter 01 hoàn thành.
+
 # 028 · Hốc khế hai chiều · 02/01/2027 · Bản thử trên Pages
 
 **[Chơi S01 R2](https://dungvo.github.io/apps/games/little-realms/releases/s01-r2/)** · [Lần phát hành đầu 27d6da8](https://github.com/dungvo/dungvo.github.io/actions/runs/53231217633) · [Kiểm tra lần đầu](https://github.com/dungvo/dungvo.github.io/actions/runs/53231241155) · [Hướng dẫn và ảnh](handoffs/S01-r2.md) · [R1](https://dungvo.github.io/apps/games/little-realms/releases/s01-r1/)
