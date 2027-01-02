@@ -19,6 +19,7 @@ jobs:
           sparse-checkout: |
             apps/games/little-realms/releases/chapter01-r1
             apps/games/little-realms/tests
+            apps/games/little-realms/play
             apps/games/astral-oath-saga/releases/lab-03
       - name: Play opening and test save on Chromium
         run: |
@@ -27,6 +28,15 @@ jobs:
           trap 'kill $!' EXIT
           export CHROME_BIN="$(which google-chrome)"
           export NODE_PATH="$RUNNER_TEMP/c01/node_modules"
+          node apps/games/little-realms/tests/chapter01-web.cjs
+      - name: Play directly from the download using the public Web engine
+        if: always()
+        run: |
+          export CHROME_BIN="$(which google-chrome)"
+          export NODE_PATH="$RUNNER_TEMP/c01/node_modules"
+          python3 apps/games/little-realms/play/portable_chapter01.py "$RUNNER_TEMP/Choi-tren-Chrome.html"
+          export GAME_URL="file://$RUNNER_TEMP/Choi-tren-Chrome.html"
+          sha256sum "$RUNNER_TEMP/Choi-tren-Chrome.html"
           node apps/games/little-realms/tests/chapter01-web.cjs
       - uses: actions/upload-artifact@v4
         if: always()
