@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 config/name="Little Realms - Đại đồng cỏ"
-run/main_scene="res://Meadow.tscn"
+run/main_scene="res://Chapter01.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 
 [display]
@@ -21,3 +21,4 @@ renderer/rendering_method.mobile="mobile"
 anti_aliasing/quality/msaa_3d=1
 lights_and_shadows/directional_shadow/size=2048
 textures/default_filters/use_nearest_mipmap_filter=false
+

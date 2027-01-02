@@ -9,6 +9,7 @@ const FILE="user://lr-journey-v1.cfg"
 var logbook=ConfigFile.new()
 var page=0
 var game
+@export var chapter_start=false
 var chapter01_mode=false
 var layer=CanvasLayer.new()
 var cover=ColorRect.new()
@@ -36,7 +37,7 @@ var ant_start=false
 var from_garden=false
 
 func _ready():
- chapter01_mode="--chapter01" in OS.get_cmdline_user_args() or "--chapter01-test" in OS.get_cmdline_user_args()
+ chapter01_mode=chapter_start or "--chapter01" in OS.get_cmdline_user_args() or "--chapter01-test" in OS.get_cmdline_user_args()
  if chapter01_mode:
   page=4
   for unused in [layer,cover,book,viewfinder,route_art,ledger,tag,heading,garden]:unused.free()

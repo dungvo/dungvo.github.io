@@ -5,12 +5,12 @@ const STEPS=[
  ["bag","C1.01","Lấy ba lô","Mang theo bánh và nước.",Vector2(3.88,-9.38)],
  ["supplies","C1.01","Lấy bánh và nước","Xuống bếp gặp mẹ.",Vector2(3.88,-9.38)],
  ["mother","C1.02","Nói chuyện với mẹ","Con cất đồ chơi của em nhé.",Vector2(-1.14,-9.05)],
- ["toy_a","C1.02","Cất đồ chơi thứ nhất","Cất vào hộp của em.",Vector2(5.0,-7.48)],
- ["toy_b","C1.02","Cất đồ chơi thứ hai","Em: Cảm ơn anh!",Vector2(5.0,-7.48)],
+ ["toy_a","C1.02","Cất xe đồ chơi","Cất vào hộp của em.",Vector2(5.0,-7.48)],
+ ["toy_b","C1.02","Cất khối gỗ","Em: Cảm ơn anh!",Vector2(5.0,-7.48)],
  ["father","C1.03","Gặp ba ngoài hiên","Hái hai quả ổi chín giúp ba.",Vector2(-7,-4)],
  ["basket","C1.03","Lấy giỏ","Mang giỏ tới cây ổi.",Vector2(-7,-4)],
- ["guava_a","C1.03","Hái quả ổi thứ nhất","Còn một quả chín.",Vector2(-11.05,-22.54)],
- ["guava_b","C1.03","Hái quả ổi thứ hai","Mang giỏ vào bếp.",Vector2(-11.05,-22.54)],
+ ["guava_a","C1.03","Hái ổi chín · 0/2","Còn một quả chín.",Vector2(-11.05,-22.54)],
+ ["guava_b","C1.03","Hái ổi chín · 1/2","Mang giỏ vào bếp.",Vector2(-11.05,-22.54)],
  ["deliver","C1.03","Giao giỏ cho mẹ","Mẹ: Cảm ơn con. Học bài nhé!",Vector2(-1.14,-9.05)],
  ["notebook","C1.04","Mở tập toán","Nhỏ quá… đây đâu phải nét chữ mình.",Vector2(3.88,-9.38)],
  ["magnifier","C1.05","Lấy kính lúp","Thử đặt tập dưới kính hiển vi.",Vector2(-2.25,-15.04)],
@@ -29,6 +29,8 @@ const STEPS=[
  ["shrink","C1.11","Kích hoạt vòng tay","Ơ… đèn pin của mình sao lớn thế?",Vector2(-1.15,-20.33)]
 ]
 const FILE="user://lr-chapter01-v1.cfg"
+const CLUE_IDS=["clue_b","clue_c","clue_d"]
+var selected=""
 var index=0
 var energy=100
 var items={}
@@ -38,9 +40,29 @@ var normal_drop={}
 var snapshot_day=false
 var night_mark_seen=false
 func current():
+ if index>=14 and index<=16:
+  if selected not in CLUE_IDS or selected in clues:
+   for id in CLUE_IDS:
+    if id not in clues:
+     selected=id
+     break
+  return STEPS[14+CLUE_IDS.find(selected)]
  return STEPS[index] if index<STEPS.size() else []
+func select_clue(id):
+ if index<14 or index>16 or id not in CLUE_IDS or id in clues:return false
+ selected=id
+ return true
+func clock_text():
+ if index>=23:return "22:00"
+ if index>=22:return "21:30"
+ if index>=21:return "18:30"
+ if index>=19:return "16:00"
+ if index>=17:return "14:00"
+ if index>=11:return "10:00"
+ if index>=6:return "09:00"
+ return "07:00"
 func complete(id):
- if completed or index>=STEPS.size() or STEPS[index][0]!=id:return false
+ if completed or index>=STEPS.size() or current()[0]!=id:return false
  match id:
   "bed":energy-=2
   "bag":items.backpack=1
@@ -69,7 +91,9 @@ func complete(id):
   "dinner":energy=mini(100,energy+40)
   "night":night_mark_seen=true
   "flashlight":items.flashlight=1
-  "device":items.wrist_device=1
+  "device":
+   items.wrist_device=1
+   items.instruction_card=1
   "shrink":
    normal_drop=items.duplicate(true)
    normal_drop.erase("wrist_device")
@@ -83,6 +107,7 @@ func encode(cfg):
  cfg.set_value("chapter","energy",energy)
  cfg.set_value("chapter","items",items)
  cfg.set_value("chapter","clues",clues)
+ cfg.set_value("chapter","selected",selected)
  cfg.set_value("chapter","day",snapshot_day)
  cfg.set_value("chapter","night_mark_seen",night_mark_seen)
  cfg.set_value("chapter","finished",completed)
@@ -100,7 +125,13 @@ func decode(cfg):
  normal_drop={}
  snapshot_day=false
  night_mark_seen=false
- for i in n:complete(STEPS[i][0])
+ selected=""
+ var copied=cfg.get_value("chapter","clues",[])
+ for i in n:
+  if i>=14 and i<=16 and copied is Array and copied.size()>i-13:
+   select_clue(copied[i-13])
+  complete(current()[0])
+ select_clue(cfg.get_value("chapter","selected",""))
  var saved=cfg.get_value("chapter","items",{})
  if saved is Dictionary:
   for id in ["water","biscuit"]:

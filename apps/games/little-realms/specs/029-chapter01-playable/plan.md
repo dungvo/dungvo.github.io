@@ -5,3 +5,5 @@
 4 Items/progression: pickup/use, inspection, clue puzzle, inventory, skill boundaries.
 5 Ending: daytime return and night sign, device and transformation at same anchor, ending/Chapter 02 handoff.
 6 Polish/release: test exact branch runtime, regression, export and browser when available; no main merge or deploy without authorization. Record evidence and gaps.
+
+Verify a fresh start via normal boot. Drive the visible controls through the chapter using Godot events, including rendered frames on a software GL display, retest disk save and legacy manifest, then open the packaged build independently.

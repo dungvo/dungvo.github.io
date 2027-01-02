@@ -8,6 +8,8 @@ func run():
  var g=journey.game
  g.set_process(false)
  assert(g.story.index==0 and g.big)
+ assert(g.dialog_open)
+ g.resume()
  var legacy_path="user://lr-journey-v1.cfg"
  var legacy_before=FileAccess.get_file_as_bytes(legacy_path) if FileAccess.file_exists(legacy_path) else PackedByteArray()
  var slot="user://lr-chapter01-qa-%s.cfg"%Time.get_ticks_usec()
@@ -29,6 +31,7 @@ func run():
   g.guide()
   if id in ["clue_a","clue_b","clue_c","clue_d"]:
    assert(g.confirm.disabled and g.clue_sheet.visible and g.clue_sheet.clarity<.5)
+   if id=="clue_a":g.magnify()
    g.focus_slider.value=50
    assert(not g.confirm.disabled and g.clue_sheet.clarity==1.)
    g.finish_inspect()
@@ -58,6 +61,7 @@ func run():
    assert(not g.confirm.disabled)
    g.finish_inspect()
    assert(g.story.night_mark_seen)
+   g.resume()
    g.bag()
    g.open_map_from_bag()
    assert(g.map_view.night and g.inspect_mode=="map_view")
@@ -68,6 +72,7 @@ func run():
    for j in 85:g.advance(.025,Vector2.ZERO)
    assert(not g.big and is_equal_approx(g.factor,g.Home.TINY))
    assert(before.distance_to(g.where())<.01 and is_equal_approx(yaw,g.yaw))
+  if g.dialog_open:g.resume()
   assert(g.story.index==i+1,"step not completed "+id)
   var snap=ConfigFile.new()
   assert(snap.load(slot)==OK,"save missing "+id)

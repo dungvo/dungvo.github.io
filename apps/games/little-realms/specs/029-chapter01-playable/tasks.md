@@ -12,3 +12,4 @@
 - [ ] Sprint 4 production: grip/drop transforms and visually precise pickups, four clue sources in flexible order, real microscope/loupe interaction, full inventory semantics, optional quests, energy tuning, skill tree/journal. Tiny skills remain locked for Chapter 02.
 - [ ] Sprint 5 production: wrist device attached to actor, preserved physical equipment, cinematic six frames/skip/replay, same-anchor Chapter 02 start (only when Chapter 02 implemented).
 - [ ] Sprint 6 production: Web 4.4.1 export, real browser keyboard/touch, actual gameplay frames and timing, native Mac/Safari iPhone, owner gate, release and rollback. Keep S01 R2.
+- [ ] Direct boot, contextual controls, readable prompts, clue selection, ending and packaged input test.

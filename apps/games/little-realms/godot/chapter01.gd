@@ -1,5 +1,5 @@
 extends "res://thread.gd"
-# Prototype in the existing estate. Journey opts in with --chapter01.
+# One continuous chapter in the Journey estate. Chapter01.tscn also supports F5.
 const Story=preload("res://chapter01_state.gd")
 const Paper=preload("res://chapter01_paper.gd")
 var story=Story.new()
@@ -45,6 +45,39 @@ var active=false
 var story_note=""
 var story_note_time=0.
 var bag_open=false
+var clue_picker=HBoxContainer.new()
+var clue_choices=[]
+var dialog_open=false
+var wrist=Node3D.new()
+var ending_delay=0.
+var zoom_lens=Button.new()
+var microscope_40=false
+var reading_time=0.
+var lamp_on=true
+var light_button=Button.new()
+var inner_curtain=ColorRect.new()
+var help_puzzle=Button.new()
+var focus_help=Button.new()
+var energy_fraction=0.
+var journal=Button.new()
+const LINES={
+ "mother":["Mẹ","Con cất đồ chơi của em giúp mẹ nhé.\nXong rồi ra hiên xem ba cần gì."],
+ "toy_b":["Em","Anh xem này, em vẽ đẹp không?\n\n— Đẹp chứ! Cất đồ chơi đi, kẻo Bông tha mất đấy."],
+ "father":["Ba","Hai quả ổi ở cành thấp chín rồi.\nCon lấy giỏ, hái giúp ba rồi mang vào bếp nhé."],
+ "guava_b":["Ba","Đợi con kiến bò hết đã, con.\nBé thế mà nó cũng biết đường về nhà đấy."],
+ "deliver":["Mẹ","Cảm ơn con. Ăn chút gì rồi học bài nhé."],
+ "notebook":["Góc trang tập toán","Cậu phủi nhẹ. Chấm đen vẫn còn nguyên.\n\n— Mình đâu có vẽ cái này…\nHay là mang sang phòng nghiên cứu xem thử?"],
+ "magnifier":["Dưới kính lúp","Một mái nhà và một đường gấp khúc…\nNét nhỏ quá. Thử dùng kính hiển vi xem sao."],
+ "clue_a":["Ba hình vẽ","Bươm bướm, chiếc lá, bình tưới…\nGiống tập của em, sách thực vật và sổ của ba!\n\nChọn một nơi để tìm trước."],
+ "clue_b":["Em","Anh định tô chung với em à?\n\n— Anh chỉ muốn nhìn một chỗ thôi.\nKhi nào tìm ra, anh kể em nghe."],
+ "clue_c":["Trang lá khế","Mặt nước và một mái nhà nhỏ…\nGiống nhà chòi cạnh ao quá."],
+ "clue_d":["Sổ tưới cây của ba","Hai cái rễ chữ V… Mình thấy ở đâu rồi nhỉ?\nCó bàn tay đặt giấy lên một phiến đá."],
+ "dog":["Ngoài hiên","Bông, đi với tao nhé!\nThử tìm cái cây có hai rễ xòe ra như chữ V nào."],
+ "retrieve":["Bên gốc khế","Cậu soi lại khe tối. Không có tiếng trả lời.\n\n— Chắc có người trêu mình thôi. Bông, về nào."],
+ "dinner":["Bữa tối","Bông cuộn mình ngủ ngoài hiên. Cả nhà đã nghỉ.\nCậu vẫn nghĩ về khoảng trống ở góc tờ giấy."],
+ "night":["Một lời hẹn?","Ba hình này lúc chiều đâu có ở đây.\nCó ai muốn mình quay lại sao?\n\nCậu nhớ ra chiếc đèn pin ở kệ hành lang."],
+ "device":["Tấm thẻ cạnh vòng tay","Cậu đưa kính lúp lại gần. Ba hình nối tiếp nhau.\n\nĐeo vòng   →   Chạm nút   →   Đứng yên\n\n— Hay là… thử xem?"]
+}
 func _ready():
  memory_only="--chapter01-test" in OS.get_cmdline_user_args()
  big=true
@@ -52,11 +85,11 @@ func _ready():
  super._ready()
  active=true
  add_child(marker)
- marker.font_size=56
- marker.pixel_size=.55
+ marker.font_size=36
+ marker.pixel_size=.038
  marker.billboard=BaseMaterial3D.BILLBOARD_ENABLED
  marker.modulate=Color("ffe19d")
- marker.outline_size=12
+ marker.outline_size=6
  marker.no_depth_test=false
  add_child(dropped)
  add_child(flashlight_node)
@@ -70,6 +103,7 @@ func _ready():
  sync_world()
  refresh(true)
  if story.completed:show_menu()
+ elif story.index==0:show_lines("Một buổi sáng như mọi ngày","— Dậy ăn sáng đi con!\nBông đã cào cửa từ lúc nào. Cậu gấp chăn lại.\n\nWASD / mũi tên để đi, kéo để nhìn quanh.\nBấm E hoặc nút vàng khi đến gần đồ vật.\nChọn Dẫn đường nếu chưa biết lối.")
  print("CHAPTER01_READY ",story.index)
 
 func restore():
@@ -79,6 +113,7 @@ func restore():
   save_blocked=not save_loaded
   valid=not save_blocked
  var here=cfg.get_value("chapter","position",Map.xyz(Vector2(3.05,-9.65)*Home.U)) if save_loaded else Map.xyz(Vector2(3.05,-9.65)*Home.U)
+ lamp_on=bool(cfg.get_value("chapter","lamp_on",true)) if save_loaded else true
  big=not story.completed
  factor=Home.U if big else Home.TINY
  if not here is Vector3 or not here.is_finite():here=Map.xyz(Vector2(3.05,-9.65)*Home.U)
@@ -96,6 +131,7 @@ func save_game():
  cfg.set_value("chapter","position",hero.position)
  cfg.set_value("chapter","yaw",yaw)
  cfg.set_value("chapter","pitch",pitch)
+ cfg.set_value("chapter","lamp_on",lamp_on)
  var temp=save_slot+".tmp"
  valid=cfg.save(temp)==OK
  if valid:valid=DirAccess.rename_absolute(ProjectSettings.globalize_path(temp),ProjectSettings.globalize_path(save_slot))==OK
@@ -168,6 +204,9 @@ func build_props():
   part(dog_actor,"sphere",Vector3(3,6,3),Vector3(side*4,14,-10),"855a3c")
   for z in [-6,6]:part(dog_actor,"box",Vector3(2.5,7,2.5),Vector3(side*4,3.5,z),"bd895b")
  part(dog_actor,"box",Vector3(2,3,9),Vector3(0,11,10),"c39767")
+ hero.parts[-1][4].add_child(wrist)
+ part(wrist,"box",Vector3(.139,.064,.143),Vector3(0,-.19,0),"bd904b")
+ part(wrist,"sphere",Vector3(.063,.062,.055),Vector3(-.066,-.19,0),"92f4d1")
  add_child(reveal)
  reveal.position=world_at(Vector2(-.65,-20.6))+Vector3.UP*6.
  part(reveal,"sphere",Vector3(1,1,1),Vector3.ZERO,"ffe2a0")
@@ -183,7 +222,7 @@ func sync_target():
  var nearest=Map.relocate(point,true,false)
  target=nearest if nearest!=null else point
  marker.position=Map.grounded(target,true)+Vector3.UP*78.
- marker.text=story.current()[2]
+ marker.text="▼"
  marker.show()
 func build_story_ui():
  hud.add_child(crumbs)
@@ -193,18 +232,34 @@ func build_story_ui():
  crumbs.add_theme_stylebox_override("normal",box("173a39df",12))
  button(hud,follow,"Dẫn đường",walk_story)
  follow.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
- follow.position-=Vector2(440,140)
+ follow.position-=Vector2(518,126)
  follow.custom_minimum_size=Vector2(190,76)
- hud.add_child(inspect_panel)
- inspect_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
- inspect_panel.grow_horizontal=Control.GROW_DIRECTION_BOTH
- inspect_panel.grow_vertical=Control.GROW_DIRECTION_BOTH
+ FieldUI.Art.bind_btn(follow,"trail","pin")
+ hud.add_child(clue_picker)
+ clue_picker.position=Vector2(42,229)
+ for i in 3:
+  var pick=Button.new()
+  button(clue_picker,pick,["Tập vẽ","Sách lá","Sổ tưới"][i],pick_clue.bind(Story.CLUE_IDS[i]))
+  pick.custom_minimum_size=Vector2(144,60)
+  FieldUI.Art.bind_btn(pick,"trail")
+  clue_choices.append(pick)
+ hud.add_child(inner_curtain)
+ inner_curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ inner_curtain.color=Color("041f29ad")
+ inner_curtain.hide()
+ var center=CenterContainer.new()
+ inner_curtain.add_child(center)
+ center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ center.add_child(inspect_panel)
  inspect_panel.add_theme_stylebox_override("panel",box("153c39fc",24))
  var column=VBoxContainer.new()
  inspect_panel.add_child(column)
  column.custom_minimum_size=Vector2(570,0)
+ inspect_text.custom_minimum_size.x=550
  inspect_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  text_line(column,inspect_text,24,"fff3d0")
+ button(column,zoom_lens,"10×  →  40×",magnify)
+ zoom_lens.custom_minimum_size.y=50
  column.add_child(focus_slider)
  focus_slider.min_value=0
  focus_slider.max_value=100
@@ -250,10 +305,19 @@ func build_story_ui():
   choice.size_flags_horizontal=Control.SIZE_EXPAND_FILL
   choice.add_theme_font_size_override("font_size",17)
   choice.custom_minimum_size.y=54
+ button(column,help_puzzle,"Giúp nối các mảnh",solve_map)
+ button(column,focus_help,"Giúp lấy nét",assist_focus)
+ for assist in [focus_help,help_puzzle]:
+  assist.custom_minimum_size.y=45
+  assist.hide()
  button(column,confirm,"Sao chép",finish_inspect,true)
  var close=Button.new()
  button(column,close,"Quay lại",close_inspect)
  inspect_panel.hide()
+ button(menu.get_parent(),journal,"Nhật ký và kỹ năng",show_journal)
+ journal.hide()
+ button(menu.get_parent(),light_button,"Tắt đèn pin",switch_light)
+ light_button.hide()
  button(menu.get_parent(),map_btn,"Mở bản đồ giấy",open_map_from_bag)
  map_btn.hide()
  button(menu.get_parent(),consume_water,"Uống nước (+20)",consume.bind("water",20))
@@ -262,8 +326,56 @@ func build_story_ui():
  consume_biscuit.hide()
  button(menu.get_parent(),replay_btn,"Chơi lại Chapter 01",restart_chapter)
  replay_btn.hide()
+ for b in [journal,light_button,consume_water,consume_biscuit,map_btn]:
+  FieldUI.Art.bind_btn(b,"plain")
+  b.custom_minimum_size.y=50
+func show_lines(speaker,words):
+ reset_input()
+ paused=true
+ dialog_open=true
+ letter.text=speaker+"\n"+words
+ menu.text="Bắt đầu" if story.index==0 else "Tiếp tục"
+ menu.get_parent().get_node("Rescue").hide()
+ modal.show()
+ modal.reset_size()
+ refresh(true)
+func show_journal():
+ if not bag_open:return
+ var info="Đã sao chép %d/4 hình"%story.clues.size()
+ if story.snapshot_day:info="Đã thử đặt bản đồ lên đá. Không có hồi âm."
+ if story.night_mark_seen:info="Dấu trăng, đèn và mũi tên dẫn về gốc khế."
+ var skills="Quan sát" if story.index<13 else "Quan sát → Soi kính"
+ if story.index>=18:skills+=" → Đọc bản đồ"
+ if story.completed:skills+=" → Thu nhỏ"
+ var objective="Tìm nguồn sáng trong Chương 02" if story.completed else story.current()[2]
+ letter.text="Nhật ký  ·  "+story.clock_text()+"\n"+info+"\n\n"+skills+"\nLeo rễ, lượn lá và bơi còn khóa.\n\n"+objective
+ for b in [map_btn,light_button,consume_water,consume_biscuit,journal]:b.hide()
+ modal.reset_size()
+func switch_light():
+ if not bag_open or not story.items.has("flashlight"):return
+ lamp_on=not lamp_on
+ flashlight_node.visible=lamp_on
+ light_button.text="Tắt đèn pin" if lamp_on else "Bật đèn pin"
+ save_game()
+func pick_clue(id):
+ if paused or not story.select_clue(id):return
+ reset_input()
+ sync_target()
+ refresh(true)
+ save_game()
+func magnify():
+ microscope_40=not microscope_40
+ zoom_lens.text="40×  ·  Thu về 10×" if microscope_40 else "10×  ·  Phóng lên 40×"
+ focus_changed(focus_slider.value)
+func assist_focus():
+ if inspect_mode=="clue_a" and not microscope_40:magnify()
+ focus_slider.value=55
+func solve_map():
+ if inspect_mode!="map":return
+ rotations=[0,0,0,0]
+ update_tiles()
 func walk_story():
- if paused or story.completed or anim!="":return
+ if paused or story.completed or anim!="" or wait_at_root>0.:return
  if walking:
   reset_input()
   return
@@ -299,8 +411,15 @@ func progress(id):
   sync_target()
   sync_world()
   save_game()
+  if LINES.has(id):show_lines(LINES[id][0],LINES[id][1])
   print("CHAPTER01_STEP ",id," ",story.index)
 func set_inspect_layout(id):
+ reading_time=0.
+ help_puzzle.hide()
+ focus_help.hide()
+ microscope_40=false
+ zoom_lens.visible=id=="clue_a"
+ zoom_lens.text="10×  ·  Phóng lên 40×"
  focus_slider.visible=id.begins_with("clue_")
  clue_sheet.visible=focus_slider.visible
  paper_grid.visible=id=="map"
@@ -330,16 +449,20 @@ func open_inspect(id):
  elif id.begins_with("clue_"):
   focus_slider.value=0
   focus_changed(0)
+ inner_curtain.show()
+ refresh(true)
  inspect_panel.show()
  inspect_panel.reset_size()
 func focus_changed(v):
  if not inspect_mode.begins_with("clue_"):return
- var sharp=v>=45 and v<=65
+ var small=inspect_mode=="clue_a" and not microscope_40
+ var sharp=v>=45 and v<=65 and not small
  var source={"clue_a":"Kính hiển vi · trang tập toán · 40×","clue_b":"Kính lúp · mép tranh bướm","clue_c":"Kính lúp · trang lá khế","clue_d":"Kính lúp · bìa sổ chăm cây"}
  var clue_id=["clue_a","clue_b","clue_c","clue_d"].find(inspect_mode)
- clue_sheet.setup(clue_id,0,1. if sharp else clampf(1.-absf(v-55.)/48.,.02,.48),false,true)
+ clue_sheet.setup(clue_id,0,1. if sharp else clampf(1.-absf(v-55.)/48.,.02,.18 if small else .48),false,true)
  inspect_text.text=source.get(inspect_mode,"")+"
 "+("Nét mực đã rõ. Sao lại hình vào sổ." if sharp else "Các nét mực vẫn mờ. Chỉnh nét chậm rãi.")
+ if small:inspect_text.text="Kính hiển vi · 10×\nPhóng lên 40× rồi kéo thanh chỉnh nét."
  confirm.text="Sao chép hình"
  confirm.disabled=not sharp
 func reset_map():
@@ -375,6 +498,7 @@ func finish_inspect():
   open_inspect("map_view")
 func close_inspect():
  inspect_mode=""
+ inner_curtain.hide()
  inspect_panel.hide()
  paused=false
  if map_open_from_bag:
@@ -398,7 +522,7 @@ func transition(dt):
  finishing=false
  if was=="shrink" and anim=="" and not big:
   progress("shrink")
-  show_menu()
+  ending_delay=3.5
 func sync_dropped():
  if dropped.get_child_count()>0:return
  var at=Map.xyz(where())
@@ -425,9 +549,27 @@ func sync_world():
   reveal.visible=story.completed
 
  if story.completed:sync_dropped()
- flashlight_node.visible=story.items.has("flashlight") or story.completed
+ wrist.visible=story.items.has("wrist_device")
+ flashlight_node.visible=lamp_on and (story.items.has("flashlight") or story.completed)
+func _process(dt):
+ if paused and inspect_mode!="":
+  reading_time+=dt
+  help_puzzle.visible=inspect_mode=="map" and reading_time>=60. and confirm.disabled
+  reset_puzzle.visible=inspect_mode=="map" and not help_puzzle.visible
+  focus_help.visible=inspect_mode.begins_with("clue_") and reading_time>=20. and confirm.disabled
+ super._process(dt)
 func advance(dt,motion):
- if story.completed:return
+ if story.completed:
+  if ending_delay>0.:
+   ending_delay=maxf(0.,ending_delay-dt)
+   if ending_delay==0.:show_menu()
+  return
+ if big and (running or Input.is_key_pressed(KEY_SHIFT)) and (walking or motion.length()>.1):
+  energy_fraction+=dt*.5
+  if energy_fraction>=1.:
+   story.energy=maxi(0,story.energy-1)
+   energy_fraction-=1.
+   if story.energy<15:running=false
  super.advance(dt,motion)
  if story.index>=19 and story.index<21:
   var dog_flat=Map.flat(dog_actor.position)
@@ -451,29 +593,45 @@ func refresh(snap,dt=0.):
  if not active:return
  for b in [home_button,map_button,size_button,tide_btn,outing.mount_button,outing.quest_button,outing.light.festival_btn,outing.light.run_btn,outing.light.replay_btn,outing.light.time_btn]:
   b.hide()
- follow.visible=not paused and not story.completed and anim==""
- backpack.visible=not paused
+ var near_goal=where().distance_to(target)<=Home.U*1.05
+ var free=not paused and anim=="" and not story.completed and wait_at_root<=0.
+ follow.visible=free and (walking or not near_goal)
+ clue_picker.visible=free and story.index>=14 and story.index<=16
+ if clue_picker.visible:
+  for k in 3:
+   clue_choices[k].visible=Story.CLUE_IDS[k] not in story.clues
+   clue_choices[k].disabled=story.current()[0]==Story.CLUE_IDS[k]
+ marker.visible=free and not near_goal
+ rest.visible=not paused and anim==""
+ cam_btn.visible=not paused and anim==""
+ pace_button.visible=free
+ backpack.visible=not paused and anim==""
+ backpack.disabled=anim!=""
+
  backpack.text="Túi đồ"
- status.text="CHAPTER 01"
+ status.text="CHƯƠNG 01   ·   "+story.clock_text()
  if story.completed:
   title.text="Bí ẩn dưới gốc cây"
   hint.text="Chapter 02 đang chờ."
   action.hide()
  else:
   title.text=story.current()[2]
-  hint.text="E / Space · tương tác gần"
-  action.text="Tương tác"
-  action.visible=not paused
-  action.disabled=anim!="" or where().distance_to(target)>Home.U*1.05
-  if walking:action.disabled=false
+  hint.text="E / Space · tương tác" if near_goal else "Đi tới dấu vàng hoặc chọn Dẫn đường"
+  action.text="Dừng" if walking else story.current()[2]
+  action.visible=free and near_goal and not walking
+  action.disabled=not free or not near_goal
+  if wait_at_root>0.:hint.text="Bông đang đánh hơi…  %d"%ceili(wait_at_root)
+  if anim=="shrink":hint.text="Cỏ đang cao lên…"
   follow.text="Dừng" if walking else "Dẫn đường"
-  if story_note_time>0.:hint.text=story_note
- crumbs.visible=not paused
- crumbs.text="%s  ·  %02d/%02d  ·  Năng lượng %d  ·  Manh mối %d/4"%[story.current()[1] if not story.completed else "KẾT",story.index,Story.STEPS.size(),story.energy,story.clues.size()]
+  if story_note_time>0. and not walking and anim=="" and wait_at_root==0.:hint.text=story_note
+ crumbs.visible=not paused and anim=="" and not story.completed
+ crumbs.text="Năng lượng %d  ·  Manh mối %d/4"%[story.energy,story.clues.size()]
  if not valid:crumbs.text+="  ·  Chưa lưu được"
  flashlight_node.position=dropped.position+Vector3(10,4,0) if story.completed else hero.position+Vector3.UP*48.
 func show_menu():
- if not active:return
+ if not active or paused:return
+ journal.hide()
+ light_button.hide()
  map_btn.hide()
  consume_water.hide()
  consume_biscuit.hide()
@@ -486,6 +644,9 @@ func show_menu():
  modal.show()
  refresh(true)
 func resume():
+ dialog_open=false
+ journal.hide()
+ light_button.hide()
  map_btn.hide()
  consume_water.hide()
  consume_biscuit.hide()
@@ -497,6 +658,10 @@ func resume():
 func restart_chapter():
  if not story.completed:return
  story=Story.new()
+ lamp_on=true
+ ending_delay=0.
+ running=false
+ energy_fraction=0.
  reset_input()
  wait_at_root=0.
  story_note_time=0.
@@ -518,9 +683,12 @@ func bag():
  bag_open=true
  replay_btn.hide()
  var list=[]
- var names={"backpack":"Ba lô","water":"Nước","biscuit":"Bánh","basket":"Giỏ","guava":"Ổi","notebook":"Tập toán","magnifier":"Kính lúp","map_paper":"Bản đồ","flashlight":"Đèn pin","wrist_device":"Vòng tay"}
+ var names={"backpack":"Ba lô","water":"Nước","biscuit":"Bánh","basket":"Giỏ","guava":"Ổi","notebook":"Tập toán","magnifier":"Kính lúp","map_paper":"Bản đồ","flashlight":"Đèn pin","wrist_device":"Vòng tay","instruction_card":"Thẻ hướng dẫn"}
  for id in story.items:list.append("%s × %s"%[names.get(id,id),story.items[id]])
- letter.text="TÚI ĐỒ\n\n"+("\n".join(list) if not list.is_empty() else "Chưa có vật phẩm")+"\n\nManh mối: %d/4"%story.clues.size()
+ letter.text="TÚI ĐỒ\n\n"+("   ·   ".join(list.slice(0,3))+"\n"+"   ·   ".join(list.slice(3,6))+"\n"+"   ·   ".join(list.slice(6)) if not list.is_empty() else "Chưa có vật phẩm")+"\n\nManh mối: %d/4"%story.clues.size()
+ journal.show()
+ light_button.visible=story.items.has("flashlight")
+ light_button.text="Tắt đèn pin" if lamp_on else "Bật đèn pin"
  map_btn.visible=story.items.has("map_paper")
  consume_water.visible=story.items.get("water",0)>0
  consume_biscuit.visible=story.items.get("biscuit",0)>0
@@ -541,10 +709,16 @@ func _unhandled_input(ev):
   if inspect_mode!="":
    if ev.keycode==KEY_ESCAPE:close_inspect()
    return
+  if paused:
+   if ev.keycode in [KEY_E,KEY_ENTER,KEY_SPACE,KEY_ESCAPE,KEY_B]:resume()
+   return
+  if ev.keycode==KEY_G:
+   walk_story()
+   return
   if ev.keycode==KEY_E:
    guide()
    return
-  if ev.keycode in [KEY_G,KEY_Y,KEY_N,KEY_L,KEY_T,KEY_Q,KEY_X,KEY_H,KEY_M,KEY_1,KEY_2,KEY_3]:return
+  if ev.keycode in [KEY_Y,KEY_N,KEY_L,KEY_T,KEY_Q,KEY_X,KEY_H,KEY_M,KEY_1,KEY_2,KEY_3]:return
  super._unhandled_input(ev)
 func _notification(what):
  if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_WM_CLOSE_REQUEST]:
