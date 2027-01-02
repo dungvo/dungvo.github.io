@@ -1,2 +1,301 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101827"><title>Games Hub</title><style>body{margin:0;min-height:100vh;background:#0d1423;color:#f7f8fb;font-family:system-ui,-apple-system,sans-serif;display:grid;place-items:center}main{max-width:680px;padding:48px 24px}span{color:#93c5fd;letter-spacing:.2em;text-transform:uppercase;font-size:12px}h1{font-size:clamp(42px,9vw,72px);margin:16px 0}p{color:#cbd5e1;line-height:1.7;font-size:18px}.panel{margin-top:30px;padding:24px;border:1px solid #334155;border-radius:20px;background:#172235}a{color:#93c5fd}</style></head><body><main><span>Independent game collection</span><h1>Games Hub 🎮</h1><p>Một không gian dành cho những trò chơi nhỏ, những thử thách thú vị và các cuộc phiêu lưu mới.</p><div class="panel"><strong>🌿 Hành Trình Đom Đóm · Chơi thử</strong><p>Bước vào khu rừng phát sáng, thu thập đom đóm và khám phá ba vùng đất. Chơi ngay trên điện thoại, không cần đăng nhập. <a href="firefly/">Bắt đầu phiêu lưu →</a></p></div><div class="panel"><strong>✦ Ánh Sáng · Light Quest</strong><p>45 màn bật tắt ô sáng. Chương Ngân Hà thêm bàn 6×6 đến 8×8 và ô đặc biệt. <a href="light-quest/">Chơi Ánh Sáng →</a></p></div><div class="panel"><strong>✦ Người Giữ Bình Minh · Cầu Thác</strong><p>Chọn An hoặc Kha và thử hai đường qua thác. <a href="light-quest/waterfall/">Chơi bản thử →</a></p></div></main></body></html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b101b">
+  <title>Games Hub · Kho trò chơi</title>
+  <meta name="description" content="Chơi Little Realms, Astral Oath Saga, Hành Trình Đom Đóm và các trò chơi Light Quest ngay trên trình duyệt.">
+  <style>
+    * { box-sizing: border-box }
+    :root { color-scheme: dark; --mint: #96f6cf; --line: #2b374a }
+    body {
+      margin: 0; min-height: 100vh; background: #0b101b; color: #f6f8ff;
+      font: 1rem/1.55 system-ui, -apple-system, sans-serif;
+    }
+    main { width: min(1140px, 92%); margin: auto; padding: clamp(28px,5vw,64px) 0 72px }
+    header { display: flex; flex-wrap: wrap; gap: 18px 32px; align-items: center;
+             justify-content: space-between; margin-bottom: 30px }
+    h1, h2, p { margin: 0 }
+    h1 { display: flex; gap: .34em; align-items: center; font-size: clamp(2rem,4vw,3rem);
+         line-height: 1.2; letter-spacing: -.05em }
+    h1 svg { width: 1.15em; color: var(--mint) }
+    [hidden] { display: none !important }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px }
+    button, a, summary { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent }
+    a { text-decoration: none }
+    button { background: transparent; border: 1px solid var(--line); border-radius: 24px;
+             padding: 9px 16px; min-height: 44px; font-size: .92rem; font-weight: 600; color: #cbd5e6 }
+    button:hover { border-color: var(--mint) }
+    button[aria-pressed="true"] { color: #07271f; background: var(--mint); border-color: transparent }
+    :focus-visible { outline: 3px solid #ffda86; outline-offset: 3px }
+    .games { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px; align-items: start }
+    article { grid-column: span 2; border-radius: 20px; background: #141d2c; border: 1px solid var(--line) }
+    .games:not(.filtered) .featured { grid-column: span 3 }
+    article:hover, article:focus-within { border-color: #536883 }
+    .game { display: block; border-radius: inherit }
+    .art { display: block; position: relative; background: #233548; overflow: hidden;
+           border-radius: 19px 19px 0 0; aspect-ratio: 2.12 }
+    .featured .art { aspect-ratio: 2.45 }
+    .art img, .art svg { width: 100%; height: 100%; object-fit: cover; display: block }
+    .garden { background: radial-gradient(ellipse at 50% 52%, #ffeb9e 0%, #9fcb79 27%, #39866b 56%, #103935 90%) }
+    .genre { position: absolute; left: 16px; bottom: 14px; padding: 4px 10px; font-size: .78rem;
+             font-weight: 650; color: #fff; border-radius: 7px; background: #07101eef; border: 1px solid #ffffff38 }
+    .info { padding: 20px 22px 14px }
+    h2 { line-height: 1.25; font-size: 1.38rem; letter-spacing: -.03em; text-wrap: balance }
+    .featured h2 { font-size: 1.7rem }
+    p { margin: 9px 0 13px; color: #c4cfdf; text-wrap: pretty }
+    .play { color: var(--mint); display: inline-flex; align-items: center; gap: 9px; font-weight: 700; min-height: 36px }
+    .play::before { content: ""; border: 6px solid transparent; border-left: 10px solid currentColor; border-right: 0 }
+    .game:hover .play, details a:hover { text-decoration: underline; text-underline-offset: 4px }
+    details { margin: 0 22px; border-top: 1px solid var(--line); color: #cbd5e6; font-size: .92rem }
+    summary, details a { display: flex; align-items: center; justify-content: space-between;
+                         gap: 10px; min-height: 48px; padding: 10px 0 }
+    summary { list-style: none; font-weight: 600 }
+    summary::-webkit-details-marker { display: none }
+    summary::after { content: "+"; font-size: 1.25rem; font-weight: 400 }
+    details[open] summary::after { content: "−" }
+    summary:hover, details a { color: var(--mint) }
+    details a { border-top: 1px solid var(--line) }
+    details a::after { content: "→" }
+    @media (min-width: 1001px) {
+      .games:not(.filtered) .featured p { min-height: 3.1em }
+      article:not(.featured) p, .filtered p { min-height: 4.65em }
+    }
+    @media (max-width: 1000px) {
+      .games { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
+      article, .games:not(.filtered) .featured { grid-column: auto }
+      .featured .art { aspect-ratio: 2.12 }
+      .featured h2 { font-size: 1.38rem }
+    }
+    @media (max-width: 680px) {
+      main { width: min(92%, 500px) }
+      .games { grid-template-columns: minmax(0, 1fr) }
+      header { margin-bottom: 20px }
+      button { padding: 7px 12px; font-size: .875rem }
+      .info { padding: 18px 18px 12px }
+      details { margin: 0 18px }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>
+      <svg viewBox="0 0 36 28" aria-hidden="true" fill="currentColor">
+        <path d="M6 4h7v2h10V4h7v3h3v6h2v11h-3v2h-5v-2h-3v-3H12v3H9v2H4v-2H1V13h2V7h3z"/>
+        <path fill="#0b101b" d="M9 10h3v3h3v3h-3v3H9v-3H6v-3h3zM25 10h4v4h-4zM21 14h4v4h-4z"/>
+      </svg>
+      Games Hub
+    </h1>
+    <div class="filters" role="group" aria-label="Lọc theo thể loại" hidden>
+      <button type="button" value="all" aria-pressed="true">Tất cả</button>
+      <button type="button" value="adventure" aria-pressed="false">Phiêu lưu</button>
+      <button type="button" value="strategy" aria-pressed="false">Chiến thuật</button>
+      <button type="button" value="puzzle" aria-pressed="false">Giải đố</button>
+      <button type="button" value="action" aria-pressed="false">Hành động</button>
+    </div>
+  </header>
+
+  <section class="games" aria-label="Kho trò chơi">
+    <article class="featured" data-genres="adventure">
+      <a class="game" href="little-realms/releases/s01-r2/">
+        <div class="art garden">
+          <svg viewBox="0 0 1280 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+           <path id="petal" d="M0 0Q-55-30-25-113Q31-83 0 0" fill="currentColor"/>
+           <g id="sprig"><use href="#petal" transform="rotate(-47)"/><use href="#petal" transform="rotate(65) scale(.9)"/><use href="#petal" transform="rotate(10) scale(1.23)"/></g>
+           <g id="edge">
+           <path d="M-25-30Q112 121 258 74Q159 147 101 121Q146 250 55 408L-20 437" fill="#163b34"/>
+           <path d="M0 380Q110 254 37 100L88 144L91 86Q65 8 115 0H0" fill="#0f332d"/>
+           <g color="#225444"><use href="#sprig" x="117" y="88" transform="rotate(88 117 88)"/><use href="#sprig" x="99" y="429" transform="rotate(28 99 429) scale(1.1)"/></g>
+           <g color="#386c4b"><use href="#sprig" transform="translate(247 574) rotate(57) scale(1.15)"/><use href="#sprig" transform="translate(31 290) rotate(99)"/></g>
+           <g color="#123b34"><use href="#sprig" transform="translate(166 586) rotate(-8) scale(1.5)"/><use href="#sprig" transform="translate(297 612) rotate(72) scale(1.38)"/></g>
+           <use href="#sprig" transform="translate(57 567) scale(1.8)" color="#092d2d"/>
+           </g>
+           <g id="lamp">
+           <path d="M-29 27Q-27 0-13-18H16Q16 1 29 27Z" fill="#fff0b0"/>
+           <path d="M-50-12Q-33-54-6-51Q32-48 53-9Q-5 0-50-12Z" fill="#ed8750"/>
+           <ellipse cx="-12" cy="-36" rx="9" ry="6" fill="#ffdb8c"/><circle cx="13" cy="-22" r="6" fill="#ffdb8c"/>
+           <path d="M-8 28V14Q0 1 8 14V28" fill="#8b4830"/><circle cx="5" cy="20" r="2" fill="#ffdc88"/>
+           </g>
+          </defs>
+          <circle cx="649" cy="265" r="165" fill="#fff2ac" opacity=".73"/>
+          <path fill="#5d9c66" d="M0 320Q310 224 626 404T1280 270V600H0Z"/>
+          <path fill="#427e55" d="M0 453Q328 343 677 440Q1080 274 1280 319V600H0Z"/>
+          <path d="M0 444Q214 383 403 488T881 500Q1058 385 1280 419V600H0" fill="#275e4b"/>
+          <path d="M0 495Q169 421 447 508T861 516Q1095 450 1280 483V600H0" fill="#174639"/>
+          <use href="#lamp" transform="translate(211 449) scale(1.35)"/><use href="#lamp" transform="translate(294 482) scale(.67)"/><use href="#lamp" transform="translate(1028 456)"/>
+          <path fill="#448960" d="M348 523Q610 413 943 529Z"/>
+          <use href="#lamp" transform="translate(636 397) scale(3.2)"/>
+          <path d="M612 482Q810 519 565 552L730 550Q861 515 658 482" fill="#ebbe70"/>
+          <use href="#edge"/><use href="#edge" transform="translate(1280 0) scale(-1 1)"/>
+          <path d="M0 501Q160 518 342 551T673 560Q935 519 1053 540T1280 486V600H0" fill="#0a302f"/>
+          <g fill="#ffe195" >
+          <circle cx="173" cy="239" r="4"/><circle cx="265" cy="305" r="3"/><circle cx="963" cy="197" r="3"/><circle cx="1080" cy="256" r="6"/><circle cx="365" cy="431" r="3"/><circle cx="943" cy="427" r="4"/><circle cx="200" cy="217" r="2"/><circle cx="1034" cy="177" r="2"/>
+          <path d="M1095 280l4 12 11 4-11 3-4 12-4-12-11-3 11-4zM245 160l4 13 12 4-12 4-4 13-4-13-12-4 12-4z"/>
+          </g>
+          </svg>
+          <span class="genre">Phiêu lưu 3D</span>
+        </div>
+        <div class="info">
+          <h2>Little Realms</h2>
+          <p>Một tiếng gọi cất lên từ chiếc lá trong phòng ông. Thu nhỏ mình, thắp đèn cho Mộc rồi theo dấu chân vào hốc cây.</p>
+          <span class="play">Chơi Tiếng gọi sau mưa</span>
+        </div>
+      </a>
+      <details>
+        <summary>Khám phá thêm</summary>
+        <a href="little-realms/">Thành phố trong giọt sương · Bản nhẹ</a>
+        <a href="little-realms/story/">Bí mật sau cổng rừng</a>
+        <a href="little-realms/play/">Ba mảnh nắng</a>
+      </details>
+    </article>
+
+    <article class="featured" data-genres="strategy">
+      <a class="game" href="astral-oath-saga/map-1/?v=6781ffcc">
+        <div class="art">
+          <img src="astral-oath-saga/godot/assets/bensuong.webp" alt="">
+          <span class="genre">Chiến thuật theo lượt</span>
+        </div>
+        <div class="info">
+          <h2>Astral Oath Saga</h2>
+          <p>Quái vật đã dồn dân làng ra mép nước. Chỉ huy Aren, Lia và Neri mở đường cứu người trước khi kỵ binh tới cầu.</p>
+          <span class="play">Chơi Làng Bến Sương</span>
+        </div>
+      </a>
+      <details>
+        <summary>Các bản chơi khác</summary>
+        <a href="astral-oath-saga/play/?v=ascension17">Cầu Tro · Chuyển nghề</a>
+        <a href="astral-oath-saga/preview/cau-tro/">Cầu Tro · Bản web nhẹ</a>
+        <a href="astral-oath-saga/">Tinh Thệ Ký · Tất cả phiên bản</a>
+      </details>
+    </article>
+
+    <article data-genres="adventure strategy">
+      <a class="game" href="firefly/">
+        <div class="art">
+          <img src="light-quest/world/moonwood-small.webp" alt="" loading="lazy">
+          <span class="genre">Phiêu lưu</span>
+        </div>
+        <div class="info">
+          <h2>Hành Trình Đom Đóm</h2>
+          <p>Băng qua ba vùng đất, tránh gai sáng và tìm những đốm sáng đi lạc để mở cổng rừng.</p>
+          <span class="play">Vào Rừng Thì Thầm</span>
+        </div>
+      </a>
+      <details>
+        <summary>Chương truyện và chiến thuật</summary>
+        <a href="firefly/chapter1/">Ngôi Làng Tắt Đèn · Chương I</a>
+        <a href="firefly/rpg/">Nhập vai · Chọn nhánh truyện</a>
+        <a href="firefly/tactics/">Trận chiến Rừng Sớm</a>
+        <a href="firefly/campaign/">Hành Trình Ngàn Ánh Sáng</a>
+        <a href="firefly/visual/">Khám phá Khu Rừng Thì Thầm</a>
+      </details>
+    </article>
+
+    <article data-genres="action adventure">
+      <a class="game" href="light-quest/eclipse/">
+        <div class="art">
+          <img src="light-quest/eclipse/so-tay/media/moon-village.webp" alt="" loading="lazy">
+          <span class="genre">Nhập vai hành động</span>
+        </div>
+        <div class="info">
+          <h2>Light Quest: Eclipse</h2>
+          <p>Chọn kiếm sĩ An hoặc pháp sư Kha. Lần theo đèn của Tín từ Làng Trăng để tìm hai mảnh chuông.</p>
+          <span class="play">Chơi Eclipse</span>
+        </div>
+      </a>
+      <details>
+        <summary>Đấu tay đôi và hướng dẫn</summary>
+        <a href="light-quest/eclipse/duel-demo/">Đấu tay đôi · An và Kha</a>
+        <a href="light-quest/eclipse/godot-play/">Bản Godot trong sổ tay</a>
+        <a href="light-quest/eclipse/so-tay/">Sổ tay Eclipse</a>
+      </details>
+    </article>
+
+    <article data-genres="puzzle">
+      <a class="game" href="light-quest/waterfall/">
+        <div class="art">
+          <img src="light-quest/waterfall/falls-small.webp" alt="" loading="lazy">
+          <span class="genre">Giải đố</span>
+        </div>
+        <div class="info">
+          <h2>Người Giữ Bình Minh</h2>
+          <p>Trận mưa đã khóa cả hai lối qua thác. Dùng đèn của An để tìm trụ ẩn hoặc đặt gương cùng Kha để mở đường tắt.</p>
+          <span class="play">Chơi Cầu Thác</span>
+        </div>
+      </a>
+    </article>
+
+    <article data-genres="puzzle">
+      <a class="game" href="light-quest/">
+        <div class="art">
+          <img src="light-quest/world/star-observatory-small.webp" alt="" loading="lazy">
+          <span class="genre">Giải đố</span>
+        </div>
+        <div class="info">
+          <h2>Ánh Sáng · Light Quest</h2>
+          <p>Mỗi lần chạm sẽ đảo trạng thái cả ô được chọn lẫn các ô bên cạnh. Tìm cách thắp sáng toàn bộ bàn cờ qua 45 màn.</p>
+          <span class="play">Chơi Ô sáng</span>
+        </div>
+      </a>
+    </article>
+
+    <article data-genres="puzzle">
+      <a class="game" href="light-quest/world/">
+        <div class="art">
+          <img src="light-quest/world/root-grove-small.webp" alt="" loading="lazy">
+          <span class="genre">Giải đố</span>
+        </div>
+        <div class="info">
+          <h2>Thung Lũng Ánh Sáng</h2>
+          <p>Xoay gương và đổi màu tia sáng qua lăng kính. Kích hoạt những cây cầu để đưa ánh sáng tới từng đích.</p>
+          <span class="play">Vào thung lũng</span>
+        </div>
+      </a>
+      <details>
+        <summary>Thử thách bí mật</summary>
+        <a href="light-quest/world/garden/">Khu Vườn Bị Lãng Quên</a>
+      </details>
+    </article>
+
+    <article data-genres="puzzle adventure strategy">
+      <a class="game" href="light-quest/adventure/playable-v2/">
+        <div class="art">
+          <img src="light-quest/adventure/assets/awakening/prism-hall.webp" alt="" loading="lazy">
+          <span class="genre">Phiêu lưu giải đố</span>
+        </div>
+        <div class="info">
+          <h2>Ánh Sáng Đầu Tiên</h2>
+          <p>Đánh thức pha lê để mở cổng cổ, tìm hoa linh quang và đối đầu Sói Bóng Đêm trong Khu Vườn Thức Tỉnh.</p>
+          <span class="play">Chơi hành trình 6 màn</span>
+        </div>
+      </a>
+      <details>
+        <summary>Các chế độ khác</summary>
+        <a href="light-quest/adventure/">Thử thách xoay gương</a>
+        <a href="light-quest/adventure/tactical-demo/">Chiến thuật ánh sáng · Theo lượt</a>
+      </details>
+    </article>
+  </section>
+</main>
+<script>
+  const filters = document.querySelector('.filters');
+  const games = document.querySelector('.games');
+  filters.hidden = false;
+  filters.addEventListener('click', event => {
+    const choice = event.target.closest('button');
+    if (!choice) return;
+    for (const button of filters.children) {
+      button.setAttribute('aria-pressed', button === choice);
+    }
+    const all = choice.value === 'all';
+    games.classList.toggle('filtered', !all);
+    for (const game of games.children) {
+      game.hidden = !all && !game.dataset.genres.split(' ').includes(choice.value);
+    }
+  });
+</script>
+</body>
+</html>
