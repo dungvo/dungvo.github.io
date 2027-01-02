@@ -49,7 +49,23 @@ var clue_picker=HBoxContainer.new()
 var clue_choices=[]
 var dialog_open=false
 var wrist=Node3D.new()
+var jacket
+var jacket_with_pack
+const BAG_COLORS=["71381f","ad5a29","b56d34","583824","ffcb72","ebc77b","6e371e","895038","7f4227","95522d"]
+const HAT_COLORS=["b55024","e3772e","753d27","93bd4a"]
+const SHORT_ACTION={"mother":"Hỏi mẹ","toy_a":"Cất xe","toy_b":"Cất khối gỗ","basket":"Lấy giỏ","guava_a":"Hái ổi","guava_b":"Hái ổi","deliver":"Giao giỏ","supplies":"Lấy đồ ăn","clue_a":"Soi tập toán","clue_b":"Soi tập vẽ","clue_c":"Soi trang lá","clue_d":"Soi sổ","map":"Ghép hình","day_root":"Đặt bản đồ","retrieve":"Nhặt giấy","dinner":"Ăn tối","night":"So bản đồ","flashlight":"Lấy đèn","device":"Đeo vòng","shrink":"Thu nhỏ"}
 var ending_delay=0.
+var dog_route=[]
+var dog_retry=0.
+var recalled=CanvasLayer.new()
+var memory_picture=TextureRect.new()
+var memory_caption=Label.new()
+var memory_skip=Button.new()
+var memory_again=Button.new()
+var memory_n=0
+var memory_clock=0.
+var photos={}
+const MEMORIES=["Mọi chuyện bắt đầu như một ngày bình thường.","Những nét mực bé xíu khiến cậu dừng lại.","Bốn mảnh giấy ghép thành khu vườn quen thuộc.","Lần đầu, chẳng ai trả lời cậu và Bông.","Rồi trong đêm, một lời hẹn hiện ra.","Giờ đây, cả khu vườn là một thế giới khác."]
 var zoom_lens=Button.new()
 var microscope_40=false
 var reading_time=0.
@@ -98,6 +114,7 @@ func _ready():
  flashlight_node.light_energy=.7
  flashlight_node.hide()
  build_story_ui()
+ build_memories()
  build_props()
  sync_target()
  sync_world()
@@ -163,7 +180,31 @@ func prop(id,p,color,size,offset=Vector3.ZERO,kind="box"):
  part(n,kind,size*Home.U,Vector3.ZERO,color)
  props[id]=n
  return n
+# Keep the original joints and the original vertex-colour material. Work on
+# local mesh copies only, so old releases and the shared MeshLibrary stay intact.
+func costume(mesh,remove,shirt="",hair=""):
+ var a=mesh.surface_get_arrays(0)
+ var colors=a[Mesh.ARRAY_COLOR]
+ var indices=a[Mesh.ARRAY_INDEX]
+ var keep=PackedInt32Array()
+ for i in range(0,indices.size(),3):
+  if colors[indices[i]].to_html(false) in remove:continue
+  keep.append(indices[i])
+  keep.append(indices[i+1])
+  keep.append(indices[i+2])
+ for i in colors.size():
+  var key=colors[i].to_html(false)
+  if shirt!="" and key in ["11626a","19727a","166975","264958"]:colors[i]=Color(shirt)
+  if hair!="" and key in ["45281e","4d281a","64371f"]:colors[i]=Color(hair)
+ a[Mesh.ARRAY_COLOR]=colors
+ a[Mesh.ARRAY_INDEX]=keep
+ var result=ArrayMesh.new()
+ result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+ result.surface_set_material(0,mesh.surface_get_material(0))
+ return result
 func build_props():
+ jacket_with_pack=hero.body.mesh
+ jacket=costume(jacket_with_pack,BAG_COLORS)
  # Original primitive props on existing furniture/ground; not production character art.
  prop("bag",Vector2(4.28,-10.15),"97684c",Vector3(.36,.40,.23),Vector3(0,.64,0))
  prop("water",Vector2(4.28,-11.25),"64a8bb",Vector3(.11,.21,.11),Vector3(0,.86,0))
@@ -176,7 +217,7 @@ func build_props():
  prop("notebook",Vector2(3.46,-11.18),"f4dfac",Vector3(.38,.025,.26),Vector3(0,.79,0))
  prop("magnifier",Vector2(-1.86,-17.0),"be8c46",Vector3(.18,.04,.26),Vector3(0,.93,0))
  prop("day_map",Vector2(-.85,-20.55),"fff0bf",Vector3(.34,.025,.27),Vector3(0,.14,0))
- prop("stone",Vector2(-.85,-20.55),"9b9c8b",Vector3(.54,.18,.46),Vector3(0,.065,0))
+ prop("stone",Vector2(-.85,-20.55),"9b9c8b",Vector3(.54,.18,.46),Vector3(0,.065,0),"sphere")
  prop("flashlight",Vector2(-6.68,-13),"d9ac4d",Vector3(.08,.08,.23),Vector3(0,.08,0))
  prop("device",Vector2(-.85,-20.55),"6bc5b8",Vector3(.10,.045,.10),Vector3(0,.18,0))
  var bank={}
@@ -185,13 +226,18 @@ func build_props():
   var actor=preload("res://explorer.gd").new()
   add_child(actor)
   actor.assemble(bank)
+  var tint={"Mẹ":"993d52","Ba":"285083","Em":"d68a43"}[data[0]]
+  actor.body.mesh=costume(bank.body,BAG_COLORS,tint)
+  actor.head.mesh=costume(bank.head,HAT_COLORS,"","271b19" if data[0]!="Em" else "693c29")
+  if data[0]=="Mẹ":
+   part(actor.head,"sphere",Vector3(.28,.26,.25),Vector3(0,.29,.18),"342621")
   actor.position=world_at(data[1])
   actor.scale=Vector3.ONE*Home.U*data[2]
   actor.rotation.y=PI
   var name_tag=Label3D.new()
   name_tag.text=data[0]
-  name_tag.font_size=42
-  name_tag.pixel_size=.013
+  name_tag.font_size=36
+  name_tag.pixel_size=.0023
   name_tag.position=Vector3.UP*2.05
   name_tag.billboard=BaseMaterial3D.BILLBOARD_ENABLED
   actor.add_child(name_tag)
@@ -199,7 +245,10 @@ func build_props():
  add_child(dog_actor)
  dog_actor.position=world_at(Vector2(-6.5,-3.9))
  part(dog_actor,"sphere",Vector3(16,10,9),Vector3(0,8,0),"c39767")
- part(dog_actor,"sphere",Vector3(9,10,9),Vector3(0,12,-10),"ddb27b")
+ part(dog_actor,"sphere",Vector3(10,11,10),Vector3(0,12,-10),"ddb27b")
+ part(dog_actor,"sphere",Vector3(6,4,5),Vector3(0,11,-14),"fff0d2")
+ part(dog_actor,"sphere",Vector3(2.4,1.7,1.7),Vector3(0,12,-16.5),"282029")
+ for side in [-1,1]:part(dog_actor,"sphere",Vector3(1.45,1.75,1.45),Vector3(side*2.15,13.7,-14.1),"231f24")
  for side in [-1,1]:
   part(dog_actor,"sphere",Vector3(3,6,3),Vector3(side*4,14,-10),"855a3c")
   for z in [-6,6]:part(dog_actor,"box",Vector3(2.5,7,2.5),Vector3(side*4,3.5,z),"bd895b")
@@ -214,6 +263,11 @@ func build_props():
  light.omni_range=10.
  light.light_color=Color("ffdf8b")
  reveal.add_child(light)
+func goal():
+ if not active:return super.goal()
+ return Map.grounded(target,true)
+func target_valid():
+ return active and not story.completed and not paused and where().distance_to(target)>Home.U*1.05
 func sync_target():
  if story.completed:
   marker.hide()
@@ -380,6 +434,19 @@ func walk_story():
   reset_input()
   return
  route=Map.route(where(),target,true,false)
+ if story.current()[0]=="day_root" and where().distance_to(Home.SPOTS[9]*Home.U)<Home.U*2.:
+  # The printed path goes via the pond and the wooden gazebo. Keep manual
+  # shortcuts open, and never force a detour when resuming mid-walk.
+  var path_points=[]
+  var origin_point=where()
+  for point in [Home.SPOTS[15]*Home.U,Home.SPOTS[7]*Home.U,target]:
+   var leg=Map.route(origin_point,point,true,false)
+   if leg.is_empty():
+    path_points.clear()
+    break
+   path_points.append_array(leg)
+   origin_point=point
+  if not path_points.is_empty():route=path_points
  walking=not route.is_empty()
  if not walking:say("Chưa tìm được lối đi; thử đi theo cửa.")
 func guide():
@@ -403,6 +470,8 @@ func guide():
  elif id!="retrieve" or wait_at_root<=0.:
   progress(id)
 func progress(id):
+ var frames={"mother":0,"clue_a":1,"map":2,"retrieve":3,"night":4}
+ if frames.has(id):remember(frames[id])
  var response=story.current()[3]
  if story.complete(id):
   say(response)
@@ -514,6 +583,7 @@ func resize_here():
   return
  # Reuse P04's same-scene exponential transition; save BEFORE starting.
  sync_dropped()
+ hero.body.mesh=jacket
  start("shrink")
 func transition(dt):
  var was=anim
@@ -525,33 +595,54 @@ func transition(dt):
   ending_delay=3.5
 func sync_dropped():
  if dropped.get_child_count()>0:return
- var at=Map.xyz(where())
- dropped.position=at+Vector3(12,0,0)
- for data in [[Vector3(0,7,0),Vector3(13,14,6),"8c6245"],[Vector3(10,2,0),Vector3(8,4,4),"e3a44e"],[Vector3(0,1,8),Vector3(10,1,7),"fff4cf"],[Vector3(-7,1,5),Vector3(5,1,7),"be8c46"]]:
-  var obj=MeshInstance3D.new()
-  var mesh=BoxMesh.new()
-  mesh.size=data[1]
-  obj.mesh=mesh
-  var mat=StandardMaterial3D.new()
-  mat.albedo_color=Color(data[2])
-  obj.material_override=mat
-  dropped.add_child(obj)
-  obj.position=data[0]
+ # Use the same world anchor and facing on restore. The lamp is on its
+ # side, just beyond the traveller's right hand, at full human scale.
+ dropped.position=Map.grounded(where(),false)
+ dropped.rotation.y=yaw
+ part(dropped,"box",Vector3(12,13,6),Vector3(-9,6.5,-10),"91512d")
+ part(dropped,"box",Vector3(11,4,2),Vector3(-9,9,-6.8),"dc995c")
+ part(dropped,"box",Vector3(10,.25,7),Vector3(-11,.16,2),"fff4cf")
+ part(dropped,"box",Vector3(4,.16,3),Vector3(-4,.12,2),"d4c69a")
+ part(dropped,"sphere",Vector3(4,.45,4),Vector3(-4,.55,-3),"78b3b5")
+ part(dropped,"box",Vector3(1,.45,3),Vector3(-4,.5,-5),"b6873e")
+ for section in [[2.85,5.7,0.,"cf8c3e"],[3.04,.46,2.6,"413b39"],[3.62,1.55,-3.4,"334348"],[3.22,.22,-4.26,"fbdc9a"]]:
+  var cylinder=CylinderMesh.new()
+  cylinder.top_radius=section[0]*.5
+  cylinder.bottom_radius=section[0]*.5
+  cylinder.height=section[1]
+  var obj=part(dropped,"box",Vector3.ONE,Vector3(2.54,1.81,section[2]-1.),section[3])
+  obj.mesh=cylinder
+  obj.rotation.x=PI*.5
+ part(dropped,"box",Vector3(.95,.24,1.5),Vector3(2.54,3.21,-1.85),"233e40")
 func sync_world():
  outing.light.evening=story.index>=22
  if not props.is_empty():
   var picked={"bag":1,"water":3,"biscuit":3,"toy_a":5,"toy_b":6,"basket":8,"guava_a":9,"guava_b":10,"notebook":12,"magnifier":13,"flashlight":24}
   for id in picked:props[id].visible=story.index<picked[id]
+  props.bag.visible=story.index<2
   props.day_map.visible=story.index==20 or wait_at_root>0.
   props.device.visible=story.index==24
   for id in family:family[id].visible=story.index<22
-  if story.index>=21:dog_actor.position=world_at(Vector2(-6.5,-3.9))
+  if story.index>=21 or story.index<19:
+   dog_actor.position=world_at(Vector2(-6.5,-3.9))
+   dog_actor.rotation.x=0.
+   dog_actor.scale.y=.51 if story.index>=22 else 1.
   reveal.visible=story.completed
 
  if story.completed:sync_dropped()
+ if jacket!=null:hero.body.mesh=jacket_with_pack if story.items.has("backpack") else jacket
  wrist.visible=story.items.has("wrist_device")
  flashlight_node.visible=lamp_on and (story.items.has("flashlight") or story.completed)
 func _process(dt):
+ if recalled.visible and active:
+  memory_clock+=dt
+  if memory_clock>=6.:
+   memory_clock=0.
+   memory_n+=1
+   if memory_n>=MEMORIES.size():finish_memories()
+   else:display_memory()
+  memory_caption.modulate.a=clampf(memory_clock*3.,0.,1.)
+  return
  if paused and inspect_mode!="":
   reading_time+=dt
   help_puzzle.visible=inspect_mode=="map" and reading_time>=60. and confirm.disabled
@@ -562,7 +653,9 @@ func advance(dt,motion):
  if story.completed:
   if ending_delay>0.:
    ending_delay=maxf(0.,ending_delay-dt)
-   if ending_delay==0.:show_menu()
+   if ending_delay==0.:
+    remember(5)
+    play_memories()
   return
  if big and (running or Input.is_key_pressed(KEY_SHIFT)) and (walking or motion.length()>.1):
   energy_fraction+=dt*.5
@@ -573,14 +666,21 @@ func advance(dt,motion):
  super.advance(dt,motion)
  if story.index>=19 and story.index<21:
   var dog_flat=Map.flat(dog_actor.position)
-  var goal=where()
-  if dog_flat.distance_to(goal)>38.:
-   var next=dog_flat.move_toward(goal,65.*dt)
-   if Home.swept(dog_flat/Home.U,next/Home.U,true) and Map.allows(next,true,false):
-    dog_actor.rotation.y=atan2(dog_flat.x-next.x,dog_flat.y-next.y)
-    dog_actor.position=Map.grounded(next,true)
+  var dog_goal=where()
+  dog_retry-=dt
+  if dog_flat.distance_to(dog_goal)>34.:
+   if dog_retry<=0.:
+    dog_route=Map.route(dog_flat,dog_goal,true,false)
+    dog_retry=.65
+   if not dog_route.is_empty():
+    var next=dog_flat.move_toward(dog_route[0],167.*dt)
+    if Home.swept(dog_flat/Home.U,next/Home.U,true) and Map.allows(next,true,false):
+     dog_actor.rotation.y=atan2(dog_flat.x-next.x,dog_flat.y-next.y)
+     dog_actor.position=Map.grounded(next,true)
+     if next.distance_to(dog_route[0])<.01:dog_route.pop_front()
 
  if wait_at_root>0.:
+  dog_actor.rotation.x=.22+.14*sin(elapsed*7.)
   if where().distance_to(target)>Home.U*1.05:
    wait_at_root=0.
    props.day_map.hide()
@@ -593,6 +693,7 @@ func refresh(snap,dt=0.):
  if not active:return
  for b in [home_button,map_button,size_button,tide_btn,outing.mount_button,outing.quest_button,outing.light.festival_btn,outing.light.run_btn,outing.light.replay_btn,outing.light.time_btn]:
   b.hide()
+ grove.motif.visible=hero.visible and story.items.has("backpack") and anim!="shrink"
  var near_goal=where().distance_to(target)<=Home.U*1.05
  var free=not paused and anim=="" and not story.completed and wait_at_root<=0.
  follow.visible=free and (walking or not near_goal)
@@ -612,12 +713,12 @@ func refresh(snap,dt=0.):
  status.text="CHƯƠNG 01   ·   "+story.clock_text()
  if story.completed:
   title.text="Bí ẩn dưới gốc cây"
-  hint.text="Chapter 02 đang chờ."
+  hint.text="Ơ… đèn pin của mình sao lớn thế?"
   action.hide()
  else:
   title.text=story.current()[2]
   hint.text="E / Space · tương tác" if near_goal else "Đi tới dấu vàng hoặc chọn Dẫn đường"
-  action.text="Dừng" if walking else story.current()[2]
+  action.text=SHORT_ACTION.get(story.current()[0],story.current()[2])
   action.visible=free and near_goal and not walking
   action.disabled=not free or not near_goal
   if wait_at_root>0.:hint.text="Bông đang đánh hơi…  %d"%ceili(wait_at_root)
@@ -627,7 +728,70 @@ func refresh(snap,dt=0.):
  crumbs.visible=not paused and anim=="" and not story.completed
  crumbs.text="Năng lượng %d  ·  Manh mối %d/4"%[story.energy,story.clues.size()]
  if not valid:crumbs.text+="  ·  Chưa lưu được"
- flashlight_node.position=dropped.position+Vector3(10,4,0) if story.completed else hero.position+Vector3.UP*48.
+ if story.completed or anim=="shrink":
+  flashlight_node.position=dropped.to_global(Vector3(2.54,1.81,-5.85))
+  flashlight_node.omni_range=15.
+  flashlight_node.light_energy=.62
+ else:
+  flashlight_node.position=hero.position+Vector3.UP*48.
+  flashlight_node.omni_range=120.
+  flashlight_node.light_energy=.7
+func build_memories():
+ add_child(recalled)
+ recalled.layer=12
+ recalled.hide()
+ var shade=ColorRect.new()
+ recalled.add_child(shade)
+ shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ shade.color=Color("102c2b")
+ shade.add_child(memory_picture)
+ memory_picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ memory_picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+ memory_picture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+ shade.add_child(memory_caption)
+ memory_caption.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+ memory_caption.grow_horizontal=Control.GROW_DIRECTION_BOTH
+ memory_caption.grow_vertical=Control.GROW_DIRECTION_BEGIN
+ memory_caption.position.y-=48.
+ memory_caption.add_theme_font_size_override("font_size",29)
+ memory_caption.add_theme_color_override("font_color",Color("fff0ca"))
+ memory_caption.add_theme_stylebox_override("normal",box("0d3435fa",22))
+ button(shade,memory_skip,"Bỏ qua",finish_memories)
+ memory_skip.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+ memory_skip.position+=Vector2(-198,32)
+ memory_skip.custom_minimum_size=Vector2(160,64)
+ button(menu.get_parent(),memory_again,"Xem hồi tưởng",play_memories)
+ memory_again.hide()
+func remember(n):
+ if DisplayServer.get_name()=="headless":return
+ var photo=get_viewport().get_texture().get_image()
+ if photo==null or photo.is_empty():return
+ if photo.get_width()>1024:photo.resize(1024,roundi(photo.get_height()*1024./photo.get_width()),Image.INTERPOLATE_BILINEAR)
+ photos[n]=ImageTexture.create_from_image(photo)
+ if not memory_only and not save_blocked:photo.save_jpg("user://lr-c01-memory-%d.jpg"%n,.85)
+func display_memory():
+ if not photos.has(memory_n) and not memory_only:
+  var path_name="user://lr-c01-memory-%d.jpg"%memory_n
+  if FileAccess.file_exists(path_name):
+   var img=Image.load_from_file(path_name)
+   if img!=null:photos[memory_n]=ImageTexture.create_from_image(img)
+ memory_picture.texture=photos.get(memory_n)
+ memory_caption.text=MEMORIES[memory_n]
+ memory_caption.modulate.a=0.
+func play_memories():
+ if not story.completed:return
+ modal.hide()
+ reset_input()
+ paused=true
+ memory_n=0
+ memory_clock=0.
+ recalled.show()
+ display_memory()
+func finish_memories():
+ if not recalled.visible:return
+ recalled.hide()
+ paused=false
+ show_menu()
 func show_menu():
  if not active or paused:return
  journal.hide()
@@ -640,10 +804,12 @@ func show_menu():
  letter.text="CHAPTER 01 — Bí ẩn dưới gốc cây\n\nƠ… đèn pin của mình sao lớn thế?\nAi đã để lại những dấu hiệu ấy?\n\nChương 02 — Thế giới bên dưới chân mình" if story.completed else "CHAPTER 01\n\nWASD / mũi tên: đi · kéo: nhìn\nE / Space: tương tác gần · B: túi đồ\nDẫn đường: đi bộ tới vật"
  menu.text="Xem lại cảnh cuối" if story.completed else "Tiếp tục"
  replay_btn.visible=story.completed
+ memory_again.visible=story.completed
  menu.get_parent().get_node("Rescue").hide()
  modal.show()
  refresh(true)
 func resume():
+ memory_again.hide()
  dialog_open=false
  journal.hide()
  light_button.hide()
@@ -658,6 +824,9 @@ func resume():
 func restart_chapter():
  if not story.completed:return
  story=Story.new()
+ photos.clear()
+ dog_route.clear()
+ dog_retry=0.
  lamp_on=true
  ending_delay=0.
  running=false
@@ -706,11 +875,17 @@ func consume(id,amount):
  bag()
 func _unhandled_input(ev):
  if ev is InputEventKey and ev.pressed and not ev.echo:
+  if recalled.visible:
+   if ev.keycode in [KEY_ENTER,KEY_SPACE,KEY_ESCAPE,KEY_E]:finish_memories()
+   return
   if inspect_mode!="":
    if ev.keycode==KEY_ESCAPE:close_inspect()
    return
   if paused:
    if ev.keycode in [KEY_E,KEY_ENTER,KEY_SPACE,KEY_ESCAPE,KEY_B]:resume()
+   return
+  if story.completed and ev.keycode==KEY_ESCAPE:
+   show_menu()
    return
   if ev.keycode==KEY_G:
    walk_story()
