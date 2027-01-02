@@ -1,3 +1,9 @@
+# 028 · Hốc khế hai chiều · 02/01/2027 · Đang làm
+
+[Chơi trên Mac và xem năm ảnh thật](handoffs/S01-r2.md) · Nhánh `little-realms/s01-root-passage` · [Gameplay 814fe617](https://github.com/dungvo/dungvo.github.io/commit/814fe617aa87e769431f26a4f1bdf2e0beb67670) · Godot 14/14 · [Chrome 5/5](https://github.com/dungvo/dungvo.github.io/actions/runs/53230514760).
+
+Đã thử vào hốc, dừng, lùi về từ hiên, vào lại và đi tới P01, giữ ô R1. Mở `releases/s01-r2/Thu-Hoc-Cay.command` để thử ngay tại đèn. Tiếp theo kiểm tra độ mượt hai chiều trên Mac và Safari iPhone 13 mini. Chrome trên SwiftShader còn khựng. Chưa phát hành R2, R1 vẫn là bản online.
+
 # 028 · Hốc khế hai chiều · 02/01/2027 · Bản thử
 
 [Phiếu S01 r2](handoffs/S01-r2.md) · Nhánh `little-realms/s01-root-passage` · SHA 547fc8525187a470b679c51d3633c845132a7a2e. 14/14 headless Godot. Đã kiểm tra đi bộ qua hốc, quay về khi giữ tiến độ, tiếp tục tới P01. Cần thử hình và tốc độ hai chiều trên trình duyệt, iPhone. Chưa phát hành R2, R1 bên dưới vẫn là bản online.

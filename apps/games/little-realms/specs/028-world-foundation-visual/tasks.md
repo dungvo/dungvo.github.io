@@ -31,5 +31,6 @@
 - [x] Nối mở đầu với Journey, kiểm bàn phím, chạm, chơi lại, đo và chụp ảnh Pages.
 - [ ] Chủ game, máy thật và kiểm tra đồ họa.
 - [x] S01 r2 · mở vòm sau châm đèn, đi hai chiều, kiểm tra va chạm và quay lại bằng Godot headless.
-- [ ] S01 r2 · thử vòng đi về trong Chrome, chụp hình, xác nhận Safari iPhone, thời gian khựng khi chuyển, duyệt trước phát hành.
-- [ ] Kiểm tra vòng đi và về trên Web, ảnh thực tế, điều khiển chạm và bảo toàn ô r1.
+- [x] S01 r2 · Chrome 5/5, chụp hai chiều và đo khoảng cách khung hình trên SwiftShader.
+- [x] S01 r2 · Kiểm tra vòng đi và về trên Web, ảnh thực tế, điều khiển chạm giả lập và bảo toàn ô r1.
+- [ ] S01 r2 · Kiểm tra độ mượt trên Mac và Safari iPhone thật, duyệt phát hành và kiểm lại trên Pages.
