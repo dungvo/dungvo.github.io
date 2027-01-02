@@ -1,3 +1,6 @@
+# 029 · C01 — Manh mối bằng hình · 02/01/2027 · Đang làm
+- Gameplay `4c21d7eaedd01c6e0eafb0a981d5b3f804dc90f7` trên `little-realms/chapter01-playable`: bản đồ 4 mảnh, kính soi, bản sao ngày/đêm, chọn ký hiệu trước khi nhận vòng tay, mở map từ túi. 26 bước headless PASS; garden 12/12; native PCK boot PASS. [Chi tiết](handoffs/C01.md) · [Tasks](specs/029-chapter01-playable/tasks.md). Chưa có QA hình/điều khiển thực tế, không phát hành.
+
 # 029 · Chapter 01 — Bí ẩn dưới gốc cây · 02/01/2027 · Đang làm
 - Nhánh `little-realms/chapter01-playable`, gameplay/QA a3eee16cd2ca94745000d1efb049588faa76ff51. [Bàn giao C01](handoffs/C01.md) · [Tasks](specs/029-chapter01-playable/tasks.md). Chạy `godot --path godot Journey.tscn -- --chapter01`. 26 bước kiểm headless, lưu/tải lại/chơi lại PASS, garden 12/12. Không merge, không phát hành; giữ S01 R2 và save cũ.
 - Chưa đủ art, lầu, NPC schedule, map puzzle chuẩn, cinematic, Web/browser/iPhone. Tiếp theo review native và hoàn thiện các gate trong tasks. Không coi Chapter 01 hoàn thành.

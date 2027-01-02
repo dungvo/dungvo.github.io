@@ -8,6 +8,7 @@
 - [x] Sprint 6 headless: 26 interactions, per-step disk save, ending restore/replay, unchanged legacy slot; existing garden manifest 12/12.
 - [ ] Sprint 2 production: actual upstairs room/stairs, correct child/hero bedrooms, physically walk by pond and gazebo to root, root hollow and device clearance/drop collision; no invented teleport.
 - [ ] Sprint 3 production: distinct rigged family and scheduled movement, Bông safe navigation and sniff pose, real interactions/poses, distinct two explorer looks.
-- [ ] Sprint 4 production: grip/drop transforms and visually precise pickups, four clue sources in flexible order, pictorial matching puzzle and illustrated map with before/after night clue, full inventory semantics, optional quests, energy tuning, skill tree/journal. Tiny skills remain locked for Chapter 02.
+- [x] Sprint 4 follow-up: original in-engine illustrated clue fragments, four-tile rotation/connected path puzzle, completed map in inventory, day/night side-by-side visual comparison with wrong-answer retry, persistent night clue gate. Headless 26-step verified; render/user QA still pending.
+- [ ] Sprint 4 production: grip/drop transforms and visually precise pickups, four clue sources in flexible order, real microscope/loupe interaction, full inventory semantics, optional quests, energy tuning, skill tree/journal. Tiny skills remain locked for Chapter 02.
 - [ ] Sprint 5 production: wrist device attached to actor, preserved physical equipment, cinematic six frames/skip/replay, same-anchor Chapter 02 start (only when Chapter 02 implemented).
 - [ ] Sprint 6 production: Web 4.4.1 export, real browser keyboard/touch, actual gameplay frames and timing, native Mac/Safari iPhone, owner gate, release and rollback. Keep S01 R2.
