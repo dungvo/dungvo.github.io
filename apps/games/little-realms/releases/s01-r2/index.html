@@ -124,7 +124,7 @@ async function boot(){
  },onExit(){fail('Game đã đóng. Chọn Thử lại để mở lại.')},
  onProgress(done,total){if(total>0){bar.value=Math.floor(done*100/total);if(!failed)statusText.textContent=bar.value>=100?'Đang dựng vườn…':'Đang tải Godot · '+bar.value+'%'}}});
  async function data(){
-  const r=await fetch('journey.bin?v=s01r2b');
+  const r=await fetch('journey.bin?v=s01r2c');
   if(!r.ok)throw Error('Dữ liệu game · '+r.status);
   const pack=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   if(new DataView(pack).getUint32(0)!==0x47445043)throw Error('Sai định dạng gói');
