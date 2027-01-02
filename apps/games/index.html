@@ -29,10 +29,11 @@
     button:hover { border-color: var(--mint) }
     button[aria-pressed="true"] { color: #07271f; background: var(--mint); border-color: transparent }
     :focus-visible { outline: 3px solid #ffda86; outline-offset: 3px }
-    .games { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px; align-items: start }
-    article { grid-column: span 2; border-radius: 20px; background: #141d2c; border: 1px solid var(--line) }
+    .games { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px; align-items: stretch }
+    article { display: flex; flex-direction: column; grid-column: span 2; border-radius: 20px; background: #141d2c; border: 1px solid var(--line) }
     .games:not(.filtered) .featured { grid-column: span 3 }
     article:hover, article:focus-within { border-color: #536883 }
+    .games:has(details[open]) { align-items: start }
     .game { display: block; border-radius: inherit }
     .art { display: block; position: relative; background: #233548; overflow: hidden;
            border-radius: 19px 19px 0 0; aspect-ratio: 2.12 }
@@ -48,7 +49,7 @@
     .play { color: var(--mint); display: inline-flex; align-items: center; gap: 9px; font-weight: 700; min-height: 36px }
     .play::before { content: ""; border: 6px solid transparent; border-left: 10px solid currentColor; border-right: 0 }
     .game:hover .play, details a:hover { text-decoration: underline; text-underline-offset: 4px }
-    details { margin: 0 22px; border-top: 1px solid var(--line); color: #cbd5e6; font-size: .92rem }
+    details { margin: auto 22px 0; border-top: 1px solid var(--line); color: #cbd5e6; font-size: .92rem }
     summary, details a { display: flex; align-items: center; justify-content: space-between;
                          gap: 10px; min-height: 48px; padding: 10px 0 }
     summary { list-style: none; font-weight: 600 }
@@ -74,7 +75,7 @@
       header { margin-bottom: 20px }
       button { padding: 7px 12px; font-size: .875rem }
       .info { padding: 18px 18px 12px }
-      details { margin: 0 18px }
+      details { margin: auto 18px 0 }
     }
   </style>
 </head>
@@ -195,7 +196,7 @@
     </article>
 
     <article data-genres="action adventure">
-      <a class="game" href="light-quest/eclipse/">
+      <a class="game" href="light-quest/eclipse/godot-play/">
         <div class="art">
           <img src="light-quest/eclipse/so-tay/media/moon-village.webp" alt="" loading="lazy">
           <span class="genre">Nhập vai hành động</span>
@@ -209,7 +210,7 @@
       <details>
         <summary>Đấu tay đôi và hướng dẫn</summary>
         <a href="light-quest/eclipse/duel-demo/">Đấu tay đôi · An và Kha</a>
-        <a href="light-quest/eclipse/godot-play/">Bản Godot trong sổ tay</a>
+        <a href="light-quest/eclipse/">Eclipse · Bản đầu</a>
         <a href="light-quest/eclipse/so-tay/">Sổ tay Eclipse</a>
       </details>
     </article>
