@@ -36,6 +36,7 @@ var clues=[]
 var completed=false
 var normal_drop={}
 var snapshot_day=false
+var night_mark_seen=false
 func current():
  return STEPS[index] if index<STEPS.size() else []
 func complete(id):
@@ -66,6 +67,7 @@ func complete(id):
    items.erase("map_paper")
   "retrieve":items.map_paper=1
   "dinner":energy=mini(100,energy+40)
+  "night":night_mark_seen=true
   "flashlight":items.flashlight=1
   "device":items.wrist_device=1
   "shrink":
@@ -82,6 +84,7 @@ func encode(cfg):
  cfg.set_value("chapter","items",items)
  cfg.set_value("chapter","clues",clues)
  cfg.set_value("chapter","day",snapshot_day)
+ cfg.set_value("chapter","night_mark_seen",night_mark_seen)
  cfg.set_value("chapter","finished",completed)
  cfg.set_value("chapter","normal_drop",normal_drop)
 func decode(cfg):
@@ -96,6 +99,7 @@ func decode(cfg):
  completed=false
  normal_drop={}
  snapshot_day=false
+ night_mark_seen=false
  for i in n:complete(STEPS[i][0])
  var saved=cfg.get_value("chapter","items",{})
  if saved is Dictionary:

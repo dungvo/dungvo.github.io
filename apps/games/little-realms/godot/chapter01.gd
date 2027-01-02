@@ -1,6 +1,7 @@
 extends "res://thread.gd"
 # Prototype in the existing estate. Journey opts in with --chapter01.
 const Story=preload("res://chapter01_state.gd")
+const Paper=preload("res://chapter01_paper.gd")
 var story=Story.new()
 var target=Vector2.ZERO
 var marker=Label3D.new()
@@ -13,7 +14,18 @@ var inspect_text=Label.new()
 var confirm=Button.new()
 var rotations=[1,3,2,1]
 var tiles=[]
-var clue_names=["⌂  Nhà  →","→  Hiên  ↓","↑  Ao  →","←  Khế  ✦"]
+var tile_art=[]
+var paper_grid=GridContainer.new()
+var clue_sheet=Paper.new()
+var map_view=Paper.new()
+var compare_row=HBoxContainer.new()
+var old_map=Paper.new()
+var new_map=Paper.new()
+var answers=HBoxContainer.new()
+var night_answer=-1
+var map_btn=Button.new()
+var map_open_from_bag=false
+var reset_puzzle=Button.new()
 var dropped=Node3D.new()
 var flashlight_node=OmniLight3D.new()
 var wait_at_root=0.
@@ -190,7 +202,7 @@ func build_story_ui():
  inspect_panel.add_theme_stylebox_override("panel",box("153c39fc",24))
  var column=VBoxContainer.new()
  inspect_panel.add_child(column)
- column.custom_minimum_size=Vector2(500,0)
+ column.custom_minimum_size=Vector2(570,0)
  inspect_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  text_line(column,inspect_text,24,"fff3d0")
  column.add_child(focus_slider)
@@ -199,18 +211,51 @@ func build_story_ui():
  focus_slider.step=1
  focus_slider.value_changed.connect(focus_changed)
  focus_slider.custom_minimum_size.y=42
- var grid=GridContainer.new()
- grid.columns=2
- column.add_child(grid)
+ column.add_child(clue_sheet)
+ clue_sheet.custom_minimum_size=Vector2(280,230)
+ column.add_child(paper_grid)
+ paper_grid.columns=2
+ paper_grid.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
  for i in 4:
   var tile=Button.new()
-  button(grid,tile,"",rotate_tile.bind(i))
-  tile.custom_minimum_size=Vector2(235,96)
+  button(paper_grid,tile,"",rotate_tile.bind(i))
+  tile.custom_minimum_size=Vector2(172,172)
+  tile.tooltip_text="Xoay mảnh %s 90°"%["A","B","C","D"][i]
+  var art=Paper.new()
+  tile.add_child(art)
+  art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+  tile_art.append(art)
   tiles.append(tile)
+ button(column,reset_puzzle,"Đặt lại 4 mảnh",reset_map)
+ reset_puzzle.custom_minimum_size.y=42
+ column.add_child(map_view)
+ map_view.custom_minimum_size=Vector2(310,310)
+ column.add_child(compare_row)
+ for i in 2:
+  var side=VBoxContainer.new()
+  side.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+  compare_row.add_child(side)
+  var caption=Label.new()
+  caption.text=["Bản sao ban ngày","Bản giấy vừa mở"][i]
+  caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+  caption.add_theme_font_size_override("font_size",20)
+  side.add_child(caption)
+  var paper=old_map if i==0 else new_map
+  paper.custom_minimum_size=Vector2(265,265)
+  side.add_child(paper)
+ column.add_child(answers)
+ for i in 3:
+  var choice=Button.new()
+  button(answers,choice,["Mái nhà","Trăng • đèn • mũi tên","Bờ ao"][i],choose_night.bind(i))
+  choice.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+  choice.add_theme_font_size_override("font_size",17)
+  choice.custom_minimum_size.y=54
  button(column,confirm,"Sao chép",finish_inspect,true)
  var close=Button.new()
  button(column,close,"Quay lại",close_inspect)
  inspect_panel.hide()
+ button(menu.get_parent(),map_btn,"Mở bản đồ giấy",open_map_from_bag)
+ map_btn.hide()
  button(menu.get_parent(),consume_water,"Uống nước (+20)",consume.bind("water",20))
  button(menu.get_parent(),consume_biscuit,"Ăn bánh (+15)",consume.bind("biscuit",15))
  consume_water.hide()
@@ -236,12 +281,13 @@ func guide():
  var id=story.current()[0]
  if id=="shrink":
   resize_here()
- elif id in ["clue_a","clue_b","clue_c","clue_d","map"]:
+ elif id in ["clue_a","clue_b","clue_c","clue_d","map","night"]:
   open_inspect(id)
  elif id=="day_root":
   if wait_at_root<=0.:
    wait_at_root=3.
-   say("Đợi một chút…")
+   props.day_map.show()
+   say("Đặt giấy lên đá. Lùi lại và đợi…")
  elif id!="retrieve" or wait_at_root<=0.:
   progress(id)
 func progress(id):
@@ -254,45 +300,86 @@ func progress(id):
   sync_world()
   save_game()
   print("CHAPTER01_STEP ",id," ",story.index)
+func set_inspect_layout(id):
+ focus_slider.visible=id.begins_with("clue_")
+ clue_sheet.visible=focus_slider.visible
+ paper_grid.visible=id=="map"
+ reset_puzzle.visible=id=="map"
+ map_view.visible=id=="map_view"
+ compare_row.visible=id=="night"
+ answers.visible=id=="night"
+ confirm.visible=id!="map_view"
+ if id=="night":
+  confirm.text="Ghi nhận lời hẹn"
+  confirm.disabled=true
+  night_answer=-1
+  old_map.setup(-1,0,1.,false)
+  new_map.setup(-1,0,1.,true)
+  new_map.picked=false
+  inspect_text.text="So sánh hai bản giấy. Hình nào vừa xuất hiện?"
+ elif id=="map_view":
+  map_view.setup(-1,0,1.,story.index>=23)
+  inspect_text.text="Bản đồ giấy · Nhà, hiên, ao, nhà chòi, gốc khế"
 func open_inspect(id):
  reset_input()
  paused=true
  inspect_mode=id
- inspect_panel.show()
- focus_slider.visible=id!="map"
- for t in tiles:t.visible=id=="map"
+ set_inspect_layout(id)
  if id=="map":
-  rotations=[1,3,2,1]
-  update_tiles()
- else:
+  reset_map()
+ elif id.begins_with("clue_"):
   focus_slider.value=0
   focus_changed(0)
+ inspect_panel.show()
+ inspect_panel.reset_size()
 func focus_changed(v):
- if inspect_mode=="":return
+ if not inspect_mode.begins_with("clue_"):return
  var sharp=v>=45 and v<=65
- var source={"clue_a":"Kính hiển vi · 40×","clue_b":"Kính lúp · Tập vẽ","clue_c":"Kính lúp · Sách thực vật","clue_d":"Kính lúp · Sổ chăm cây"}
- var fragments={"clue_a":"⌂  Mái nhà  ·  tập vẽ / sách lá / sổ tưới","clue_b":"→  Hiên và lối sân","clue_c":"↑  Ao và nhà chòi","clue_d":"←  Rễ chữ V · bàn tay đặt giấy"}
- inspect_text.text=source.get(inspect_mode,"")+"\n"+(fragments.get(inspect_mode,"") if sharp else "··· nét mờ ···  Điều chỉnh nét.")
- confirm.text="Sao chép ký hiệu"
+ var source={"clue_a":"Kính hiển vi · trang tập toán · 40×","clue_b":"Kính lúp · mép tranh bướm","clue_c":"Kính lúp · trang lá khế","clue_d":"Kính lúp · bìa sổ chăm cây"}
+ var clue_id=["clue_a","clue_b","clue_c","clue_d"].find(inspect_mode)
+ clue_sheet.setup(clue_id,0,1. if sharp else clampf(1.-absf(v-55.)/48.,.02,.48),false,true)
+ inspect_text.text=source.get(inspect_mode,"")+"
+"+("Nét mực đã rõ. Sao lại hình vào sổ." if sharp else "Các nét mực vẫn mờ. Chỉnh nét chậm rãi.")
+ confirm.text="Sao chép hình"
  confirm.disabled=not sharp
+func reset_map():
+ rotations=[1,3,2,1]
+ update_tiles()
 func rotate_tile(i):
  rotations[i]=(rotations[i]+1)%4
  update_tiles()
 func update_tiles():
  for i in 4:
-  tiles[i].text=clue_names[i]+"\n"+["↑","→","↓","←"][rotations[i]]
- inspect_text.text="Ghép bản đồ 2 × 2\nXoay các mảnh để hướng mũi tên lên."
+  tile_art[i].setup(i,rotations[i])
+ inspect_text.text="Ghép bốn bản sao. Xoay từng mảnh để nối các lối đi."
  confirm.text="Ghép bản đồ"
  confirm.disabled=rotations!=[0,0,0,0]
+func choose_night(i):
+ if inspect_mode!="night":return
+ night_answer=i
+ new_map.picked=i==1
+ new_map.queue_redraw()
+ confirm.disabled=i!=1
+ inspect_text.text="Khoan… hình mặt trăng, đèn và mũi tên! Chúng không có trong bản sao." if i==1 else "Hình đó đã có từ ban ngày. Nhìn kỹ khoảng trống cạnh gốc khế."
+func open_map_from_bag():
+ if not bag_open or not story.items.has("map_paper"):return
+ map_open_from_bag=true
+ modal.hide()
+ open_inspect("map_view")
 func finish_inspect():
- if confirm.disabled:return
+ if confirm.disabled or inspect_mode in ["","map_view"]:return
  var id=inspect_mode
  close_inspect()
  progress(id)
+ if id=="map":
+  open_inspect("map_view")
 func close_inspect():
  inspect_mode=""
  inspect_panel.hide()
  paused=false
+ if map_open_from_bag:
+  map_open_from_bag=false
+  bag()
 func resize_here():
  if not active or paused or anim!="" or story.completed:return
  if story.current()[0]!="shrink" or where().distance_to(target)>Home.U*1.05:
@@ -327,13 +414,13 @@ func sync_dropped():
   dropped.add_child(obj)
   obj.position=data[0]
 func sync_world():
- outing.light.evening=story.index>=23
+ outing.light.evening=story.index>=22
  if not props.is_empty():
   var picked={"bag":1,"water":3,"biscuit":3,"toy_a":5,"toy_b":6,"basket":8,"guava_a":9,"guava_b":10,"notebook":12,"magnifier":13,"flashlight":24}
   for id in picked:props[id].visible=story.index<picked[id]
-  props.day_map.visible=story.index==20
+  props.day_map.visible=story.index==20 or wait_at_root>0.
   props.device.visible=story.index==24
-  for id in family:family[id].visible=story.index<23
+  for id in family:family[id].visible=story.index<22
   if story.index>=21:dog_actor.position=world_at(Vector2(-6.5,-3.9))
   reveal.visible=story.completed
 
@@ -352,7 +439,9 @@ func advance(dt,motion):
     dog_actor.position=Map.grounded(next,true)
 
  if wait_at_root>0.:
-  if where().distance_to(target)>Home.U*1.05:wait_at_root=0.
+  if where().distance_to(target)>Home.U*1.05:
+   wait_at_root=0.
+   props.day_map.hide()
   else:
    wait_at_root=maxf(0.,wait_at_root-dt)
    if wait_at_root==0.:progress("day_root")
@@ -385,6 +474,7 @@ func refresh(snap,dt=0.):
  flashlight_node.position=dropped.position+Vector3(10,4,0) if story.completed else hero.position+Vector3.UP*48.
 func show_menu():
  if not active:return
+ map_btn.hide()
  consume_water.hide()
  consume_biscuit.hide()
  reset_input()
@@ -396,6 +486,7 @@ func show_menu():
  modal.show()
  refresh(true)
 func resume():
+ map_btn.hide()
  consume_water.hide()
  consume_biscuit.hide()
  replay_btn.hide()
@@ -430,6 +521,7 @@ func bag():
  var names={"backpack":"Ba lô","water":"Nước","biscuit":"Bánh","basket":"Giỏ","guava":"Ổi","notebook":"Tập toán","magnifier":"Kính lúp","map_paper":"Bản đồ","flashlight":"Đèn pin","wrist_device":"Vòng tay"}
  for id in story.items:list.append("%s × %s"%[names.get(id,id),story.items[id]])
  letter.text="TÚI ĐỒ\n\n"+("\n".join(list) if not list.is_empty() else "Chưa có vật phẩm")+"\n\nManh mối: %d/4"%story.clues.size()
+ map_btn.visible=story.items.has("map_paper")
  consume_water.visible=story.items.get("water",0)>0
  consume_biscuit.visible=story.items.get("biscuit",0)>0
  menu.text="Đóng"
