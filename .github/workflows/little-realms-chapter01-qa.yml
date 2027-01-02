@@ -3,7 +3,9 @@ on:
   push:
     branches: [little-realms/chapter01-playable]
     paths:
-      - 'apps/games/little-realms/releases/chapter01-r1/**'
+      - 'apps/games/little-realms/releases/chapter01-r1/index.html'
+      - 'apps/games/little-realms/releases/chapter01-r1/chapter01.bin'
+      - 'apps/games/little-realms/play/portable_chapter01.py'
       - 'apps/games/little-realms/tests/chapter01-web.cjs'
       - '.github/workflows/little-realms-chapter01-qa.yml'
 permissions:

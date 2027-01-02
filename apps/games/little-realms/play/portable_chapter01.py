@@ -10,4 +10,12 @@ html=(release/'index.html').read_text().replace('../../../astral-oath-saga/relea
 pck=b64encode((release/'chapter01.bin').read_bytes()).decode('ascii')
 assert "fetch('chapter01.bin')" in html
 html=html.replace("fetch('chapter01.bin')", "fetch('data:application/octet-stream;base64,"+pck+"')")
+# Godot 4.4 probes for a PWA even on file://. A local file has no
+# service-worker registration; Chromium otherwise rejects that query.
+html=html.replace('<script src=',"""<script>
+if(location.protocol==='file:' && 'serviceWorker' in navigator){
+  navigator.serviceWorker.getRegistration=async()=>undefined;
+}
+</script>
+<script src=""",1)
 Path(sys.argv[1]).write_text(html)
