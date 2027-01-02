@@ -2,7 +2,7 @@
 set -eu
 cd "${0:A:h}"
 engine="$(command -v godot || true)"
-for app in "../../../../../Godot.app" /Applications/Godot.app "$HOME/Applications/Godot.app"; do
+for app in "../../../../../../Godot.app" "../../../../../Godot.app" /Applications/Godot.app "$HOME/Applications/Godot.app"; do
   if [[ -x "$app/Contents/MacOS/Godot" ]]; then
     engine="$app/Contents/MacOS/Godot"
     break
