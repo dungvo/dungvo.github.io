@@ -61,6 +61,8 @@ func load_scout(model,joints):
  print("SCOUT_GLB_READY ",bytes.size())
  return true
 
+func lamp_hook():return Vector3(0,1.30,-1.80)
+
 func _ready():
  art.build(self)
  add_child(hero)
@@ -93,7 +95,7 @@ func _ready():
  for i in [-1,1]:
   art.oval(Vector3(i*.084,.062,0),Vector3(.066,.042,.023),0xfffce0)
  light=art.flush(self,2)
- var hook=Vector3(0,1.30,-1.80)
+ var hook=lamp_hook()
  art.tube([hook,hook+Vector3.UP*.53],[.018,.018],art.BARK)
  for side in [-1,1]:
   art.oval(hook+Vector3.UP*.143*side,Vector3(.16,.044,.16),art.GOLD)

@@ -56,10 +56,57 @@ func run():
   if attempt==0:
    key(KEY_R)
    assert(g.pos==g.START and g.stage==0 and not g.tracks.visible and g.room.lens.visible)
+ assert(not g.can_walk(Vector2(.82,-3.3)))
+ var same_hero=g.hero
+ key(KEY_C)
+ assert(g.mode==1)
+ var press=InputEventScreenTouch.new()
+ press.index=2
+ press.position=g.pad.position
+ press.pressed=true
+ g._unhandled_input(press)
+ var swipe=InputEventScreenDrag.new()
+ swipe.index=2
+ swipe.position=press.position+Vector2.UP*85.
+ g._unhandled_input(swipe)
+ assert(g.stick.y<-.99)
+ press.pressed=false
+ g._input(press)
+ assert(g.stick==Vector2.ZERO)
+
+ walk(75)
+ assert(g.in_hollow and g.pos.y< -3. and not host.game)
+ walk(35,Vector2.LEFT)
+ assert(g.pos.x<-.5)
+ walk(73,Vector2.DOWN)
+ assert(not g.in_hollow and g.lamp.visible)
  key()
+ assert(g.guided and not host.game)
+ walk(28,Vector2.ZERO)
+ walk(2,Vector2.DOWN)
+ assert(not g.guided)
+ walk(185)
  await process_frame
  await process_frame
- assert(host.page==0 and host.game.stage==0)
+ assert(host.page==0 and host.game.stage==0 and host.connected)
+ assert(same_hero.get_parent()==host.game and g.mode==1)
+ host.game.stage=1
+ host.game.set_process(false)
+ for j in 35:host.game.advance(.025,Vector2.DOWN)
+ host._process(.025)
+ await process_frame
+ await process_frame
+ assert(not host.game and g.in_hollow and g.lamp.visible and g.stage==4)
+ walk(148,Vector2.DOWN)
+ assert(not g.in_hollow)
+ walk(185)
+ await process_frame
+ await process_frame
+ assert(host.connected and host.game.stage==1 and g.mode==1)
+ assert(same_hero.get_parent()==host.game)
+ host.game.resume()
+ host.game.stage=0
+ print("PASS root round trip")
  host.game.set_process(false)
  for i in 5:
   host.game.guide()

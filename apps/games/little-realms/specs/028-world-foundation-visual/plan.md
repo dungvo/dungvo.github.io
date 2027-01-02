@@ -18,3 +18,5 @@ Tạo lọn cong quanh gáy trong Blender, tách các khớp chân và đuôi kh
 
 ### S01 · Tiếng gọi sau mưa
 Tái hiện vào sân F01, leo và lấy kim. Dùng lại GLB và cầu r4, viết điều khiển nhiệm vụ có điều kiện, lưu riêng. Đối chiếu khi vào, sau tương tác, chơi lại, sang P00 và hồi quy. Chỉ xuất gói mới.
+## S01 r2
+Dựng lòng hốc theo giới hạn đi, đổi ánh sáng và camera theo độ sâu. Nối hai ngưỡng với P00, giữ nhân vật và lưu mốc. Kiểm thử hai chiều, phím, chạm, lưu cũ và P01 ở bản riêng.

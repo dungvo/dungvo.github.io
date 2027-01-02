@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory() as td:
  if story:names+=['Journey.tscn','glass.gd','glass_lock.gd','veranda.gd','tide.gd','tide_chart.gd','tide_bay.gd','tide_water.gdshader','tide_signals.gd','field_ui.gd','ink.gd','pulse.gd','cambium.gd','sap_fleet.gd','sluice.gd','resin.gdshader','homecoming.gd','reunion.gd','lotus_run.gd','lotus_harbor.gd','silk_water.gdshader','journey.gd','thread.gd','ravine.gd','garden_land.gd','garden_soil.gdshader','leaf_surface.gdshader','basin.gd','estate.gd','homestead.gd','orchard.gd','expedition.gd','terrarium.gd','festival.gd','starlight.gd','riverguard.gd','floodplain.gd','reed_water.gdshader','nocturne.gd','glow.gdshader','night_sky.gdshader','atlas_panel.gd','havens.gd','lagoon.gdshader','lantern.gd','hamlet.gd','lotus.gdshader','canopy.gd','rescue.gd','veins.gdshader']
  if story:names+=['contact.gdshader','satchel.gd','bark.gdshader']
  if opening:
-  names+=['arrival.gd','study.gd','study.gdshader','first_light.gd','grove_light.gd','grove_art.gd','grove_paint.gdshader','scout_cute.gdshader','ScoutCute.glb']
+  names+=['arrival.gd','root_walk.gd','study.gd','study.gdshader','first_light.gd','grove_light.gd','grove_art.gd','grove_paint.gdshader','scout_cute.gdshader','ScoutCute.glb']
  for name in names:
   shutil.copy(src/name,d)
  if opening:
@@ -78,6 +78,6 @@ with tempfile.TemporaryDirectory() as td:
  if foundation:out=root.parent/"releases/f01-r1/journey.bin"
  if polish:out=root.parent/"releases/polish-v1-r5/journey.bin"
  if opening:
-  out=root.parent/"releases/s01-r1/journey.bin"
+  out=root.parent/"releases/s01-r2/journey.bin"
   out.parent.mkdir(parents=True,exist_ok=True)
  out.write_bytes(gzip.compress(header+body,mtime=0))

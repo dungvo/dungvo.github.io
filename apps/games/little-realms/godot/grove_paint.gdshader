@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled;
+uniform float bore = 0.;
 uniform int kind = 0;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 varying vec3 world;
@@ -30,7 +31,18 @@ void vertex(){
  haze=smoothstep(6.,17.,distance(world,CAMERA_POSITION_WORLD));
 }
 void fragment(){
+ if(bore>0. && world.z < -1.85 && world.y>.10 && world.y<2.12 && abs(world.x)<bore){
+  discard;
+ }
  vec3 col=dye;
+ if(kind==4){
+  float depth=smoothstep(1.95,7.25,-world.z);
+  float grain_line=texture(grain,vec2(world.x*.84+world.y*.47,world.z*.19)).r;
+  float pool=.5+.5*cos(5.90*world.z);
+  col*=vec3(.69,.61,.68)*(.66+grain_line*.46);
+  col+=mix(vec3(.53,.22,.04),vec3(.045,.36,.32),depth)*(.27+.68*pool)*exp(-abs(world.y-.31)*1.8);
+  col=mix(col,vec3(.51,.94,.79),smoothstep(5.45,7.85,-world.z)*.85);
+ }
  vec2 p=world.xz+world.y*vec2(.51,.77);
  if(kind==1){
   // Filter fine bands at grazing angles and break highlights into small pools.

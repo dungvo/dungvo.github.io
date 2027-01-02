@@ -30,3 +30,5 @@
 - [x] Tái hiện F01 bằng gói main.
 - [x] Nối mở đầu với Journey, kiểm bàn phím, chạm, chơi lại, đo và chụp ảnh Pages.
 - [ ] Chủ game, máy thật và kiểm tra đồ họa.
+- [x] S01 r2 · mở vòm sau châm đèn, đi hai chiều, kiểm tra va chạm và quay lại bằng Godot headless.
+- [ ] S01 r2 · thử vòng đi về trong Chrome, chụp hình, xác nhận Safari iPhone, thời gian khựng khi chuyển, duyệt trước phát hành.

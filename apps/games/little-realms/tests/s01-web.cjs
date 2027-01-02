@@ -2,7 +2,7 @@ const {chromium}=require('playwright')
 const fs=require('node:fs'), assert=require('node:assert/strict')
 const crypto=require('node:crypto')
 const kind=process.env.KIND||'desktop', touch=kind==='touch', garden=kind==='garden'
-const url=process.env.GAME_URL||'https://dungvo.github.io/apps/games/little-realms/releases/s01-r1/'
+const url=process.env.GAME_URL||'https://dungvo.github.io/apps/games/little-realms/releases/s01-r2/'
 const viewport=touch?{width:812,height:375}:{width:1280,height:720}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 const dir=process.env.PROOF_DIR||'proof'
@@ -13,7 +13,7 @@ fs.mkdirSync(dir,{recursive:true})
   const p=await b.newPage({viewport,hasTouch:touch})
   const logs=[], errors=[]
   const sha=data=>crypto.createHash('sha256').update(data).digest('hex')
-  const expected=process.env.PACK_HASH||sha(fs.readFileSync('releases/s01-r1/journey.bin'))
+  const expected=process.env.PACK_HASH||sha(fs.readFileSync('releases/s01-r2/journey.bin'))
   console.log(b.version(),url,kind,expected)
   p.on('pageerror',err=>errors.push(err.message))
   p.on('console',m=>{
@@ -50,7 +50,7 @@ fs.mkdirSync(dir,{recursive:true})
   }
   let found=false
   for(let i=0;i<54;i++){
-   const probe=await p.request.get(url+'journey.bin?v=s01r1c&check='+i)
+   const probe=await p.request.get(url+'journey.bin?v=s01r2a&check='+i)
    if(probe.ok()&&sha(await probe.body())===expected){found=true;break}
    await sleep(7000)
   }
@@ -73,7 +73,7 @@ fs.mkdirSync(dir,{recursive:true})
    await wait('JOURNEY_READY S01',at)
    await p.keyboard.press('g')
    await wait('JOURNEY_READY 0 1',at)
-   const after=await p.evaluate(()=>[localStorage.getItem('lr.journey.v1'),localStorage.getItem('lr.journey.s01.r1')])
+   const after=await p.evaluate(()=>[localStorage.getItem('lr.journey.v1'),localStorage.getItem('lr.journey.s01.r2')])
    assert.equal(old,after[0])
    assert.match(after[1],/step=1/)
    console.log('PASS import P00 and preserve original save')
@@ -115,7 +115,18 @@ fs.mkdirSync(dir,{recursive:true})
   await action('S01_PICKUP')
   await forward('S01_RANGE 3 true')
   await action('S01_LAMP')
-  await action('JOURNEY_READY 0')
+  await forward('S01_INSIDE')
+  await shot('hollow')
+  await forward('JOURNEY_READY 0')
+  await sleep(1350)
+  await shot('porch')
+  const back=logs.length
+  await p.keyboard.down('s')
+  try{await wait('S01_RETURN',back);await wait('S01_OUTSIDE',back)}
+  finally{await p.keyboard.up('s')}
+  await shot('back')
+  await forward('S01_INSIDE')
+  await forward('JOURNEY_READY 0')
   for(let n=1;n<=5;n++)await action('P00_STEP '+n)
   await wait('JOURNEY_END 0')
   await p.keyboard.press('Enter')
@@ -173,7 +184,7 @@ fs.mkdirSync(dir,{recursive:true})
    if(!touch)await shot('trail')
    if(touch)await tap(726,326);else await p.keyboard.press('e')
    await wait('P00_STEP 1')
-   const save=await p.evaluate(()=>[localStorage.getItem('lr.journey.s01.r1'),localStorage.getItem('lr.journey.v1'),localStorage.getItem('lr.trial.foundation.f01.r1')])
+   const save=await p.evaluate(()=>[localStorage.getItem('lr.journey.s01.r2'),localStorage.getItem('lr.journey.v1'),localStorage.getItem('lr.trial.foundation.f01.r1')])
    assert.match(save[0],/step=4/)
    assert.equal(save[1],null);assert.equal(save[2],null)
   }

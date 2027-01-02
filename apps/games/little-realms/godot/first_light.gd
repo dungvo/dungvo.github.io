@@ -3,6 +3,18 @@ extends "res://grove_light.gd"
 signal progress(n)
 signal depart(choice)
 const Ink=preload("res://ink.gd")
+const Passage=preload("res://root_walk.gd")
+var trail=[]
+var guided=false
+var in_hollow=false
+
+func lamp_hook():return Vector3(.73,1.19,-1.80)
+
+func can_walk(q):
+ if stage==LIT and q.y<=Passage.MOUTH:return Passage.allows(q)
+ if stage==LIT and q.y< -1.1 and abs(q.x)<=Passage.GATE:return true
+ return super.can_walk(q)
+
 const START=Vector2(0,236)
 const DROP=Vector2(0,3.48)
 const STUDY=0
@@ -43,6 +55,7 @@ var returned=false
 
 func _ready():
  super._ready()
+ trail=Passage.build(art,self)
  initial_scale=get_viewport().scaling_3d_scale
  for item in get_children():
   if item is MeshInstance3D and item not in [light,lamp,tracks]:near_meshes.append(item)
@@ -145,6 +158,8 @@ func switch_model():
  mode_button.text="Đổi mẫu"
 
 func restore_point(n):
+ guided=false
+ in_hollow=false
  stage=n
  ratio=1. if stage< BANK else 0.
  pos=[START,DROP,DROP,Vector2(0,2.53),LAMP][stage]
@@ -170,6 +185,7 @@ func reset():
  print("S01_REPLAY")
 
 func release_pad():
+ guided=false
  drag=-1
  stick=Vector2.ZERO
 
@@ -177,6 +193,7 @@ func _notification(what):
  if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED]:release_pad()
 
 func _input(event):
+ if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and not event.pressed and drag==-2:release_pad()
  if event is InputEventScreenTouch and not event.pressed and event.index==drag:release_pad()
 
 func _unhandled_input(event):
@@ -188,6 +205,11 @@ func _unhandled_input(event):
    KEY_C:switch_model()
    KEY_V:look_closer()
    KEY_G:secondary()
+ elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed and drag==-1 and not opening and event.position.distance_to(pad.position)<92.:
+  drag=-2
+  origin=event.position
+ elif event is InputEventMouseMotion and drag==-2:
+  stick=((event.position-origin)/65.).limit_length()
  elif event is InputEventScreenTouch and event.pressed and drag==-1 and event.position.x<get_viewport().get_visible_rect().size.x*.62:
   drag=event.index
   origin=event.position
@@ -234,7 +256,7 @@ func ready_to_use():
   STUDY,LENS:return pos.distance_to(DROP)<43.
   BANK:return pos.distance_to(SPARK)<.87
   CARRY:return pos.distance_to(LAMP)<.61
-  LIT:return pos.distance_to(LAMP)<.64
+  LIT:return pos.y<-.55 and abs(pos.x)<.74
  return false
 
 func act():
@@ -267,7 +289,8 @@ func act():
    stage=LIT
    print("S01_LAMP")
   LIT:
-   exit_to("p00")
+   guided=not guided
+   draw_state()
    return
  progress.emit(stage)
  draw_state()
@@ -292,7 +315,7 @@ func draw_state():
   print("S01_RANGE ",stage," ",ok)
  var info=direction() if not ok else ["Nhặt Lăng Kính cạnh nhật ký của ông.","Soi giọt sương để nghe lời nhắn của Mộc.","Mộc gọi từ bờ bên kia. Đem ánh sáng tới đó!","Đặt đốm sáng vào đèn để Mộc thấy đường.","Mộc đã thấy lối. Ai bỏ quên đèn tay ngoài kia?"][stage]
  if stage==CARRY and not ok and pos.y>1.9:info="Đã có đốm sáng. Mang qua cầu thắp đèn."
- var state=str([ok,info,stage,opening,resizing,timer>0.,note,storage_error,can_import])
+ var state=str([guided,in_hollow,ok,info,stage,opening,resizing,timer>0.,note,storage_error,can_import])
  if state==previous:return
  previous=state
  hud.text="SAU MƯA    /    "+("PHÒNG CỦA ÔNG" if stage<BANK else "HIÊN NHÀ   •   1/100")+"      "+str(stage)+" / 4"
@@ -300,6 +323,11 @@ func draw_state():
  help.text=info
  use.text="E   "+["Lấy Lăng Kính","Thu nhỏ","Đón đốm sáng","Châm đèn","Theo dấu chân"][stage] if ok else "E   Chỉ đường"
  if stage==STUDY and not ok and not opening and abs(pos.x)<29.:help.text="WASD hoặc kéo bên trái • Đi tới sổ"
+ if stage==LIT:
+  task.text="Trong lòng rễ khế" if in_hollow else "Đèn cửa hang đã sáng"
+  help.text="Đi tiếp tới hiên • Lùi để về cầu" if in_hollow else "Đi vào hốc cây theo dấu chân vàng."
+  if not ok:help.text=direction()
+  use.text="E   Dừng lại" if guided else ("E   Theo dấu chân" if ok else "E   Chỉ đường")
  if opening:
   hud.text="LITTLE REALMS    /    MỞ ĐẦU"
   task.text="Tiếng gọi sau mưa"
@@ -352,7 +380,18 @@ func render_player(dt,motion):
  beacon.scale=Vector3.ONE*80.
  room.shine.position.y=.006*sin(clock*2.)
  if stage==BANK:light.position=Vector3(SPARK.x,.59+.075*sin(clock*3.),SPARK.y)
- if stage==LIT:lamp.scale=Vector3.ONE*(1.+.008*sin(clock*3.))
+ for part in trail:part.visible=stage==LIT
+ if stage==LIT:
+  lamp.scale=Vector3.ONE*(1.+.008*sin(clock*3.))
+  trail[1].position.y=.08*sin(clock*1.6)
+  trail[1].position.x=.054*sin(clock*1.2)
+  var depth=smoothstep(.88,3.78,-pos.y)
+  var anchor=Vector3(pos.x*.72,.115,pos.y)
+  var eye=anchor+Vector3(-anchor.x*.68,1.22-.13*zoom_factor,2.33-.30*zoom_factor)
+  var focus=anchor+Vector3(0,.58,-1.12)
+  cam.position=cam.position.lerp(eye,depth)
+  cam.quaternion=cam.quaternion.slerp(Basis.looking_at(focus-eye).get_rotation_quaternion(),depth)
+  cam.fov=lerpf(cam.fov,54.-3.*zoom_factor,depth)
 
 func advance(move,dt):
  var before=pos
@@ -375,11 +414,23 @@ func advance(move,dt):
    var max_x=clampf(pos.y*.61+24.,26.,78.)
    pos.x=clampf(pos.x,-max_x,max_x)
   else:
+   if guided:
+    if move.length()>.1:guided=false
+    else:move=Vector2(-sign(pos.x),0) if abs(pos.x)>.045 else Vector2.UP
    var q=move*dt*1.27
    var x=pos+Vector2(q.x,0)
    if can_walk(x):pos=x
    var y=pos+Vector2(0,q.y)
+   if stage==LIT and pos.y<=Passage.MOUTH and q.y>0.:
+    # Slide along the narrowing wall rather than catching a shoulder on the rim.
+    var width=Passage.width_at(y.y)
+    y.x=clampf(y.x,-width,width)
    if can_walk(y) and (stage!=BANK or y.y>=2.28):pos=y
+   if stage==LIT:
+    if (pos.y< -2.2)!=in_hollow:
+     in_hollow=not in_hollow
+     print("S01_INSIDE " if in_hollow else "S01_OUTSIDE ",pos)
+    if pos.y<=Passage.EXIT and q.y<0.:exit_to("p00")
    if stage==BANK and pos.y<=2.32 and move.y<0. and timer<=0. and ready_to_use():warn_player("Đón đốm sáng trước khi qua cầu.")
  var motion=pos-before
  stride+=motion.length()*TAU/(.62*pow(100.,ratio))

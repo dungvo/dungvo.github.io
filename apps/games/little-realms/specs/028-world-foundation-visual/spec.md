@@ -17,3 +17,5 @@ Người chơi đã thử r3 trên Chrome desktop. Cảm nhận về tóc giốn
 
 ### S01 · Tiếng gọi sau mưa
 Trong phòng nghiên cứu, lần theo ánh đèn tới nhật ký và Lăng Kính. Dùng kính thu nhỏ tại điểm đứng, tự lấy đốm sáng và châm đèn bên kia cầu để Mộc tìm lối. Theo dấu P00 ngay trong Journey. Một đường vào, phím và cảm ứng, không sửa bản lưu hoặc URL cũ.
+## S01 r2 · Hốc khế
+Sau khi thắp đèn, đi xuyên qua vòm rễ. Trước cửa, giữa hốc hay sang hiên P00 đều có thể quay về. Đi bộ quyết định chuyển cảnh, không bắt bấm thêm và không mất tiến độ.
