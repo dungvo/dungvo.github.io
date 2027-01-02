@@ -24,7 +24,9 @@ var reveal=Node3D.new()
 var consume_water=Button.new()
 var consume_biscuit=Button.new()
 var memory_only=false
+var save_slot=Story.FILE
 var save_loaded=false
+var save_blocked=false
 var finishing=false
 var replay_btn=Button.new()
 var active=false
@@ -60,7 +62,10 @@ func _ready():
 
 func restore():
  var cfg=ConfigFile.new()
- if not memory_only and cfg.load(Story.FILE)==OK and story.decode(cfg):save_loaded=true
+ if not memory_only and FileAccess.file_exists(save_slot):
+  save_loaded=cfg.load(save_slot)==OK and story.decode(cfg)
+  save_blocked=not save_loaded
+  valid=not save_blocked
  var here=cfg.get_value("chapter","position",Map.xyz(Vector2(3.05,-9.65)*Home.U)) if save_loaded else Map.xyz(Vector2(3.05,-9.65)*Home.U)
  big=not story.completed
  factor=Home.U if big else Home.TINY
@@ -68,19 +73,20 @@ func restore():
  var p=Map.relocate(Map.flat(here),big,false)
  if p==null:p=Vector2(3.05,-9.65)*Home.U
  hero.position=Map.grounded(p,big,false)
+ if not Map.little(p):hero.position.y+=outing.floor_delta()
  yaw=float(cfg.get_value("chapter","yaw",0.)) if save_loaded else 0.
  pitch=clampf(float(cfg.get_value("chapter","pitch",.436)), -.96,1.2)
  hero.rotation.y=yaw
 func save_game():
- if memory_only or anim!="" or finishing or not active:return
+ if memory_only or anim!="" or finishing or not active or save_blocked:return
  var cfg=ConfigFile.new()
  story.encode(cfg)
  cfg.set_value("chapter","position",hero.position)
  cfg.set_value("chapter","yaw",yaw)
  cfg.set_value("chapter","pitch",pitch)
- var temp=Story.FILE+".tmp"
+ var temp=save_slot+".tmp"
  valid=cfg.save(temp)==OK
- if valid:valid=DirAccess.rename_absolute(ProjectSettings.globalize_path(temp),ProjectSettings.globalize_path(Story.FILE))==OK
+ if valid:valid=DirAccess.rename_absolute(ProjectSettings.globalize_path(temp),ProjectSettings.globalize_path(save_slot))==OK
  save_time=elapsed
 func world_at(p):
  return Map.grounded(p*Home.U,true)
@@ -401,6 +407,8 @@ func restart_chapter():
  if not story.completed:return
  story=Story.new()
  reset_input()
+ wait_at_root=0.
+ story_note_time=0.
  for child in dropped.get_children():child.free()
  big=true
  factor=Home.U

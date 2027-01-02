@@ -8,6 +8,11 @@ func run():
  var g=journey.game
  g.set_process(false)
  assert(g.story.index==0 and g.big)
+ var legacy_path="user://lr-journey-v1.cfg"
+ var legacy_before=FileAccess.get_file_as_bytes(legacy_path) if FileAccess.file_exists(legacy_path) else PackedByteArray()
+ var slot="user://lr-chapter01-qa-%s.cfg"%Time.get_ticks_usec()
+ g.save_slot=slot
+ g.memory_only=false
  for i in g.Story.STEPS.size():
   var id=g.story.current()[0]
   if g.where().distance_to(g.target)>g.Home.U*1.05:
@@ -43,12 +48,23 @@ func run():
    assert(before.distance_to(g.where())<.01 and is_equal_approx(yaw,g.yaw))
   assert(g.story.index==i+1,"step not completed "+id)
   var snap=ConfigFile.new()
-  g.story.encode(snap)
+  assert(snap.load(slot)==OK,"save missing "+id)
   var restored=g.Story.new()
   assert(restored.decode(snap) and restored.index==g.story.index and restored.items==g.story.items)
-  assert(g.story.clues==restored.clues)
+  assert(g.story.clues==restored.clues and g.story.normal_drop==restored.normal_drop)
+  assert(snap.get_value("chapter","position").distance_to(g.hero.position)<.01)
   print("C1_CHECK ",id)
  assert(g.story.completed and g.story.items=={"wrist_device":1})
+ assert(g.story.normal_drop.has("backpack") and g.story.normal_drop.has("flashlight"))
+ var ending=g.hero.position
+ g.story=g.Story.new()
+ g.restore()
+ assert(g.story.completed and g.hero.position.distance_to(ending)<.01 and not g.big)
+ g.restart_chapter()
+ assert(g.story.index==0 and g.big and g.story.items.is_empty())
+ assert((FileAccess.get_file_as_bytes(legacy_path) if FileAccess.file_exists(legacy_path) else PackedByteArray())==legacy_before)
+ DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))
+ print("CHAPTER01_SAVE_REPLAY_PASS")
  journey.free()
  await process_frame
  print("CHAPTER01_CHECK_PASS 26")
