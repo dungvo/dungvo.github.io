@@ -1,3 +1,11 @@
+# 028 · Hốc khế hai chiều · 02/01/2027 · Bản thử trên Pages
+
+**[Chơi S01 R2](https://dungvo.github.io/apps/games/little-realms/releases/s01-r2/)** · [Lần phát hành đầu 27d6da8](https://github.com/dungvo/dungvo.github.io/actions/runs/53231217633) · [Kiểm tra lần đầu](https://github.com/dungvo/dungvo.github.io/actions/runs/53231241155) · [Hướng dẫn và ảnh](handoffs/S01-r2.md) · [R1](https://dungvo.github.io/apps/games/little-realms/releases/s01-r1/)
+
+[Kiểm tra gói sửa trên Pages](https://github.com/dungvo/dungvo.github.io/actions/runs/53232707454) · [Sửa vùng châm đèn 7ef33be](https://github.com/dungvo/dungvo.github.io/commit/7ef33be249d1ef8dd31e5da5fee913e143dc907d) · [Chrome kiểm tra tại đèn](https://github.com/dungvo/dungvo.github.io/actions/runs/53232622756). Lượt đầu trên Pages đạt 4/5. Đứng sát mép vẫn châm được đèn nhưng đôi khi E chỉ hiện gợi ý. Đã sửa để toàn vùng châm đèn cho theo dấu chân. Godot 14/14, gồm vị trí lỗi và ba điểm biên. Xem phiếu R2 để đối chiếu gói.
+
+Đã đưa nhánh `little-realms/s01-root-passage` lên main với gói R2 đã thử. Trên bản công khai, Tiếp tục P00 mở hiên. Giữ S đi qua vòm vào lòng rễ rồi lùi ra gần cầu, đèn vẫn sáng 4/4. Chrome đã kiểm tra cảm ứng giả lập hai chiều, tải lại và giữ ô lưu cũ. HTML và gói R1 công khai khớp bản trước. Tiếp theo kiểm tra độ mượt trên Safari iPhone 13 mini và ghi nhận phản hồi người chơi.
+
 # 028 · Hốc khế hai chiều · 02/01/2027 · Đang làm
 
 [Chơi trên Mac và xem năm ảnh thật](handoffs/S01-r2.md) · Nhánh `little-realms/s01-root-passage` · [Gameplay 814fe617](https://github.com/dungvo/dungvo.github.io/commit/814fe617aa87e769431f26a4f1bdf2e0beb67670) · Godot 14/14 · [Chrome 5/5](https://github.com/dungvo/dungvo.github.io/actions/runs/53230514760).

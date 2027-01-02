@@ -23,3 +23,6 @@ Dựng lòng hốc theo giới hạn đi, đổi ánh sáng và camera theo đ�
 
 ### Kiểm tra bản đóng gói
 Chạy Chrome trong nhánh QA tách biệt và phục vụ gói bằng HTTP cục bộ. Kiểm SHA-256, đối chiếu ảnh phòng, hốc, hiên, chiều về. Đo khoảng thời gian giữa các khung hình lúc qua cửa. Kiểm tra riêng ô lưu cũ. Sửa khi có bằng chứng rồi kiểm tra lại.
+
+### S01 R2 · Mép vùng châm đèn
+Tái hiện vị trí (0, -0.527229) từ Chrome trên Pages. Cho phép dùng hướng dẫn trong toàn vùng châm đèn, kiểm cả sát biên và ngoài vùng, đóng gói lại rồi kiểm Web.

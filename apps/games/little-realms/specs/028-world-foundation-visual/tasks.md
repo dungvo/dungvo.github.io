@@ -33,4 +33,8 @@
 - [x] S01 r2 · mở vòm sau châm đèn, đi hai chiều, kiểm tra va chạm và quay lại bằng Godot headless.
 - [x] S01 r2 · Chrome 5/5, chụp hai chiều và đo khoảng cách khung hình trên SwiftShader.
 - [x] S01 r2 · Kiểm tra vòng đi và về trên Web, ảnh thực tế, điều khiển chạm giả lập và bảo toàn ô r1.
-- [ ] S01 r2 · Kiểm tra độ mượt trên Mac và Safari iPhone thật, duyệt phát hành và kiểm lại trên Pages.
+- [x] S01 r2 · Được phép phát hành riêng, kiểm tra lối đi hai chiều trên Pages, đối chiếu gói R1 và R2.
+- [ ] S01 r2 · Đo độ mượt trên Mac và Safari iPhone thật, lấy phản hồi của người chơi.
+
+- [x] S01 R2 · Tái hiện lỗi ở rìa vùng châm đèn trên Pages, sửa vùng tương tác và kiểm tra bật và dừng ở bốn điểm bằng Godot.
+- [ ] S01 R2 · Ghi nhận kết quả kiểm tra lại gói đã sửa trên Pages.

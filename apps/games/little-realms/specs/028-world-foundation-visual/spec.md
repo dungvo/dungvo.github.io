@@ -22,3 +22,6 @@ Sau khi thắp đèn, đi xuyên qua vòm rễ. Trước cửa, giữa hốc hay
 
 ### S01 r2 · Kiểm tra khi đi và về
 Người chơi có thể dừng bên trong hốc, sang hiên, lùi qua vòm trên hiên rồi tiếp tục lùi ra cầu. Kiểm tra hai chiều bằng bàn phím và thao tác chạm. Cần nhìn rõ nhân vật, chân đường và lối đi, giữ tiến độ khi tải lại và giữ nguyên ô lưu r1.
+
+### S01 R2 · Mép vùng châm đèn
+Ngay tại mọi vị trí châm được đèn, phím E hoặc nút vàng cho đi theo dấu chân mà không phải nhích thêm. Đi bộ vẫn được.
