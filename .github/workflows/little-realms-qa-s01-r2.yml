@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [continuity, touch, desktop]
+        kind: ["return-touch","return-mouse"]
     runs-on: ubuntu-latest
     timeout-minutes: 13
     steps:
